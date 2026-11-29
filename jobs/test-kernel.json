@@ -2,7 +2,14 @@
  "job": "test-kernel",
  "kernel": "kaggle/test_kernel.py",
  "slug": "jsingh2602/kids-test-kernel",
- "status": "running",
- "updated": "2026-11-29T11:29:35Z",
- "started": "2026-11-29T11:29:35Z"
+ "status": "done",
+ "updated": "2026-11-29T17:09:24Z",
+ "started": "2026-11-29T11:29:35Z",
+ "status_kaggle": "complete",
+ "files": [
+  "test.json",
+  "kids-test-kernel.log",
+  "test.mp4"
+ ],
+ "branch": "renders/test-kernel"
 }
