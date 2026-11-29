@@ -1,0 +1,12 @@
+You are reviewing a vertical YouTube Short for kids (540x960 proxy of the final cut; the audio is the exact final mix): "The Bird's Eye", a Mahabharata story (Drona tests his students; only Arjuna sees just the bird's eye) told by a narrator over hand-drawn ink line art with soft colour washes. script.txt is the narration script. captions.srt is the caption file that will be uploaded.
+Imagine it playing through a phone speaker. Answer each point with mm:ss timestamps:
+1. Background music: is it clearly audible under the voice through the whole film, including while the narrator speaks? Say exactly where it is too faint or too loud. Is it soft and calm, not disturbing?
+2. On-screen text: does it appear like plain handwriting being written, with NO slash, line or pen-like stroke moving ahead of the letters? Is every word readable on a phone? Does the text match what the narrator says at that moment?
+3. The opening: does the film flow straight in from the very first frame, or is there a still thumbnail/title frame that then cuts away? Would the first frame work as a thumbnail?
+4. Branding: "Glow Films" should appear small at the start only. The end should show "Wisdom Tales" and "Subscribe for more", with NO "Glow Films" at the end. Confirm or report what you see.
+5. Story clarity for a 5 to 8 year old: is it clear who Drona, the other princes and Arjuna are, who says "Lower your bow", that the target is a wooden bird's eye, and what the lesson is? Point out anything confusing.
+6. Drawings: any misplaced, overlapping, broken or half-drawn parts, things showing through each other, figures that look wrong, or scenes that look empty or cluttered? Give timestamps.
+7. Audio: any clicks, cut-off words, mispronunciations (Drona, Arjuna), splices, or the voice and pictures drifting out of sync? Does the ending sound finished?
+8. Captions: do captions.srt lines match the spoken words and timing? List any mismatch.
+9. Anything else that looks or sounds wrong, with timestamps.
+Be specific and honest; do not praise what is not there. End with a one-line verdict: ready to upload, or the fixes in priority order.
