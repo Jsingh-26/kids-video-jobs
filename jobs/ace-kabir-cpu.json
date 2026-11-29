@@ -1,0 +1,9 @@
+{
+ "job": "ace-kabir-cpu",
+ "kernel": "kaggle/ace_kabir_cpu.py",
+ "slug": "jsingh2602/kids-ace-kabir-cpu",
+ "status": "running",
+ "gpu": false,
+ "updated": "2026-11-29T09:28:00Z",
+ "started": "2026-11-29T09:28:00Z"
+}
