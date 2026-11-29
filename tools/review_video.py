@@ -60,9 +60,23 @@ for m in models:
             used = m
             break
         except urllib.error.HTTPError as e:
-            print(f"HTTP {e.code} from {m} on try {attempt + 1}: {e.read().decode(errors='replace')[:300]}")
+            txt = e.read().decode(errors='replace')
+            print(f"HTTP {e.code} from {m} on try {attempt + 1}: {txt[:200]}")
             if e.code == 429:
-                break
+                delay = None
+                try:
+                    for det in json.loads(txt)["error"].get("details", []):
+                        for v in det.get("violations", []):
+                            print("  quota:", v.get("quotaId"), v.get("quotaValue"))
+                        if "retryDelay" in det:
+                            delay = float(det["retryDelay"].rstrip("s"))
+                            print("  retry after", det["retryDelay"])
+                except Exception:
+                    pass
+                if delay is None or delay > 120 or attempt == 2:
+                    break
+                time.sleep(delay + 5)
+                continue
             time.sleep(20)
         except (KeyError, IndexError) as e:
             print(f"No text from {m}: {e}")
