@@ -1,0 +1,11 @@
+Watch this whole 2:34 vertical Short with sound. It is a pen-drawing animation that draws itself on, so lines appearing stroke by stroke is intended. Give timestamped notes only for real problems, and write 'none' for any category that has none.
+1) Misplaced drawings: a part in the wrong place (a heart on a face), floating parts, objects that overlap and shouldn't, background lines crossing faces or text.
+2) Glitches: flicker, jumps, dead or blank frames, frames that look frozen, anything clipped at the frame edges or outside a phone's safe area.
+3) On-screen text: typos, text held under 1.5 s, on-screen words that differ from the voice.
+4) Voice: mispronounced names (Kashi, Maghar, Kabir, Rahim, samadhi), a change of voice between lines, clipped words.
+5) Levels: voice buried, music too loud, jumps in volume.
+6) Music: harsh or shrill moments. Name only the instruments you are sure of.
+7) Sync: picture out of step with the narration, repeated animations.
+8) Detail: say whether the backgrounds and characters look rich enough for a TV screen, and name any scene that still looks bare.
+9) Lift scene (about 1:42 to 1:50): do the two men's arms connect to the sheet as it rises, and do the arms come down after? Describe exactly what you see, with timestamps.
+Then write out the full transcript of the narration exactly as spoken, with timestamps, so it can be checked against the script.
