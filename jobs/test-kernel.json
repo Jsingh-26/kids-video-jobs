@@ -1,0 +1,8 @@
+{
+ "job": "test-kernel",
+ "kernel": "kaggle/test_kernel.py",
+ "slug": "jsingh2602/kids-test-kernel",
+ "status": "queued",
+ "updated": "2026-11-29T08:25:15Z",
+ "note": "start refused, will retry: Kernel push error: Maximum batch GPU session count of 2 reached."
+}
