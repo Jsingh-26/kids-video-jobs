@@ -1,0 +1,9 @@
+You are reviewing a vertical YouTube Short (540x960 proxy of the final cut; the audio is the exact final mix): "The Last Journey to Maghar", a Saint Kabir story told by an English narrator over hand-drawn pen line art. script.txt is the narration script, except the closing line is now: "For more stories of Kabir, subscribe. Kabir gave it freely. Pass it on."
+Imagine it playing through a phone speaker. Answer each point with mm:ss timestamps:
+1. Background music: is it clearly audible under the voice through the whole film, including while he is speaking? Say exactly where it is too faint to hear or too loud. Is it soft and calm, not disturbing?
+2. On-screen text: does it appear like plain handwriting being written, with NO slash, line or pen-like stroke moving ahead of the letters? List every place you see such a stroke.
+3. The opening: does the film flow straight in from the very first frame, or is there a still thumbnail/title frame that then cuts away?
+4. Branding: "Glow Films" should appear small at the start only. The end should show "Stories of Kabir" and "Subscribe for more", with NO "Glow Films" at the end. Confirm or report what you see.
+5. Closing narration from about 2:21: give the exact words. Is there any audible splice, click, jump in room tone or change of voice? Does "subscribe" sound finished (falling), not rising?
+6. Anything else that looks or sounds wrong (glitches, misplaced drawings, sync drift, mispronunciations), with timestamps.
+Be specific and honest; do not praise what is not there. End with a one-line verdict: ready to upload, or the fixes in priority order.
