@@ -1,0 +1,22 @@
+{
+ "task_id": "293035efef39042e849f8b6785acbfe9",
+ "request": {
+  "fetched_existing_task": "293035efef39042e849f8b6785acbfe9"
+ },
+ "tracks": [
+  {
+   "file": "suno_bedA-1.mp3",
+   "title": "Maghar bed A",
+   "duration": 169.6,
+   "tags": "Instrumental ambient bed for a spoken story. Soft tanpura drone in D with a warm, low, slow-moving pad. No melody, no lead instrument, no percussion, no beat, no vocals, no bells, no high notes. Very sparse, still, dark-warm tone, constant gentle level, no swells or builds. Slow fade in, slow fade out.",
+   "id": "197f5871-c968-4943-99da-bb4c08ee9590"
+  },
+  {
+   "file": "suno_bedA-2.mp3",
+   "title": "Maghar bed A",
+   "duration": 169.6,
+   "tags": "Instrumental ambient bed for a spoken story. Soft tanpura drone in D with a warm, low, slow-moving pad. No melody, no lead instrument, no percussion, no beat, no vocals, no bells, no high notes. Very sparse, still, dark-warm tone, constant gentle level, no swells or builds. Slow fade in, slow fade out.",
+   "id": "e88b675f-678f-4fd4-b88d-bd1b0c5dccd4"
+  }
+ ]
+}
