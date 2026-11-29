@@ -1,0 +1,9 @@
+There are two audio files. a-closing.wav is a new 10-second closing line for a narrated Short. b-reference-v3-Sulafat.wav is the full earlier narration by the same narrator (reference only).
+The script of a-closing.wav is: "For more stories of Kabir, subscribe. Kabir gave it freely. Pass it on."
+Listen to a-closing.wav and answer, with timestamps (seconds):
+1. Transcript of a-closing.wav, word for word. Say exactly where it differs from the script, if anywhere.
+2. How is "Kabir" pronounced each time (it should be KUH-beer, as in the reference)? Compare with how the reference says it.
+3. Does the word "subscribe" end on a falling, finished tone, or does it rise like a question or an unfinished phrase?
+4. Is the last sentence "Pass it on." quiet and kind? Anything rushed, clipped, or with odd noises?
+5. Is a-closing.wav the same speaker as the reference (pitch, timbre, warmth, pace)? Would it sound like a splice if placed at the end of the reference?
+Be specific and honest. Then a one-line verdict: use it, or retake (and why).
