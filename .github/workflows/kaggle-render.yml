@@ -1,0 +1,51 @@
+name: Start Kaggle render
+
+# Started only by a person pressing Run workflow. Dry run reads status only and starts nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "Film name, the folder under kaggle/"
+        type: string
+        required: true
+        default: flower-thief
+      parts:
+        description: "Which parts: all, or numbers like 3 or 1 2"
+        type: string
+        default: all
+      dry_run:
+        description: "Only show what it would start; starts nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaggle-render-${{ inputs.film }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Kaggle CLI
+        run: pip install -q kaggle
+      - name: Kaggle credentials
+        env:
+          KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the repository secret KAGGLE_KEY (your Kaggle API token)"; exit 1; fi
+          echo "KAGGLE_USERNAME=jsingh2602" >> "$GITHUB_ENV"
+          case "$KEY" in
+            KGAT_*) echo "KAGGLE_API_TOKEN=$KEY" >> "$GITHUB_ENV" ;;
+            *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
+          esac
+      - name: Start render
+        env:
+          FILM: ${{ inputs.film }}
+          PARTS: ${{ inputs.parts }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 tools/kaggle_render.py
