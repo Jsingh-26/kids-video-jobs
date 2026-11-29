@@ -1,0 +1,7 @@
+# file_name|download_url|licence|source_page
+# First test batch: do direct links work from GitHub?
+oga-happy-lullaby-song17.mp3|https://opengameart.org/sites/default/files/song17.mp3|CC0|https://opengameart.org/content/happy-lullaby-song17
+oga-night-calm.mp3|https://opengameart.org/sites/default/files/Night%20Calm%20v0_4.mp3|CC-BY 3.0 (FoxSynergy)|https://opengameart.org/content/night-calm
+km-sneaky-snitch.mp3|https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3|CC BY 4.0 (Kevin MacLeod)|https://incompetech.com/music/royalty-free/faq.html
+km-fluffing-a-duck.mp3|https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3|CC BY 4.0 (Kevin MacLeod)|https://incompetech.com/music/royalty-free/faq.html
+km-meditation-impromptu-02.mp3|https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3|CC BY 4.0 (Kevin MacLeod)|https://incompetech.com/music/royalty-free/faq.html

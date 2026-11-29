@@ -1,0 +1,48 @@
+name: Music library (free licence-safe tracks)
+
+# Runs when the search script or the wanted list changes on this branch, or by hand.
+on:
+  push:
+    branches: [claude/project-thread-x5o183]
+    paths:
+      - tools/music_library.py
+      - music-library/wanted.txt
+      - .github/workflows/music-library.yml
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: probe or fetch
+        default: fetch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: music-library
+  cancel-in-progress: false
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 -m pip install --quiet numpy
+      - name: Probe sources
+        if: github.event_name == 'push' || inputs.mode == 'probe'
+        run: python3 tools/music_library.py probe
+      - name: Fetch wanted tracks
+        if: hashFiles('music-library/wanted.txt') != '' && (github.event_name == 'push' || inputs.mode == 'fetch')
+        run: python3 tools/music_library.py fetch
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d music-library ] && git add music-library
+          git commit -m "Music library: probe and fetch" || exit 0
+          git pull --rebase
+          git push
