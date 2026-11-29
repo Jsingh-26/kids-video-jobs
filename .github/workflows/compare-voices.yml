@@ -1,0 +1,62 @@
+name: Compare voices (Gemini)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: Script every take reads (paragraphs split by blank lines)
+        required: true
+      takes:
+        description: Space-separated label=audio/file.wav pairs
+        required: true
+      out_name:
+        description: Saved as audio/<out_name>.compare.txt, with audio/<take>.timings.jsonl per take
+        required: true
+      brief:
+        description: What to judge
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+      - name: Line timings per take
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          TAKES: ${{ inputs.takes }}
+        run: |
+          for t in $TAKES; do
+            wav="${t#*=}"
+            python3 tools/transcribe.py "$wav" "${wav%.wav}.timings.jsonl" "$SCRIPT_PATH" || echo "::warning::timings failed for $wav"
+          done
+      - name: Compare
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          TAKES: ${{ inputs.takes }}
+          OUT_NAME: ${{ inputs.out_name }}
+          COMPARE_BRIEF: ${{ inputs.brief }}
+        run: python3 tools/compare_voices.py "$SCRIPT_PATH" "audio/$OUT_NAME.compare.txt" $TAKES
+      - name: Commit
+        if: always()
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Voice comparison: $OUT_NAME" || exit 0
+          git pull --rebase
+          git push

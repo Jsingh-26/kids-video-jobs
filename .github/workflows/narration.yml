@@ -12,7 +12,7 @@ on:
         required: true
         default: test-line
       voice:
-        description: Gemini voice
+        description: Gemini voice, or several separated by spaces (then saved as audio/<out_name>-<voice>.wav)
         default: Sulafat
       model:
         description: Gemini TTS model
@@ -42,7 +42,18 @@ jobs:
           TTS_STYLE: ${{ inputs.style }}
           SCRIPT_PATH: ${{ inputs.script_path }}
           OUT_NAME: ${{ inputs.out_name }}
-        run: python3 tools/tts.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"
+        run: |
+          set -- $TTS_VOICE
+          if [ "$#" -eq 1 ]; then
+            python3 tools/tts.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"
+          else
+            failed=""
+            for v in "$@"; do
+              TTS_VOICE="$v" python3 tools/tts.py "$SCRIPT_PATH" "audio/$OUT_NAME-$v.wav" || failed="$failed $v"
+            done
+            [ -n "$failed" ] && echo "::warning::These voices failed:$failed"
+            true
+          fi
       - name: Commit audio
         env:
           OUT_NAME: ${{ inputs.out_name }}
