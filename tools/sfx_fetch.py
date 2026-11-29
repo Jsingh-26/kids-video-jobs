@@ -82,7 +82,7 @@ def commons(need, q, limit=4):
             log.append(f"  commons item {p.get('title')} lic={lic!r} ok={bool(licence_ok(lic))} size={ii.get('size')} url={ii.get('url','')[-40:]}")
         if not licence_ok(lic) or ii.get("size", 0) > 40e6:
             continue
-        url = ii["url"]
+        url = ii["url"].split("?")[0]
         if not url.lower().endswith(AUDIO):
             continue
         d = os.path.join(out, need); os.makedirs(d, exist_ok=True)
@@ -124,7 +124,7 @@ def oga(need, q, pages=3):
             s2 = get(page)
         except Exception as e:
             log.append(f"oga {page}: {e}"); continue
-        lics = [l.strip() for l in re.findall(r'class="license-name"[^>]*>([^<]+)<', s2)]
+        lics = [l.strip() for l in re.findall(r'''class=["']license-name["'][^>]*>([^<]+)<''', s2)]
         if os.environ.get("SFX_DEBUG") and not lics:
             i = s2.find("icense")
             log.append("  oga html near 'icense': " + " ".join(s2[max(0, i - 300):i + 900].split()))
@@ -244,7 +244,7 @@ for p in KENNEY if KENNEY_ON else []:
 recheck = {}
 for page in os.environ.get("RECHECK_PAGES", "").split():
     try:
-        recheck[page] = [l.strip() for l in re.findall(r'class="license-name"[^>]*>([^<]+)<', get(page))]
+        recheck[page] = [l.strip() for l in re.findall(r'''class=["']license-name["'][^>]*>([^<]+)<''', get(page))]
     except Exception as e:
         recheck[page] = f"error: {e}"
     print("recheck", page, recheck[page], flush=True)
