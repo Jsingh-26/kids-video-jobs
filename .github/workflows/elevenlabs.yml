@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: music
+  group: elevenlabs
   cancel-in-progress: false
 
 jobs:
