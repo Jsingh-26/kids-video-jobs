@@ -1,0 +1,66 @@
+name: Upload to YouTube
+
+# Started only by a person pressing Run workflow, after the video and its details were approved
+# in chat. Gets the video from Kaggle onto this runner, builds the final cut if the details say
+# how, and uploads it to Glow Films with the details in uploads/<video>.yml.
+# "Check only" does everything except the upload.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Video name: the file uploads/<name>.yml"
+        type: string
+        required: true
+      check_only:
+        description: "Check only: get the video and test the details and key; uploads nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-upload-${{ inputs.video }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      VIDEO: ${{ inputs.video }}
+      CHECK_ONLY: ${{ inputs.check_only }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q kaggle requests pyyaml numpy pillow
+      - name: Kaggle credentials
+        env:
+          KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the repository secret KAGGLE_KEY (your Kaggle API token)"; exit 1; fi
+          echo "KAGGLE_USERNAME=jsingh2602" >> "$GITHUB_ENV"
+          case "$KEY" in
+            KGAT_*) echo "KAGGLE_API_TOKEN=$KEY" >> "$GITHUB_ENV" ;;
+            *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
+          esac
+      - name: Get the video
+        run: python3 tools/youtube_upload.py fetch
+      - name: Check and upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 tools/youtube_upload.py send
+      - name: Save the result
+        if: always() && inputs.check_only == false
+        run: |
+          f="uploads/${VIDEO}.result.json"
+          [ -f "$f" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -q -m "Uploaded to YouTube: ${VIDEO}" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
