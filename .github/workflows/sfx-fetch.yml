@@ -26,13 +26,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: sfx
+  group: sfx-${{ inputs.branch }}
   cancel-in-progress: false
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
