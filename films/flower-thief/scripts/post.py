@@ -1,7 +1,7 @@
 """Post pass for 'The Flower Thief': series opening + ending titles, grade, grain, then one silent master video.
 
 python3 post.py --frames DIR | --parts part1.mp4 part2.mp4 part3.mp4  [--out ../final/flower-thief-picture.mp4]
-  * opening (film frames 1-96): starts on light, painted sun where final.py's sun_track puts it, "Little Glow Films"
+  * opening (film frames 1-96): starts on light, painted sun where final.py's sun_track puts it, "Glow Films"
     writes itself on by hand, fades as the camera tilts down to the yard (titles.py, Caveat OFL)
   * ending (from end_fade): yard fades to warm paper while "Jelly & Beam" writes on, then "Subscribe for more"
   * grade (lifts the grey haze: contrast, saturation, slight warm), soft vignette and fine moving grain on every frame
@@ -44,7 +44,7 @@ if missing and not a.only:
     sys.exit(f'missing {len(missing)} frames, first {missing[:10]}')
 W, H = Image.open(frame(1 if os.path.exists(frame(1)) else int(a.only.split(',')[0]))).size
 
-ident = TT.Writer([('Little Glow Films', (255, 250, 236))], TT.caveat(int(150 * H / 1080)), W, H, W / 2, H * 0.62,
+ident = TT.Writer([('Glow Films', (255, 250, 236))], TT.caveat(int(150 * H / 1080)), W, H, W / 2, H * 0.62,
                   outline=(214, 128, 30), ow=5, glow=(255, 214, 120))
 paper = np.full((H, W, 3), (255, 246, 226), np.float32) * (1 - 0.06 * np.linspace(0, 1, H)[:, None, None])
 paper = Image.fromarray(paper.astype(np.uint8))

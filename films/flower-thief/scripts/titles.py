@@ -1,4 +1,4 @@
-"""Hand-written title layer for Little Glow Films: text that writes itself on, letter by letter, with a glowing pen tip.
+"""Hand-written title layer for Glow Films: text that writes itself on, letter by letter, with a glowing pen tip.
 Used by animatic.py (opening ident and the ending). In the final film the same timing drives the Blender titles."""
 import os
 import numpy as np
