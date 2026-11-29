@@ -1,0 +1,54 @@
+name: Kaggle render - start
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernels:
+        description: Kernel scripts in this repo, separated by spaces. Each file's name is its job name.
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kaggle
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Kaggle CLI
+        run: pip install -q kaggle imageio-ffmpeg
+      - name: Kaggle credentials
+        env:
+          KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the repository secret KAGGLE_KEY (your Kaggle API token)"; exit 1; fi
+          echo "KAGGLE_USERNAME=jsingh2602" >> "$GITHUB_ENV"
+          case "$KEY" in
+            KGAT_*) echo "KAGGLE_API_TOKEN=$KEY" >> "$GITHUB_ENV" ;;
+            *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
+          esac
+      - name: Queue and start
+        env:
+          KERNELS: ${{ inputs.kernels }}
+        run: |
+          for k in $KERNELS; do python3 tools/kaggle_jobs.py add "$k"; done
+          python3 tools/kaggle_jobs.py tick
+      - name: Save job state
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A jobs 2>/dev/null || true
+          git commit -q -m "Kaggle jobs: update state" || exit 0
+          git pull -q --rebase
+          git push -q
+      - name: Turn on the watcher
+        run: gh workflow enable kaggle-watch.yml -R "$GITHUB_REPOSITORY"
