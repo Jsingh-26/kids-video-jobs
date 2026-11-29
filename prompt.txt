@@ -1,0 +1,7 @@
+Two music takes are attached: suno_bedA_1.mp3 and suno_bedA_2.mp3. Each is meant as a quiet instrumental bed under a calm spoken children's story (a gentle narrator telling the last journey of Saint Kabir). The ideal bed is calm, steady and unnoticeable.
+
+For EACH take, separately:
+1. List every audible event you hear, with its timestamp (mm:ss): melody phrases, swells or builds, bells or chimes, any percussion, high or shrill notes, sudden level changes, the fade-in and fade-out. Be literal: describe only what you actually hear, and if a stretch is just steady drone, say "steady drone mm:ss-mm:ss". Name instruments only if you are sure; otherwise describe the sound (e.g. "plucked string", "sustained pad").
+2. Rate it 1 to 5 for how calm and unnoticeable it would be as a bed under speech (5 = ideal, never draws attention), with one sentence of reason.
+
+End with one line saying which take is the better bed and why.
