@@ -1,0 +1,18 @@
+[{"stream_name":"stdout","time":1.255181407,"data":"GPU Tesla T4\n"}
+,{"stream_name":"stdout","time":1.255228831,"data":"Tesla T4\n"}
+,{"stream_name":"stdout","time":1.255235986,"data":"$ pip -q install uv\n"}
+,{"stream_name":"stdout","time":7.688829174,"data":"$ uv venv -q -p 3.13 /kaggle/temp/venv \u0026\u0026 uv pip install -q -p /kaggle/temp/venv/bin/python bpy==5.3.0 numpy\n"}
+,{"stream_name":"stdout","time":14.373567638,"data":"$ /kaggle/temp/venv/bin/python -W ignore /kaggle/temp/scene.py /kaggle/temp/frames 2\u003e\u00261 | grep -E \"DEVICES|Error\" | head -5\n"}
+,{"stream_name":"stdout","time":287.025728278,"data":"Error in sitecustomize; set PYTHONVERBOSE for traceback:\n"}
+,{"stream_name":"stdout","time":287.025767989,"data":"ModuleNotFoundError: No module named 'wrapt'\n"}
+,{"stream_name":"stdout","time":287.025774089,"data":"00:01.675  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\n"}
+,{"stream_name":"stdout","time":287.025778969,"data":"DEVICES [('Tesla T4', 'CUDA', False), ('Tesla T4', 'CUDA', False), ('Intel Xeon CPU @ 2.00GHz', 'CPU', False), ('Tesla T4', 'OPTIX', True), ('Tesla T4', 'OPTIX', True)]\n"}
+,{"stream_name":"stdout","time":287.087988017,"data":"$ /usr/bin/ffmpeg -y -v error -framerate 24 -i /kaggle/temp/frames/%04d.png -c:v libx264 -crf 16 -pix_fmt yuv420p /kaggle/working/test.mp4\n"}
+,{"stream_name":"stdout","time":288.689321394,"data":"RENDERED 48 frames in 272.7 s\n"}
+,{"stream_name":"stderr","time":290.941571365,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":290.941598475,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":291.239524038,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":291.239544798,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":292.211325855,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":293.269887797,"data":"[NbConvertApp] Writing 282638 bytes to __results__.html\n"}
+]
