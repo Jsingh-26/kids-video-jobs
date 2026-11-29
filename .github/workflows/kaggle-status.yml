@@ -1,0 +1,64 @@
+name: "Kaggle - read notebook status"
+on:
+  workflow_dispatch:
+    inputs:
+      kernels:
+        description: "Space-separated kernel slugs under jsingh2602"
+        required: false
+        default: "flower-thief-part1 flower-thief-part2 flower-thief-part3"
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install Kaggle CLI
+        run: pip install -q kaggle
+      - name: Kaggle credentials
+        env:
+          KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the repository secret KAGGLE_KEY (your Kaggle API token)"; exit 1; fi
+          echo "KAGGLE_USERNAME=jsingh2602" >> "$GITHUB_ENV"
+          case "$KEY" in
+            KGAT_*) echo "KAGGLE_API_TOKEN=$KEY" >> "$GITHUB_ENV" ;;
+            *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
+          esac
+      - name: Read kernel status
+        env:
+          KERNELS: ${{ inputs.kernels }}
+          SECRET: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, subprocess, datetime
+          secret = os.environ.get("SECRET", "")
+          slugs = (os.environ.get("KERNELS") or "").split() or ["flower-thief-part1", "flower-thief-part2", "flower-thief-part3"]
+          out = []
+          for s in slugs:
+              p = subprocess.run(["kaggle", "kernels", "status", "jsingh2602/" + s], capture_output=True, text=True)
+              raw = (p.stdout or "") + (p.stderr or "")
+              if secret:
+                  raw = raw.replace(secret, "***")
+              m = re.search(r'has status "?(?:[\w.]*\.)?(\w+)"?', raw)
+              out.append({"kernel": s, "status": m.group(1).lower() if m else "unknown", "exit_code": p.returncode, "raw": raw})
+          sts = [k["status"] for k in out]
+          data = {
+              "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "all_complete": all(x == "complete" for x in sts),
+              "any_failed": any(x in ("error", "failed") or x.startswith("cancel") for x in sts),
+              "kernels": out,
+          }
+          json.dump(data, open("status.json", "w"), indent=2)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("| kernel | status | exit code |\n|---|---|---|\n")
+              for k in out:
+                  f.write(f"| {k['kernel']} | {k['status']} | {k['exit_code']} |\n")
+              for k in out:
+                  f.write(f"\n### {k['kernel']}\n```\n{k['raw']}\n```\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-status
+          path: status.json
+          retention-days: 3
