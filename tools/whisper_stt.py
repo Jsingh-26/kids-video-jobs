@@ -5,7 +5,7 @@
     text = paragraphs(ws)                # one paragraph per pause longer than half a second
     rows = line_timings(ws, script_text) # [{"line": 1, "start": 0.4, "end": 6.1}, ...]
 
-Needs: pip install faster-whisper. Model from WHISPER_MODEL (default small.en; use "small" or
+Needs: pip install faster-whisper, and ffmpeg. Model from WHISPER_MODEL (default small.en; use "small" or
 "medium" for Hindi or Punjabi, and set STT_LANG, e.g. hi).
 """
 import difflib, os, re
@@ -16,7 +16,12 @@ def words(path):
     name = os.environ.get("WHISPER_MODEL", "small.en")
     lang = "en" if name.endswith(".en") else (os.environ.get("STT_LANG") or None)
     model = WhisperModel(name, device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(path, language=lang, word_timestamps=True, beam_size=5,
+    # Decode with ffmpeg ourselves: faster-whisper's own decoder breaks with newer PyAV releases.
+    import numpy as np, subprocess
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, dtype=np.float32)
+    segs, _ = model.transcribe(audio, language=lang, word_timestamps=True, beam_size=5,
                                condition_on_previous_text=False)
     out = []
     for s in segs:

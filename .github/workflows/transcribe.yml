@@ -31,8 +31,10 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: whisper-small.en
-      - name: Install Whisper
-        run: pip install -q faster-whisper
+      - name: Install ffmpeg and Whisper
+        run: |
+          command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+          pip install -q faster-whisper
       - name: Transcribe
         env:
           STT_ENGINE: whisper
