@@ -1,0 +1,84 @@
+Model: gemini-flash-lite-latest
+
+Here is your review of the video.
+
+### 1) Misplaced drawings
+* **0:00–0:08**: Text at the very top overlaps the horizontal baseline where the title draws on ("Kash: he..." at 0:01).
+* **0:44–0:60**: Kabir's heart is drawn on his chest, but the line of his shawl crosses right over it (0:48).
+
+### 2) Glitches
+* **0:03**: Text wipe glitch on screen: "M:/" flashes over "Maghar: a donkey's life."
+* **0:06–0:08**: Stray letter remnants or clipped text frames ("K/..." / "M/...") flash above "Kabir chose Maghar."
+* **0:10**: "The Last Jo/... to M/..." title glitches briefly before resolving.
+* **0:50–0:60**: Hindi verse text on screen flickers in chunks, missing diacritics momentarily ("क्या काशी..." appears incomplete at 0:50).
+
+### 3) On-screen text
+* **0:01–0:09**: The intro hook text flashes in broken fragments ("Kashi: he...", "M:/", "Maghar: a donkey's...", "Kabir chose M/") under 1.5 seconds per fragment, which is hard to read.
+* **0:50–0:60**: Hindi text rendered on screen differs slightly in spelling from standard script transliterations spoken in the English narration.
+
+### 4) Voice
+* **None**. The narrator's pronunciation of *Kashi*, *Maghar*, *Kabir*, *Rahim*, and *samadhi* is clear and correct throughout.
+
+### 5) Levels
+* **None**. Voice is front and center; background silence is clean without sudden jumps.
+
+### 6) Music
+* **None**. There is no background music track—only ambient paper-scratch and pencil-drawing SFX.
+
+### 7) Sync
+* **0:34–0:37**: Footsteps animation loops across the hillside path slightly out of sync with the narrator's pacing of "and walked to Maghar."
+
+### 8) Detail
+* The style is intentionally minimalist pen-and-ink on aged parchment (line art/sketch style). However, backgrounds in scenes like **0:21** (deserted landscape with a single barren tree) and **1:11** (empty room) are exceptionally bare and unpolished compared to the detailed temples and crowds.
+
+### 9) Figures
+* **0:27–0:32**: Kabir's detached floating head and neck line detach from his torso briefly while walking.
+* **1:16–1:40**: The followers' arms and pointing hands float independently of their torsos as the lines draw on.
+
+### 10) Kabir's walk (0:00–0:09 and 0:26–0:38)
+* The animation shows a stylized line-drawn profile of an elderly man with a curved staff leaning forward. His legs take simple back-and-forth stride steps along the ground line. It reads adequately as a slow, deliberate old-age walk with a staff.
+
+### 11) Stick figures
+* **0:27–0:32**: The walking Kabir character is essentially constructed from basic stick limbs inside a draped cloak outline.
+* **0:38–0:43**: The two standing friends are rudimentary stick figures topped with circles for heads and simple draped lines for robes.
+
+---
+
+### Full Transcript with Timestamps
+
+[00:00:00] Kashi promised heaven.
+[00:00:02] Maghar promised a donkey's life.
+[00:00:06] Kabir chose Maghar.
+[00:00:10] In old Kashi, everyone believed one thing.
+[00:00:13] Die here, in the holy city, and you go straight to heaven.
+[00:00:21] But die in Maghar, and you come back as a donkey.
+[00:00:26] So when Kabir grew very old, he did something no one could understand.
+[00:00:33] He left Kashi, and walked to Maghar.
+[00:00:38] His friends begged him.
+[00:00:40] Why would you throw heaven away?
+[00:00:44] Kabir only smiled.
+[00:00:47] If God lives in my heart, what is Kashi, and what is Maghar?
+[00:00:54] And if I die in Kashi just to win heaven, what credit is that to God?
+[00:01:01] In Maghar, Kabir lay down, pulled a white sheet over himself, and quietly left this world.
+[00:01:11] Then his followers began to argue.
+[00:01:14] The Hindus said, he was ours, we will cremate him.
+[00:01:20] The Muslims said, he was ours, we will bury him.
+[00:01:25] Voices rose. Hands reached for the sheet.
+[00:01:31] Over the man who had sung,
+[00:01:32] Hindus love Ram, Muslims love Rahim,
+[00:01:37] and they fight each other to death,
+[00:01:39] never knowing the secret.
+[00:01:42] Then someone lifted the sheet.
+[00:01:45] There was no body.
+[00:01:47] Only a heap of fresh flowers.
+[00:01:51] Silence. The Hindus took half the flowers.
+[00:01:54] The Muslims took the other half.
+[00:01:57] Each honoured him in their own way.
+[00:02:01] Even today in Maghar,
+[00:02:03] a samadhi and a tomb for Kabir stand side by side.
+[00:02:09] They had come so close to fighting over his body.
+[00:02:12] And he had left them flowers.
+[00:02:16] What is Kashi, and what is Maghar?
+[00:02:21] For more stories of Kabir,
+[00:02:24] subscribe to Stories Of Kabir.
+[00:02:26] Kabir gave it freely. Pass it on.
