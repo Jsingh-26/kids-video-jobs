@@ -1,0 +1,19 @@
+Model: gemini-flash-lite-latest
+
+[ 0m4s334ms ] Today,
+[ 0m4s604ms ] in
+[ 0m4s744ms ] Maghar,
+[ 0m5s634ms ] a
+[ 0m5s734ms ] samadhi
+[ 0m6s674ms ] and
+[ 0m6s824ms ] a
+[ 0m6s914ms ] tomb
+[ 0m7s364ms ] for
+[ 0m7s514ms ] Kabir,
+[ 0m8s124ms ] stand
+[ 0m8s434ms ] side
+[ 0m8s884ms ] by
+[ 0m9s94ms ] side.
+
+2. The sentence is cut off. The word "Even" is completely missing, and the audio starts abruptly with the word "Today" (actually sounding like "Day" with the "To-" omitted or clipped).
+3. Yes, there is a clear, abrupt start (edit/cut) right at the beginning of the word "Today" at about 4.3 seconds.
