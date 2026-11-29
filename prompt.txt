@@ -1,0 +1,10 @@
+You are the sound supervisor on a wordless children's slapstick cartoon (ages 3-8). The hero, Jelly, is a small round orange creature; the rival, Beam, is a small round bumblebee. Sound must be warm, cute and never shrill or scary.
+
+Listen carefully to every audio file attached. Report on each file by its file name.
+
+Files named jelly-reactions-<voice>.wav are takes of Jelly's wordless reactions, meant to be, in order: (1) a grumpy "hmmph", (2) a blown raspberry "pffft", (3) "sniff, sniff", (4) a building pre-sneeze "ah... ah... AAAH", (5) a giggle "hee hee hee", (6) a nervous "gulp". For EACH take and EACH of the six reactions give: start and end time in seconds (to 0.05 s), whether it is actually performed as that sound (not read out as a word, e.g. "gulp" spoken as a word is a fail), quality 1-5 for a cartoon, and any problem (spoken text, dots read aloud, harsh, robotic, clipped, noise). Also flag anything in the take that is not one of the six (extra speech).
+
+File beam-hum-Kore.wav is meant to be Beam humming a short happy little tune while walking along with eyes closed. Say whether it is humming (closed-mouth melody) or spoken/sung words, whether it sounds warm and happy or eerie/robotic, and rate 1-5.
+
+Finish with: the best take for each of the six reactions (file and time range), and a yes/no on whether the hum is usable.
+Answer as plain text, compact.
