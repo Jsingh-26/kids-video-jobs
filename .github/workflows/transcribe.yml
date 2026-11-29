@@ -6,6 +6,10 @@ on:
       audio_path:
         description: WAV file in this repo, e.g. audio/test-line.wav
         required: true
+      script_path:
+        description: Optional script (paragraphs split by blank lines); gives line timings instead
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -24,14 +28,18 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           AUDIO_PATH: ${{ inputs.audio_path }}
-        run: python3 tools/transcribe.py "$AUDIO_PATH" "${AUDIO_PATH%.wav}.transcript.txt"
+          SCRIPT_PATH: ${{ inputs.script_path }}
+        run: |
+          out="${AUDIO_PATH%.wav}.transcript.txt"
+          [ -n "$SCRIPT_PATH" ] && out="${AUDIO_PATH%.wav}.timings.jsonl"
+          python3 tools/transcribe.py "$AUDIO_PATH" "$out" "$SCRIPT_PATH"
       - name: Commit transcript
         env:
           AUDIO_PATH: ${{ inputs.audio_path }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "${AUDIO_PATH%.wav}.transcript.txt"
+          git add audio/
           git commit -m "Transcript: $AUDIO_PATH" || exit 0
           git pull --rebase
           git push

@@ -6,15 +6,24 @@ The API key comes from the GEMINI_API_KEY environment variable (a repository sec
 import base64, json, os, sys, time, urllib.error, urllib.request
 
 src, out = sys.argv[1], sys.argv[2]
+script = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else ""
 key = os.environ.get("GEMINI_API_KEY", "").strip()
 if not key:
     sys.exit("No API key: add the repository secret AISTUDIO_API_KEY.")
 model = os.environ.get("STT_MODEL", "gemini-flash-latest")
+PROMPT = ("Transcribe this audio word for word. Output only the spoken words, one paragraph "
+          "per pause longer than half a second. Do not add, fix or summarise anything.")
+if script:
+    paras = [p.strip() for p in open(script, encoding="utf-8").read().split("\n\n") if p.strip()]
+    numbered = "\n".join(f"{i + 1}. {p}" for i, p in enumerate(paras))
+    PROMPT = ("This audio is a narration of the numbered paragraphs below, read in order. For each "
+              "paragraph give the time in seconds from the start of the audio when its first word "
+              "begins, and when its last word ends. Answer only with JSON lines like "
+              '{"line": 1, "start": 0.4, "end": 6.1}, one per paragraph, no other text.\n\n' + numbered)
 audio = base64.b64encode(open(src, "rb").read()).decode()
 body = {"contents": [{"parts": [
     {"inlineData": {"mimeType": "audio/wav", "data": audio}},
-    {"text": "Transcribe this audio word for word. Output only the spoken words, one paragraph "
-             "per pause longer than half a second. Do not add, fix or summarise anything."}]}]}
+    {"text": PROMPT}]}]}
 req = urllib.request.Request(
     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
     data=json.dumps(body).encode(), method="POST",
