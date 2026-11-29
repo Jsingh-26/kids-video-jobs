@@ -1,0 +1,55 @@
+name: Narration (Gemini TTS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: Text file in this repo to read aloud
+        required: true
+        default: scripts/test-line.txt
+      out_name:
+        description: Output name (saved as audio/<out_name>.wav)
+        required: true
+        default: test-line
+      voice:
+        description: Gemini voice
+        default: Sulafat
+      model:
+        description: Gemini TTS model
+        default: gemini-3.1-flash-tts-preview
+      style:
+        description: Style direction read by the model, not spoken
+        default: "Say gently and warmly, like a calm young woman telling a bedtime story to small children. Unhurried pace, soft and soothing, no dramatic acting:"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate narration
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_VOICE: ${{ inputs.voice }}
+          TTS_MODEL: ${{ inputs.model }}
+          TTS_STYLE: ${{ inputs.style }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: python3 tools/tts.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"
+      - name: Commit audio
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Narration: $OUT_NAME" || exit 0
+          git pull --rebase
+          git push
