@@ -2,13 +2,8 @@
  "job": "ace-music-cpu",
  "kernel": "kaggle/ace_music_cpu.py",
  "slug": "jsingh2602/kids-ace-music-cpu",
- "status": "failed",
+ "status": "running",
  "gpu": false,
- "updated": "2026-11-29T09:27:58Z",
- "started": "2026-11-29T09:09:24Z",
- "status_kaggle": "error",
- "files": [
-  "kids-ace-music-cpu.log"
- ],
- "branch": "renders/ace-music-cpu"
+ "updated": "2026-11-29T09:30:07Z",
+ "started": "2026-11-29T09:30:07Z"
 }
