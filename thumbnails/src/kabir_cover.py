@@ -30,27 +30,32 @@ for k in range(5):
     q = np.array(GLOW) + 122 * np.array([math.cos(ang), math.sin(ang)])
     far.add(seg(p, q), w=2.0, a=0.6, double=False)
 from ink import poly
-far.add(seg((830, GY), (826, 1250)), w=3.6)
-far.add(poly((700, 1160), (915, 1160), (960, 1205), (915, 1250), (700, 1250), (700, 1160)), w=3.2)
-G.donkey(far, 985, GY, 0.32)
-for P, w, a in G.ear_pts(985, GY, 0.32, 0.0):
+SB = int(os.environ.get("SB", "1060"))        # sign board top
+PX = float(os.environ.get("PX", "660")); BL = float(os.environ.get("BL", "650")); BR = float(os.environ.get("BR", "880"))
+far.add(seg((PX, GY), (PX - 4, SB + 90)), w=3.6)
+far.add(poly((BL, SB), (BR, SB), (BR + 45, SB + 45), (BR, SB + 90), (BL, SB + 90), (BL, SB)), w=3.2)
+DX = float(os.environ.get("DX", "855")); DS = float(os.environ.get("DS", "0.6"))
+G.donkey(far, DX, GY, DS)
+for P, w, a in G.ear_pts(DX, GY, DS, 0.0):
     far.add(P, w=w, a=a, double=False)
+D.shadow(far, DX, GY, 70 * DS / 0.6)
 D.thorn_bush(far, 640, GY, 0.5)
 from ink import ell
 # his footsteps on the road, from Kashi's temple to where he stands: he has walked away from heaven
-for j, x in enumerate(range(240, 350, 26)):
+KX = float(os.environ.get("KX", "385"))
+for j, x in enumerate(range(238, int(KX - 80), 24)):
     far.add(ell(x, GY + 14 + (j % 2) * 10, 9, 4.5), w=2.4, a=0.85, double=False)
 D.tufts(far, [(320, GY), (620, GY), (720, GY)])
 D.stones(far, [(600, GY + 50, 10), (300, GY + 54, 8)])
 D.birds(far, [(560, 760, 0.8), (620, 790, 0.6)])
-D.shadow(far, 430, GY, 120)
+D.shadow(far, KX, GY, 120)
 dk_far = darkness(strokes(far), BIG, (1.0, W / 2, H / 2))
 
-# ---- Kabir: the film's old_kabir, same call as the walking scene, nearer the camera
+# ---- Kabir: the film's walking Kabir in profile (kabir_walk, as in the hook and the road scene), nearer the camera,
+# mid-stride toward the Maghar sign with his back to Kashi
 kb = Sketch(seed=77, speed=2600)
-G.old_kabir(kb, 420, 1430, 1.45, mood="smile", eyes="happy", look=float(os.environ.get("LOOK", "1.0")), hl=(-20, 150), hr=(70, 40))
-z = float(os.environ.get("Z", "1.4"))
-KX = float(os.environ.get("KX", "420"))
+G.kabir_walk(kb, 420, 1430, 1.45, f=1, stride=float(os.environ.get("STRIDE", "0.8")))
+z = float(os.environ.get("Z", "1.35"))
 cx = 420 - (KX - W / 2) / z
 cy = 1430 - (GY - H / 2) / z
 dk_k = darkness(strokes(kb), BIG, (z, cx, cy))
@@ -92,7 +97,7 @@ bw = dd.textlength(bt, font=fi)
 dd.text(((W - bw) / 2, 520), bt, font=fi, fill=(90, 70, 52))
 fs = ImageFont.truetype(FONT, 46)
 mw = dd.textlength("MAGHAR", font=fs)
-dd.text((808 - mw / 2, 1180), "MAGHAR", font=fs, fill=(44, 38, 33))
+dd.text(((BL + BR) / 2 - mw / 2, SB + 20), "MAGHAR", font=fs, fill=(44, 38, 33))
 out.save(OUT)
 out.convert("RGB").save(OUT.replace(".png", ".jpg"), quality=92)
 print("ok", z, cx, cy)
