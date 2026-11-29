@@ -9,17 +9,25 @@ wanted.txt lines:  file_name|download_url|licence|source_page   (# comments and 
 Only free sources whose licence allows monetized YouTube use are searched (CC0, public domain, CC BY).
 Nothing here needs an API key.
 """
-import json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 UA = "kids-video-jobs/1.0 (GitHub Actions; music licence research)"
 ROOT = "music-library"
 
 
-def get(url, binary=False, timeout=60):
+def get(url, binary=False, timeout=60, tries=4):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = r.read()
-        return (r.status, data) if binary else (r.status, data.decode("utf-8", "replace"))
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+                return (r.status, data) if binary else (r.status, data.decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == tries - 1:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or 45 * (attempt + 1)
+            print(f"429 from {url[:60]}, waiting {wait}s")
+            time.sleep(min(wait, 180))
 
 
 def status(url):
@@ -217,6 +225,8 @@ def fetch():
         name, url, lic, page = [s.strip() for s in line.split("|", 3)]
         dest = f"{out}/{name}"
         r = {"url": url, "licence": lic, "page": page}
+        if not os.path.exists(dest) and "upload.wikimedia.org" in url:
+            time.sleep(8)
         if not os.path.exists(dest):
             try:
                 code, data = get(url, binary=True, timeout=180)
