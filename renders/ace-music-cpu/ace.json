@@ -1,0 +1,25 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "seconds": 95.0,
+ "takes": [
+  {
+   "n": 1,
+   "seed": 11,
+   "prompt": "instrumental, gentle playful cartoon chase underscore for a preschool animated short, soft pizzicato strings, warm wooden marimba, mellow clarinet and bassoon, felt piano, light brushed snare, soft woodblock, upright bass, bouncy and mischievous, 132 bpm, tiptoe sneaking sections and quick playful runs, always soft, round and warm, mellow dynamics, no vocals, no harsh or shrill high sounds, no cymbal crashes, sits quietly under dialogue and sound effects, ends on a warm cheeky final chord",
+   "file": "jelly-beam-ace-1.wav",
+   "sample_rate": 48000,
+   "gen_s": 1089.2
+  },
+  {
+   "n": 2,
+   "seed": 23,
+   "prompt": "instrumental, gentle playful cartoon chase underscore for a preschool animated short, soft pizzicato strings, warm wooden marimba, mellow clarinet and bassoon, felt piano, light brushed snare, soft woodblock, upright bass, bouncy and mischievous, 132 bpm, tiptoe sneaking sections and quick playful runs, always soft, round and warm, mellow dynamics, no vocals, no harsh or shrill high sounds, no cymbal crashes, sits quietly under dialogue and sound effects, ends on a warm cheeky final chord",
+   "file": "jelly-beam-ace-2.wav",
+   "sample_rate": 48000,
+   "gen_s": 1125.3
+  }
+ ],
+ "device": "cpu",
+ "cpus": 4,
+ "total_s": 2271.4
+}
