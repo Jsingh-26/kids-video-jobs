@@ -1,0 +1,12 @@
+You are reviewing a horizontal YouTube film for kids (960x540 proxy of the 1080p final cut; the audio is the exact final mix): "The Talkative Tortoise", a Jataka tale told by a narrator over hand-drawn ink line art with soft colour washes. Kachu the tortoise talks too much; two geese, Hema and Suri, fly him to a new lake holding a stick he bites; he opens his mouth to answer children who call him a stone, falls softly into a village pond, and learns that some words can wait. script.txt is the narration script. captions.srt is the caption file that will be uploaded.
+Imagine it playing through a phone speaker. Answer each point with mm:ss timestamps:
+1. Background music: is it clearly audible under the voice through the whole film, including while the narrator speaks? Say exactly where it is too faint or too loud. Is it soft and calm, not disturbing? (Music is meant to stop just before "It was MY idea!" and return after the splash.)
+2. On-screen text: does it appear like plain handwriting being written, with NO slash, line or pen-like stroke moving ahead of the letters? Is every word readable on a phone? Does the text match what the narrator says at that moment?
+3. The opening: does the film flow straight in from the very first frame? Is it engaging in the first 10 seconds?
+4. Branding: "Glow Films" should appear at the start only. The end should show "Wisdom Tales" and "Subscribe for more", with NO "Glow Films" at the end. Confirm or report what you see.
+5. Story clarity for a 5 to 8 year old: is it clear who Kachu, Hema and Suri are, why they fly, the rule about not opening his mouth, why he falls, and what the lesson is? Is the fall gentle and not frightening? Point out anything confusing.
+6. Drawings: any misplaced, overlapping, broken or half-drawn parts, things showing through each other, figures that look wrong or see-through, or scenes that look empty or cluttered? Give timestamps.
+7. Audio: any clicks, cut-off words, mispronunciations (Kachu, Hema, Suri), splices, sound effects that are harsh or too loud, or the voice and pictures drifting out of sync? Does the ending sound finished?
+8. Captions: do captions.srt lines match the spoken words and timing? List any mismatch.
+9. Anything else that looks or sounds wrong, with timestamps.
+Be specific and honest; do not praise what is not there. End with a one-line verdict: ready to upload, or the fixes in priority order.
