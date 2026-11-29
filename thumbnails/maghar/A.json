@@ -1,0 +1,5 @@
+{"art":"art/A_crossroads.png","out":"maghar-thumb-A-heaven-or-donkey",
+ "titles":[
+  {"lines":[[["Heaven?","ink"]]],"x":46,"y":28,"size":128},
+  {"lines":[[["or a","ink"]],[["donkey?","saffron"]]],"x":1250,"y":24,"size":116,"align":"right","gap":0.95}
+ ]}
