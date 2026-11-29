@@ -1,0 +1,25 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "seconds": 165.0,
+ "takes": [
+  {
+   "n": 1,
+   "seed": 101,
+   "prompt": "instrumental, slow Indian devotional ambient, soft tanpura drone in D, gentle low bansuri flute as the lead, very sparse, calm, meditative, warm, no percussion, no vocals, no bright or shrill high notes, 60 bpm, sits quietly under a spoken story",
+   "file": "kabir-ace-1.wav",
+   "sample_rate": 48000,
+   "gen_s": 1828.5
+  },
+  {
+   "n": 2,
+   "seed": 202,
+   "prompt": "instrumental, slow Indian devotional ambient, soft tanpura drone in D, soft low harmonium as the lead, very sparse, calm, meditative, warm, no percussion, no vocals, no bright or shrill high notes, 60 bpm, sits quietly under a spoken story",
+   "file": "kabir-ace-2.wav",
+   "sample_rate": 48000,
+   "gen_s": 1787.5
+  }
+ ],
+ "device": "cpu",
+ "cpus": 4,
+ "total_s": 3670.9
+}

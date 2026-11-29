@@ -1,0 +1,56 @@
+[{"stream_name":"stdout","time":0.874262302,"data":"[    0.0s] pip -U diffusers transformers accelerate soundfile\n"}
+,{"stream_name":"stderr","time":38.405582132,"data":"Disabling torchao because diffusers requires `torchao\u003e=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao\u003e=0.15.0'`.\n"}
+,{"stream_name":"stderr","time":54.502134612,"data":"/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.\n"}
+,{"stream_name":"stderr","time":54.502174471000004,"data":"  deprecate(\"torch_dtype\", \"1.0.0\", _TORCH_DTYPE_DEPRECATION_MESSAGE)\n"}
+,{"stream_name":"stdout","time":54.502209411,"data":"[   53.6s] device cpu threads 4\n"}
+,{"stream_name":"stderr","time":55.006573607,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":112.17352968,"data":"\rFetching 19 files:   0%|          | 0/19 [00:00\u003c?, ?it/s]\rFetching 19 files:  11%|█         | 2/19 [00:00\u003c00:01, 14.61it/s]\rFetching 19 files:  21%|██        | 4/19 [00:00\u003c00:00, 17.35it/s]\rFetching 19 files:  47%|████▋     | 9/19 [00:00\u003c00:00, 26.64it/s]\rFetching 19 files:  63%|██████▎   | 12/19 [00:00\u003c00:00, 25.43it/s]\rFetching 19 files:  79%|███████▉  | 15/19 [00:04\u003c00:01,  2.29it/s]\rFetching 19 files:  79%|███████▉  | 15/19 [00:19\u003c00:01,  2.29it/s]\rFetching 19 files:  84%|████████▍ | 16/19 [00:47\u003c00:19,  6.47s/it]\rFetching 19 files: 100%|██████████| 19/19 [00:57\u003c00:00,  5.25s/it]\rFetching 19 files: 100%|██████████| 19/19 [00:57\u003c00:00,  3.00s/it]\n"}
+,{"stream_name":"stderr","time":112.287705432,"data":"\rLoading pipeline components...:   0%|          | 0/6 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":116.248760608,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":126.444498489,"data":"\rLoading checkpoint shards:  50%|█████     | 1/2 [00:03\u003c00:03,  3.96s/it]\u001b[A\n"}
+,{"stream_name":"stderr","time":126.444953652,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:14\u003c00:00,  7.63s/it]\u001b[A\rLoading checkpoint shards: 100%|██████████| 2/2 [00:14\u003c00:00,  7.08s/it]\n"}
+,{"stream_name":"stderr","time":126.45401411,"data":"\rLoading pipeline components...:  17%|█▋        | 1/6 [00:14\u003c01:11, 14.27s/it]/usr/local/lib/python3.13/dist-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.\n"}
+,{"stream_name":"stderr","time":126.454045846,"data":"  WeightNorm.apply(module, name, dim)\n"}
+,{"stream_name":"stderr","time":128.903765663,"data":"\rLoading pipeline components...:  33%|███▎      | 2/6 [00:16\u003c00:27,  6.97s/it]\n"}
+,{"stream_name":"stderr","time":131.702287095,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":131.834771694,"data":"\rLoading weights:   0%|          | 1/310 [00:02\u003c14:24,  2.80s/it]\u001b[A\n"}
+,{"stream_name":"stderr","time":132.723711463,"data":"\rLoading weights:  44%|████▍     | 136/310 [00:02\u003c00:02, 64.89it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":133.24705458,"data":"\rLoading weights:  63%|██████▎   | 196/310 [00:03\u003c00:01, 65.87it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":133.741027361,"data":"\rLoading weights:  75%|███████▍  | 232/310 [00:04\u003c00:01, 66.58it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":133.977929514,"data":"\rLoading weights:  83%|████████▎ | 257/310 [00:04\u003c00:00, 62.66it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":134.254394189,"data":"\rLoading weights:  89%|████████▊ | 275/310 [00:05\u003c00:00, 64.58it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":134.413051983,"data":"\rLoading weights:  94%|█████████▎| 290/310 [00:05\u003c00:00, 62.58it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":134.446065024,"data":"\rLoading weights:  97%|█████████▋| 302/310 [00:05\u003c00:00, 64.36it/s]\u001b[A\rLoading weights: 100%|██████████| 310/310 [00:05\u003c00:00, 55.94it/s]\n"}
+,{"stream_name":"stderr","time":140.751496332,"data":"\rLoading pipeline components...:  50%|█████     | 3/6 [00:22\u003c00:19,  6.62s/it]\rLoading pipeline components...:  67%|██████▋   | 4/6 [00:27\u003c00:12,  6.20s/it]\rLoading pipeline components...: 100%|██████████| 6/6 [00:28\u003c00:00,  3.10s/it]\rLoading pipeline components...: 100%|██████████| 6/6 [00:28\u003c00:00,  4.76s/it]\n"}
+,{"stream_name":"stdout","time":140.788260048,"data":"[  139.9s] loaded for take 1\n"}
+,{"stream_name":"stderr","time":140.80330306,"data":"Guidance scale 7.0 is ignored for turbo (guidance-distilled) checkpoints.\n"}
+,{"stream_name":"stderr","time":1391.116188071,"data":"\r  0%|          | 0/8 [00:00\u003c?, ?it/s]\r 12%|█▎        | 1/8 [02:36\u003c18:12, 156.05s/it]\r 25%|██▌       | 2/8 [05:11\u003c15:32, 155.45s/it]\r 38%|███▊      | 3/8 [07:47\u003c12:58, 155.69s/it]\r 50%|█████     | 4/8 [10:21\u003c10:21, 155.39s/it]\r 62%|██████▎   | 5/8 [12:57\u003c07:46, 155.41s/it]\r 75%|███████▌  | 6/8 [15:34\u003c05:11, 155.86s/it]\r 88%|████████▊ | 7/8 [18:09\u003c02:35, 155.60s/it]\r100%|██████████| 8/8 [20:45\u003c00:00, 155.81s/it]\r100%|██████████| 8/8 [20:45\u003c00:00, 155.69s/it]\n"}
+,{"stream_name":"stdout","time":1392.924637111,"data":"[ 1392.1s] vae decode (1, 64, 4125) time axis 2\n"}
+,{"stream_name":"stdout","time":1882.982713306,"data":"[ 1882.1s] take 1 done in 1828.5 s\n"}
+,{"stream_name":"stderr","time":1883.528246076,"data":"/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.\n"}
+,{"stream_name":"stderr","time":1883.528290082,"data":"  deprecate(\"torch_dtype\", \"1.0.0\", _TORCH_DTYPE_DEPRECATION_MESSAGE)\n"}
+,{"stream_name":"stderr","time":1883.872655409,"data":"\rLoading pipeline components...:   0%|          | 0/6 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":1899.67394699,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":1913.904087829,"data":"\rLoading checkpoint shards:  50%|█████     | 1/2 [00:15\u003c00:15, 15.80s/it]\u001b[A\n"}
+,{"stream_name":"stderr","time":1913.906234166,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:30\u003c00:00, 14.88s/it]\u001b[A\rLoading checkpoint shards: 100%|██████████| 2/2 [00:30\u003c00:00, 15.02s/it]\n"}
+,{"stream_name":"stderr","time":1913.930269661,"data":"\rLoading pipeline components...:  17%|█▋        | 1/6 [00:30\u003c02:30, 30.10s/it]/usr/local/lib/python3.13/dist-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.\n"}
+,{"stream_name":"stderr","time":1913.930298815,"data":"  WeightNorm.apply(module, name, dim)\n"}
+,{"stream_name":"stderr","time":1917.259789746,"data":"\rLoading pipeline components...:  33%|███▎      | 2/6 [00:33\u003c00:57, 14.25s/it]\n"}
+,{"stream_name":"stderr","time":1922.928537009,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":1923.028691588,"data":"\rLoading weights:   0%|          | 1/310 [00:05\u003c29:11,  5.67s/it]\u001b[A\n"}
+,{"stream_name":"stderr","time":1924.893247379,"data":"\rLoading weights:  53%|█████▎    | 164/310 [00:05\u003c00:03, 40.24it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":1925.647432515,"data":"\rLoading weights:  84%|████████▍ | 260/310 [00:07\u003c00:01, 44.69it/s]\u001b[A\rLoading weights: 100%|██████████| 310/310 [00:08\u003c00:00, 36.96it/s]\n"}
+,{"stream_name":"stderr","time":1932.705642327,"data":"\rLoading pipeline components...:  50%|█████     | 3/6 [00:41\u003c00:35, 11.67s/it]\rLoading pipeline components...:  67%|██████▋   | 4/6 [00:48\u003c00:19,  9.57s/it]\rLoading pipeline components...: 100%|██████████| 6/6 [00:48\u003c00:00,  4.68s/it]\rLoading pipeline components...: 100%|██████████| 6/6 [00:48\u003c00:00,  8.15s/it]\n"}
+,{"stream_name":"stdout","time":1932.735019742,"data":"[ 1931.9s] loaded for take 2\n"}
+,{"stream_name":"stderr","time":1932.745825374,"data":"Guidance scale 7.0 is ignored for turbo (guidance-distilled) checkpoints.\n"}
+,{"stream_name":"stderr","time":3203.461622545,"data":"\r  0%|          | 0/8 [00:00\u003c?, ?it/s]\r 12%|█▎        | 1/8 [02:39\u003c18:34, 159.24s/it]\r 25%|██▌       | 2/8 [05:22\u003c16:10, 161.73s/it]\r 38%|███▊      | 3/8 [08:02\u003c13:24, 160.83s/it]\r 50%|█████     | 4/8 [10:39\u003c10:36, 159.21s/it]\r 62%|██████▎   | 5/8 [13:15\u003c07:54, 158.12s/it]\r 75%|███████▌  | 6/8 [15:51\u003c05:15, 157.58s/it]\r 88%|████████▊ | 7/8 [18:29\u003c02:37, 157.44s/it]\r100%|██████████| 8/8 [21:06\u003c00:00, 157.37s/it]\r100%|██████████| 8/8 [21:06\u003c00:00, 158.29s/it]\n"}
+,{"stream_name":"stdout","time":3209.219477163,"data":"[ 3208.3s] vae decode (1, 64, 4125) time axis 2\n"}
+,{"stream_name":"stdout","time":3671.074741993,"data":"[ 3670.2s] take 2 done in 1787.5 s\n"}
+,{"stream_name":"stdout","time":3671.791965809,"data":"[ 3670.9s] all done\n"}
+,{"stream_name":"stderr","time":3678.37519084,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3678.375238519,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3678.698640877,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3678.698679836,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3680.505635205,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3681.876998417,"data":"[NbConvertApp] Writing 299141 bytes to __results__.html\n"}
+]
