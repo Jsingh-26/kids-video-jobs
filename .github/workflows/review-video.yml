@@ -1,0 +1,51 @@
+name: Review a video (Gemini watches it)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch holding video.mp4, prompt.txt and any context .txt/.srt files
+        required: true
+      out_name:
+        description: Saved as reviews/<out_name>.txt on main
+        required: true
+      models:
+        description: Gemini models to try in turn
+        default: gemini-pro-latest gemini-3.8-flash gemini-flash-latest
+
+permissions:
+  contents: write
+
+concurrency:
+  group: review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the video
+        run: |
+          git fetch -q origin "${{ inputs.branch }}"
+          mkdir -p /tmp/in && git archive FETCH_HEAD | tar -x -C /tmp/in && ls -la /tmp/in
+      - name: Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          REVIEW_MODELS: ${{ inputs.models }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          ctx=$(ls /tmp/in | grep -E '\.(txt|srt)$' | grep -v '^prompt.txt$' | sed 's|^|/tmp/in/|')
+          python3 tools/review_video.py /tmp/in/video.mp4 /tmp/in/prompt.txt "reviews/$OUT_NAME.txt" $ctx
+      - name: Commit
+        if: always()
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d reviews ] && git add reviews || exit 0
+          git commit -m "Review: $OUT_NAME" || exit 0
+          git pull --rebase
+          git push
