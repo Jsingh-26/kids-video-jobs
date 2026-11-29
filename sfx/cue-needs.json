@@ -1,0 +1,11 @@
+{"episode": "Jelly & Beam ep2 The Flower Thief (missing cues)",
+ "needs": [
+  {"id": "slidewhistle-up", "use": "cartoon slide whistle rising as a pot flies up and away", "q": ["slide whistle", "slide whistle up", "swanee whistle", "slide whistle rising", "whistle up", "cartoon whistle", "rising whistle", "cartoon rise", "zip up", "ascending whistle"]},
+  {"id": "slidewhistle-down", "use": "cartoon slide whistle falling as something drops", "q": ["slide whistle", "slide whistle down", "swanee whistle", "slide whistle falling", "falling whistle", "cartoon fall", "descending whistle", "bomb drop whistle", "whistle down", "cartoon whistle"]},
+  {"id": "scritch", "use": "a puzzled head-scratch, soft scratching on skin or felt", "q": ["head scratch", "scratch", "scratching", "scratching head", "scritch", "itch", "scratch fabric", "scratching skin", "rub", "fingernail scratch"]},
+  {"id": "sniff", "use": "a quick sniff-sniff, curious, smelling a flower", "q": ["sniff", "sniffing", "sniff sniff", "smell", "sniffle", "nose sniff", "inhale nose"]},
+  {"id": "gulp", "use": "a nervous cartoon gulp", "q": ["gulp", "swallow", "swallowing", "gulping", "throat gulp", "nervous gulp", "drink gulp"]},
+  {"id": "raspberry", "use": "a cheeky blown raspberry (pfffft), playful teasing", "q": ["raspberry", "blowing raspberry", "bronx cheer", "pfft", "lip trill", "lip buzz", "razz", "tongue raspberry", "mouth fart"]},
+  {"id": "giggle", "use": "a short happy giggle, small and warm, no words", "q": ["giggle", "giggling", "child giggle", "kid laugh", "chuckle", "baby laugh", "laugh short", "cute laugh", "toddler laugh"]},
+  {"id": "hmph", "use": "a low grumpy hmmph through the nose", "q": ["hmph", "hmmph", "humph", "grunt", "huff", "annoyed grunt", "scoff", "snort"]}
+ ]}
