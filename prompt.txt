@@ -1,0 +1,16 @@
+You are reviewing a vertical YouTube Short (a 540x960 proxy of the final cut, with the final audio mix): "The Last Journey to Maghar", a Saint Kabir story told by an English narrator over hand-drawn pen line art that draws itself on. The narration script is attached as script.txt.
+
+Intended design for this version:
+- Background music is a soft bed, about 24 dB under the voice and a further 6 dB down while he speaks. The music is meant to be silent from 101 s to 104.5 s.
+- "Glow Films" writes on small at the bottom centre during the hook, from 0.3 to 8.9 s.
+- The end card reads "Stories of Kabir", with "Subscribe for more" written last.
+
+Watch and listen to the whole video, then answer each point with timestamps (mm:ss):
+1. Music: is it calm, soft and only in the background? Does it ever draw attention, swell, or compete with the voice? Is it actually silent from 1:41 to 1:44.5?
+2. Levels: is the voice clear throughout? Any music pumping or obvious level jumps in the pauses?
+3. Visuals: any misplaced drawings, glitches, cut-off or wrong text. Check the "Glow Films" tag and the end card especially: spelling, position, legibility, whether it is cut off by the frame.
+4. Pronunciation: any mispronounced words or names (compare with script.txt).
+5. Sync: does each drawing appear when the narration talks about it? List any place where picture and words drift apart.
+Then give an overall verdict (ready to upload / needs fixes) with the fixes in priority order.
+Finally, give a full transcript of the narration as you hear it, with mm:ss timestamps per line.
+Be specific and honest; do not praise things that are not there.
