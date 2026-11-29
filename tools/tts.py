@@ -34,6 +34,12 @@ for attempt in range(4):
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
             data = json.load(r)
+        cand = (data.get("candidates") or [{}])[0]
+        if "inlineData" not in (cand.get("content", {}).get("parts") or [{}])[0]:
+            print(f"No audio on try {attempt + 1} (finishReason {cand.get('finishReason')})")
+            if attempt < 3:
+                time.sleep(10); continue
+            sys.exit(1)
         break
     except urllib.error.HTTPError as e:
         msg = e.read().decode(errors="replace")[:500]
