@@ -8,6 +8,9 @@ repository settings.
 - **Transcription check** (`.github/workflows/transcribe.yml`): transcribes a WAV in `audio/` to
   `audio/<name>.transcript.txt`, or with `script_path` gives per-paragraph start and end times in
   `audio/<name>.timings.jsonl`. Secret: `AISTUDIO_API_KEY`.
+- **Music** (`.github/workflows/music.yml`): makes music with Suno through kie.ai (V6 by default),
+  waits for it and commits `music/<name>-1.mp3`, `-2.mp3` and `music/<name>.json`. Each run spends
+  kie.ai credits. Secret: `KIE_API_KEY`, from the API Key page of your kie.ai account.
 - **Kaggle GPU renders**:
   - `Kaggle render - start` (`kaggle-start.yml`): give it kernel scripts in this repo, separated by
     spaces. Each runs as the private Kaggle notebook `kids-<file name>` on GPU (T4), at most two at

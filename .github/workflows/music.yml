@@ -1,0 +1,66 @@
+name: Music (Suno via kie.ai)
+
+on:
+  workflow_dispatch:
+    inputs:
+      out_name:
+        description: Saved as music/<out_name>-1.mp3, -2.mp3 and music/<out_name>.json
+        required: true
+      style:
+        description: Custom mode style (leave empty to use prompt mode)
+        default: ""
+      prompt:
+        description: Prompt mode idea, or lyrics when not instrumental
+        default: ""
+      title:
+        description: Track title (custom mode)
+        default: ""
+      instrumental:
+        description: Instrumental only
+        type: boolean
+        default: true
+      seconds:
+        description: Length in seconds, 10 to 360 (custom mode, V6)
+        default: ""
+      negative:
+        description: Styles to avoid (custom mode)
+        default: ""
+      model:
+        description: Suno model
+        default: V6
+
+permissions:
+  contents: write
+
+concurrency:
+  group: music
+  cancel-in-progress: false
+
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate music
+        env:
+          KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          MUSIC_STYLE: ${{ inputs.style }}
+          MUSIC_PROMPT: ${{ inputs.prompt }}
+          MUSIC_TITLE: ${{ inputs.title }}
+          MUSIC_INSTRUMENTAL: ${{ inputs.instrumental }}
+          MUSIC_SECONDS: ${{ inputs.seconds }}
+          MUSIC_NEGATIVE: ${{ inputs.negative }}
+          MUSIC_MODEL: ${{ inputs.model }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: python3 tools/suno.py music "$OUT_NAME"
+      - name: Commit music
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music/
+          git commit -m "Music: $OUT_NAME" || exit 0
+          git pull --rebase
+          git push
