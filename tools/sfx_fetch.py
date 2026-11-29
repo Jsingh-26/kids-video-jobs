@@ -78,6 +78,8 @@ def commons(need, q, limit=4):
         md = ii.get("extmetadata", {})
         lic = md.get("LicenseShortName", {}).get("value", "")
         seen.append(lic)
+        if os.environ.get("SFX_DEBUG"):
+            log.append(f"  commons item {p.get('title')} lic={lic!r} ok={bool(licence_ok(lic))} size={ii.get('size')} url={ii.get('url','')[-40:]}")
         if not licence_ok(lic) or ii.get("size", 0) > 40e6:
             continue
         url = ii["url"]
@@ -123,6 +125,9 @@ def oga(need, q, pages=3):
         except Exception as e:
             log.append(f"oga {page}: {e}"); continue
         lics = [l.strip() for l in re.findall(r'class="license-name"[^>]*>([^<]+)<', s2)]
+        if os.environ.get("SFX_DEBUG") and not lics:
+            i = s2.find("icense")
+            log.append("  oga html near 'icense': " + " ".join(s2[max(0, i - 300):i + 900].split()))
         if "CC0" not in lics:
             log.append(f"oga skip {page}: licences {lics}"); continue
         lic = "CC0" if len(lics) == 1 else "CC0 (also offered: " + ", ".join(l for l in lics if l != "CC0") + ")"
