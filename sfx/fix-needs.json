@@ -1,5 +1,5 @@
 {"episode": "Jelly & Beam ep2 The Flower Thief (fixes)",
  "needs": [
-  {"id": "roll", "use": "tuck-and-roll like a rubber ball across a garden path", "q": ["ball rolling", "rolling ball", "rubber ball", "ball roll floor", "bowling ball", "marble rolling", "ball rolling wood", "ball bounce"]},
-  {"id": "hum", "use": "Beam hums a happy little tune while walking blind", "q": ["humming", "humming tune", "humming melody", "woman humming", "man humming", "child humming", "hum song", "kazoo", "whistling tune"]}
+  {"id": "roll", "use": "tuck-and-roll like a rubber ball across a garden path", "q": ["rolling", "roll", "ball", "marble", "bounce", "bouncing ball", "basketball", "tennis ball", "ball rolling", "rolling ball", "rubber ball", "ball roll floor", "bowling", "rumble", "tumble", "trundle", "wheel"]},
+  {"id": "hum", "use": "Beam hums a happy little tune while walking blind", "q": ["humming", "hum", "hums", "humming tune", "humming melody", "humming song", "hummed", "lullaby", "kazoo", "whistling", "whistle tune", "vocalise", "la la la", "singing child", "mouth music"]}
  ]}

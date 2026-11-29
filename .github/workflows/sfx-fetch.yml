@@ -18,6 +18,9 @@ on:
       debug:
         description: Log every candidate (blank = off)
         default: ""
+      cap:
+        description: Most finds per source per sound
+        default: "4"
       recheck:
         description: Space-separated OpenGameArt pages whose licences to re-read
         default: ""
@@ -43,6 +46,7 @@ jobs:
           KENNEY: ${{ inputs.kenney }}
           RECHECK_PAGES: ${{ inputs.recheck }}
           SFX_DEBUG: ${{ inputs.debug }}
+          SFX_CAP: ${{ inputs.cap }}
         run: python3 tools/sfx_fetch.py "${{ inputs.needs }}" /tmp/catalog
       - name: Commit to the candidates branch
         run: |

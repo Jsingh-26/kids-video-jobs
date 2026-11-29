@@ -82,6 +82,8 @@ def commons(need, q, limit=4):
             log.append(f"  commons item {p.get('title')} lic={lic!r} ok={bool(licence_ok(lic))} size={ii.get('size')} url={ii.get('url','')[-40:]}")
         if not licence_ok(lic) or ii.get("size", 0) > 40e6:
             continue
+        if p.get("title", "").startswith("File:LL-Q"):  # Lingua Libre: a spoken word, not a sound
+            continue
         url = ii["url"].split("?")[0]
         if not url.lower().endswith(AUDIO):
             continue
@@ -113,6 +115,7 @@ def oga(need, q, pages=3):
         if m not in links:
             links.append(m)
     got = 0
+    log.append(f"oga '{q}': {len(links)} result pages")
     for link in links:
         if got >= pages:
             break
@@ -225,12 +228,13 @@ def freesound(need, q, limit=5):
     return got
 
 
+CAP = int(os.environ.get("SFX_CAP", "4"))
 summary = {}
 for n in needs:
     c = {"commons": 0, "oga": 0, "freesound": 0}
     for q in n["q"]:
         for name, fn in (("commons", commons), ("oga", oga)) + ((("freesound", freesound),) if FS else ()):
-            if c[name] >= (5 if name == "freesound" else 4):
+            if c[name] >= (5 if name == "freesound" else CAP):
                 continue
             try:
                 c[name] += fn(n["id"], q)
