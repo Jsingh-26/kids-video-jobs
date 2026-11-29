@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate narration
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: ${{ inputs.voice }}
           TTS_MODEL: ${{ inputs.model }}
           TTS_STYLE: ${{ inputs.style }}
