@@ -1,0 +1,39 @@
+name: Sound effects - gather licence-safe candidates
+
+on:
+  workflow_dispatch:
+    inputs:
+      needs:
+        description: Needs list (JSON) in the repo
+        default: sfx/flower-thief-needs.json
+      branch:
+        description: Branch the candidates are committed to
+        default: sfx/catalog
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sfx
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Gather
+        env:
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+        run: python3 tools/sfx_fetch.py "${{ inputs.needs }}" /tmp/catalog
+      - name: Commit to the candidates branch
+        run: |
+          cd /tmp/catalog
+          du -sh . ; find . -type f | wc -l
+          git init -q -b "${{ inputs.branch }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Sound-effect candidates"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/${{ inputs.branch }}"
