@@ -5,7 +5,7 @@
 set -euo pipefail
 job="$1"; dest="$2"
 cd "$(dirname "$0")/.."
-git fetch -q --depth 1 origin "refs/heads/renders/$job:refs/remotes/origin/renders/$job"
+git fetch -q --depth 1 origin "+refs/heads/renders/$job:refs/remotes/origin/renders/$job"
 mkdir -p "$dest"
 git archive "origin/renders/$job" "renders/$job" | tar -x -C "$dest" --strip-components=2
 cd "$dest"

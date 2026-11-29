@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: Branch holding video.mp4, prompt.txt and any context .txt/.srt files
+        description: Branch holding video.mp4 (or .mp3/.wav files), prompt.txt and any context .txt/.srt files
         required: true
       out_name:
         description: Saved as reviews/<out_name>.txt on main
@@ -37,7 +37,8 @@ jobs:
           OUT_NAME: ${{ inputs.out_name }}
         run: |
           ctx=$(ls /tmp/in | grep -E '\.(txt|srt)$' | grep -v '^prompt.txt$' | sed 's|^|/tmp/in/|')
-          python3 tools/review_video.py /tmp/in/video.mp4 /tmp/in/prompt.txt "reviews/$OUT_NAME.txt" $ctx
+          media=$(ls /tmp/in | grep -E '\.(mp4|mp3|wav|m4a)$' | sed 's|^|/tmp/in/|' | paste -sd,)
+          python3 tools/review_video.py "$media" /tmp/in/prompt.txt "reviews/$OUT_NAME.txt" $ctx
       - name: Commit
         if: always()
         env:
