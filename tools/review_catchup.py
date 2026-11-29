@@ -30,9 +30,9 @@ for row in rows:
         continue
     media = ",".join(sorted(p for p in glob.glob(f"{d}/*") if p.rsplit(".", 1)[-1].lower() in ("mp4", "mp3", "wav", "m4a")))
     ctx = sorted(p for p in glob.glob(f"{d}/*") if p.endswith((".txt", ".srt")) and not p.endswith("/prompt.txt"))
-    env = {**os.environ, "FORCE": "true"}
-    if row.get("models"):
-        env["REVIEW_MODELS"] = row["models"]
+    # After the reset every free Flash model is fresh, so use the full default list.
+    env = {k: v for k, v in os.environ.items() if k != "REVIEW_MODELS"}
+    env["FORCE"] = "true"
     out = f"reviews/{out_name}.txt"
     partial = open(out, encoding="utf-8").read() if os.path.exists(out) else ""
     rc = subprocess.run([sys.executable, f"{here}/review_video.py", media, f"{d}/prompt.txt", out, *ctx], env=env).returncode
