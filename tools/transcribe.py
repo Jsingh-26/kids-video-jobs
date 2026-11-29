@@ -9,7 +9,7 @@ src, out = sys.argv[1], sys.argv[2]
 key = os.environ.get("GEMINI_API_KEY", "").strip()
 if not key:
     sys.exit("No API key: add the repository secret AISTUDIO_API_KEY.")
-model = os.environ.get("STT_MODEL", "gemini-2.5-flash")
+model = os.environ.get("STT_MODEL", "gemini-flash-latest")
 audio = base64.b64encode(open(src, "rb").read()).decode()
 body = {"contents": [{"parts": [
     {"inlineData": {"mimeType": "audio/wav", "data": audio}},
