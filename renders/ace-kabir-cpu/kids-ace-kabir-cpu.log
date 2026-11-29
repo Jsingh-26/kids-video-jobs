@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":1.187081069,"data":"[    0.0s] pip -U diffusers transformers accelerate soundfile huggingface_hub\n"}
+,{"stream_name":"stderr","time":33.068326547,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":33.068359686,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.5.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.068366332,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.5.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.068371583,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":48.742683628,"data":"Disabling torchao because diffusers requires `torchao\u003e=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao\u003e=0.15.0'`.\n"}
+,{"stream_name":"stderr","time":66.68603095899999,"data":"/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.\n"}
+,{"stream_name":"stderr","time":66.686071927,"data":"  deprecate(\"torch_dtype\", \"1.0.0\", _TORCH_DTYPE_DEPRECATION_MESSAGE)\n"}
+,{"stream_name":"stdout","time":66.686044698,"data":"[   65.5s] device cpu threads 4\n"}
+,{"stream_name":"stderr","time":67.179329028,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":125.394368894,"data":"\rFetching 19 files:   0%|          | 0/19 [00:00\u003c?, ?it/s]\rFetching 19 files:  11%|█         | 2/19 [00:00\u003c00:01, 13.78it/s]\rFetching 19 files:  21%|██        | 4/19 [00:00\u003c00:00, 15.07it/s]\rFetching 19 files:  47%|████▋     | 9/19 [00:00\u003c00:00, 26.01it/s]\rFetching 19 files:  63%|██████▎   | 12/19 [00:00\u003c00:00, 25.00it/s]\rFetching 19 files:  79%|███████▉  | 15/19 [00:08\u003c00:03,  1.05it/s]\rFetching 19 files:  79%|███████▉  | 15/19 [00:19\u003c00:03,  1.05it/s]\rFetching 19 files:  84%|████████▍ | 16/19 [00:41\u003c00:16,  5.40s/it]\rFetching 19 files:  89%|████████▉ | 17/19 [00:58\u003c00:14,  7.33s/it]\rFetching 19 files: 100%|██████████| 19/19 [00:58\u003c00:00,  3.06s/it]\n"}
+,{"stream_name":"stderr","time":125.53129808,"data":"\rLoading pipeline components...:   0%|          | 0/6 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":129.685849277,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":134.449510726,"data":"\rLoading checkpoint shards:  50%|█████     | 1/2 [00:04\u003c00:04,  4.15s/it]\u001b[A\n"}
+,{"stream_name":"stderr","time":134.449686617,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:08\u003c00:00,  4.51s/it]\u001b[A\rLoading checkpoint shards: 100%|██████████| 2/2 [00:08\u003c00:00,  4.46s/it]\n"}
+,{"stream_name":"stderr","time":134.459112257,"data":"\rLoading pipeline components...:  33%|███▎      | 2/6 [00:09\u003c00:18,  4.53s/it]/usr/local/lib/python3.13/dist-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.\n"}
+,{"stream_name":"stderr","time":134.459150978,"data":"  WeightNorm.apply(module, name, dim)\n"}
+,{"stream_name":"stderr","time":136.750025746,"data":"\rLoading pipeline components...:  50%|█████     | 3/6 [00:11\u003c00:10,  3.47s/it]\n"}
+,{"stream_name":"stderr","time":140.676751075,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":140.798079398,"data":"\rLoading weights:   0%|          | 1/310 [00:03\u003c20:13,  3.93s/it]\u001b[A\n"}
+,{"stream_name":"stderr","time":142.239814838,"data":"\rLoading weights:  56%|█████▌    | 174/310 [00:04\u003c00:02, 60.53it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":142.898800664,"data":"\rLoading weights:  83%|████████▎ | 258/310 [00:05\u003c00:00, 59.58it/s]\u001b[A\n"}
+,{"stream_name":"stderr","time":142.917680256,"data":"\rLoading weights:  99%|█████████▉| 307/310 [00:06\u003c00:00, 62.75it/s]\u001b[A\rLoading weights: 100%|██████████| 310/310 [00:06\u003c00:00, 50.27it/s]\n"}
+,{"stream_name":"stderr","time":150.149395855,"data":"\rLoading pipeline components...:  67%|██████▋   | 4/6 [00:17\u003c00:09,  4.61s/it]\rLoading pipeline components...:  83%|████████▎ | 5/6 [00:23\u003c00:05,  5.14s/it]\rLoading pipeline components...: 100%|██████████| 6/6 [00:24\u003c00:00,  3.78s/it]\rLoading pipeline components...: 100%|██████████| 6/6 [00:24\u003c00:00,  4.13s/it]\n"}
+,{"stream_name":"stdout","time":150.185385481,"data":"[  149.0s] loaded\n"}
+,{"stream_name":"stderr","time":150.200322518,"data":"Guidance scale 7.0 is ignored for turbo (guidance-distilled) checkpoints.\n"}
+,{"stream_name":"stderr","time":1435.367719234,"data":"\r  0%|          | 0/8 [00:00\u003c?, ?it/s]\r 12%|█▎        | 1/8 [02:38\u003c18:28, 158.36s/it]\r 25%|██▌       | 2/8 [05:17\u003c15:54, 159.10s/it]\r 38%|███▊      | 3/8 [07:58\u003c13:18, 159.75s/it]\r 50%|█████     | 4/8 [10:40\u003c10:42, 160.67s/it]\r 62%|██████▎   | 5/8 [13:21\u003c08:02, 160.77s/it]\r 75%|███████▌  | 6/8 [16:01\u003c05:20, 160.43s/it]\r 88%|████████▊ | 7/8 [18:41\u003c02:40, 160.51s/it]\r100%|██████████| 8/8 [21:20\u003c00:00, 159.78s/it]\r100%|██████████| 8/8 [21:20\u003c00:00, 160.02s/it]\n"}
+,{"stream_name":"stderr","time":1583.24227687,"data":"Killed\n"}
+,{"stream_name":"stderr","time":1586.909874406,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1586.909969251,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1587.316334855,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1587.316369863,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1589.402153871,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1590.900853093,"data":"[NbConvertApp] Writing 290169 bytes to __results__.html\n"}
+]
