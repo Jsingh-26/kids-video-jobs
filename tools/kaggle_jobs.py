@@ -5,7 +5,7 @@
   python3 tools/kaggle_jobs.py tick                    collect finished jobs, start queued ones
 
 Each job is jobs/<job>.json on main. A job's kernel runs as the private Kaggle notebook
-kids-<job> on GPU. When it finishes, everything it left in /kaggle/working (plus its log) is
+kids-<job> on GPU (or CPU when the kernel's first lines say '# kaggle: cpu'). When it finishes, everything it left in /kaggle/working (plus its log) is
 committed to branch renders/<job>; mp4 files over 90 MB are split into parts first.
 Needs KAGGLE_USERNAME and KAGGLE_KEY (or KAGGLE_API_TOKEN) and GH_TOKEN in the environment.
 """
@@ -60,20 +60,24 @@ def add(kernel, job=None):
     os.makedirs(JOBS, exist_ok=True)
     if os.path.exists(os.path.join(JOBS, job + '.json')) and load(job)['status'] in ('queued', 'running'):
         print('ALREADY', load(job)['status'], job); return
-    save(job, {'job': job, 'kernel': kernel, 'slug': f'{USER}/{slug(job)}', 'status': 'queued'})
+    gpu = '# kaggle: cpu' not in open(os.path.join(ROOT, kernel)).read(400)
+    save(job, {'job': job, 'kernel': kernel, 'slug': f'{USER}/{slug(job)}', 'status': 'queued', 'gpu': gpu})
     print('QUEUED', job)
 
 
 def push(job, d):
     with tempfile.TemporaryDirectory() as t:
         shutil.copy(os.path.join(ROOT, d['kernel']), os.path.join(t, 'kernel.py'))
-        json.dump({'id': f'{USER}/{slug(job)}', 'title': slug(job), 'code_file': 'kernel.py',
-                   'language': 'python', 'kernel_type': 'script', 'is_private': True,
-                   'enable_gpu': True, 'enable_internet': True, 'machine_shape': 'NvidiaTeslaT4',
-                   'dataset_sources': [], 'competition_sources': [], 'kernel_sources': []},
-                  open(os.path.join(t, 'kernel-metadata.json'), 'w'))
+        gpu = d.get('gpu', True)
+        meta = {'id': f'{USER}/{slug(job)}', 'title': slug(job), 'code_file': 'kernel.py',
+                'language': 'python', 'kernel_type': 'script', 'is_private': True,
+                'enable_gpu': gpu, 'enable_internet': True,
+                'dataset_sources': [], 'competition_sources': [], 'kernel_sources': []}
+        if gpu:
+            meta['machine_shape'] = 'NvidiaTeslaT4'
+        json.dump(meta, open(os.path.join(t, 'kernel-metadata.json'), 'w'))
         cmd = ['kaggle', 'kernels', 'push', '-p', t]
-        if 'accelerator' in run('kaggle', 'kernels', 'push', '--help', check=False):
+        if gpu and 'accelerator' in run('kaggle', 'kernels', 'push', '--help', check=False):
             cmd += ['--accelerator', 'NvidiaTeslaT4']
         out = run(*cmd)
     print(out)
@@ -148,14 +152,14 @@ def tick():
             except Exception as e:  # keep the job so the next tick retries the download
                 d['note'] = f'download failed, will retry: {e}'[:500]
             save(job, d)
-    running = sum(d['status'] == 'running' for d in jobs.values())
+    running = sum(d['status'] == 'running' and d.get('gpu', True) for d in jobs.values())
     for job, d in jobs.items():
-        if d['status'] != 'queued' or running >= MAX_RUNNING:
+        if d['status'] != 'queued' or (d.get('gpu', True) and running >= MAX_RUNNING):
             continue
         try:
             push(job, d)
             d.update(status='running', started=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
-            d.pop('note', None); running += 1
+            d.pop('note', None); running += d.get('gpu', True)
         except Exception as e:
             d['note'] = f'start refused, will retry: {e}'[:500]
         save(job, d)
