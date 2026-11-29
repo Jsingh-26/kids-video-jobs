@@ -51,7 +51,8 @@ for i in range(80):  # up to about 20 minutes
     d = call("GET", f"/generate/record-info?taskId={task}").get("data") or {}
     status = d.get("status")
     print("STATUS", status, flush=True)
-    if status == "SUCCESS":
+    ready = [t for t in ((d.get("response") or {}).get("sunoData") or []) if t.get("audioUrl")]
+    if status == "SUCCESS" or (status == "CALLBACK_EXCEPTION" and ready):
         break
     if status and ("FAIL" in status or "ERROR" in status or status == "SENSITIVE_WORD_ERROR"):
         sys.exit(f"Suno job ended with {status}: {d.get('errorMessage')}")
