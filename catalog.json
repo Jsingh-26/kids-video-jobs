@@ -1,0 +1,134 @@
+{
+ "catalog": [
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:Steve Combs - 10 - My Bowling Ball.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Steve_Combs_-_10_-_My_Bowling_Ball.ogg",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Steve_Combs_-_10_-_My_Bowling_Ball.ogg",
+   "author": "Steve Combs",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "need": "roll",
+   "file": "roll/commons-Steve-Combs---10---My-Bowling-Ball.ogg",
+   "seconds": 114.426485
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:LL-Q1860 (eng)-Flame, not lame-bowling ball.wav",
+   "page": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Flame,_not_lame-bowling_ball.wav",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/d/d6/LL-Q1860_%28eng%29-Flame%2C_not_lame-bowling_ball.wav",
+   "author": "Speaker: Flame, not lame\nRecorder: Flame",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "need": "roll",
+   "file": "roll/commons-LL-Q1860-eng--Flame-not-lame-bowling-ball.wav",
+   "seconds": 1.109333
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:LL-Q1860 (eng)-Flame, not lame-sharp as a bowling ball.wav",
+   "page": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Flame,_not_lame-sharp_as_a_bowling_ball.wav",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/1/19/LL-Q1860_%28eng%29-Flame%2C_not_lame-sharp_as_a_bowling_ball.wav",
+   "author": "Speaker: Flame, not lame\nRecorder: Flame, not lame",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "need": "roll",
+   "file": "roll/commons-LL-Q1860-eng--Flame-not-lame-sharp-as-a-bowling-ball.wav",
+   "seconds": 1.725333
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:MeekerBallGame.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:MeekerBallGame.ogg",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/c/cd/MeekerBallGame.ogg",
+   "author": "Jack Norworth (lyricist), Albert Von Tilzer (composer), Edward Meeker (singer), Edison\u2019s National Phonograph Company (publisher)",
+   "licence": "Public domain",
+   "licence_url": "",
+   "need": "roll",
+   "file": "roll/commons-MeekerBallGame.ogg",
+   "seconds": 129.201633
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:20260602 145937 Dingjue Om mani padme hum.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:20260602_145937_Dingjue_Om_mani_padme_hum.ogg",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/a/a0/20260602_145937_Dingjue_Om_mani_padme_hum.ogg",
+   "author": "Saimmx",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "need": "hum",
+   "file": "hum/commons-20260602-145937-Dingjue-Om-mani-padme-hum.ogg",
+   "seconds": 24.618292
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:20260602 145912 Dingjue Om mani padme hum.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:20260602_145912_Dingjue_Om_mani_padme_hum.ogg",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/e/e8/20260602_145912_Dingjue_Om_mani_padme_hum.ogg",
+   "author": "Saimmx",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "need": "hum",
+   "file": "hum/commons-20260602-145912-Dingjue-Om-mani-padme-hum.ogg",
+   "seconds": 12.2265
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:400Hz hum square.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:400Hz_hum_square.ogg",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/b/b4/400Hz_hum_square.ogg",
+   "author": "BPK",
+   "licence": "Public domain",
+   "licence_url": "",
+   "need": "hum",
+   "file": "hum/commons-400Hz-hum-square.ogg",
+   "seconds": 5.067755
+  },
+  {
+   "source": "Wikimedia Commons",
+   "title": "File:Deep humming noise.wav",
+   "page": "https://commons.wikimedia.org/wiki/File:Deep_humming_noise.wav",
+   "download": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Deep_humming_noise.wav",
+   "author": "retropttam",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "need": "hum",
+   "file": "hum/commons-Deep-humming-noise.wav",
+   "seconds": 10.5
+  },
+  {
+   "source": "OpenGameArt",
+   "title": "Ghostly Humming",
+   "page": "https://opengameart.org/content/ghostly-humming",
+   "download": "https://opengameart.org/sites/default/files/ghostly_humming.ogg",
+   "author": "Nocturnal_Vanguard",
+   "licence": "CC0",
+   "need": "hum",
+   "file": "hum/oga-ghostly-humming--ghostly_humming.ogg",
+   "seconds": 66.837896
+  }
+ ],
+ "summary": {
+  "roll": {
+   "commons": 4,
+   "oga": 0,
+   "freesound": 0
+  },
+  "hum": {
+   "commons": 4,
+   "oga": 1,
+   "freesound": 0
+  }
+ },
+ "log": [
+  "commons 'ball rolling': 3 results, licences ['CC BY-SA 4.0', 'Public domain'], kept 0",
+  "oga skip https://opengameart.org/content/faq: licences []",
+  "commons 'rolling ball': 3 results, licences ['CC BY-SA 4.0', 'Public domain'], kept 0",
+  "commons 'rubber ball': 1 results, licences ['CC BY-SA 3.0'], kept 0",
+  "commons 'ball roll floor': 1 results, licences ['Public domain'], kept 0",
+  "commons 'bowling ball': 25 results, licences ['CC BY 4.0', 'CC BY-SA 3.0', 'CC0', 'Public domain'], kept 4",
+  "commons 'humming': 25 results, licences ['CC BY 3.0', 'CC0', 'Public domain'], kept 4"
+ ],
+ "freesound": false,
+ "recheck": {}
+}
