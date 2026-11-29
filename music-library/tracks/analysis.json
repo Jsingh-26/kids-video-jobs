@@ -1,0 +1,77 @@
+{
+ "oga-happy-lullaby-song17.mp3": {
+  "url": "https://opengameart.org/sites/default/files/song17.mp3",
+  "licence": "CC0",
+  "page": "https://opengameart.org/content/happy-lullaby-song17",
+  "downloaded_kb": 431,
+  "analysis": {
+   "seconds": 39.5,
+   "centroid_hz": 318,
+   "energy_above_5k": 0.0,
+   "energy_below_250": 0.292,
+   "onsets_per_sec": 1.24,
+   "dynamic_range_db": 6.6,
+   "peak_level_db": -14.2
+  }
+ },
+ "oga-night-calm.mp3": {
+  "url": "https://opengameart.org/sites/default/files/Night%20Calm%20v0_4.mp3",
+  "licence": "CC-BY 3.0 (FoxSynergy)",
+  "page": "https://opengameart.org/content/night-calm",
+  "downloaded_kb": 2438,
+  "analysis": {
+   "seconds": 179.6,
+   "centroid_hz": 597,
+   "energy_above_5k": 0.0155,
+   "energy_below_250": 0.377,
+   "onsets_per_sec": 2.77,
+   "dynamic_range_db": 14.5,
+   "peak_level_db": -16.8
+  }
+ },
+ "km-sneaky-snitch.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod)",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 5338,
+  "analysis": {
+   "seconds": 136.6,
+   "centroid_hz": 126,
+   "energy_above_5k": 0.0004,
+   "energy_below_250": 0.931,
+   "onsets_per_sec": 2.21,
+   "dynamic_range_db": 19.7,
+   "peak_level_db": -15.3
+  }
+ },
+ "km-fluffing-a-duck.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod)",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 2633,
+  "analysis": {
+   "seconds": 67.4,
+   "centroid_hz": 244,
+   "energy_above_5k": 0.0057,
+   "energy_below_250": 0.641,
+   "onsets_per_sec": 2.79,
+   "dynamic_range_db": 20.2,
+   "peak_level_db": -16.6
+  }
+ },
+ "km-meditation-impromptu-02.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod)",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 8068,
+  "analysis": {
+   "seconds": 249.1,
+   "centroid_hz": 489,
+   "energy_above_5k": 0.0,
+   "energy_below_250": 0.038,
+   "onsets_per_sec": 1.6,
+   "dynamic_range_db": 18.9,
+   "peak_level_db": -22.0
+  }
+ }
+}
