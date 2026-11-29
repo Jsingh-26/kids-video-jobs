@@ -1,0 +1,105 @@
+Model: gemini-flash-lite-latest
+
+01-bee-buzz-a.mp3 | bee buzzing | 5 | none
+01-bee-buzz-b.mp3 | bee buzzing outdoors with muffled background sounds | 3 | background noise
+02-pop-a.mp3 | soft cork pop | 4 | none
+02-pop-b.mp3 | crisp, echoing pop | 5 | none
+02-pop-c.mp3 | wet, muffled pop | 2 | muffled
+03-slurp-a.mp3 | slurping sound | 4 | none
+03-slurp-b.mp3 | slurping sound | 4 | none
+03-slurp-c.mp3 | slurping sound | 3 | clipping
+03-slurp-d.mp3 | wet slurping sound | 4 | none
+03-slurp-e.mp3 | multiple wet slurps | 5 | none
+04-whoosh-a.mp3 | sharp air whoosh | 5 | none
+04-whoosh-b.mp3 | whoosh with a slight rumble | 3 | rumble
+04-whoosh-c.mp3 | soft rustle and whoosh | 4 | none
+04-whoosh-d.mp3 | quick whoosh | 4 | none
+04-whoosh-e.mp3 | muffled whoosh | 3 | muffled
+05-bonk-a.mp3 | dull thud | 4 | none
+05-bonk-b.mp3 | hollow plastic bonk | 4 | none
+05-bonk-c.mp3 | dull bonk | 4 | none
+05-bonk-d.mp3 | hollow bonk | 4 | none
+05-bonk-e.mp3 | sharp hollow bonk | 5 | none
+06-woodblock-a.mp3 | crisp woodblock click | 5 | none
+06-woodblock-b.mp3 | muffled woodblock click | 3 | muffled
+06-woodblock-c.mp3 | sharp woodblock click | 5 | none
+06-woodblock-d.mp3 | wooden clack | 4 | none
+07-roll-a.mp3 | low rolling rumble | 3 | rumble
+07-roll-b.mp3 | rhythmic rolling sound | 4 | none
+07-roll-c.mp3 | rolling, sliding rumble | 4 | none
+08-boing-a.mp3 | cartoonish spring boing | 5 | none
+08-boing-b.mp3 | short boing | 4 | none
+08-boing-c.mp3 | electronic boing | 2 | electronic
+08-boing-d.mp3 | metallic spring twang | 3 | metallic
+09-pot-thoonk-a.mp3 | heavy dull thud | 4 | none
+09-pot-thoonk-b.mp3 | hollow wooden clunk | 4 | none
+09-pot-thoonk-c.mp3 | hollow pot thud | 5 | none
+09-pot-thoonk-d.mp3 | hollow ceramic thunk | 5 | none
+09-pot-thoonk-e.mp3 | deep singing bowl hum | 1 | wrong sound
+09-pot-thoonk-f.mp3 | high-pitched chime | 1 | wrong sound
+10-pot-clonk-a.mp3 | metallic clank | 3 | metallic
+10-pot-clonk-b.mp3 | hollow pot clunk | 5 | none
+10-pot-clonk-c.mp3 | plastic container clunk | 3 | plastic
+10-pot-clonk-d.mp3 | heavy ceramic slam | 5 | none
+11-crate-knock-a.mp3 | hollow wooden knock | 5 | none
+11-crate-knock-b.mp3 | dull wooden thud | 4 | none
+11-crate-knock-c.mp3 | solid wooden bonk | 4 | none
+12-creak-a.mp3 | high-pitched squeak | 3 | high-pitched
+12-creak-b.mp3 | rhythmic squeak | 4 | none
+12-creak-c.mp3 | wooden creak | 5 | none
+12-creak-d.mp3 | slow wooden creak | 4 | none
+12-creak-e.mp3 | metallic door creak | 2 | metallic
+13-splash-a.mp3 | small water splash | 4 | none
+13-splash-b.mp3 | heavy water splash | 4 | none
+13-splash-c.mp3 | light splash | 4 | none
+13-splash-d.mp3 | wet slap | 5 | none
+14-sneeze-a.mp3 | male sneeze | 4 | none
+14-sneeze-b.mp3 | sharp sneeze | 4 | none
+14-sneeze-c.mp3 | comical sneeze | 5 | none
+15-squeak-a.mp3 | high-pitched rubber squeak | 4 | none
+15-squeak-b.mp3 | door hinge squeak | 2 | wrong sound
+15-squeak-c.mp3 | rubber squeak | 5 | none
+15-squeak-d.mp3 | muffled squeak | 3 | muffled
+16-splat-a.mp3 | wet splat | 5 | none
+16-splat-b.mp3 | heavy wet splat | 4 | none
+16-splat-c.mp3 | squash sound | 4 | none
+17-patter-a.mp3 | rapid footsteps | 5 | none
+17-patter-b.mp3 | scuttling footsteps | 5 | none
+17-patter-c.mp3 | light running footsteps | 4 | none
+17-patter-d.mp3 | scuffling footsteps | 4 | none
+17-patter-e.mp3 | soft padding footsteps | 4 | none
+17-patter-f.mp3 | rapid scurrying | 4 | none
+18-string-yank-a.mp3 | sharp twig snap | 5 | none
+18-string-yank-b.mp3 | tension snap | 4 | none
+19-twinkle-a.mp3 | magical sparkle | 5 | none
+19-twinkle-b.mp3 | deep gong | 1 | wrong sound
+19-twinkle-c.mp3 | digital beep | 1 | wrong sound
+19-twinkle-d.mp3 | telephone chime | 1 | wrong sound
+19-twinkle-e.mp3 | wind chimes | 3 | chime
+20-hum-a.mp3 | vocal hum | 5 | none
+21-ambience-a.mp3 | forest ambience with birds and rustling | 4 | none
+21-ambience-b.mp3 | outdoor wind and bird sounds | 4 | none
+21-ambience-c.mp3 | garden birdsong | 5 | none
+21-ambience-d.mp3 | gentle outdoor breeze and distant traffic | 3 | traffic noise
+
+bee-buzz: 01-bee-buzz-a.mp3
+pop: 02-pop-b.mp3
+slurp: 03-slurp-e.mp3
+whoosh: 04-whoosh-a.mp3
+bonk: 05-bonk-e.mp3
+woodblock: 06-woodblock-a.mp3
+roll: 07-roll-b.mp3
+boing: 08-boing-a.mp3
+pot-thoonk: 09-pot-thoonk-d.mp3
+pot-clonk: 10-pot-clonk-d.mp3
+crate-knock: 11-crate-knock-a.mp3
+creak: 12-creak-c.mp3
+splash: 13-splash-d.mp3
+sneeze: 14-sneeze-c.mp3
+squeak: 15-squeak-c.mp3
+splat: 16-splat-a.mp3
+patter: 17-patter-a.mp3
+string-yank: 18-string-yank-a.mp3
+twinkle: 19-twinkle-a.mp3
+hum: 20-hum-a.mp3
+ambience: 21-ambience-c.mp3
