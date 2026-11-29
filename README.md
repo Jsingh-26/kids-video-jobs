@@ -56,3 +56,12 @@ While the Google Cloud project is in **Testing** mode, Google makes the key expi
 step 3. When the button says the key has expired, run step 2 again (about a minute). Google's
 documentation states the 7-day limit only for Testing; it doesn't say that switching the project
 to In production removes it, so don't count on that.
+
+A way round the 7 days, not yet tried: Google's help says a project made in **Personal mode**
+(console.cloud.google.com/auth/overview/personal) works only for the account that made it, needs
+no verification, shows no "unverified app" screen and has no 7-day expiry. An existing project
+can't be switched, so it means a new project with the YouTube Data API turned on and a new
+Desktop app client. Google doesn't say whether YouTube permissions are allowed there; running
+step 2 with that client shows it. Switching the current project to In production instead keeps
+the "unverified app" screen, counts users toward a lifetime cap of 100, and isn't documented to
+end the expiry.

@@ -32,6 +32,11 @@ jobs:
       CHECK_ONLY: ${{ inputs.check_only }}
     steps:
       - uses: actions/checkout@v4
+      - name: Free disk space
+        # Finishing a film (films/<name>/build.sh) unpacks every frame, about 10 GB.
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Install tools
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
