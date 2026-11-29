@@ -32,8 +32,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           python3 -m pip install --quiet numpy
       - name: Probe sources
-        if: github.event_name == 'push' || inputs.mode == 'probe'
+        if: hashFiles('music-library/probe/report.json') == '' || inputs.mode == 'probe'
         run: python3 tools/music_library.py probe
+      - name: Probe more sources
+        if: hashFiles('music-library/probe/more.json') == '' || inputs.mode == 'probe'
+        continue-on-error: true
+        run: python3 tools/music_library.py probe_more
       - name: Fetch wanted tracks
         if: hashFiles('music-library/wanted.txt') != '' && (github.event_name == 'push' || inputs.mode == 'fetch')
         run: python3 tools/music_library.py fetch

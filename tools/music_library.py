@@ -31,7 +31,12 @@ def status(url):
 
 
 def archive_search(q, rows=25):
-    query = f"mediatype:audio AND ({q}) AND (licenseurl:*publicdomain* OR licenseurl:*/by/*)"
+    lic = " OR ".join(f'licenseurl:"{u}"' for u in [
+        "http://creativecommons.org/publicdomain/zero/1.0/", "http://creativecommons.org/publicdomain/mark/1.0/",
+        "https://creativecommons.org/publicdomain/zero/1.0/", "https://creativecommons.org/publicdomain/mark/1.0/",
+        "http://creativecommons.org/licenses/by/4.0/", "http://creativecommons.org/licenses/by/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"])
+    query = f"mediatype:audio AND ({q}) AND ({lic})"
     url = ("https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
         {"q": query, "fl[]": ["identifier", "title", "creator", "licenseurl", "downloads"],
          "rows": rows, "output": "json", "sort[]": "downloads desc"}, doseq=True))
@@ -82,6 +87,36 @@ def links(page, pattern):
         return {"page": page, "error": str(e)[:200]}
     found = sorted(set(re.findall(pattern, body)))
     return {"page": page, "found": [urllib.parse.urljoin(page, f) for f in found][:200]}
+
+
+def probe_more():
+    """Second pass: Internet Archive, FreePD listing, more Commons searches (slower, polite)."""
+    rep = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    rep["freepd_home"] = links("https://freepd.com/", r'href="([^"]+)"')
+    rep["freepd_mp3"] = []
+    for pg in rep["freepd_home"].get("found", [])[:40]:
+        if pg.startswith("https://freepd.com/") and not pg.endswith((".mp3", ".css", ".js", ".png", ".jpg")):
+            rep["freepd_mp3"].append(links(pg, r'(?:href|src)="([^"]+\.mp3)"'))
+            time.sleep(1)
+    rep["archive"] = {}
+    for q in ["lullaby", "music box", "bansuri", "tanpura", "sitar", "flute meditation", "musopen",
+              "harp", "pizzicato", "bhajan instrumental", "santoor", "shehnai"]:
+        try:
+            rep["archive"][q] = archive_search(q, rows=15)
+        except Exception as e:
+            rep["archive"][q] = {"error": str(e)[:300]}
+    rep["commons"] = {}
+    for q in ["Grieg Morning", "Mozart Twinkle variations", "Schumann Kinderszenen", "music box",
+              "Saint-Saens Carnival animals", "Tchaikovsky Nutcracker", "Debussy Childrens Corner",
+              "Ravel Mother Goose", "Prokofiev Peter wolf", "Offenbach galop", "Rossini overture",
+              "Hindustani", "veena", "harmonium", "dilruba", "santoor"]:
+        try:
+            rep["commons"][q] = commons_search(q)
+        except Exception as e:
+            rep["commons"][q] = {"error": str(e)[:200]}
+        time.sleep(3)
+    json.dump(rep, open(f"{ROOT}/probe/more.json", "w"), indent=1)
+    print("wrote probe/more.json")
 
 
 def probe():
@@ -206,4 +241,4 @@ def fetch():
 
 
 if __name__ == "__main__":
-    {"probe": probe, "fetch": fetch}[sys.argv[1]]()
+    {"probe": probe, "probe_more": probe_more, "fetch": fetch}[sys.argv[1]]()
