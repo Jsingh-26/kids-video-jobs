@@ -23,3 +23,36 @@ repository settings.
     one-minute GPU test.
   - Secret: `KAGGLE_KEY`, a Kaggle API token from kaggle.com > Settings > API > Create New Token
     (the key from kaggle.json, or the newer token). Kaggle username is set to `jsingh2602`.
+- **Upload to YouTube** (`.github/workflows/youtube-upload.yml`): press Run workflow after the video
+  and its details are approved in chat. Give it the video name; it reads `uploads/<name>.yml`
+  (template: `uploads/_example.yml`), downloads the video from the Kaggle notebooks named there,
+  runs the film's build script if there is one, checks the file and details, and uploads to
+  Glow Films with title, description, tags, privacy or scheduled time, Made for kids, playlist,
+  thumbnail and captions. Tick **Check only** to do everything except the upload. After an upload,
+  `uploads/<name>.result.json` holds the link and stops a second upload of the same video. The video
+  is never stored in this repo or as a download on the run. Secrets: `KAGGLE_KEY`, `YT_CLIENT_ID`,
+  `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
+  - A build script (`video.build`) gets `PARTS`, the notebooks' download folders in order, and must
+    write the finished film to `OUT`. It can use ffmpeg, Python, numpy and Pillow, and files
+    committed next to it (titles, fonts, the sound mix).
+  - Each upload uses 1 unit of YouTube's separate 100-a-day upload quota, plus about 200 of the
+    10,000 daily API units (thumbnail, playlist, captions) of the Glow Films Google Cloud project.
+
+## YouTube upload: one-time setup
+
+1. In Google Cloud console, open the project **Glow Films**, then **APIs & Services > Credentials >
+   Create credentials > OAuth client ID**. Application type **Desktop app**, name it
+   `GitHub upload`, **Create**, then **Download JSON** in the box that opens (Google may show the
+   secret only this once).
+2. On your computer, in a copy of this repo (`gh repo clone Jsingh-26/kids-video-jobs`), run
+   `python3 tools/youtube_token.py <the downloaded JSON file>`.
+3. Your browser opens. Pick the Google account that owns Glow Films and the Glow Films channel.
+   Google shows "Google hasn't verified this app": that is your own project, so choose
+   **Continue**, and allow both YouTube permissions.
+4. The script checks that the key is for Glow Films and saves the three `YT_` secrets in this repo
+   with `gh`. Nothing secret is shown on screen or needs pasting anywhere.
+
+While the Google Cloud project is in **Testing** mode, Google makes the key expire 7 days after
+step 3. When the button says the key has expired, run step 2 again (about a minute). Google's
+documentation states the 7-day limit only for Testing; it doesn't say that switching the project
+to In production removes it, so don't count on that.

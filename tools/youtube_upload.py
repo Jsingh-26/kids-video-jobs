@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+"""Upload one approved video to YouTube (Glow Films). Runs inside GitHub Actions.
+
+  python3 tools/youtube_upload.py fetch    get the video onto the runner -> out/final.mp4
+  python3 tools/youtube_upload.py send     check everything, then upload (unless CHECK_ONLY)
+
+Env: VIDEO (the name of uploads/<VIDEO>.yml), CHECK_ONLY ("true"/"false"),
+YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (send only),
+KAGGLE_USERNAME + KAGGLE_KEY or KAGGLE_API_TOKEN (fetch, when the video comes from Kaggle).
+
+The video never comes from a file committed to this repo: it is downloaded from Kaggle notebook
+output on the runner, optionally finished by a build script that is in the repo.
+After a successful upload, uploads/<VIDEO>.result.json holds the video id; while that file exists
+the video can't be uploaded again.
+"""
+import datetime
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+import requests
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORK = os.path.join(ROOT, 'work')
+OUT = os.path.join(ROOT, 'out', 'final.mp4')
+API = 'https://www.googleapis.com/youtube/v3'
+UPLOAD_API = 'https://www.googleapis.com/upload/youtube/v3'
+CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'          # Glow Films
+CHUNK = 8 * 1024 * 1024                          # multiple of 256 KiB, as resumable upload needs
+SECRETS = ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN')
+_masked = []
+
+
+# ---------- helpers ----------
+
+def mask(text):
+    text = str(text)
+    for v in [os.environ.get(n) for n in SECRETS] + _masked:
+        if v:
+            text = text.replace(v, '***')
+    return text
+
+
+def secret_value(value):
+    """Hide a value in every later log line (GitHub Actions masking)."""
+    _masked.append(value)
+    print('::add-mask::' + value)
+
+
+def die(msg):
+    msg = mask(msg)
+    print('::error::' + msg.replace('\n', ' '))
+    summary('**Stopped:** ' + msg)
+    sys.exit(2)
+
+
+def summary(text):
+    p = os.environ.get('GITHUB_STEP_SUMMARY')
+    if p:
+        with open(p, 'a') as f:
+            f.write(text + '\n\n')
+
+
+def video_name():
+    name = os.environ.get('VIDEO', '').strip()
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,60}', name):
+        die('Video name missing or invalid: use the file name of uploads/<name>.yml, '
+            'lower-case letters, digits and dashes.')
+    return name
+
+
+def paths(name):
+    return (os.path.join(ROOT, 'uploads', name + '.yml'),
+            os.path.join(ROOT, 'uploads', name + '.result.json'))
+
+
+def load_meta(name):
+    meta_path, result_path = paths(name)
+    if not os.path.isfile(meta_path):
+        die(f'No details file uploads/{name}.yml in the repo.')
+    if os.path.exists(result_path):
+        r = json.load(open(result_path))
+        if r.get('video_id'):
+            die(f'Already uploaded as {r.get("url")}. Delete uploads/{name}.result.json '
+                'only if you really want a second copy.')
+    with open(meta_path) as f:
+        meta = yaml.safe_load(f) or {}
+    if not isinstance(meta, dict):
+        die(f'uploads/{name}.yml is not a list of fields.')
+    return meta
+
+
+def run(*cmd, cwd=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    return r.returncode, mask((r.stdout or '') + (r.stderr or ''))
+
+
+# ---------- fetch ----------
+
+def fetch():
+    name = video_name()
+    meta = load_meta(name)
+    src = meta.get('video') or {}
+    kernels = src.get('kaggle_kernels') or []
+    if isinstance(kernels, str):
+        kernels = kernels.split()
+    if not kernels:
+        die('The details file needs video.kaggle_kernels: the Kaggle notebooks whose output holds the video.')
+    user = os.environ.get('KAGGLE_USERNAME') or 'jsingh2602'
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    dirs = []
+    for k in kernels:
+        kid = k if '/' in k else f'{user}/{k}'
+        if not re.fullmatch(r'[a-z0-9-]+/[a-z0-9-]+', kid):
+            die(f'Kaggle notebook name {k!r} is not valid.')
+        code, out = run('kaggle', 'kernels', 'status', kid)
+        if 'complete' not in out.lower():
+            die(f'Kaggle notebook {kid} has not finished: {out.strip()[-300:]}')
+        d = os.path.join(WORK, kid.split('/')[1])
+        os.makedirs(d)
+        code, out = run('kaggle', 'kernels', 'output', kid, '-p', d)
+        if code:
+            die(f'Could not download the output of {kid}: {out.strip()[-300:]}')
+        got = sorted(os.path.relpath(p, d) for p in glob.glob(os.path.join(d, '**', '*'), recursive=True)
+                     if os.path.isfile(p))
+        print(f'{kid}: {len(got)} files: ' + ', '.join(got[:20]))
+        dirs.append(d)
+
+    build = src.get('build')
+    if build:
+        script = os.path.normpath(os.path.join(ROOT, build))
+        if not script.startswith(ROOT + os.sep) or not os.path.isfile(script):
+            die(f'Build script {build} not found in the repo.')
+        print(f'Running build script {build}')
+        env = dict(os.environ, WORK=WORK, OUT=OUT, PARTS=' '.join(dirs))
+        for n in SECRETS:                      # the build script never needs a key
+            env.pop(n, None)
+        r = subprocess.run(['bash', script], cwd=os.path.dirname(script), env=env)
+        if r.returncode:
+            die(f'Build script {build} failed (exit {r.returncode}); see its log above.')
+    else:
+        if len(dirs) != 1:
+            die('With more than one Kaggle notebook the details file needs video.build, '
+                'a script that joins them into one film.')
+        pattern = src.get('file') or '*.mp4'
+        hits = [p for p in glob.glob(os.path.join(dirs[0], '**', pattern), recursive=True) if os.path.isfile(p)]
+        if len(hits) != 1:
+            die(f'Expected exactly one file matching {pattern!r} in the notebook output, found {len(hits)}.')
+        shutil.move(hits[0], OUT)
+    if not os.path.isfile(OUT):
+        die('No finished video at out/final.mp4.')
+    print(f'Video ready: {os.path.getsize(OUT) / 1e6:.1f} MB')
+
+
+# ---------- checks ----------
+
+def probe(path):
+    code, out = run('ffprobe', '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path)
+    if code:
+        die('ffprobe could not read the video: ' + out[-300:])
+    return json.loads(out)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def repo_file(rel, what):
+    p = os.path.normpath(os.path.join(ROOT, rel))
+    if not p.startswith(ROOT + os.sep) or not os.path.isfile(p):
+        die(f'{what} {rel} not found in the repo.')
+    return p
+
+
+def validate(meta):
+    """Return (body for videos.insert, extras) or stop with a clear message."""
+    problems = []
+    if meta.get('channel_id', CHANNEL_ID) != CHANNEL_ID:
+        problems.append(f'channel_id must be {CHANNEL_ID} (Glow Films).')
+    title = str(meta.get('title') or '').strip()
+    desc = str(meta.get('description') or '').strip()
+    if not title:
+        problems.append('title is empty.')
+    if len(title) > 100:
+        problems.append(f'title is {len(title)} characters; YouTube allows 100.')
+    if '<' in title + desc or '>' in title + desc:
+        problems.append('title and description can\'t contain < or >.')
+    if len(desc.encode()) > 5000:
+        problems.append(f'description is {len(desc.encode())} bytes; YouTube allows 5000.')
+    tags = [str(t).strip() for t in (meta.get('tags') or []) if str(t).strip()]
+    if sum(len(t) + (2 if ' ' in t else 0) for t in tags) + max(len(tags) - 1, 0) > 500:
+        problems.append('tags add up to more than 500 characters.')
+    if meta.get('made_for_kids') is not True:
+        problems.append('made_for_kids must be true: every Glow Films video is made for kids.')
+    privacy = str(meta.get('privacy') or '').strip()
+    if privacy not in ('public', 'private', 'unlisted'):
+        problems.append('privacy must be public, private or unlisted.')
+    publish_at = str(meta.get('publish_at') or '').strip()
+    if publish_at:
+        try:
+            when = datetime.datetime.fromisoformat(publish_at.replace('Z', '+00:00'))
+        except ValueError:
+            when = None
+        if not when or when.tzinfo is None:
+            problems.append('publish_at needs a date, time and zone, like 2026-12-03T18:30:00+05:30.')
+        elif when < datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15):
+            problems.append(f'publish_at {publish_at} is not at least 15 minutes in the future.')
+        if privacy != 'private':
+            problems.append('a scheduled video (publish_at) must have privacy private; '
+                            'YouTube makes it public at that time.')
+    thumb = meta.get('thumbnail')
+    if thumb:
+        tp = repo_file(thumb, 'Thumbnail')
+        if os.path.getsize(tp) > 2 * 1024 * 1024:
+            problems.append('thumbnail is over 2 MB.')
+        if not tp.lower().endswith(('.jpg', '.jpeg', '.png')):
+            problems.append('thumbnail must be .jpg or .png.')
+    captions = meta.get('captions') or []
+    for c in captions:
+        repo_file(c.get('file', ''), 'Captions file')
+    playlist = str(meta.get('playlist_id') or '').strip()
+
+    if not os.path.isfile(OUT):
+        problems.append('no finished video at out/final.mp4.')
+    else:
+        info = probe(OUT)
+        v = [s for s in info['streams'] if s.get('codec_type') == 'video']
+        a = [s for s in info['streams'] if s.get('codec_type') == 'audio']
+        dur = float(info['format'].get('duration') or 0)
+        exp = meta.get('expect') or {}
+        if not v:
+            problems.append('the video file has no picture.')
+        if exp.get('has_audio', True) and not a:
+            problems.append('the video file has no sound.')
+        if exp.get('duration_s'):
+            tol = float(exp.get('tolerance_s', 2))
+            if abs(dur - float(exp['duration_s'])) > tol:
+                problems.append(f'the video is {dur:.1f} s long; the details say {exp["duration_s"]} s.')
+        if v and exp.get('min_height') and int(v[0].get('height', 0)) < int(exp['min_height']):
+            problems.append(f'the video is {v[0].get("height")} px high; expected at least {exp["min_height"]}.')
+        if exp.get('sha256') and sha256(OUT) != exp['sha256']:
+            problems.append('the video is not the approved file (sha256 differs).')
+        size = f'{v[0].get("width")}x{v[0].get("height")}' if v else '?'
+        summary(f'Video: {dur:.1f} s, {size}, {"with" if a else "no"} sound, '
+                f'{os.path.getsize(OUT) / 1e6:.1f} MB')
+    if problems:
+        die('The details file needs fixing: ' + ' '.join(problems))
+
+    status = {'privacyStatus': privacy, 'selfDeclaredMadeForKids': True, 'embeddable': True}
+    if publish_at:
+        status['publishAt'] = publish_at
+    if 'contains_synthetic_media' in meta:
+        status['containsSyntheticMedia'] = bool(meta['contains_synthetic_media'])
+    snippet = {'title': title, 'description': desc, 'tags': tags,
+               'categoryId': str(meta.get('category_id') or '1')}
+    lang = str(meta.get('language') or 'en')
+    snippet['defaultLanguage'] = lang
+    snippet['defaultAudioLanguage'] = lang
+    return {'snippet': snippet, 'status': status}, {'thumbnail': thumb, 'captions': captions,
+                                                  'playlist_id': playlist}
+
+
+# ---------- YouTube ----------
+
+def access_token():
+    names = ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN')
+    missing = [n for n in names if not os.environ.get(n)]
+    if missing:
+        die('Add the repository secret(s) ' + ', '.join(missing) +
+            ' (see "YouTube upload: one-time setup" in README.md).')
+    r = requests.post('https://oauth2.googleapis.com/token', timeout=60, data={
+        'client_id': os.environ['YT_CLIENT_ID'], 'client_secret': os.environ['YT_CLIENT_SECRET'],
+        'refresh_token': os.environ['YT_REFRESH_TOKEN'], 'grant_type': 'refresh_token'})
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    if r.status_code != 200 or 'access_token' not in body:
+        err = body.get('error', f'HTTP {r.status_code}')
+        if err == 'invalid_grant':
+            die('The YouTube key has expired or was revoked (keys from a Google Cloud project in '
+                'Testing mode last 7 days). Run tools/youtube_token.py on your computer again, '
+                'then press Run workflow again.')
+        if err == 'invalid_client':
+            die('YT_CLIENT_ID or YT_CLIENT_SECRET is wrong. Run tools/youtube_token.py again.')
+        die(f'Google refused the YouTube key ({err}).')
+    token = body['access_token']
+    secret_value(token)
+    scopes = body.get('scope', '')
+    return token, scopes
+
+
+def call(method, url, token, ok=(200,), headers=None, **kw):
+    headers = {'Authorization': 'Bearer ' + token, **(headers or {})}
+    for attempt in range(5):
+        r = requests.request(method, url, headers=headers, timeout=120, **kw)
+        if r.status_code in ok:
+            return r
+        if r.status_code in (500, 502, 503, 504) and attempt < 4:
+            time.sleep(2 ** attempt * 3)
+            continue
+        break
+    try:
+        e = r.json().get('error', {})
+        reason = (e.get('errors') or [{}])[0].get('reason') or e.get('status') or ''
+        msg = e.get('message', '')
+    except ValueError:
+        reason, msg = '', r.text[:300]
+    raise ApiError(r.status_code, reason, mask(msg))
+
+
+class ApiError(Exception):
+    def __init__(self, status, reason, msg):
+        super().__init__(f'HTTP {status} {reason}: {msg}')
+        self.status, self.reason = status, reason
+
+    def plain(self):
+        if self.reason in ('quotaExceeded', 'dailyLimitExceeded', 'rateLimitExceeded'):
+            return 'The YouTube API daily limit is used up. Try again after 1:30 PM India time.'
+        if self.reason == 'uploadLimitExceeded':
+            return 'YouTube\'s daily upload limit for this channel is reached. Try again tomorrow.'
+        if self.reason in ('insufficientPermissions', 'ACCESS_TOKEN_SCOPE_INSUFFICIENT'):
+            return 'The YouTube key is missing a permission. Run tools/youtube_token.py again.'
+        return str(self)
+
+
+def check_channel(token):
+    r = call('GET', f'{API}/channels', token, params={'part': 'id,snippet,contentDetails', 'mine': 'true'})
+    items = r.json().get('items') or []
+    if not items:
+        die('The YouTube key is not linked to any channel.')
+    ch = items[0]
+    if ch['id'] != CHANNEL_ID:
+        die(f'The YouTube key is for channel "{ch["snippet"]["title"]}" ({ch["id"]}), not Glow Films '
+            f'({CHANNEL_ID}). Run tools/youtube_token.py again and pick the Glow Films channel.')
+    return ch['snippet']['title'], ch['contentDetails']['relatedPlaylists']['uploads']
+
+
+def check_playlist(token, playlist):
+    if not playlist:
+        return None
+    r = call('GET', f'{API}/playlists', token, params={'part': 'snippet', 'id': playlist})
+    items = r.json().get('items') or []
+    if not items or items[0]['snippet']['channelId'] != CHANNEL_ID:
+        die(f'Playlist {playlist} is not a Glow Films playlist.')
+    return items[0]['snippet']['title']
+
+
+def same_title_exists(token, uploads, title):
+    r = call('GET', f'{API}/playlistItems', token,
+             params={'part': 'snippet', 'playlistId': uploads, 'maxResults': 50})
+    for it in r.json().get('items') or []:
+        if it['snippet'].get('title', '').strip().lower() == title.strip().lower():
+            return it['snippet']['resourceId']['videoId']
+    return None
+
+
+def upload_video(token, body):
+    size = os.path.getsize(OUT)
+    r = call('POST', f'{UPLOAD_API}/videos', token, params={'uploadType': 'resumable', 'part': 'snippet,status'},
+             headers={'Content-Type': 'application/json; charset=UTF-8',
+                      'X-Upload-Content-Length': str(size), 'X-Upload-Content-Type': 'video/mp4'},
+             data=json.dumps(body))
+    session = r.headers['Location']
+    secret_value(session)
+    done, failures = 0, 0
+    with open(OUT, 'rb') as f:
+        while True:
+            f.seek(done)
+            chunk = f.read(CHUNK)
+            end = done + len(chunk) - 1
+            try:
+                r = requests.put(session, data=chunk, timeout=300, headers={
+                    'Authorization': 'Bearer ' + token, 'Content-Length': str(len(chunk)),
+                    'Content-Range': f'bytes {done}-{end}/{size}'})
+            except requests.RequestException:
+                r = None
+            if r is not None and r.status_code in (200, 201):
+                return r.json()
+            if r is not None and r.status_code == 308:
+                rng = r.headers.get('Range')
+                done = int(rng.split('-')[1]) + 1 if rng else 0
+                failures = 0
+                print(f'Uploaded {done / size:.0%}')
+                continue
+            if r is not None and r.status_code not in (500, 502, 503, 504):
+                try:
+                    e = r.json().get('error', {})
+                    reason = (e.get('errors') or [{}])[0].get('reason', '')
+                    raise ApiError(r.status_code, reason, mask(e.get('message', '')))
+                except ValueError:
+                    raise ApiError(r.status_code, '', mask(r.text[:300]))
+            failures += 1
+            if failures > 6:
+                die('The upload kept failing on YouTube\'s side. Nothing was published; press Run workflow again later.')
+            time.sleep(min(60, 2 ** failures))
+            q = requests.put(session, timeout=60, headers={'Authorization': 'Bearer ' + token,
+                                                           'Content-Range': f'bytes */{size}'})
+            if q.status_code in (200, 201):
+                return q.json()
+            rng = q.headers.get('Range') if q.status_code == 308 else None
+            done = int(rng.split('-')[1]) + 1 if rng else 0
+
+
+def set_thumbnail(token, vid, rel):
+    p = repo_file(rel, 'Thumbnail')
+    ctype = 'image/png' if p.lower().endswith('.png') else 'image/jpeg'
+    with open(p, 'rb') as f:
+        call('POST', f'{UPLOAD_API}/thumbnails/set', token, params={'videoId': vid, 'uploadType': 'media'},
+             headers={'Content-Type': ctype}, data=f.read())
+
+
+def add_to_playlist(token, vid, playlist):
+    call('POST', f'{API}/playlistItems', token, params={'part': 'snippet'},
+         headers={'Content-Type': 'application/json'},
+         data=json.dumps({'snippet': {'playlistId': playlist,
+                                      'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}))
+
+
+def add_captions(token, vid, c):
+    p = repo_file(c['file'], 'Captions file')
+    meta = {'snippet': {'videoId': vid, 'language': c.get('language', 'en'),
+                        'name': c.get('name', 'English'), 'isDraft': False}}
+    boundary = 'glowfilms' + hashlib.md5(os.urandom(8)).hexdigest()
+    with open(p, 'rb') as f:
+        data = (f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+                f'{json.dumps(meta)}\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n'
+                ).encode() + f.read() + f'\r\n--{boundary}--\r\n'.encode()
+    call('POST', f'{UPLOAD_API}/captions', token, params={'part': 'snippet', 'uploadType': 'multipart'},
+         headers={'Content-Type': f'multipart/related; boundary={boundary}'}, data=data)
+
+
+def save_result(name, result):
+    _, result_path = paths(name)
+    with open(result_path, 'w') as f:
+        json.dump(result, f, indent=1)
+        f.write('\n')
+
+
+def send():
+    name = video_name()
+    check_only = os.environ.get('CHECK_ONLY', 'false').strip().lower() == 'true'
+    meta = load_meta(name)
+    body, extra = validate(meta)
+    token, scopes = access_token()
+    try:
+        ch_title, uploads = check_channel(token)
+        pl_title = check_playlist(token, extra['playlist_id'])
+        dup = same_title_exists(token, uploads, body['snippet']['title'])
+    except ApiError as e:
+        die(e.plain())
+    if dup:
+        die(f'Glow Films already has a video with this title: https://youtu.be/{dup}. Nothing uploaded.')
+    granted = set(scopes.split())
+    if extra['captions'] and not granted & {'https://www.googleapis.com/auth/youtube.force-ssl',
+                                            'https://www.googleapis.com/auth/youtube'}:
+        die('The YouTube key can\'t add captions. Run tools/youtube_token.py again.')
+
+    st = body['status']
+    when = st.get('publishAt')
+    rows = [('Channel', f'{ch_title} ({CHANNEL_ID})'), ('Title', body['snippet']['title']),
+            ('Privacy', st['privacyStatus'] + (f', goes public at {when}' if when else '')),
+            ('Made for kids', 'yes'), ('Playlist', pl_title or 'none'),
+            ('Thumbnail', extra['thumbnail'] or 'none'),
+            ('Captions', ', '.join(c['file'] for c in extra['captions']) or 'none'),
+            ('Tags', ', '.join(body['snippet']['tags']) or 'none')]
+    table = '| | |\n|---|---|\n' + '\n'.join(f'| {k} | {v} |' for k, v in rows)
+    summary(('### Check only: nothing was uploaded\n' if check_only else '### Uploading\n') + table +
+            '\n\n<details><summary>Description</summary>\n\n```\n' + body['snippet']['description'] + '\n```\n</details>')
+    print(table)
+    if check_only:
+        print('Check only: everything looks right. Nothing was uploaded.')
+        return
+
+    try:
+        video = upload_video(token, body)
+    except ApiError as e:
+        die(e.plain())
+    vid = video['id']
+    result = {'video_id': vid, 'url': f'https://youtu.be/{vid}', 'title': body['snippet']['title'],
+              'privacy': video.get('status', {}).get('privacyStatus'), 'publish_at': when,
+              'uploaded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
+              'sha256': sha256(OUT), 'steps': {}}
+    save_result(name, result)
+    print(f'Uploaded: {result["url"]}')
+    failed = []
+    steps = []
+    if extra['thumbnail']:
+        steps.append(('thumbnail', lambda: set_thumbnail(token, vid, extra['thumbnail'])))
+    if extra['playlist_id']:
+        steps.append(('playlist', lambda: add_to_playlist(token, vid, extra['playlist_id'])))
+    for c in extra['captions']:
+        steps.append(('captions ' + c['file'], lambda c=c: add_captions(token, vid, c)))
+    for label, fn in steps:
+        try:
+            fn()
+            result['steps'][label] = 'done'
+        except ApiError as e:
+            msg = e.plain()
+            if label == 'thumbnail' and e.status == 403:
+                msg = 'YouTube refused the custom thumbnail: the channel may need phone verification.'
+            result['steps'][label] = 'failed: ' + msg
+            failed.append(f'{label}: {msg}')
+        save_result(name, result)
+    summary(f'**Uploaded:** {result["url"]}  \n' +
+            '  \n'.join(f'{k}: {v}' for k, v in result['steps'].items()))
+    if failed:
+        die('The video is uploaded (' + result['url'] + ') but these steps failed: ' + '; '.join(failed) +
+            '. Finish them in YouTube Studio.')
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    if cmd == 'fetch':
+        fetch()
+    elif cmd == 'send':
+        send()
+    else:
+        sys.exit(__doc__)

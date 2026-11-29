@@ -1,0 +1,31 @@
+# Copy to uploads/<name>.yml for each video. The Upload to YouTube button reads it.
+# Glow Films defaults (Channel Studio): made for kids, one playlist per series,
+# credit lines in the description, captions as an .srt (not burned in).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Glow Films; the button refuses any other channel
+title: "The Flower Thief | Jelly and Beam"
+description: |
+  One short paragraph about the story.
+
+  Music: "Track" by Artist, licence, link.
+tags: [kids cartoon, jelly and beam]
+category_id: "1"                           # Film & Animation
+language: en
+privacy: public                            # public | private | unlisted
+publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (needs privacy: private)
+made_for_kids: true                        # always true on Glow Films
+playlist_id: ""                            # e.g. PLxxxx, the series' playlist
+thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here
+captions: []                               # e.g. - {file: uploads/example.en.srt, language: en, name: English}
+video:
+  # Kaggle notebooks whose output holds the video (under jsingh2602 unless written user/name).
+  kaggle_kernels: [flower-thief-part1, flower-thief-part2, flower-thief-part3]
+  # With several notebooks, or when the film still needs titles or its sound mix, a build script
+  # in this repo makes the final cut. It gets PARTS (the download folders, in order) and must write OUT.
+  build: films/flower-thief/build.sh
+  # With one notebook and no build script: which output file is the finished video.
+  file: ""
+expect:                                    # the button stops if the file doesn't match
+  duration_s: 117.5
+  tolerance_s: 2
+  min_height: 1080
+  has_audio: true
