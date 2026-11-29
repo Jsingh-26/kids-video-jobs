@@ -3,7 +3,6 @@
   "url": "https://opengameart.org/sites/default/files/song17.mp3",
   "licence": "CC0",
   "page": "https://opengameart.org/content/happy-lullaby-song17",
-  "downloaded_kb": 431,
   "analysis": {
    "seconds": 39.5,
    "centroid_hz": 318,
@@ -18,7 +17,6 @@
   "url": "https://opengameart.org/sites/default/files/Night%20Calm%20v0_4.mp3",
   "licence": "CC-BY 3.0 (FoxSynergy)",
   "page": "https://opengameart.org/content/night-calm",
-  "downloaded_kb": 2438,
   "analysis": {
    "seconds": 179.6,
    "centroid_hz": 597,
@@ -33,7 +31,6 @@
   "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3",
   "licence": "CC BY 4.0 (Kevin MacLeod)",
   "page": "https://incompetech.com/music/royalty-free/faq.html",
-  "downloaded_kb": 5338,
   "analysis": {
    "seconds": 136.6,
    "centroid_hz": 126,
@@ -48,7 +45,6 @@
   "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3",
   "licence": "CC BY 4.0 (Kevin MacLeod)",
   "page": "https://incompetech.com/music/royalty-free/faq.html",
-  "downloaded_kb": 2633,
   "analysis": {
    "seconds": 67.4,
    "centroid_hz": 244,
@@ -63,7 +59,6 @@
   "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3",
   "licence": "CC BY 4.0 (Kevin MacLeod)",
   "page": "https://incompetech.com/music/royalty-free/faq.html",
-  "downloaded_kb": 8068,
   "analysis": {
    "seconds": 249.1,
    "centroid_hz": 489,
@@ -73,5 +68,245 @@
    "dynamic_range_db": 18.9,
    "peak_level_db": -22.0
   }
+ },
+ "km-run-amok.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Run%20Amok.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Run Amok\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 3349,
+  "analysis": {
+   "seconds": 107.1,
+   "centroid_hz": 375,
+   "energy_above_5k": 0.0039,
+   "energy_below_250": 0.552,
+   "onsets_per_sec": 1.26,
+   "dynamic_range_db": 9.6,
+   "peak_level_db": -18.6
+  }
+ },
+ "km-investigations.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Investigations\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 3658,
+  "analysis": {
+   "seconds": 93.5,
+   "centroid_hz": 311,
+   "energy_above_5k": 0.0007,
+   "energy_below_250": 0.452,
+   "onsets_per_sec": 2.23,
+   "dynamic_range_db": 33.6,
+   "peak_level_db": -18.0
+  }
+ },
+ "km-sneaky-adventure.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Adventure.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Sneaky Adventure\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 2871,
+  "analysis": {
+   "seconds": 73.4,
+   "centroid_hz": 161,
+   "energy_above_5k": 0.0,
+   "energy_below_250": 0.753,
+   "onsets_per_sec": 1.92,
+   "dynamic_range_db": 26.4,
+   "peak_level_db": -16.1
+  }
+ },
+ "km-marty-gots-a-plan.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Marty%20Gots%20a%20Plan.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Marty Gots a Plan\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 5254,
+  "analysis": {
+   "seconds": 168.1,
+   "centroid_hz": 442,
+   "energy_above_5k": 0.0103,
+   "energy_below_250": 0.357,
+   "onsets_per_sec": 2.94,
+   "dynamic_range_db": 35.3,
+   "peak_level_db": -22.7
+  }
+ },
+ "km-hidden-agenda.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hidden%20Agenda.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Hidden Agenda\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 5277,
+  "analysis": {
+   "seconds": 135.0,
+   "centroid_hz": 288,
+   "energy_above_5k": 0.0007,
+   "energy_below_250": 0.645,
+   "onsets_per_sec": 2.68,
+   "dynamic_range_db": 20.0,
+   "peak_level_db": -20.8
+  }
+ },
+ "km-carefree.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Carefree\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 6412,
+  "analysis": {
+   "seconds": 205.1,
+   "centroid_hz": 301,
+   "energy_above_5k": 0.0084,
+   "energy_below_250": 0.491,
+   "onsets_per_sec": 2.5,
+   "dynamic_range_db": 9.0,
+   "peak_level_db": -21.7
+  }
+ },
+ "km-monkeys-spinning-monkeys.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Monkeys Spinning Monkeys\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 4887,
+  "analysis": {
+   "seconds": 125.1,
+   "centroid_hz": 244,
+   "energy_above_5k": 0.0003,
+   "energy_below_250": 0.628,
+   "onsets_per_sec": 2.21,
+   "dynamic_range_db": 13.4,
+   "peak_level_db": -18.4
+  }
+ },
+ "km-umbrella-pants.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Umbrella%20Pants.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Umbrella Pants\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 2740,
+  "analysis": {
+   "seconds": 70.1,
+   "centroid_hz": 184,
+   "energy_above_5k": 0.0018,
+   "energy_below_250": 0.905,
+   "onsets_per_sec": 2.13,
+   "dynamic_range_db": 50.4,
+   "peak_level_db": -17.0
+  }
+ },
+ "km-dhaka.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dhaka.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Dhaka\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 9699,
+  "analysis": {
+   "seconds": 248.2,
+   "centroid_hz": 699,
+   "energy_above_5k": 0.0018,
+   "energy_below_250": 0.023,
+   "onsets_per_sec": 1.73,
+   "dynamic_range_db": 15.1,
+   "peak_level_db": -20.8
+  }
+ },
+ "km-virtutes-instrumenti.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Virtutes%20Instrumenti.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Virtutes Instrumenti\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 10240,
+  "analysis": {
+   "seconds": 262.1,
+   "centroid_hz": 582,
+   "energy_above_5k": 0.0005,
+   "energy_below_250": 0.04,
+   "onsets_per_sec": 0.59,
+   "dynamic_range_db": 16.1,
+   "peak_level_db": -17.0
+  }
+ },
+ "km-heart-of-nowhere.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heart%20of%20Nowhere.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Heart of Nowhere\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 5386,
+  "analysis": {
+   "seconds": 172.3,
+   "centroid_hz": 199,
+   "energy_above_5k": 0.0,
+   "energy_below_250": 0.823,
+   "onsets_per_sec": 0.26,
+   "dynamic_range_db": 14.5,
+   "peak_level_db": -19.7
+  }
+ },
+ "km-nu-flute.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Nu%20Flute.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Nu Flute\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 3236,
+  "analysis": {
+   "seconds": 82.8,
+   "centroid_hz": 455,
+   "energy_above_5k": 0.0021,
+   "energy_below_250": 0.306,
+   "onsets_per_sec": 0.66,
+   "dynamic_range_db": 19.7,
+   "peak_level_db": -15.4
+  }
+ },
+ "km-immersed.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Immersed.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Immersed\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 7782,
+  "analysis": {
+   "seconds": 249.0,
+   "centroid_hz": 274,
+   "energy_above_5k": 0.0,
+   "energy_below_250": 0.578,
+   "onsets_per_sec": 0.58,
+   "dynamic_range_db": 15.2,
+   "peak_level_db": -22.6
+  }
+ },
+ "km-hidden-wonders.mp3": {
+  "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hidden%20Wonders.mp3",
+  "licence": "CC BY 4.0 (Kevin MacLeod, credit: \"Hidden Wonders\" Kevin MacLeod (incompetech.com))",
+  "page": "https://incompetech.com/music/royalty-free/faq.html",
+  "downloaded_kb": 5616,
+  "analysis": {
+   "seconds": 179.7,
+   "centroid_hz": 424,
+   "energy_above_5k": 0.0158,
+   "energy_below_250": 0.625,
+   "onsets_per_sec": 2.71,
+   "dynamic_range_db": 13.2,
+   "peak_level_db": -17.1
+  }
+ },
+ "pd-hall-of-the-mountain-king-musopen.ogg": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg",
+  "licence": "Public domain (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg",
+  "error": "HTTP Error 429: Too Many Requests (015d12c)"
+ },
+ "pd-drigo-pizzicato.ogg": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Riccardo_Drigo_-_Esmeralda_-_Pizzicato.ogg",
+  "licence": "Public domain (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Riccardo_Drigo_-_Esmeralda_-_Pizzicato.ogg",
+  "error": "HTTP Error 429: Too Many Requests (015d12c)"
+ },
+ "pd-raga-tilanga.ogg": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Raga_Tilanga.ogg",
+  "licence": "Public domain (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Raga_Tilanga.ogg",
+  "error": "HTTP Error 429: Too Many Requests (015d12c)"
+ },
+ "pd-grieg-morning-musopen.ogg": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Musopen_-_Morning.ogg",
+  "licence": "Public domain (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg",
+  "error": "HTTP Error 429: Too Many Requests (015d12c)"
+ },
+ "pd-borodin-scherzo-musopen.flac": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Borodin_-_String_Quartet_No._1_in_A_major_-_III._Scherzo._Prestissimo_%28Musopen_String_Quartet%29.flac",
+  "licence": "Public domain (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Borodin_-_String_Quartet_No._1_in_A_major_-_III._Scherzo._Prestissimo_(Musopen_String_Quartet).flac",
+  "error": "HTTP Error 429: Too Many Requests (015d12c)"
  }
 }
