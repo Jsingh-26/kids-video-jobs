@@ -1,0 +1,50 @@
+You are the sound editor on a short, wordless, daytime cartoon chase for kids (a grumpy-but-lovable round character called Jelly chases a cheeky bee called Beam). I need real, performed cartoon reactions, not read-out words. Listen to every attached audio file carefully and answer in plain text.
+
+FILE A: library-candidates.wav. Library sound effects joined end to end with 1.5 s of silence between them. The clips and their exact time ranges:
+01    0.00-  3.93 s  scritch/commons-Scratching-ones-head.ogg
+02    5.43-  5.78 s  gulp/commons-Swallowing-gulp.ogg
+03    7.28-  7.78 s  gulp/oga-202-more-sound-effects--Drink_01.wav
+04    9.28-  9.72 s  gulp/oga-202-more-sound-effects--Drink_02.wav
+05   11.22- 11.67 s  gulp/oga-202-more-sound-effects--Drink_03.wav
+06   13.17- 13.62 s  gulp/oga-202-more-sound-effects--Drink_04.wav
+07   15.12- 16.95 s  gulp/oga-202-more-sound-effects--Drink_05.wav
+08   18.45- 19.35 s  gulp/oga-202-more-sound-effects--Drink_06.wav
+09   20.85- 24.79 s  sniff/oga-hedgehog-examples--ex0.mp3
+10   26.29- 28.71 s  sniff/oga-hedgehog-examples--ex1.mp3
+11   30.21- 33.07 s  sniff/oga-hedgehog-examples--ex2.mp3
+12   34.57- 36.99 s  sniff/oga-hedgehog-examples--ex3.mp3
+13   38.49- 42.49 s  sniff/oga-hedgehog-examples--ex4.mp3
+14   43.99- 46.70 s  sniff/oga-hedgehog-examples--ex5.mp3
+15   48.20- 52.20 s  sniff/oga-sick-noises--sickness.wav
+16   53.70- 57.68 s  giggle/oga-group-giggling--group_giggling.ogg
+17   59.18- 60.66 s  giggle/commons-Ha-Osumanu.ogg
+18   62.16- 64.12 s  giggle/commons-Ha-Yunfa.ogg
+19   65.62- 65.97 s  hmph/oga-80-cc0-creature-sfx--nose.ogg
+20   67.47- 68.14 s  hmph/oga-80-cc0-creature-sfx--breath.ogg
+21   69.64- 70.08 s  hmph/oga-80-cc0-creature-sfx--snore.ogg
+22   71.58- 71.97 s  hmph/oga-80-cc0-creature-sfx--cute_01.ogg
+23   73.47- 73.93 s  hmph/oga-80-cc0-creature-sfx--cute_02.ogg
+24   75.43- 76.04 s  hmph/oga-80-cc0-creature-sfx--cute_03.ogg
+25   77.54- 78.05 s  hmph/oga-80-cc0-creature-sfx--cute_04.ogg
+26   79.55- 80.06 s  hmph/oga-80-cc0-creature-sfx--cute_05.ogg
+27   81.56- 82.00 s  hmph/oga-80-cc0-creature-sfx--cute_06.ogg
+28   83.50- 83.79 s  hmph/oga-80-cc0-creature-sfx--cute_07.ogg
+29   85.29- 85.67 s  hmph/oga-80-cc0-creature-sfx--cute_08.ogg
+30   87.17- 87.77 s  hmph/oga-80-cc0-creature-sfx--cute_09.ogg
+31   89.27- 89.75 s  hmph/oga-80-cc0-creature-sfx--cute_10.ogg
+32   91.25- 92.18 s  hmph/oga-80-cc0-creature-sfx--grunt_01.ogg
+33   93.68- 94.21 s  hmph/oga-80-cc0-creature-sfx--grunt_02.ogg
+34   95.71- 96.38 s  hmph/oga-80-cc0-creature-sfx--grunt_03.ogg
+35   97.88- 98.49 s  hmph/oga-80-cc0-creature-sfx--grunt_04.ogg
+36   99.99-100.64 s  hmph/oga-80-cc0-creature-sfx--grunt_05.ogg
+37  102.14-102.88 s  hmph/oga-80-cc0-creature-sfx--ooh.ogg
+38  104.38-105.96 s  slidewhistle-up/oga-512-sound-effects-8-bit-style--sfx_wpn_grenadewhistle2.wav
+39  107.46-110.37 s  slidewhistle-up/oga-512-sound-effects-8-bit-style--sfx_sounds_falling7.wav
+
+For each clip number, say in a few words what it actually sounds like, then rate it 1-5 for each job it could do: (a) a puzzled head-scratch scritch, (b) a nervous cartoon gulp, (c) a quick curious sniff-sniff, (d) a short happy wordless giggle from one small character (not a crowd, not a word like "ha"), (e) a low grumpy nose "hmmph", (f) a cartoon slide whistle rising or falling. Only rate the jobs that fit at all. Then name the single best clip for each job (a)-(f), or say "none usable" if nothing scores 4 or more. Be strict: a crowd laughing, an animal noise, a cough or a chiptune bleep is not a usable character reaction.
+
+FILES B: jelly-reactions-Aoede.wav, jelly-reactions-Laomedeia.wav, jelly-reactions-Leda.wav, jelly-reactions-Zephyr.wav. Each is one text-to-speech voice attempting these six reactions in order, with pauses between: 1 "Hmmph!" (grumpy), 2 "Pffffffft!" (a blown raspberry), 3 "Sniff, sniff!", 4 "Ah... ah... AAAH..." (a sneeze build-up), 5 "Hee hee hee!" (giggle), 6 "Gulp!". For each file and each reaction give the start and end time in seconds (to 0.05 s), whether it sounds performed (a real noise) or spoken (someone reading the word), and a 1-5 rating. Then name the best take for each of the six reactions across all four voices, with its file and time range, or "none usable".
+
+FILE C: beam-hum-Kore.wav. A text-to-speech voice humming a short tune for the bee. Is it warm and charming, or eerie, droning or obviously synthetic? Rate 1-5 and say if any 1-2 second stretch is usable, with its times.
+
+End with a short summary list: job, best pick (file + clip number or time range), rating.
