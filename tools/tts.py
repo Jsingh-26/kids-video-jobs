@@ -24,30 +24,68 @@ body = {
         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
     },
 }
-url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-req = urllib.request.Request(
-    url, data=json.dumps(body).encode(), method="POST",
-    headers={"Content-Type": "application/json", "x-goog-api-key": key},
-)
-
-for attempt in range(4):
+def list_tts_models():
     try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            data = json.load(r)
-        cand = (data.get("candidates") or [{}])[0]
-        if "inlineData" not in (cand.get("content", {}).get("parts") or [{}])[0]:
-            print(f"No audio on try {attempt + 1} (finishReason {cand.get('finishReason')})")
-            if attempt < 3:
-                time.sleep(10); continue
+        r = urllib.request.urlopen(urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+            headers={"x-goog-api-key": key}), timeout=60)
+        names = [m["name"].split("/", 1)[1] for m in json.load(r).get("models", []) if "tts" in m["name"]]
+        print("TTS models on this key:", " ".join(names))
+        return sorted(names, key=lambda n: ("pro" not in n, n))
+    except Exception as e:
+        print(f"Could not list models: {e}")
+        return []
+
+
+# TTS_MODEL may list several models separated by spaces; "list" adds every TTS model the key can see.
+# A model that answers 429 (quota) is skipped for the next one. A SAFETY refusal stops everything.
+models = []
+for m in model.split():
+    for x in (list_tts_models() if m == "list" else [m]):
+        if x not in models:
+            models.append(x)
+data = None
+for model in models:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(), method="POST",
+        headers={"Content-Type": "application/json", "x-goog-api-key": key},
+    )
+    print(f"Trying {model}")
+    quota = False
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = json.load(r)
+            cand = (data.get("candidates") or [{}])[0]
+            if "inlineData" not in (cand.get("content", {}).get("parts") or [{}])[0]:
+                reason = cand.get("finishReason")
+                print(f"No audio from {model} on try {attempt + 1} (finishReason {reason})")
+                if reason == "SAFETY" and len(models) > 1:
+                    sys.exit("Stopped: refused on safety grounds.")
+                if attempt < 3:
+                    data = None; time.sleep(10); continue
+                sys.exit(1)
+            break
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors="replace")[:300]
+            print(f"HTTP {e.code} from {model} on try {attempt + 1}: {msg}")
+            if e.code == 429 and len(models) > 1:
+                quota = True; break
+            if e.code in (429, 500, 503) and attempt < 3:
+                time.sleep(20 * (attempt + 1))
+                continue
+            if len(models) > 1:
+                break
             sys.exit(1)
+    if data is not None and not quota:
         break
-    except urllib.error.HTTPError as e:
-        msg = e.read().decode(errors="replace")[:500]
-        print(f"HTTP {e.code} on try {attempt + 1}: {msg}")
-        if e.code in (429, 500, 503) and attempt < 3:
-            time.sleep(20 * (attempt + 1))
-            continue
-        sys.exit(1)
+    data = None
+if data is None:
+    sys.exit("No model rendered the audio.")
+print(f"Rendered with {model}")
+with open(os.path.splitext(out_path)[0] + ".model.txt", "w") as f:
+    f.write(model + "\n")
 
 part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
 pcm = base64.b64decode(part["data"])
