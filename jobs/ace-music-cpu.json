@@ -2,8 +2,18 @@
  "job": "ace-music-cpu",
  "kernel": "kaggle/ace_music_cpu.py",
  "slug": "jsingh2602/kids-ace-music-cpu",
- "status": "running",
+ "status": "done",
  "gpu": false,
- "updated": "2026-11-29T09:30:07Z",
- "started": "2026-11-29T09:30:07Z"
+ "updated": "2026-11-29T11:29:33Z",
+ "started": "2026-11-29T09:30:07Z",
+ "status_kaggle": "complete",
+ "files": [
+  "jelly-beam-ace-2.wav",
+  "jelly-beam-ace-2.mp3",
+  "kids-ace-music-cpu.log",
+  "jelly-beam-ace-1.wav",
+  "jelly-beam-ace-1.mp3",
+  "ace.json"
+ ],
+ "branch": "renders/ace-music-cpu"
 }

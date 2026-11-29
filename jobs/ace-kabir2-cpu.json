@@ -2,8 +2,18 @@
  "job": "ace-kabir2-cpu",
  "kernel": "kaggle/ace_kabir2_cpu.py",
  "slug": "jsingh2602/kids-ace-kabir2-cpu",
- "status": "running",
+ "status": "done",
  "gpu": false,
- "updated": "2026-11-29T09:30:05Z",
- "started": "2026-11-29T09:30:05Z"
+ "updated": "2026-11-29T11:29:25Z",
+ "started": "2026-11-29T09:30:05Z",
+ "status_kaggle": "complete",
+ "files": [
+  "kids-ace-kabir2-cpu.log",
+  "kabir-ace-2.mp3",
+  "kabir-ace-2.wav",
+  "kabir-ace-1.wav",
+  "kabir-ace-1.mp3",
+  "ace.json"
+ ],
+ "branch": "renders/ace-kabir2-cpu"
 }

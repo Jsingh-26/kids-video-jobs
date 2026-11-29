@@ -2,8 +2,13 @@
  "job": "ace-kabir-cpu",
  "kernel": "kaggle/ace_kabir_cpu.py",
  "slug": "jsingh2602/kids-ace-kabir-cpu",
- "status": "running",
+ "status": "failed",
  "gpu": false,
- "updated": "2026-11-29T09:28:00Z",
- "started": "2026-11-29T09:28:00Z"
+ "updated": "2026-11-29T11:29:13Z",
+ "started": "2026-11-29T09:28:00Z",
+ "status_kaggle": "error",
+ "files": [
+  "kids-ace-kabir-cpu.log"
+ ],
+ "branch": "renders/ace-kabir-cpu"
 }
