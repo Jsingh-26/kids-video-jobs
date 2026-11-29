@@ -1,12 +1,29 @@
-"""Transcribe a WAV in this repo with Gemini, to check what a narration actually says.
+"""Transcribe a WAV in this repo, to check what a narration actually says.
 
-python3 tools/transcribe.py audio/<name>.wav audio/<name>.transcript.txt
-The API key comes from the GEMINI_API_KEY environment variable (a repository secret).
+python3 tools/transcribe.py audio/<name>.wav audio/<name>.transcript.txt [script.txt]
+With a script, writes JSON lines {"line": n, "start": s, "end": e}, one per paragraph.
+
+STT_ENGINE=whisper (default): free open-source Whisper on the runner, no Gemini quota used, and
+timings come from real word timestamps. STT_ENGINE=gemini: the old Gemini path (GEMINI_API_KEY).
 """
 import base64, json, os, sys, time, urllib.error, urllib.request
 
 src, out = sys.argv[1], sys.argv[2]
 script = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else ""
+
+if os.environ.get("STT_ENGINE", "whisper").lower() != "gemini":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from whisper_stt import words, paragraphs, line_timings
+    ws = words(src)
+    if script:
+        rows = line_timings(ws, open(script, encoding="utf-8").read())
+        text = "\n".join(json.dumps(r) for r in rows)
+    else:
+        text = paragraphs(ws)
+    open(out, "w", encoding="utf-8").write(text + "\n")
+    print(text)
+    sys.exit(0)
+
 key = os.environ.get("GEMINI_API_KEY", "").strip()
 if not key:
     sys.exit("No API key: add the repository secret AISTUDIO_API_KEY.")

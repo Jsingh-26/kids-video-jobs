@@ -1,4 +1,4 @@
-name: Compare voices (Gemini)
+name: Compare voices (Whisper timings, Gemini listens)
 
 on:
   workflow_dispatch:
@@ -16,8 +16,8 @@ on:
         description: What to judge
         required: true
       model:
-        description: Gemini model for the comparison
-        default: gemini-flash-latest
+        description: Gemini models to try in turn for the comparison (blank = the free Flash list)
+        default: ""
 
 permissions:
   contents: write
@@ -32,18 +32,27 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Install ffmpeg
-        run: command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small.en
+      - name: Install ffmpeg and Whisper
+        run: |
+          command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+          pip install -q faster-whisper
       - name: Line timings per take
         env:
-          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          STT_ENGINE: whisper
           SCRIPT_PATH: ${{ inputs.script_path }}
           TAKES: ${{ inputs.takes }}
         run: |
           for t in $TAKES; do
             wav="${t#*=}"
             [ -s "${wav%.wav}.timings.jsonl" ] && { echo "timings exist for $wav"; continue; }
-            python3 tools/transcribe.py "$wav" "${wav%.wav}.timings.jsonl" "$SCRIPT_PATH" || echo "::warning::timings failed for $wav"
+            python tools/transcribe.py "$wav" "${wav%.wav}.timings.jsonl" "$SCRIPT_PATH" || echo "::warning::timings failed for $wav"
           done
       - name: Compare
         env:
@@ -53,7 +62,7 @@ jobs:
           OUT_NAME: ${{ inputs.out_name }}
           COMPARE_BRIEF: ${{ inputs.brief }}
           COMPARE_MODEL: ${{ inputs.model }}
-        run: python3 tools/compare_voices.py "$SCRIPT_PATH" "audio/$OUT_NAME.compare.txt" $TAKES
+        run: python tools/compare_voices.py "$SCRIPT_PATH" "audio/$OUT_NAME.compare.txt" $TAKES
       - name: Commit
         if: always()
         env:

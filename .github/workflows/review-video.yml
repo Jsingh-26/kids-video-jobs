@@ -1,5 +1,12 @@
 name: Review a video (Gemini watches it)
 
+# Gemini's free tier allows about 20 requests a day per model, reset at midnight Pacific (1:30 PM IST).
+# The review asks the free Flash models in turn and never retries one that is out of daily quota.
+# A file that already passed is skipped unless "force" is ticked. If every model is out of quota, a
+# free partial check runs instead (format, black/frozen stretches, silence, loudness, Whisper
+# transcript vs script, caption timing, frame contact sheets), and the Gemini review is queued in
+# reviews/pending.jsonl for review-catchup.yml to run after the reset.
+
 on:
   workflow_dispatch:
     inputs:
@@ -10,8 +17,12 @@ on:
         description: Saved as reviews/<out_name>.txt on main
         required: true
       models:
-        description: Gemini models to try in turn
-        default: gemini-pro-latest gemini-3.8-flash gemini-flash-latest
+        description: Gemini models to try in turn (blank = the free Flash list in tools/gemini_chain.py)
+        default: ""
+      force:
+        description: Check again even if this exact file already passed
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,15 +41,57 @@ jobs:
         run: |
           git fetch -q origin "${{ inputs.branch }}"
           mkdir -p /tmp/in && git archive FETCH_HEAD | tar -x -C /tmp/in && ls -la /tmp/in
+          echo "MEDIA=$(ls /tmp/in | grep -E '\.(mp4|mp3|wav|m4a)$' | sed 's|^|/tmp/in/|' | paste -sd,)" >> "$GITHUB_ENV"
+          echo "CTX=$(ls /tmp/in | grep -E '\.(txt|srt)$' | grep -v '^prompt.txt$' | sed 's|^|/tmp/in/|' | paste -sd' ')" >> "$GITHUB_ENV"
       - name: Review
+        id: review
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           REVIEW_MODELS: ${{ inputs.models }}
+          FORCE: ${{ inputs.force }}
           OUT_NAME: ${{ inputs.out_name }}
         run: |
-          ctx=$(ls /tmp/in | grep -E '\.(txt|srt)$' | grep -v '^prompt.txt$' | sed 's|^|/tmp/in/|')
-          media=$(ls /tmp/in | grep -E '\.(mp4|mp3|wav|m4a)$' | sed 's|^|/tmp/in/|' | paste -sd,)
-          python3 tools/review_video.py "$media" /tmp/in/prompt.txt "reviews/$OUT_NAME.txt" $ctx
+          set +e
+          python3 tools/review_video.py "$MEDIA" /tmp/in/prompt.txt "reviews/$OUT_NAME.txt" $CTX
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ $rc -eq 0 ] || [ $rc -eq 75 ] || exit $rc
+      - uses: actions/setup-python@v5
+        if: steps.review.outputs.rc == '75'
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        if: steps.review.outputs.rc == '75'
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small.en
+      - name: Partial check (every Gemini model out of daily quota)
+        if: steps.review.outputs.rc == '75'
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+          BRANCH: ${{ inputs.branch }}
+          REVIEW_MODELS: ${{ inputs.models }}
+        run: |
+          command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+          pip install -q faster-whisper
+          python tools/local_check.py "$MEDIA" /tmp/partial.txt "reviews/$OUT_NAME-frames" $CTX
+          {
+            echo "Model: none. PARTIAL CHECK: every free Gemini model is out of its daily limit until midnight Pacific (1:30 PM IST)."
+            echo "Gemini watch still owed: queued in reviews/pending.jsonl; review-catchup runs it after the reset and replaces this file."
+            echo "Frame contact sheets for a look by eye: reviews/$OUT_NAME-frames/"
+            echo
+            cat /tmp/partial.txt
+          } > "reviews/$OUT_NAME.txt"
+          cp "reviews/$OUT_NAME.txt" "reviews/$OUT_NAME.partial.txt"
+          python - <<'PY'
+          import json, os, datetime
+          row = {"branch": os.environ["BRANCH"], "out_name": os.environ["OUT_NAME"],
+                 "models": os.environ.get("REVIEW_MODELS", ""),
+                 "queued": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")}
+          with open("reviews/pending.jsonl", "a") as f:
+              f.write(json.dumps(row) + "\n")
+          PY
+          cat "reviews/$OUT_NAME.txt"
       - name: Commit
         if: always()
         env:

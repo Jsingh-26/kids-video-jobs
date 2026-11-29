@@ -1,4 +1,4 @@
-name: Transcribe audio (Gemini)
+name: Transcribe audio (Whisper, free, no Gemini quota)
 
 on:
   workflow_dispatch:
@@ -24,15 +24,25 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small.en
+      - name: Install Whisper
+        run: pip install -q faster-whisper
       - name: Transcribe
         env:
+          STT_ENGINE: whisper
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           AUDIO_PATH: ${{ inputs.audio_path }}
           SCRIPT_PATH: ${{ inputs.script_path }}
         run: |
           out="${AUDIO_PATH%.wav}.transcript.txt"
           [ -n "$SCRIPT_PATH" ] && out="${AUDIO_PATH%.wav}.timings.jsonl"
-          python3 tools/transcribe.py "$AUDIO_PATH" "$out" "$SCRIPT_PATH"
+          python tools/transcribe.py "$AUDIO_PATH" "$out" "$SCRIPT_PATH"
       - name: Commit transcript
         env:
           AUDIO_PATH: ${{ inputs.audio_path }}
