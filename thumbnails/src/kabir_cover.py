@@ -33,6 +33,13 @@ from ink import poly
 far.add(seg((830, GY), (826, 1250)), w=3.6)
 far.add(poly((700, 1160), (915, 1160), (960, 1205), (915, 1250), (700, 1250), (700, 1160)), w=3.2)
 G.donkey(far, 985, GY, 0.32)
+for P, w, a in G.ear_pts(985, GY, 0.32, 0.0):
+    far.add(P, w=w, a=a, double=False)
+D.thorn_bush(far, 640, GY, 0.5)
+from ink import ell
+# his footsteps on the road, from Kashi's temple to where he stands: he has walked away from heaven
+for j, x in enumerate(range(240, 350, 26)):
+    far.add(ell(x, GY + 14 + (j % 2) * 10, 9, 4.5), w=2.4, a=0.85, double=False)
 D.tufts(far, [(320, GY), (620, GY), (720, GY)])
 D.stones(far, [(600, GY + 50, 10), (300, GY + 54, 8)])
 D.birds(far, [(560, 760, 0.8), (620, 790, 0.6)])
@@ -41,7 +48,7 @@ dk_far = darkness(strokes(far), BIG, (1.0, W / 2, H / 2))
 
 # ---- Kabir: the film's old_kabir, same call as the walking scene, nearer the camera
 kb = Sketch(seed=77, speed=2600)
-G.old_kabir(kb, 420, 1430, 1.45, mood="smile", eyes="happy", look=0.5, hl=(-20, 150), hr=(70, 40))
+G.old_kabir(kb, 420, 1430, 1.45, mood="smile", eyes="happy", look=float(os.environ.get("LOOK", "1.0")), hl=(-20, 150), hr=(70, 40))
 z = float(os.environ.get("Z", "1.4"))
 KX = float(os.environ.get("KX", "420"))
 cx = 420 - (KX - W / 2) / z
