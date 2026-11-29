@@ -50,7 +50,13 @@ size) and a soft shadow. One key word in saffron `#C45812`. Sentence case. 2-5 w
 **Layout:** face on one side (rule of thirds), title on the open parchment side; or a scene with the
 title in a calm top band (parchment fade behind it if the art is busy).
 **Brand mark:** small saffron sun + "Stories Of Kabir", bottom-left (28, 660). Same on every thumbnail.
-**Art route (in order):**
+**Rule from Jaspreet (Nov 29): the cover is vertical for a Short, and Kabir must look like the Kabir in the
+video.** So for every Short, draw the 1080x1920 cover with the film's own pen engine and figures
+(`thumbnails/src/kabir_cover.py <film source dir> <out.png>`): the film's Kabir pushed in to about 1.4x, the
+scene's own props, the title in the film's FreeSerif Bold with one saffron word. Re-run it after any change
+to the film's drawings. The richer AI art below is only for long videos, and only once a matching
+Kabir design is settled.
+**Art route for long videos (in order):**
 1. Generate the illustration with **kie.ai Nano Banana** (`google/nano-banana`, about 4 credits, 1344x768)
    through Composio, prompt = scene + the Kabir design above + the style block below. No text in the art.
    Fix small faults with `google/nano-banana-edit` (about 4 credits) instead of regenerating.
