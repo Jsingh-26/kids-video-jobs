@@ -28,6 +28,9 @@ on:
       model:
         description: Suno model
         default: V6
+      task_id:
+        description: Fetch the tracks of this earlier kie.ai task instead of generating (nothing spent)
+        default: ""
 
 permissions:
   contents: write
@@ -52,6 +55,7 @@ jobs:
           MUSIC_SECONDS: ${{ inputs.seconds }}
           MUSIC_NEGATIVE: ${{ inputs.negative }}
           MUSIC_MODEL: ${{ inputs.model }}
+          MUSIC_TASK_ID: ${{ inputs.task_id }}
           OUT_NAME: ${{ inputs.out_name }}
         run: python3 tools/suno.py music "$OUT_NAME"
       - name: Commit music

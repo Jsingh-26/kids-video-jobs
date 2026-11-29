@@ -38,16 +38,20 @@ if custom:
     if env("MUSIC_NEGATIVE"): body["negativeTags"] = env("MUSIC_NEGATIVE")
     if env("MUSIC_SECONDS"): body["duration"] = float(env("MUSIC_SECONDS"))
     if prompt and not body["instrumental"]: body["prompt"] = prompt
-else:
+elif not env("MUSIC_TASK_ID"):
     body["prompt"] = prompt or sys.exit("Give MUSIC_PROMPT or MUSIC_STYLE.")
-r = call("POST", "/generate", body)
-if r.get("code") != 200:
-    sys.exit(f"kie.ai refused the job: {r.get('code')} {r.get('msg')}")
-task = r["data"]["taskId"]
+task = env("MUSIC_TASK_ID")
+if task:  # fetch the tracks of an earlier task; no new generation, nothing spent
+    body = {"fetched_existing_task": task}
+else:
+    r = call("POST", "/generate", body)
+    if r.get("code") != 200:
+        sys.exit(f"kie.ai refused the job: {r.get('code')} {r.get('msg')}")
+    task = r["data"]["taskId"]
 print("TASK", task, flush=True)
 
 for i in range(80):  # up to about 20 minutes
-    time.sleep(15)
+    time.sleep(1 if env("MUSIC_TASK_ID") and i == 0 else 15)
     d = call("GET", f"/generate/record-info?taskId={task}").get("data") or {}
     status = d.get("status")
     print("STATUS", status, flush=True)
