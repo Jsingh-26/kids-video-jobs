@@ -1,0 +1,37 @@
+name: Transcribe audio (Gemini)
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio_path:
+        description: WAV file in this repo, e.g. audio/test-line.wav
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+jobs:
+  stt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transcribe
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          AUDIO_PATH: ${{ inputs.audio_path }}
+        run: python3 tools/transcribe.py "$AUDIO_PATH" "${AUDIO_PATH%.wav}.transcript.txt"
+      - name: Commit transcript
+        env:
+          AUDIO_PATH: ${{ inputs.audio_path }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "${AUDIO_PATH%.wav}.transcript.txt"
+          git commit -m "Transcript: $AUDIO_PATH" || exit 0
+          git pull --rebase
+          git push
