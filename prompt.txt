@@ -1,0 +1,9 @@
+This is a vertical YouTube Short in pencil-sketch style about Saint Kabir. Watch the whole video with sound and list every problem with its timestamp:
+1) any drawing misplaced on a figure (e.g. a heart on a face instead of a chest), floating parts, overlapping objects;
+2) visual glitches, flicker, jumps, anything cut off by a phone screen edge;
+3) on-screen text errors or typos (English and the Hindi doha);
+4) mispronounced words (Maghar, Kashi, Kabir, samadhi, Rahim) or a voice change between lines;
+5) audio levels: is the voice clear over the music, any loud or quiet jumps;
+6) music: anything harsh, shrill, or busy; does it fit a calm devotional story; does it end resolved;
+7) sync: does the picture match what the voice says.
+Also say whether the opening 3 seconds would hold a viewer. Be specific and critical; say 'none' for a category with no problems.
