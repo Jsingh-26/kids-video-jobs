@@ -1,0 +1,16 @@
+Model: none. PARTIAL CHECK: every free Gemini model is out of its daily limit until midnight Pacific (1:30 PM IST).
+Gemini watch still owed: queued in reviews/pending.jsonl; review-catchup runs it after the reset and replaces this file.
+Frame contact sheets for a look by eye: reviews/quota-test-fallback3-frames/
+
+## video.mp4
+- Format: 540x960, 24/1 fps, 51.2 s, with audio track
+- Black frames: none
+- Still for 3 s or more (fine if it's a hold, a problem if it's a stall): none
+- Contact sheets: one frame every 2.0 s, saved in reviews/quota-test-fallback3-frames/ for Claude to look at
+- Silent gaps of 1.5 s or more: none
+- Loudness: -14.0 LUFS, true peak -3.2 dB (ok for YouTube)
+- Narration vs script: 100% match, every word heard
+- Captions: 16 cues, 1 off by more than 0.4 s:
+  - 0:28.4 'Then Arjuna drew his string, and grew ve' shows 0.7 s late
+
+Not checked without Gemini: motion and animation smoothness, voice tone and pronunciation, how the music sits under the voice, and fine sound-to-picture sync.
