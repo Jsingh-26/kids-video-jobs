@@ -1,20 +1,19 @@
 # kaggle: cpu
 """ACE-Step 1.5 (MIT) instrumental music for the Kabir Maghar Short, on a Kaggle CPU session.
-
-Writes /kaggle/working/kabir-ace-<n>.wav (+ .mp3) and ace.json (settings, timings).
-"""
-import json, os, subprocess, sys, time
+Writes /kaggle/working/kabir-ace-<n>.wav (+ .mp3) and ace.json (prompts, seeds, timings)."""
+import gc, json, os, subprocess, sys, time
 
 T0 = time.time()
 OUT = '/kaggle/working'
+NAME = 'kabir-ace'
 MODEL = 'ACE-Step/acestep-v15-xl-turbo-diffusers'
 SECONDS = 165.0
-BASE = 'instrumental, slow Indian devotional ambient, soft tanpura drone in D, {lead}, very sparse, calm, meditative, warm, no percussion, no vocals, no bright or shrill high notes, 60 bpm, sits quietly under a spoken story'
+BASE = ('instrumental, slow Indian devotional ambient, soft tanpura drone in D, {lead}, very sparse, '
+        'calm, meditative, warm, no percussion, no vocals, no bright or shrill high notes, 60 bpm, '
+        'sits quietly under a spoken story')
 TAKES = [(101, BASE.format(lead='gentle low bansuri flute as the lead')),
          (202, BASE.format(lead='soft low harmonium as the lead'))]
-SEEDS = [t[0] for t in TAKES]
-PROMPT = [t[1] for t in TAKES]
-info = {'model': MODEL, 'seconds': SECONDS, 'seeds': SEEDS, 'prompt': PROMPT, 'takes': []}
+info = {'model': MODEL, 'seconds': SECONDS, 'takes': []}
 
 
 def log(*a):
@@ -26,38 +25,76 @@ def pip(*a):
     return subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', *a]).returncode == 0
 
 
-pip('-U', 'diffusers', 'transformers', 'accelerate', 'soundfile', 'huggingface_hub')
+pip('-U', 'diffusers', 'transformers', 'accelerate', 'soundfile')
 try:
     from diffusers import AceStepPipeline
 except ImportError:
     pip('-U', 'git+https://github.com/huggingface/diffusers')
-    import importlib, diffusers
-    importlib.reload(diffusers)
     from diffusers import AceStepPipeline
 import torch, soundfile as sf
 
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
 torch.set_num_threads(os.cpu_count() or 4)
-info['device'] = dev
-info['cpus'] = os.cpu_count()
+info.update(device=dev, cpus=os.cpu_count())
 log('device', dev, 'threads', torch.get_num_threads())
-pipe = AceStepPipeline.from_pretrained(MODEL, torch_dtype=torch.float16 if dev == 'cuda' else torch.float32)
-pipe = pipe.to(dev)
-info['load_s'] = round(time.time() - T0, 1)
-log('loaded')
+
+
+def chunked_decode(pipe, chunk=250, overlap=32):
+    """Free the big models before the VAE runs, and decode the latents in overlapping pieces.
+    The first run was killed for lack of memory at this step."""
+    orig = pipe.vae.decode
+
+    def decode(z, *a, **k):
+        for name in ('transformer', 'text_encoder'):
+            m = getattr(pipe, name, None)
+            if m is not None and any(p.device.type != 'meta' for p in m.parameters()):
+                m.to_empty(device='meta')
+        gc.collect()
+        dim = max(range(1, z.dim()), key=lambda d: z.shape[d])   # the time axis is the longest
+        T = z.shape[dim]
+        log('vae decode', tuple(z.shape), 'time axis', dim)
+        if T <= chunk + 2 * overlap:
+            return orig(z, *a, **k)
+        outs, hop, r = [], None, None
+        for s in range(0, T, chunk):
+            a0, b0 = max(0, s - overlap), min(T, s + chunk + overlap)
+            with torch.no_grad():
+                r = orig(z.narrow(dim, a0, b0 - a0).contiguous(), *a, **k)
+            y = r.sample if hasattr(r, 'sample') else r[0]
+            hop = hop or y.shape[-1] // (b0 - a0)
+            keep = min(s + chunk, T) - s
+            outs.append(y[..., (s - a0) * hop:(s - a0 + keep) * hop])
+            gc.collect()
+        y = torch.cat(outs, -1)
+        if hasattr(r, 'sample'):
+            r.sample = y
+            return r
+        return (y,)
+
+    pipe.vae.decode = decode
+
+
 for n, (seed, prompt) in enumerate(TAKES, 1):
     t = time.time()
     try:
-        audio = pipe(prompt=prompt, lyrics='[Instrumental]', audio_duration=SECONDS,
-                     num_inference_steps=8, generator=torch.Generator(dev).manual_seed(seed)).audios
-        wav = os.path.join(OUT, f'kabir-ace-{n}.wav')
+        pipe = AceStepPipeline.from_pretrained(MODEL, torch_dtype=torch.float16 if dev == 'cuda' else torch.float32).to(dev)
+        chunked_decode(pipe)
+        log('loaded for take', n)
+        with torch.no_grad():
+            audio = pipe(prompt=prompt, lyrics='[Instrumental]', audio_duration=SECONDS,
+                         num_inference_steps=8, generator=torch.Generator(dev).manual_seed(seed)).audios
+        wav = os.path.join(OUT, f'{NAME}-{n}.wav')
         sf.write(wav, audio[0].T.cpu().float().numpy(), pipe.sample_rate)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-b:a', '192k', wav[:-4] + '.mp3'])
-        info['takes'].append({'n': n, 'seed': seed, 'prompt': prompt, 'file': os.path.basename(wav), 'gen_s': round(time.time() - t, 1)})
+        info['takes'].append({'n': n, 'seed': seed, 'prompt': prompt, 'file': os.path.basename(wav),
+                              'sample_rate': pipe.sample_rate, 'gen_s': round(time.time() - t, 1)})
         log('take', n, 'done in', round(time.time() - t, 1), 's')
     except Exception as e:
-        info['takes'].append({'n': n, 'seed': seed, 'error': repr(e)[:500]})
+        import traceback; traceback.print_exc()
+        info['takes'].append({'n': n, 'seed': seed, 'prompt': prompt, 'error': repr(e)[:500]})
         log('take', n, 'failed', repr(e)[:500])
+    pipe = audio = None
+    gc.collect()
     json.dump(info, open(os.path.join(OUT, 'ace.json'), 'w'), indent=1)
 info['total_s'] = round(time.time() - T0, 1)
 json.dump(info, open(os.path.join(OUT, 'ace.json'), 'w'), indent=1)
