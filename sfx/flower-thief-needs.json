@@ -1,26 +1,218 @@
 {
-  "episode": "Jelly & Beam ep2 The Flower Thief",
-  "needs": [
-    {"id": "bee-buzz", "use": "Beam's buzz loop, hover and zoom", "q": ["bee buzz", "bee buzzing", "bumblebee"]},
-    {"id": "pop", "use": "bud pops into a flower; Beam pops out", "q": ["cork pop", "mouth pop", "pop"]},
-    {"id": "slurp", "use": "Beam drinks nectar", "q": ["slurp", "sip"]},
-    {"id": "whoosh", "use": "swat, zip off, sail over", "q": ["whoosh", "swish", "swoosh"]},
-    {"id": "bonk", "use": "Jelly bonks own head; pot on head", "q": ["bonk", "cartoon bonk", "head hit"]},
-    {"id": "woodblock", "use": "tick for each look in gag 2", "q": ["woodblock", "wood block"]},
-    {"id": "roll", "use": "tuck-and-roll like a rubber ball", "q": ["ball roll", "rolling ball", "rumble roll"]},
-    {"id": "boing", "use": "rubber tummy bounces", "q": ["boing", "spring boing", "bounce"]},
-    {"id": "pot-thoonk", "use": "bottom lands in a hollow clay pot", "q": ["clay pot", "flower pot hit", "hollow thud"]},
-    {"id": "pot-clonk", "use": "pot slams down on the trap", "q": ["pot slam", "ceramic hit", "clonk"]},
-    {"id": "crate-knock", "use": "Jelly bonks a wooden crate", "q": ["wooden crate", "wood knock", "wood impact"]},
-    {"id": "creak", "use": "seesaw plank creak", "q": ["wood creak", "plank creak", "creak"]},
-    {"id": "splash", "use": "Jelly slides into the puddle", "q": ["splash", "water splash", "puddle"]},
-    {"id": "sneeze", "use": "ah-ah-CHOO", "q": ["sneeze"]},
-    {"id": "squeak", "use": "Beam slides down the screen glass", "q": ["squeak glass", "rubber squeak", "squeak"]},
-    {"id": "splat", "use": "Beam splats on the screen", "q": ["splat", "squish"]},
-    {"id": "patter", "use": "running feet, scurry, pattering off screen", "q": ["footsteps grass", "running footsteps", "scurry"]},
-    {"id": "string-yank", "use": "Jelly yanks the trap string; twig snaps", "q": ["twig snap", "rope pull", "stick snap"]},
-    {"id": "twinkle", "use": "title write-on sparkle", "q": ["chime sparkle", "twinkle", "magic chime"]},
-    {"id": "hum", "use": "Beam hums a little tune (blind walk)", "q": ["humming", "kazoo", "hum tune"]},
-    {"id": "ambience", "use": "sunny garden bed under the film", "q": ["garden birds", "birdsong ambience", "park ambience"]}
-  ]
+ "episode": "Jelly & Beam ep2 The Flower Thief",
+ "needs": [
+  {
+   "id": "bee-buzz",
+   "use": "Beam's buzz loop, hover and zoom",
+   "q": [
+    "bee buzz",
+    "bee buzzing",
+    "bumblebee",
+    "bee",
+    "insect buzz",
+    "fly buzz",
+    "buzzing"
+   ]
+  },
+  {
+   "id": "pop",
+   "use": "bud pops into a flower; Beam pops out",
+   "q": [
+    "cork pop",
+    "mouth pop",
+    "pop"
+   ]
+  },
+  {
+   "id": "slurp",
+   "use": "Beam drinks nectar",
+   "q": [
+    "slurp",
+    "sip",
+    "drink",
+    "gulp",
+    "sucking"
+   ]
+  },
+  {
+   "id": "whoosh",
+   "use": "swat, zip off, sail over",
+   "q": [
+    "whoosh",
+    "swish",
+    "swoosh"
+   ]
+  },
+  {
+   "id": "bonk",
+   "use": "Jelly bonks own head; pot on head",
+   "q": [
+    "bonk",
+    "cartoon bonk",
+    "head hit",
+    "cartoon hit",
+    "bump",
+    "punch",
+    "hit"
+   ]
+  },
+  {
+   "id": "woodblock",
+   "use": "tick for each look in gag 2",
+   "q": [
+    "woodblock",
+    "wood block"
+   ]
+  },
+  {
+   "id": "roll",
+   "use": "tuck-and-roll like a rubber ball",
+   "q": [
+    "ball roll",
+    "rolling ball",
+    "rumble roll",
+    "roll",
+    "rolling",
+    "tumble"
+   ]
+  },
+  {
+   "id": "boing",
+   "use": "rubber tummy bounces",
+   "q": [
+    "boing",
+    "spring boing",
+    "bounce"
+   ]
+  },
+  {
+   "id": "pot-thoonk",
+   "use": "bottom lands in a hollow clay pot",
+   "q": [
+    "clay pot",
+    "flower pot hit",
+    "hollow thud",
+    "ceramic",
+    "pottery",
+    "thud",
+    "drum hit"
+   ]
+  },
+  {
+   "id": "pot-clonk",
+   "use": "pot slams down on the trap",
+   "q": [
+    "pot slam",
+    "ceramic hit",
+    "clonk"
+   ]
+  },
+  {
+   "id": "crate-knock",
+   "use": "Jelly bonks a wooden crate",
+   "q": [
+    "wooden crate",
+    "wood knock",
+    "wood impact"
+   ]
+  },
+  {
+   "id": "creak",
+   "use": "seesaw plank creak",
+   "q": [
+    "wood creak",
+    "plank creak",
+    "creak"
+   ]
+  },
+  {
+   "id": "splash",
+   "use": "Jelly slides into the puddle",
+   "q": [
+    "splash",
+    "water splash",
+    "puddle"
+   ]
+  },
+  {
+   "id": "sneeze",
+   "use": "ah-ah-CHOO",
+   "q": [
+    "sneeze"
+   ]
+  },
+  {
+   "id": "squeak",
+   "use": "Beam slides down the screen glass",
+   "q": [
+    "squeak glass",
+    "rubber squeak",
+    "squeak"
+   ]
+  },
+  {
+   "id": "splat",
+   "use": "Beam splats on the screen",
+   "q": [
+    "splat",
+    "squish"
+   ]
+  },
+  {
+   "id": "patter",
+   "use": "running feet, scurry, pattering off screen",
+   "q": [
+    "footsteps grass",
+    "running footsteps",
+    "scurry",
+    "footsteps",
+    "steps",
+    "running"
+   ]
+  },
+  {
+   "id": "string-yank",
+   "use": "Jelly yanks the trap string; twig snaps",
+   "q": [
+    "twig snap",
+    "rope pull",
+    "stick snap",
+    "snap",
+    "rope",
+    "branch break"
+   ]
+  },
+  {
+   "id": "twinkle",
+   "use": "title write-on sparkle",
+   "q": [
+    "chime sparkle",
+    "twinkle",
+    "magic chime"
+   ]
+  },
+  {
+   "id": "hum",
+   "use": "Beam hums a little tune (blind walk)",
+   "q": [
+    "humming",
+    "kazoo",
+    "hum tune",
+    "hum"
+   ]
+  },
+  {
+   "id": "ambience",
+   "use": "sunny garden bed under the film",
+   "q": [
+    "garden birds",
+    "birdsong ambience",
+    "park ambience",
+    "birds",
+    "forest ambience",
+    "nature ambience",
+    "summer day"
+   ]
+  }
+ ]
 }

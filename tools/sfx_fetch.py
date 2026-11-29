@@ -9,22 +9,30 @@ Sources, all free for commercial use (anything NC, ND or SA is skipped):
   - Freesound, only when FREESOUND_API_KEY is set: CC0 only, the HQ preview mp3
 Writes <out_dir>/catalog.json: one record per file with need, source page, author, licence and duration.
 """
-import html, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile, io
+import html, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zipfile, io
 
 needs_path, out = sys.argv[1:3]
 needs = json.load(open(needs_path))["needs"]
+ONLY = os.environ.get("ONLY_NEEDS", "").split()
+if ONLY:
+    needs = [n for n in needs if n["id"] in ONLY]
+KENNEY_ON = os.environ.get("KENNEY", "1") == "1"
 UA = {"User-Agent": "kids-video-jobs-sfx/1.0 (GitHub Actions; sound effects for a kids' film)"}
 AUDIO = (".ogg", ".oga", ".wav", ".flac", ".mp3", ".opus")
 os.makedirs(out, exist_ok=True)
 catalog, log = [], []
 
 
-def get(url, raw=False, tries=3):
+def get(url, raw=False, tries=4):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
                 b = r.read()
                 return b if raw else b.decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            err = e
+            wait = int(e.headers.get("Retry-After") or 0) if e.code == 429 else 0
+            time.sleep(max(wait, 10 * (i + 1)) if e.code == 429 else 3 * (i + 1))
         except Exception as e:
             err = e
             time.sleep(3 * (i + 1))
@@ -64,10 +72,12 @@ def commons(need, q, limit=4):
            "&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|LicenseUrl|ObjectName")
     pages = json.loads(get(api)).get("query", {}).get("pages", {})
     got = 0
+    seen = []
     for p in sorted(pages.values(), key=lambda p: p.get("index", 99)):
         ii = (p.get("imageinfo") or [{}])[0]
         md = ii.get("extmetadata", {})
         lic = md.get("LicenseShortName", {}).get("value", "")
+        seen.append(lic)
         if not licence_ok(lic) or ii.get("size", 0) > 40e6:
             continue
         url = ii["url"]
@@ -84,6 +94,8 @@ def commons(need, q, limit=4):
         got += 1
         if got >= limit:
             break
+    log.append(f"commons '{q}': {len(pages)} results, licences {sorted(set(seen))}, kept {got}")
+    time.sleep(4)
     return got
 
 
@@ -110,10 +122,10 @@ def oga(need, q, pages=3):
             s2 = get(page)
         except Exception as e:
             log.append(f"oga {page}: {e}"); continue
-        lic_block = re.search(r'field-name-field-art-licenses.*?</div>\s*</div>\s*</div>', s2, re.S)
-        lic = re.sub("<[^>]+>", " ", lic_block.group(0)) if lic_block else ""
-        if "CC0" not in lic or any(x in lic for x in ("CC-BY", "GPL", "OGA-BY")):
-            log.append(f"oga skip {page}: licence '{' '.join(lic.split())[:60]}'"); continue
+        lics = [l.strip() for l in re.findall(r'class="license-name"[^>]*>([^<]+)<', s2)]
+        if "CC0" not in lics:
+            log.append(f"oga skip {page}: licences {lics}"); continue
+        lic = "CC0" if len(lics) == 1 else "CC0 (also offered: " + ", ".join(l for l in lics if l != "CC0") + ")"
         title = html.unescape((re.search(r"<title>(.*?)\|", s2) or re.search(r"<title>(.*?)</title>", s2)).group(1)).strip()
         author = re.search(r'field-name-author-submitter.*?<a [^>]*>(.*?)</a>', s2, re.S)
         files = re.findall(r'href="(https://opengameart\.org/sites/default/files/[^"]+)"', s2)
@@ -137,13 +149,13 @@ def oga(need, q, pages=3):
                         path = os.path.join(d, stem + "--" + safe(os.path.basename(zi.filename)))
                         open(path, "wb").write(z.read(zi))
                         add(need, path, source="OpenGameArt", title=f"{title}: {os.path.basename(zi.filename)}", page=page,
-                            download=f, author=html.unescape(author.group(1)) if author else "", licence="CC0")
+                            download=f, author=html.unescape(author.group(1)) if author else "", licence=lic)
                         n += 1
             else:
                 path = os.path.join(d, stem + "--" + safe(os.path.basename(low)))
                 open(path, "wb").write(data)
                 add(need, path, source="OpenGameArt", title=title, page=page, download=f,
-                    author=html.unescape(author.group(1)) if author else "", licence="CC0")
+                    author=html.unescape(author.group(1)) if author else "", licence=lic)
                 n += 1
         if n:
             got += 1
@@ -222,11 +234,18 @@ for n in needs:
             time.sleep(1)
     summary[n["id"]] = c
     print(n["id"], c, flush=True)
-for p in KENNEY:
+for p in KENNEY if KENNEY_ON else []:
     print("kenney", p, kenney(p), flush=True)
+recheck = {}
+for page in os.environ.get("RECHECK_PAGES", "").split():
+    try:
+        recheck[page] = [l.strip() for l in re.findall(r'class="license-name"[^>]*>([^<]+)<', get(page))]
+    except Exception as e:
+        recheck[page] = f"error: {e}"
+    print("recheck", page, recheck[page], flush=True)
 
-json.dump({"catalog": catalog, "summary": summary, "log": log, "freesound": bool(FS)},
+json.dump({"catalog": catalog, "summary": summary, "log": log, "freesound": bool(FS), "recheck": recheck},
           open(os.path.join(out, "catalog.json"), "w"), indent=1)
 print(len(catalog), "files;", len(log), "log lines")
-for l in log[:60]:
+for l in log[:120]:
     print("  ", l)

@@ -9,6 +9,15 @@ on:
       branch:
         description: Branch the candidates are committed to
         default: sfx/catalog
+      only:
+        description: Space-separated need ids to gather (blank = all)
+        default: ""
+      kenney:
+        description: Try kenney.nl packs (1/0)
+        default: "1"
+      recheck:
+        description: Space-separated OpenGameArt pages whose licences to re-read
+        default: ""
 
 permissions:
   contents: write
@@ -27,6 +36,9 @@ jobs:
       - name: Gather
         env:
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          ONLY_NEEDS: ${{ inputs.only }}
+          KENNEY: ${{ inputs.kenney }}
+          RECHECK_PAGES: ${{ inputs.recheck }}
         run: python3 tools/sfx_fetch.py "${{ inputs.needs }}" /tmp/catalog
       - name: Commit to the candidates branch
         run: |
