@@ -15,6 +15,9 @@ on:
       brief:
         description: What to judge
         required: true
+      model:
+        description: Gemini model for the comparison
+        default: gemini-flash-latest
 
 permissions:
   contents: write
@@ -39,6 +42,7 @@ jobs:
         run: |
           for t in $TAKES; do
             wav="${t#*=}"
+            [ -s "${wav%.wav}.timings.jsonl" ] && { echo "timings exist for $wav"; continue; }
             python3 tools/transcribe.py "$wav" "${wav%.wav}.timings.jsonl" "$SCRIPT_PATH" || echo "::warning::timings failed for $wav"
           done
       - name: Compare
@@ -48,6 +52,7 @@ jobs:
           TAKES: ${{ inputs.takes }}
           OUT_NAME: ${{ inputs.out_name }}
           COMPARE_BRIEF: ${{ inputs.brief }}
+          COMPARE_MODEL: ${{ inputs.model }}
         run: python3 tools/compare_voices.py "$SCRIPT_PATH" "audio/$OUT_NAME.compare.txt" $TAKES
       - name: Commit
         if: always()

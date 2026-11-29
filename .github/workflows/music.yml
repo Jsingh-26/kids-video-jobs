@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate music
         env:
-          KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          KIE_API_KEY: ${{ secrets.KIE_API || secrets.KIE_API_KEY }}
           MUSIC_STYLE: ${{ inputs.style }}
           MUSIC_PROMPT: ${{ inputs.prompt }}
           MUSIC_TITLE: ${{ inputs.title }}

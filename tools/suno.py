@@ -5,13 +5,13 @@ Settings come from the environment: MUSIC_PROMPT (non-custom mode idea) or MUSIC
 mode), MUSIC_TITLE, MUSIC_INSTRUMENTAL (true/false), MUSIC_SECONDS (custom mode, V5_5/V6 only),
 MUSIC_MODEL (default V6), MUSIC_NEGATIVE (styles to avoid, custom mode).
 Writes <out_dir>/<name>-1.mp3, <name>-2.mp3 ... and <name>.json with the task id and track details.
-The API key comes from the KIE_API_KEY environment variable (a repository secret).
+The API key comes from the KIE_API_KEY environment variable (repository secret KIE_API).
 """
 import json, os, sys, time, urllib.error, urllib.request
 
 API = "https://api.kie.ai/api/v1"
 out_dir, name = sys.argv[1], sys.argv[2]
-key = os.environ.get("KIE_API_KEY", "").strip() or sys.exit("No API key: add the repository secret KIE_API_KEY.")
+key = os.environ.get("KIE_API_KEY", "").strip() or sys.exit("No API key: add the repository secret KIE_API.")
 H = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
 
 

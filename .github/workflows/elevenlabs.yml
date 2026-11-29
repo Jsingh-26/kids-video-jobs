@@ -1,0 +1,59 @@
+name: Sound effects and music (ElevenLabs)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: sfx or music
+        default: sfx
+      sfx_list:
+        description: "sfx mode: list file, lines name|seconds|description"
+        default: ""
+      out_name:
+        description: "sfx: saved under sfx/<out_name>/; music: saved as music/<out_name>.mp3"
+        required: true
+      prompt:
+        description: "music mode: what the music should be"
+        default: ""
+      seconds:
+        description: "music mode: length in seconds"
+        default: "90"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: music
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY || secrets.ELEVENLABS_API || secrets.ELEVENLABS_KEY || secrets.ELEVENLABS }}
+          MODE: ${{ inputs.mode }}
+          SFX_LIST: ${{ inputs.sfx_list }}
+          OUT_NAME: ${{ inputs.out_name }}
+          MUSIC_PROMPT: ${{ inputs.prompt }}
+          MUSIC_SECONDS: ${{ inputs.seconds }}
+        run: |
+          if [ "$MODE" = music ]; then
+            python3 tools/elevenlabs.py music music "$OUT_NAME"
+          else
+            python3 tools/elevenlabs.py sfx "$SFX_LIST" "sfx/$OUT_NAME"
+          fi
+      - name: Commit
+        if: always()
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music/ sfx/ 2>/dev/null || true
+          git commit -m "ElevenLabs: $OUT_NAME" || exit 0
+          git pull --rebase
+          git push

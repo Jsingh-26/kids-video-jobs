@@ -1,0 +1,13 @@
+# Jelly and Beam chase: soft, round cartoon effects, kind on small ears
+whoosh|1|Quick soft cartoon whoosh as a small creature darts past, gentle airy swish
+boing|1|Cartoon spring boing, soft rubbery bounce, playful
+pop|0.6|Small soft cartoon pop, like a bubble bursting
+bonk|0.8|Soft comedic cartoon bonk on the head, hollow wooden knock, light and funny
+splash|1.5|Cartoon belly flop into a small puddle, playful splashy splat
+scurry|2|Tiny quick cartoon footsteps pattering on grass, scurrying away
+tiptoe|2|Cartoon tiptoe sneaking steps, soft plucked comedic sneaking
+seesaw-launch|1.5|Wooden seesaw creak then a springy cartoon launch whoosh upward
+shake|1.5|Small animal shaking water off its fur, quick wet flappy shake
+spin|1.5|Cartoon spinning top whirr as a dizzy character spins around
+teeter|1.5|Wooden crate teetering and creaking, comedic wobble
+twinkle|1|Soft magical twinkle chime as a firefly flashes its light
