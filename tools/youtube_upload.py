@@ -8,8 +8,10 @@ Env: VIDEO (the name of uploads/<VIDEO>.yml), CHECK_ONLY ("true"/"false"),
 YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (send only),
 KAGGLE_USERNAME + KAGGLE_KEY or KAGGLE_API_TOKEN (fetch, when the video comes from Kaggle).
 
-The video never comes from a file committed to this repo: it is downloaded from Kaggle notebook
-output on the runner, optionally finished by a build script that is in the repo.
+The video comes either from Kaggle notebook output (video.kaggle_kernels, optionally finished by a
+build script in the repo) or from a branch of this repo (video.repo_branch + video.repo_path), as
+for films finished outside Kaggle. Either way it is fetched on the runner. Thumbnail and caption
+paths are looked up in the repo first, then in that branch.
 After a successful upload, uploads/<VIDEO>.result.json holds the video id; while that file exists
 the video can't be uploaded again.
 """
@@ -29,6 +31,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, 'work')
+SRC = os.path.join(WORK, 'src')          # files of video.repo_branch, when the video comes from a branch
 OUT = os.path.join(ROOT, 'out', 'final.mp4')
 API = 'https://www.googleapis.com/youtube/v3'
 UPLOAD_API = 'https://www.googleapis.com/upload/youtube/v3'
@@ -108,15 +111,18 @@ def fetch():
     name = video_name()
     meta = load_meta(name)
     src = meta.get('video') or {}
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    if src.get('repo_branch'):
+        return fetch_branch(src)
     kernels = src.get('kaggle_kernels') or []
     if isinstance(kernels, str):
         kernels = kernels.split()
     if not kernels:
-        die('The details file needs video.kaggle_kernels: the Kaggle notebooks whose output holds the video.')
+        die('The details file needs video.kaggle_kernels (Kaggle notebooks) or video.repo_branch '
+            '(a branch of this repo) to say where the video is.')
     user = os.environ.get('KAGGLE_USERNAME') or 'jsingh2602'
-    shutil.rmtree(WORK, ignore_errors=True)
-    os.makedirs(WORK)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     dirs = []
     for k in kernels:
         kid = k if '/' in k else f'{user}/{k}'
@@ -161,6 +167,30 @@ def fetch():
     print(f'Video ready: {os.path.getsize(OUT) / 1e6:.1f} MB')
 
 
+def fetch_branch(src):
+    branch = str(src['repo_branch']).strip()
+    rel = str(src.get('repo_path') or '').strip()
+    if not re.fullmatch(r'[A-Za-z0-9._][A-Za-z0-9._/-]*', branch) or '..' in branch:
+        die(f'video.repo_branch {branch!r} is not a valid branch name.')
+    if not rel:
+        die('With video.repo_branch the details file needs video.repo_path: the video file on that branch.')
+    code, out = run('git', 'fetch', '-q', 'origin', branch, cwd=ROOT)
+    if code:
+        die(f'Could not fetch branch {branch}: {out.strip()[-300:]}')
+    os.makedirs(SRC)
+    archive = subprocess.Popen(['git', 'archive', 'FETCH_HEAD'], cwd=ROOT, stdout=subprocess.PIPE)
+    untar = subprocess.run(['tar', '-x', '-C', SRC], stdin=archive.stdout)
+    archive.stdout.close()
+    if archive.wait() or untar.returncode:
+        die(f'Could not unpack branch {branch}.')
+    p = os.path.normpath(os.path.join(SRC, rel))
+    if not p.startswith(SRC + os.sep) or not os.path.isfile(p):
+        die(f'{rel} is not on branch {branch}.')
+    shutil.copyfile(p, OUT)
+    print(f'Branch {branch}: ' + ', '.join(sorted(os.listdir(SRC))))
+    print(f'Video ready: {rel} from {branch}, {os.path.getsize(OUT) / 1e6:.1f} MB')
+
+
 # ---------- checks ----------
 
 def probe(path):
@@ -179,10 +209,12 @@ def sha256(path):
 
 
 def repo_file(rel, what):
-    p = os.path.normpath(os.path.join(ROOT, rel))
-    if not p.startswith(ROOT + os.sep) or not os.path.isfile(p):
-        die(f'{what} {rel} not found in the repo.')
-    return p
+    for base in (ROOT, SRC):
+        p = os.path.normpath(os.path.join(base, rel))
+        inside = p.startswith(base + os.sep) and (base == SRC or not p.startswith(WORK + os.sep))
+        if inside and os.path.isfile(p):
+            return p
+    die(f'{what} {rel} not found in the repo or on the video\'s branch.')
 
 
 def validate(meta):
