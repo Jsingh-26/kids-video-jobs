@@ -295,8 +295,11 @@ def validate(meta):
     if problems:
         die('The details file needs fixing: ' + ' '.join(problems))
 
+    # YouTube's "altered or synthetic content" question: No for these drawn and animated films (owner's
+    # yes, Nov 30). Set contains_synthetic_media: true only for a realistic AI likeness of a real person
+    # or photo-real AI footage. It is a setting on the video, never a line in the description.
     status = {'privacyStatus': privacy, 'selfDeclaredMadeForKids': meta.get('made_for_kids') is True,
-              'embeddable': True}
+              'embeddable': True, 'containsSyntheticMedia': meta.get('contains_synthetic_media') is True}
     if publish_at:
         status['publishAt'] = publish_at
     if 'contains_synthetic_media' in meta:
@@ -578,7 +581,8 @@ def send():
     when = st.get('publishAt')
     rows = [('Channel', f'{ch_title} ({CHANNEL_ID})'), ('Title', body['snippet']['title']),
             ('Privacy', st['privacyStatus'] + (f', goes public at {when}' if when else '')),
-            ('Made for kids', 'yes' if st.get('selfDeclaredMadeForKids') else 'no'), ('Playlist', pl_title or 'none'),
+            ('Made for kids', 'yes' if st.get('selfDeclaredMadeForKids') else 'no'),
+            ('Altered or synthetic content', 'yes' if st.get('containsSyntheticMedia') else 'no'), ('Playlist', pl_title or 'none'),
             ('Thumbnail', extra['thumbnail'] or 'none'),
             ('Captions', ', '.join(c['file'] for c in extra['captions']) or 'none'),
             ('Tags', ', '.join(body['snippet']['tags']) or 'none')]
