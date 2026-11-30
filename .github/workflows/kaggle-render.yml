@@ -9,11 +9,11 @@ on:
         description: "Folder under kaggle/. The default is the next film; Claude updates it when a film is ready to render"
         type: string
         required: false
-        default: talkative-tortoise
+        default: flower-thief
       parts:
-        description: "Which parts: all, or numbers like 3 or 1 2"
+        description: "Which parts: all, or numbers like 3 or 1 2. The default is the queued film's parts; Claude updates it with the film"
         type: string
-        default: all
+        default: "4"
       dry_run:
         description: "Only show what it would start; starts nothing"
         type: boolean
