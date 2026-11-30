@@ -21,10 +21,12 @@ thumbnail: uploads/talkative-tortoise.jpg
 captions:
   - {file: uploads/talkative-tortoise.en.srt, language: en, name: English}
 video:
-  kaggle_kernels: [talkative-tortoise-part1]
-  build: films/talkative-tortoise/build.sh
+  repo_branch: upload/talkative-tortoise   # the approved final (talkative-tortoise.mp4), committed for this upload
+  repo_path: talkative-tortoise.mp4
+  # The Kaggle render (kaggle/talkative-tortoise, films/talkative-tortoise/build.sh) makes the same cut; not needed now.
 expect:
   duration_s: 166.2
   tolerance_s: 1
   min_height: 1080
   has_audio: true
+  sha256: 0c11da3f3753e6601e0759dd5506883556635052b4b01ce8f1fff127bf5926c4
