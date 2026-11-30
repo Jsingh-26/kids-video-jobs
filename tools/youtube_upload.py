@@ -302,7 +302,9 @@ def validate(meta):
     snippet['defaultLanguage'] = lang
     snippet['defaultAudioLanguage'] = lang
     return {'snippet': snippet, 'status': status}, {'thumbnail': thumb, 'captions': captions,
-                                                  'playlist_id': playlist, 'playlist_name': playlist_name}
+                                                  'playlist_id': playlist, 'playlist_name': playlist_name,
+                                                  'playlist_create': bool(meta.get('playlist_create')),
+                                                  'playlist_description': str(meta.get('playlist_description') or '')}
 
 
 # ---------- YouTube ----------
@@ -391,8 +393,9 @@ def check_playlist(token, playlist):
     return items[0]['snippet']['title']
 
 
-def find_playlist(token, name):
-    """The id of the Glow Films playlist with exactly this title, or stop."""
+def find_playlist(token, name, may_create=False):
+    """The id of the Glow Films playlist with exactly this title, or stop. With may_create, None when
+    there is none yet (the upload then makes it)."""
     page, hits = None, []
     for _ in range(10):
         params = {'part': 'snippet', 'mine': 'true', 'maxResults': 50}
@@ -404,9 +407,22 @@ def find_playlist(token, name):
         page = body.get('nextPageToken')
         if not page:
             break
+    if not hits and may_create:
+        return None
     if len(hits) != 1:
         die(f'Expected one Glow Films playlist named "{name}", found {len(hits)}. Nothing uploaded.')
     return hits[0]
+
+
+def create_playlist(token, name, description=''):
+    """Make a public Glow Films playlist with this title (the series' playlist did not exist yet)."""
+    r = call('POST', f'{API}/playlists', token, params={'part': 'snippet,status'},
+             headers={'Content-Type': 'application/json'},
+             data=json.dumps({'snippet': {'title': name, 'description': description},
+                              'status': {'privacyStatus': 'public'}}))
+    pid = r.json()['id']
+    print(f'Made the playlist "{name}": {pid}')
+    return pid
 
 
 def same_title_exists(token, uploads, title):
@@ -508,9 +524,12 @@ def send():
     token, scopes = access_token()
     try:
         ch_title, uploads = check_channel(token)
+        new_playlist = False
         if not extra['playlist_id'] and extra['playlist_name']:
-            extra['playlist_id'] = find_playlist(token, extra['playlist_name'])
-        pl_title = check_playlist(token, extra['playlist_id'])
+            extra['playlist_id'] = find_playlist(token, extra['playlist_name'], extra['playlist_create'])
+            new_playlist = extra['playlist_id'] is None
+        pl_title = (extra['playlist_name'] + ' (new: made at upload)') if new_playlist \
+            else check_playlist(token, extra['playlist_id'])
         dup = same_title_exists(token, uploads, body['snippet']['title'])
     except ApiError as e:
         die(e.plain())
@@ -553,7 +572,13 @@ def send():
     steps = []
     if extra['thumbnail']:
         steps.append(('thumbnail', lambda: set_thumbnail(token, vid, extra['thumbnail'])))
-    if extra['playlist_id']:
+    if new_playlist:
+        def make_and_add():
+            extra['playlist_id'] = find_playlist(token, extra['playlist_name'], True) or \
+                create_playlist(token, extra['playlist_name'], extra['playlist_description'])
+            add_to_playlist(token, vid, extra['playlist_id'])
+        steps.append(('playlist', make_and_add))
+    elif extra['playlist_id']:
         steps.append(('playlist', lambda: add_to_playlist(token, vid, extra['playlist_id'])))
     for c in extra['captions']:
         steps.append(('captions ' + c['file'], lambda c=c: add_captions(token, vid, c)))

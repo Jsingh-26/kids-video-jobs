@@ -14,6 +14,8 @@ privacy: private
 publish_at: "2026-12-15T18:30:00+05:30"    # Tue 15 Dec 2026, 6:30 PM IST (next slot after Maghar)
 made_for_kids: true
 playlist_name: Jelly and Beam              # looked up on Glow Films by title
+playlist_create: true                      # not on the channel yet: the first upload makes it (public)
+playlist_description: "Jelly and Beam: wordless 3D cartoons for kids from Glow Films."
 thumbnail: uploads/moon-puddle.jpg         # 1280x720, Jelly on the gate post against the full moon
 captions: []                               # wordless film
 review:

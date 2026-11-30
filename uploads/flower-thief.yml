@@ -14,6 +14,8 @@ privacy: public
 publish_at: ""                             # public straight away: the Flower Thief goes first, as soon as it's okayed
 made_for_kids: true
 playlist_name: Jelly and Beam              # looked up on Glow Films by title
+playlist_create: true                      # not on the channel yet: the first upload makes it (public)
+playlist_description: "Jelly and Beam: wordless 3D cartoons for kids from Glow Films."
 thumbnail: uploads/flower-thief.jpg        # approved version C, 1280x720
 captions: []                               # wordless film
 video:
