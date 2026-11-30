@@ -377,7 +377,7 @@ class ApiError(Exception):
 
 
 def check_channel(token):
-    r = call('GET', f'{API}/channels', token, params={'part': 'id,snippet,contentDetails', 'mine': 'true'})
+    r = call('GET', f'{API}/channels', token, params={'part': 'id,snippet,contentDetails,status', 'mine': 'true'})
     items = r.json().get('items') or []
     if not items:
         die('The YouTube key is not linked to any channel.')
@@ -385,7 +385,9 @@ def check_channel(token):
     if ch['id'] != CHANNEL_ID:
         die(f'The YouTube key is for channel "{ch["snippet"]["title"]}" ({ch["id"]}), not Glow Films '
             f'({CHANNEL_ID}). Run tools/youtube_token.py again and pick the Glow Films channel.')
-    return ch['snippet']['title'], ch['contentDetails']['relatedPlaylists']['uploads']
+    # status.madeForKids is True when the channel's audience is set to made for kids, which forces every upload to it.
+    return (ch['snippet']['title'], ch['contentDetails']['relatedPlaylists']['uploads'],
+            (ch.get('status') or {}).get('madeForKids') is True)
 
 
 def check_playlist(token, playlist):
@@ -550,7 +552,7 @@ def send():
     body, extra = validate(meta)
     token, scopes = access_token()
     try:
-        ch_title, uploads = check_channel(token)
+        ch_title, uploads, channel_for_kids = check_channel(token)
         new_playlist = False
         if not extra['playlist_id'] and extra['playlist_name']:
             extra['playlist_id'] = find_playlist(token, extra['playlist_name'], extra['playlist_create'])
@@ -560,6 +562,11 @@ def send():
         dup = same_title_exists(token, uploads, body['snippet']['title'])
     except ApiError as e:
         die(e.plain())
+    if channel_for_kids and not body['status']['selfDeclaredMadeForKids']:
+        die('This film is set as not made for kids (all ages, comments on), but the Glow Films channel\'s audience '
+            'is set to made for kids, which forces every video to made for kids. In YouTube Studio, open Settings, '
+            'Channel, Advanced settings, and set the audience to review this setting for every video. '
+            'Then press Run workflow again. Nothing was uploaded.')
     if dup:
         die(f'Glow Films already has a video with this title: https://youtu.be/{dup}. Nothing uploaded.')
     granted = set(scopes.split())
@@ -619,6 +626,20 @@ def send():
                 msg = 'YouTube refused the custom thumbnail: the channel may need phone verification.'
             result['steps'][label] = 'failed: ' + msg
             failed.append(f'{label}: {msg}')
+        save_result(name, result)
+    if not st.get('selfDeclaredMadeForKids'):
+        # Read back what YouTube decided: the channel's audience setting or YouTube's own review can override it.
+        try:
+            items = call('GET', f'{API}/videos', token, params={'part': 'status', 'id': vid}).json().get('items') or []
+            if items and items[0].get('status', {}).get('madeForKids') is True:
+                result['steps']['made for kids check'] = 'came back made for kids'
+                failed.append('made for kids: the film was sent as not made for kids but YouTube has it as made for '
+                              'kids, so comments are off. Check the channel\'s audience setting (Settings, Channel, '
+                              'Advanced settings) and the video\'s Audience setting')
+            else:
+                result['steps']['made for kids check'] = 'not made for kids, as sent'
+        except ApiError as e:
+            result['steps']['made for kids check'] = 'not checked: ' + e.plain()
         save_result(name, result)
     if not st.get('selfDeclaredMadeForKids'):
         # The API can't set a video's comment setting (it follows the channel's upload default), so check it.
