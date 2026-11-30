@@ -1,7 +1,7 @@
 # The Last Journey to Maghar (Wisdom Tales). Read by the Upload to YouTube button (video: wisdom-maghar).
 # Picture rendered on Kaggle from films/wisdom-maghar/src (Start Kaggle render: film wisdom-maghar, parts 1);
 # films/wisdom-maghar/build.sh adds the approved sound and writes the thumbnail and captions below.
-# Okayed by Jaspreet for Sat Dec 12, 2026, 6:30 PM IST. Gemini watches the finished cut in a Check only run.
+# Okayed by Jaspreet; slot moved to Wed Dec 2, 2026, 6:30 PM IST (daily releases from Nov 30). Gemini watches the finished cut in a Check only run.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The Last Journey to Maghar | Wisdom Tales | A Kabir Story for Kids"
 description: |
@@ -16,7 +16,7 @@ tags: [wisdom tales, kabir, sant kabir, kabir story, maghar, kashi, kids stories
 category_id: "1"
 language: en
 privacy: private
-publish_at: "2026-12-12T18:30:00+05:30"    # Sat 12 Dec 2026, 6:30 PM IST
+publish_at: "2026-12-02T18:30:00+05:30"    # Wed 2 Dec 2026, 6:30 PM IST
 made_for_kids: true
 playlist_id: ""
 playlist_name: "Wisdom Tales"
