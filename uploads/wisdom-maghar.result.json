@@ -1,0 +1,23 @@
+{
+ "video_id": "Sv-DLFXn1iw",
+ "url": "https://youtu.be/Sv-DLFXn1iw",
+ "title": "The Last Journey to Maghar | Wisdom Tales | The Legend of Kabir",
+ "privacy": "private",
+ "publish_at": "2026-12-02T18:30:00+05:30",
+ "uploaded_at": "2026-11-30T09:18:51+00:00",
+ "sha256": "42a1ae5c9262ab5c9d9e4d8ed047c2f02a95083d1980eeb9e2708897aeac977d",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/wisdom-maghar.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-02T13:00:00Z, made for kids no, comments off"
+ },
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-02T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
