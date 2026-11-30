@@ -101,5 +101,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -d reviews ] && git add reviews || exit 0
           git commit -m "Review: $OUT_NAME" || exit 0
-          git pull --rebase
-          git push
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 7))
+          done
+          exit 1
