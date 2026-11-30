@@ -8,7 +8,7 @@ description: |
   High on Mount Kailash, Shiva opens his eyes. Parvati asks him one question: "What do you see?"
   "I see mortal flesh," he says. And she answers with a question of her own: "What is creation without imagination?"
 
-  A gentle Wisdom Tale about two true ways of seeing the world: knowing that everything ends, and still finding it beautiful.
+  A Wisdom Tale for all ages about two true ways of seeing the world: knowing that everything ends, and still finding it beautiful.
 
   Story credit: inspired by the exchange between Shiva and Parvati that opens Chapter 10 of "Business Sutra" by Devdutt Pattanaik.
 
@@ -21,7 +21,8 @@ category_id: "1"                           # Film & Animation
 language: en
 privacy: private
 publish_at: "2026-12-03T18:30:00+05:30"    # Thu 3 Dec 2026, 6:30 PM IST
-made_for_kids: true
+made_for_kids: false                       # all ages, comments on (Jaspreet, Nov 30: "Yes, switch those two")
+tags: [wisdom tales, shiva and parvati, shiva, parvati, devdutt pattanaik, business sutra, indian mythology, animated short]
 playlist_name: Wisdom Tales                # looked up on Glow Films by title
 thumbnail: uploads/shiva-parvati.jpg       # placed by build.sh from the Kaggle output
 captions:
