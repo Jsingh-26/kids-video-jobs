@@ -1,0 +1,28 @@
+# Moon Puddle (Jelly and Beam playlist on Glow Films). Goes up as it is: the finished 1080p cut that
+# Kaggle notebook mp-clean already built (moon_puddle_clean.mp4, the film's own score and effects, no
+# credit line). No re-render. Scheduled: uploads private, YouTube makes it public at the slot.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Glow Films
+title: "Moon Puddle | Jelly and Beam"
+description: |
+  Jelly wants to touch the moon. Tiptoes, jumps and a wobbly tower of crates all come up short, until a little firefly shows Jelly where the moon was hiding all along. A wordless one-minute Jelly and Beam bedtime cartoon for kids.
+
+  Music and sound effects were made for this film.
+tags: [kids cartoon, jelly and beam, bedtime story for kids, moon cartoon, wordless cartoon, firefly]
+category_id: "1"                           # Film & Animation
+language: en
+privacy: private
+publish_at: "2026-12-15T18:30:00+05:30"    # Tue 15 Dec 2026, 6:30 PM IST (next slot after Maghar)
+made_for_kids: true
+playlist_name: Jelly and Beam              # looked up on Glow Films by title
+thumbnail: uploads/moon-puddle.jpg         # 1280x720, Jelly on the gate post against the full moon
+captions: []                               # wordless film
+review:
+  prompt: films/moon-puddle/review/prompt.txt
+video:
+  kaggle_kernels: [mp-clean]
+  file: moon_puddle_clean.mp4
+expect:
+  duration_s: 60.0
+  tolerance_s: 0.5
+  min_height: 1080
+  has_audio: true
