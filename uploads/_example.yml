@@ -14,6 +14,7 @@ privacy: public                            # public | private | unlisted
 publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (uploads private, YouTube makes it public then)
 made_for_kids: true                        # always true on Glow Films
 playlist_id: ""                            # e.g. PLxxxx, the series' playlist
+playlist_name: ""                          # or the playlist's exact title, e.g. Wisdom Tales (looked up on Glow Films)
 thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here
 captions: []                               # e.g. - {file: uploads/example.en.srt, language: en, name: English}
 video:

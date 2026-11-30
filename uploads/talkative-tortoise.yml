@@ -1,0 +1,30 @@
+# The Talkative Tortoise (Wisdom Tales). Film, thumbnail and these details okayed by Jaspreet, Nov 30 2026.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Talkative Tortoise | Wisdom Tales | A Jataka Story for Kids"
+description: |
+  Kachu the tortoise loves to talk. When a dry summer comes, his friends the geese carry him on a stick to a faraway lake. There is only one rule: whatever happens, do not open your mouth.
+
+  A gentle retelling of the Jataka tale of the talkative tortoise. Some words can wait.
+
+  Wisdom Tales from Glow Films: wisdom stories from the Jatakas, the Mahabharata and beyond.
+
+  Music: "Meditation Impromptu 02" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: []
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-03T18:30:00+05:30"
+made_for_kids: true
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/talkative-tortoise.jpg
+captions:
+  - {file: uploads/talkative-tortoise.en.srt, language: en, name: English}
+video:
+  kaggle_kernels: [talkative-tortoise-part1]
+  build: films/talkative-tortoise/build.sh
+expect:
+  duration_s: 166.2
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
