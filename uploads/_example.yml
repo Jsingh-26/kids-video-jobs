@@ -14,6 +14,7 @@ privacy: public                            # public | private | unlisted
 publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (uploads private, YouTube makes it public then)
 made_for_kids: true                        # always true on Glow Films
 playlist_id: ""                            # e.g. PLxxxx, the series' playlist
+# playlist: Wisdom Tales                   # or name the playlist; the button looks it up on Glow Films
 thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here
 captions: []                               # e.g. - {file: uploads/example.en.srt, language: en, name: English}
 video:
@@ -24,6 +25,9 @@ video:
   build: films/flower-thief/build.sh
   # With one notebook and no build script: which output file is the finished video.
   file: ""
+  # Or, for a film finished outside Kaggle and committed to a branch of this repo (no Kaggle lines):
+  # repo_branch: upload/the-birds-eye
+  # repo_path: the-birds-eye.mp4       # thumbnail and captions paths may point at files on that branch too
 expect:                                    # the button stops if the file doesn't match
   duration_s: 117.5
   tolerance_s: 2

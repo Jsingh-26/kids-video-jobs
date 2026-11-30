@@ -25,12 +25,14 @@ repository settings.
     (the key from kaggle.json, or the newer token). Kaggle username is set to `jsingh2602`.
 - **Upload to YouTube** (`.github/workflows/youtube-upload.yml`): press Run workflow after the video
   and its details are approved in chat. Give it the video name; it reads `uploads/<name>.yml`
-  (template: `uploads/_example.yml`), downloads the video from the Kaggle notebooks named there,
-  runs the film's build script if there is one, checks the file and details, and uploads to
+  (template: `uploads/_example.yml`), gets the video from the Kaggle notebooks named there (and
+  runs the film's build script if there is one) or from a branch of this repo (`video.repo_branch`
+  and `video.repo_path`, for films finished outside Kaggle), checks the file and details, and uploads to
   Glow Films with title, description, tags, privacy or scheduled time, Made for kids, playlist,
   thumbnail and captions. Tick **Check only** to do everything except the upload. After an upload,
   `uploads/<name>.result.json` holds the link and stops a second upload of the same video. The video
-  is never stored in this repo or as a download on the run. Secrets: `KAGGLE_KEY`, `YT_CLIENT_ID`,
+  is never stored as a download on the run. The playlist can be given by ID (`playlist_id`) or by
+  name (`playlist`). Secrets: `KAGGLE_KEY`, `YT_CLIENT_ID`,
   `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
   - A build script (`video.build`) gets `PARTS`, the notebooks' download folders in order, and must
     write the finished film to `OUT`. It can use ffmpeg, Python, numpy and Pillow, and files

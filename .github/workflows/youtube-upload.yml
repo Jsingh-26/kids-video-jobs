@@ -1,8 +1,9 @@
 name: Upload to YouTube
 
 # Started only by a person pressing Run workflow, after the video and its details were approved
-# in chat. Gets the video from Kaggle onto this runner, builds the final cut if the details say
-# how, and uploads it to Glow Films with the details in uploads/<video>.yml.
+# in chat. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
+# builds the final cut if the details say how, and uploads it to Glow Films with the details in
+# uploads/<video>.yml.
 # "Check only" does everything except the upload.
 on:
   workflow_dispatch:
