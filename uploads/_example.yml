@@ -1,5 +1,5 @@
 # Copy to uploads/<name>.yml for each video. The Upload to YouTube button reads it.
-# Glow Films defaults (Channel Studio): made for kids, one playlist per series,
+# Glow Films defaults (Channel Studio): made for kids per series (below), one playlist per series,
 # credit lines in the description, captions as an .srt (not burned in).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Glow Films; the button refuses any other channel
 title: "The Flower Thief | Jelly and Beam"
@@ -12,7 +12,8 @@ category_id: "1"                           # Film & Animation
 language: en
 privacy: public                            # public | private | unlisted
 publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (uploads private, YouTube makes it public then)
-made_for_kids: true                        # always true on Glow Films
+made_for_kids: true                        # Jelly and Beam: true. New Wisdom Tales: false (all ages, comments on).
+                                           # Wisdom Tales made for children before Nov 30, 2026 stay true.
 playlist_id: ""                            # e.g. PLxxxx, the series' playlist
 playlist_name: ""                          # or the playlist's exact title, e.g. Wisdom Tales (looked up on Glow Films)
 thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here

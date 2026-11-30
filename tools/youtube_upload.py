@@ -235,8 +235,12 @@ def validate(meta):
     tags = [str(t).strip() for t in (meta.get('tags') or []) if str(t).strip()]
     if sum(len(t) + (2 if ' ' in t else 0) for t in tags) + max(len(tags) - 1, 0) > 500:
         problems.append('tags add up to more than 500 characters.')
-    if meta.get('made_for_kids') is not True:
-        problems.append('made_for_kids must be true: every Glow Films video is made for kids.')
+    made_for_kids = meta.get('made_for_kids')
+    if made_for_kids not in (True, False):
+        problems.append('made_for_kids must be true or false: true for Jelly and Beam (and films made '
+                        'for children before Nov 30, 2026), false for new all-ages Wisdom Tales.')
+    elif made_for_kids is False and 'jelly' in (str(meta.get('playlist_name') or '') + ' ' + title).lower():
+        problems.append('made_for_kids must be true for Jelly and Beam films.')
     privacy = str(meta.get('privacy') or '').strip()
     if str(meta.get('publish_at') or '').strip():
         privacy = 'private'   # a scheduled video waits as private; YouTube makes it public at publish_at
@@ -291,7 +295,8 @@ def validate(meta):
     if problems:
         die('The details file needs fixing: ' + ' '.join(problems))
 
-    status = {'privacyStatus': privacy, 'selfDeclaredMadeForKids': True, 'embeddable': True}
+    status = {'privacyStatus': privacy, 'selfDeclaredMadeForKids': meta.get('made_for_kids') is True,
+              'embeddable': True}
     if publish_at:
         status['publishAt'] = publish_at
     if 'contains_synthetic_media' in meta:
@@ -566,7 +571,7 @@ def send():
     when = st.get('publishAt')
     rows = [('Channel', f'{ch_title} ({CHANNEL_ID})'), ('Title', body['snippet']['title']),
             ('Privacy', st['privacyStatus'] + (f', goes public at {when}' if when else '')),
-            ('Made for kids', 'yes'), ('Playlist', pl_title or 'none'),
+            ('Made for kids', 'yes' if st.get('selfDeclaredMadeForKids') else 'no'), ('Playlist', pl_title or 'none'),
             ('Thumbnail', extra['thumbnail'] or 'none'),
             ('Captions', ', '.join(c['file'] for c in extra['captions']) or 'none'),
             ('Tags', ', '.join(body['snippet']['tags']) or 'none')]
