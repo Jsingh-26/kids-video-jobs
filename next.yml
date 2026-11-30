@@ -1,4 +1,0 @@
-# What the two buttons do when you press Run workflow without typing anything.
-# Claude updates these lines when a film is ready for that step.
-kaggle_render: talkative-tortoise   # folder under kaggle/ that "Start Kaggle render" starts
-upload: talkative-tortoise          # uploads/<name>.yml that "Upload to YouTube" uploads

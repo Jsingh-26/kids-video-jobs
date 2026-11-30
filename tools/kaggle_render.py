@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start the Kaggle notebooks of one film, never more than 2 GPU runs at once.
 
-Env: FILM (required), FROM_QUEUE ("true" when the film came from next.yml), PARTS ("all" or "3" or "1 2"), DRY_RUN ("true"/"false"),
+Env: FILM (required), FROM_QUEUE ("true" unless the person ticked Start it again), PARTS ("all" or "3" or "1 2"), DRY_RUN ("true"/"false"),
 KAGGLE_USERNAME (default jsingh2602), DEADLINE_MINUTES (default 330),
 POLL_SECONDS (default 300).
 
@@ -125,7 +125,7 @@ def main():
     if (os.environ.get('FROM_QUEUE', '').strip().lower() == 'true'
             and all(cur[n] == 'complete' for n in selected)):
         emit([f'{film} is already rendered on Kaggle; nothing started. '
-              'Type the film name to render it again.'])
+              "Tick 'Start it again' to render it again."])
         return 0
 
     rows = ['## Start Kaggle render: ' + film,

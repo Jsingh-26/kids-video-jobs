@@ -12,7 +12,7 @@ repository settings.
   waits for it and commits `music/<name>-1.mp3`, `-2.mp3` and `music/<name>.json`. Each run spends
   kie.ai credits. Secret: `KIE_API_KEY`, from the API Key page of your kie.ai account.
 - **Kaggle GPU renders**:
-  - `Start Kaggle render` and `Upload to YouTube` need nothing typed; both use `next.yml`.
+  - `Start Kaggle render` and `Upload to YouTube` need nothing typed; the `default:` of the `film` input (kaggle-render.yml) and of the `video` input (youtube-upload.yml) names the film, and the run title shows it.
   - `Kaggle render - start` (`kaggle-start.yml`): give it kernel scripts in this repo, separated by
     spaces. Each runs as the private Kaggle notebook `kids-<file name>` on GPU (T4), at most two at
     a time; the rest wait in `jobs/`.
@@ -25,7 +25,7 @@ repository settings.
   - Secret: `KAGGLE_KEY`, a Kaggle API token from kaggle.com > Settings > API > Create New Token
     (the key from kaggle.json, or the newer token). Kaggle username is set to `jsingh2602`.
 - **Upload to YouTube** (`.github/workflows/youtube-upload.yml`): press Run workflow after the video
-  and its details are approved in chat. Nothing to type: it uses the `upload:` line of `next.yml`
+  and its details are approved in chat. Nothing to type: it uses the `default:` of the `video` input
   (or a name you type); it reads `uploads/<name>.yml`
   (template: `uploads/_example.yml`), gets the video from the Kaggle notebooks named there (and
   runs the film's build script if there is one) or from a branch of this repo (`video.repo_branch`

@@ -1,15 +1,15 @@
 name: Start Kaggle render
-run-name: Start Kaggle render (${{ inputs.film || 'next film' }})
+run-name: "Kaggle render: ${{ inputs.film }}"
 
 # Started only by a person pressing Run workflow. Dry run reads status only and starts nothing.
 on:
   workflow_dispatch:
     inputs:
       film:
-        description: "Leave empty for the film in next.yml (or type a folder under kaggle/)"
+        description: "Folder under kaggle/. The default is the next film; Claude updates it when a film is ready to render"
         type: string
         required: false
-        default: ""
+        default: talkative-tortoise
       parts:
         description: "Which parts: all, or numbers like 3 or 1 2"
         type: string
@@ -18,12 +18,16 @@ on:
         description: "Only show what it would start; starts nothing"
         type: boolean
         default: false
+      render_again:
+        description: "Start it again even if Kaggle already finished it"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: kaggle-render-${{ inputs.film || 'next' }}
+  group: kaggle-render-${{ inputs.film }}
   cancel-in-progress: false
 
 jobs:
@@ -34,25 +38,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Pick the film
         env:
-          INPUT: ${{ inputs.film }}
+          FILM: ${{ inputs.film }}
+          RENDER_AGAIN: ${{ inputs.render_again }}
         run: |
-          if [ -n "$INPUT" ]; then
-            FILM="$INPUT"
-            FROM_QUEUE=false
-          else
-            FILM="$(python3 - <<'PY'
-          for line in open('next.yml'):
-              if line.startswith('kaggle_render:'):
-                  print(line.split(':', 1)[1].split('#', 1)[0].strip())
-                  break
-          PY
-          )"
-            FROM_QUEUE=true
-          fi
-          if [ -z "$FILM" ]; then echo "::error::No film given and next.yml has no 'kaggle_render:' line"; exit 1; fi
+          if [ -z "$FILM" ]; then echo "::error::No film given. Type a folder name under kaggle/ in the film box."; exit 1; fi
+          if [ "$RENDER_AGAIN" = "true" ]; then FROM_QUEUE=false; else FROM_QUEUE=true; fi
           echo "FILM=$FILM" >> "$GITHUB_ENV"
           echo "FROM_QUEUE=$FROM_QUEUE" >> "$GITHUB_ENV"
           echo "Film: $FILM"
+          echo "Kaggle render: $FILM" >> "$GITHUB_STEP_SUMMARY"
       - name: Install Kaggle CLI
         run: pip install -q kaggle
       - name: Kaggle credentials

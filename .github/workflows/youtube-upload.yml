@@ -1,9 +1,9 @@
 name: Upload to YouTube
-run-name: Upload to YouTube (${{ inputs.video || 'next film' }})
+run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video }}"
 
 # Started only by a person pressing Run workflow, after the video and its details were approved
-# in chat. Nothing needs typing: the video name comes from next.yml (the upload: line) unless
-# typed. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
+# in chat. Nothing needs typing: the default of the video input is the film queued for upload
+# (Claude updates it when a film is ready), unless another name is typed. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
 # builds the final cut if the details say how, and uploads it to Glow Films with the details in
 # uploads/<video>.yml.
 # The run checks the film and its details before uploading anything, so no separate check-only
@@ -12,10 +12,10 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: "Leave empty for the film in next.yml (or type the name of uploads/<name>.yml)"
+        description: "Name of uploads/<name>.yml. The default is the film queued for upload; Claude updates it"
         type: string
         required: false
-        default: ""
+        default: talkative-tortoise
       check_only:
         description: "Check only: get the video and test the details and key; uploads nothing"
         type: boolean
@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: youtube-upload-${{ inputs.video || 'next' }}
+  group: youtube-upload-${{ inputs.video }}
   cancel-in-progress: false
 
 jobs:
@@ -38,22 +38,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Pick the film
         env:
-          INPUT: ${{ inputs.video }}
+          VIDEO: ${{ inputs.video }}
         run: |
-          if [ -n "$INPUT" ]; then
-            VIDEO="$INPUT"
-          else
-            VIDEO="$(python3 - <<'PY'
-          for line in open('next.yml'):
-              if line.startswith('upload:'):
-                  print(line.split(':', 1)[1].split('#', 1)[0].strip())
-                  break
-          PY
-          )"
-          fi
-          if [ -z "$VIDEO" ]; then echo "::error::No video given and next.yml has no 'upload:' line"; exit 1; fi
+          if [ -z "$VIDEO" ]; then echo "::error::No video given. Type the name of uploads/<name>.yml in the video box."; exit 1; fi
           echo "VIDEO=$VIDEO" >> "$GITHUB_ENV"
           echo "Film: $VIDEO"
+          if [ "$CHECK_ONLY" = "true" ]; then echo "Check only: $VIDEO" >> "$GITHUB_STEP_SUMMARY"; else echo "Upload: $VIDEO" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Free disk space
         # Finishing a film (films/<name>/build.sh) unpacks every frame, about 10 GB.
         run: |
