@@ -66,6 +66,8 @@ def main():
         lines.append(f"- {k}: Actions {pa[k]}, Kaggle {pb[k]} {'(same)' if same else '(DIFFERENT)'}")
     if frames or pa['frames'] == pb['frames']:
         vals = psnr(os.path.join(mine, pic), os.path.join(ref, pic), os.path.join(mine, 'psnr.txt'), frames)
+        if frames:
+            vals = vals[:frames]   # past the sample, ffmpeg repeats the sample's last frame against the next Kaggle frame
         fin = [v for v in vals if v != float('inf')]
         worst = sorted(range(len(vals)), key=lambda i: vals[i])[:5]
         n = len(vals)
