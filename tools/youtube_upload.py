@@ -8,8 +8,9 @@ Env: VIDEO (the name of uploads/<VIDEO>.yml), CHECK_ONLY ("true"/"false"),
 YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (send only),
 KAGGLE_USERNAME + KAGGLE_KEY or KAGGLE_API_TOKEN (fetch, when the video comes from Kaggle).
 
-The video comes either from Kaggle notebook output (video.kaggle_kernels, optionally finished by a
-build script in the repo) or from a branch of this repo (video.repo_branch + video.repo_path), as
+The video is drawn on this runner (video.render, a script in the repo; 2D films), or comes from Kaggle
+notebook output (video.kaggle_kernels; 3D films), either optionally finished by a build script in the
+repo (video.build), or from a branch of this repo (video.repo_branch + video.repo_path), as
 for films finished outside Kaggle. Either way it is fetched on the runner. Thumbnail and caption
 paths are looked up in the repo first, then in that branch.
 After a successful upload, uploads/<VIDEO>.result.json holds the video id; while that file exists
@@ -116,30 +117,20 @@ def fetch():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     if src.get('repo_branch'):
         return fetch_branch(src)
-    kernels = src.get('kaggle_kernels') or []
-    if isinstance(kernels, str):
-        kernels = kernels.split()
-    if not kernels:
-        die('The details file needs video.kaggle_kernels (Kaggle notebooks) or video.repo_branch '
-            '(a branch of this repo) to say where the video is.')
     user = os.environ.get('KAGGLE_USERNAME') or 'jsingh2602'
-    dirs = []
-    for k in kernels:
-        kid = k if '/' in k else f'{user}/{k}'
-        if not re.fullmatch(r'[a-z0-9-]+/[a-z0-9-]+', kid):
-            die(f'Kaggle notebook name {k!r} is not valid.')
-        code, out = run('kaggle', 'kernels', 'status', kid)
-        if 'complete' not in out.lower():
-            die(f'Kaggle notebook {kid} has not finished: {out.strip()[-300:]}')
-        d = os.path.join(WORK, kid.split('/')[1])
-        os.makedirs(d)
-        code, out = run('kaggle', 'kernels', 'output', kid, '-p', d)
-        if code:
-            die(f'Could not download the output of {kid}: {out.strip()[-300:]}')
-        got = sorted(os.path.relpath(p, d) for p in glob.glob(os.path.join(d, '**', '*'), recursive=True)
-                     if os.path.isfile(p))
-        print(f'{kid}: {len(got)} files: ' + ', '.join(got[:20]))
-        dirs.append(d)
+    if src.get('render'):
+        # 2D films: drawn here on the Actions CPU runner, no Kaggle
+        dirs = [render_here(src['render'])]
+        if src.get('compare_kaggle'):
+            compare_with_kaggle(src['compare_kaggle'], dirs[0], user)
+    else:
+        kernels = src.get('kaggle_kernels') or []
+        if isinstance(kernels, str):
+            kernels = kernels.split()
+        if not kernels:
+            die('The details file needs video.render (drawn on this runner), video.kaggle_kernels '
+                '(Kaggle notebooks) or video.repo_branch (a branch of this repo) to say where the video is.')
+        dirs = [kaggle_output(k, user) for k in kernels]
 
     build = src.get('build')
     if build:
@@ -165,6 +156,60 @@ def fetch():
     if not os.path.isfile(OUT):
         die('No finished video at out/final.mp4.')
     print(f'Video ready: {os.path.getsize(OUT) / 1e6:.1f} MB')
+
+
+
+def kaggle_output(k, user, folder=None):
+    """Download a finished Kaggle notebook's output into WORK/<name>; return the folder."""
+    kid = k if '/' in k else f'{user}/{k}'
+    if not re.fullmatch(r'[a-z0-9-]+/[a-z0-9-]+', kid):
+        die(f'Kaggle notebook name {k!r} is not valid.')
+    code, out = run('kaggle', 'kernels', 'status', kid)
+    if 'complete' not in out.lower():
+        die(f'Kaggle notebook {kid} has not finished: {out.strip()[-300:]}')
+    d = os.path.join(WORK, folder or kid.split('/')[1])
+    os.makedirs(d)
+    code, out = run('kaggle', 'kernels', 'output', kid, '-p', d)
+    if code:
+        die(f'Could not download the output of {kid}: {out.strip()[-300:]}')
+    got = sorted(os.path.relpath(p, d) for p in glob.glob(os.path.join(d, '**', '*'), recursive=True)
+                 if os.path.isfile(p))
+    print(f'{kid}: {len(got)} files: ' + ', '.join(got[:20]))
+    return d
+
+
+def render_here(rel):
+    """Run the film's render script on this runner; return the folder it wrote the raw output to."""
+    script = os.path.normpath(os.path.join(ROOT, rel))
+    if not script.startswith(ROOT + os.sep) or not os.path.isfile(script):
+        die(f'Render script {rel} not found in the repo.')
+    d = os.path.join(WORK, 'render-out')
+    os.makedirs(d)
+    env = dict(os.environ, WORK=WORK, RENDER_OUT=d)
+    for n in SECRETS:                          # drawing a film never needs a key
+        env.pop(n, None)
+    print(f'Drawing the film on this runner with {rel} ({os.cpu_count()} CPUs)', flush=True)
+    t0 = time.time()
+    r = subprocess.run(['bash', script], cwd=os.path.dirname(script), env=env)
+    mins = (time.time() - t0) / 60
+    if r.returncode:
+        die(f'Render script {rel} failed (exit {r.returncode}) after {mins:.0f} minutes; see its log above.')
+    summary(f'Drawn on the Actions runner in {mins:.0f} minutes ({os.cpu_count()} CPUs).')
+    return d
+
+
+def compare_with_kaggle(spec, mine, user):
+    """Compare this runner's render with the Kaggle render of the same film; stop if they differ."""
+    kid = spec['kernel'] if '/' in spec['kernel'] else f"{user}/{spec['kernel']}"
+    code, out = run('kaggle', 'kernels', 'status', kid)
+    if 'complete' not in out.lower():
+        summary(f'Not compared: the Kaggle render {kid} has not finished ({out.strip()[-120:]}).')
+        return
+    ref = kaggle_output(kid, user, folder='kaggle-reference')
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'compare_renders.py'), mine, ref,
+                        spec['picture']] + list(spec.get('other_files') or []))
+    if r.returncode:
+        die('The Actions render is not the same as the Kaggle render; see the comparison above.')
 
 
 def fetch_branch(src):
@@ -220,6 +265,8 @@ def repo_file(rel, what):
 def validate(meta):
     """Return (body for videos.insert, extras) or stop with a clear message."""
     problems = []
+    if meta.get('test_only') and os.environ.get('CHECK_ONLY', 'false').strip().lower() != 'true':
+        problems.append('This details file is a test (test_only: true); it can only run as Check only.')
     if meta.get('channel_id', CHANNEL_ID) != CHANNEL_ID:
         problems.append(f'channel_id must be {CHANNEL_ID} (Glow Films).')
     title = str(meta.get('title') or '').strip()

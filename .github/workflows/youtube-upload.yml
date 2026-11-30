@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  actions: read      # to download the film a Check only run built
 
 concurrency:
   group: youtube-upload-${{ inputs.video || 'queue' }}
@@ -31,7 +32,7 @@ concurrency:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350   # a light 2D film is drawn here (video.render)
     env:
       CHECK_ONLY: ${{ inputs.check_only }}
     steps:
@@ -77,7 +78,16 @@ jobs:
             *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
           esac
       - name: Get the video
-        run: python3 tools/youtube_upload.py fetch
+        # Build once: an Upload ships the exact film its Check only run built and checked (uploads/<video>.built.json).
+        # Only a film with no Check only build is fetched and built here.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$CHECK_ONLY" != "true" ] && [ -f "uploads/${VIDEO}.built.json" ]; then
+            python3 tools/use_checked_film.py
+          else
+            python3 tools/youtube_upload.py fetch
+          fi
       - name: Gemini watch (Check only runs, when the details name a review prompt)
         if: inputs.check_only
         env:
@@ -104,6 +114,32 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python3 tools/youtube_upload.py send
+      - name: Keep the checked film (Check only)
+        id: keep
+        if: success() && inputs.check_only
+        run: |
+          if python3 -c "import os,yaml,sys; sys.exit(0 if (yaml.safe_load(open('uploads/'+os.environ['VIDEO']+'.yml')) or {}).get('test_only') else 1)"; then
+            echo "Test details file: nothing kept."; exit 0
+          fi
+          python3 tools/save_checked_film.py
+          echo "keep=true" >> "$GITHUB_OUTPUT"
+      - name: Store the checked film for its Upload
+        if: success() && steps.keep.outputs.keep == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: checked-${{ env.VIDEO }}
+          path: ${{ steps.keep.outputs.files }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Record which build was checked
+        if: success() && steps.keep.outputs.keep == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "uploads/${VIDEO}.built.json"
+          git commit -q -m "Checked build: ${VIDEO} (run ${GITHUB_RUN_ID})" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
       - name: Save the result
         if: always() && inputs.check_only == false
         run: |
