@@ -1,0 +1,15 @@
+You are reviewing a finished 2:49 animated short for Glow Films, a YouTube channel whose videos are all made for kids (about 5 to 10). It is a Wisdom Tale: "What Do You See?", a gentle retelling of an exchange between Shiva and Parvati (inspired by Devdutt Pattanaik, Business Sutra, chapter 10). The style is hand-drawn ink on paper with soft watercolour washes, narrated by one calm female voice, with a quiet music bed (Kevin MacLeod, "Ishikari Lore") and a few real sound effects (mountain wind, a singing bowl when Shiva opens his eyes, a meltwater trickle, a temple bell after the creation question). The narration script and English captions are attached as text.
+
+Intended structure: "Glow Films" opening card, a lotus and "Wisdom Tales" title; Shiva meditating on Kailash; Parvati arrives and waits; Shiva opens his eyes; she asks "What do you see?"; card "I see mortal flesh."; wilting flower and melting snow while the narrator explains; Parvati asks "Don't you see any beauty?"; "That is your imagination"; card "What is creation without imagination?" with a short silent hold; a grey world (sunset, flower, empty lamp) that gets colour painted back in; a rangoli and a lit diya; "Shiva said nothing." while he keeps his eyes open; card "Both are true."; end card "Wisdom Tales" and "Subscribe for more". Music deliberately pauses through the two key silences.
+
+Watch and listen to the whole video and check:
+1. Respect: Shiva and Parvati are shown with dignity and warmth; nothing mocking, frightening or inappropriate for young children.
+2. Picture: any drawing glitches, flicker, blank or broken frames, shapes popping in wrongly, text cut off, text hard to read or crossed by lines, or anything that looks unfinished.
+3. Sound: narration clear and never buried; music audible but under the voice; no clicks, clipping, abrupt cuts or long unintended silence; effects at sensible moments and levels. Listen closely just after "I see mortal flesh." (about 0:55) and just after "What is creation without imagination?" (about 1:45): an earlier cut had a small hiccup there, a word ending clipped and then resuming after the pause. Say whether each of those two moments is now clean.
+4. Sync: on-screen cards appear with the matching narration; captions match the speech.
+5. Story: easy for a child to follow; the ending lands.
+6. Branding: Glow Films only at the very start; ends with Wisdom Tales and "Subscribe for more".
+
+Reply in this form:
+VERDICT: PASS or FIX
+NOTES: a numbered list of concrete problems, each with a timestamp (m:ss) and what to change. Write "none" if there are none. Do not list praise or general suggestions.

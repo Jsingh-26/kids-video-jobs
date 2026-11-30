@@ -1,0 +1,36 @@
+# What Do You See? (Wisdom Tales, Shiva and Parvati). Read by the Upload to YouTube button (video: shiva-parvati).
+# Picture, thumbnail and captions come from the Kaggle notebook shiva-parvati-part1; films/shiva-parvati/build.sh
+# makes the sound mix from this repo and finishes the film. Upload only after Gemini has passed this render
+# and Jaspreet has okayed it.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Glow Films
+title: "What Do You See? | A Story of Shiva and Parvati | Wisdom Tales"
+description: |
+  High on Mount Kailash, Shiva opens his eyes. Parvati asks him one question: "What do you see?"
+  "I see mortal flesh," he says. And she answers with a question of her own: "What is creation without imagination?"
+
+  A gentle Wisdom Tale about two true ways of seeing the world: knowing that everything ends, and still finding it beautiful.
+
+  Story credit: inspired by the exchange between Shiva and Parvati that opens Chapter 10 of "Business Sutra" by Devdutt Pattanaik.
+
+  Wisdom Tales from Glow Films: wisdom stories from the Jatakas, the Mahabharata and beyond.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+category_id: "1"                           # Film & Animation
+language: en
+privacy: private
+publish_at: "2026-12-09T18:30:00+05:30"    # Wed 9 Dec 2026, 6:30 PM IST
+made_for_kids: true
+playlist_name: Wisdom Tales                # looked up on Glow Films by title
+thumbnail: uploads/shiva-parvati.jpg       # placed by build.sh from the Kaggle output
+captions:
+  - {file: uploads/shiva-parvati.en.srt, language: en, name: English}
+video:
+  kaggle_kernels: [jsingh2602/shiva-parvati-part1]
+  build: films/shiva-parvati/build.sh
+expect:
+  duration_s: 168.8
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
