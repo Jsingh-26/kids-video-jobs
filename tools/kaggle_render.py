@@ -73,15 +73,19 @@ def push(path, kid, stem):
         raise RuntimeError('push called in dry run')
     with tempfile.TemporaryDirectory() as t:
         shutil.copy(path, os.path.join(t, stem + '.ipynb'))
+        # A CPU_ONLY file next to the notebook (frames drawn on the CPU) pushes it without a GPU.
+        cpu = os.path.exists(os.path.join(os.path.dirname(path), 'CPU_ONLY'))
         meta = {'id': kid, 'title': stem, 'code_file': stem + '.ipynb',
                 'language': 'python', 'kernel_type': 'notebook', 'is_private': True,
-                'enable_gpu': True, 'enable_internet': True,
-                'machine_shape': 'NvidiaTeslaT4', 'dataset_sources': [],
+                'enable_gpu': not cpu, 'enable_internet': True,
+                'dataset_sources': [],
                 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}
+        if not cpu:
+            meta['machine_shape'] = 'NvidiaTeslaT4'
         with open(os.path.join(t, 'kernel-metadata.json'), 'w') as f:
             json.dump(meta, f)
         cmd = ['kaggle', 'kernels', 'push', '-p', t]
-        if 'accelerator' in run('kaggle', 'kernels', 'push', '--help'):
+        if not cpu and 'accelerator' in run('kaggle', 'kernels', 'push', '--help'):
             cmd += ['--accelerator', 'NvidiaTeslaT4']
         out = mask(run(*cmd))
     if 'error' in out.lower() and 'successfully' not in out.lower():

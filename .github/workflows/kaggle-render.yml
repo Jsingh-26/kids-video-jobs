@@ -47,6 +47,9 @@ jobs:
           echo "FROM_QUEUE=$FROM_QUEUE" >> "$GITHUB_ENV"
           echo "Film: $FILM"
           echo "Kaggle render: $FILM" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build the notebook (films kept as readable source)
+        run: |
+          if [ -f "kaggle/$FILM/make_notebook.py" ]; then python3 "kaggle/$FILM/make_notebook.py"; fi
       - name: Install Kaggle CLI
         run: pip install -q kaggle
       - name: Kaggle credentials

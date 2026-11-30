@@ -1,5 +1,7 @@
 # The Last Journey to Maghar (Wisdom Tales). Read by the Upload to YouTube button (video: wisdom-maghar).
-# The approved film, thumbnail and captions come from branch review/the-last-journey-to-maghar.
+# Picture rendered on Kaggle from films/wisdom-maghar/src (Start Kaggle render: film wisdom-maghar, parts 1);
+# films/wisdom-maghar/build.sh adds the approved sound and writes the thumbnail and captions below.
+# Okayed by Jaspreet for Sat Dec 12, 2026, 6:30 PM IST. Gemini watches the finished cut in a Check only run.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The Last Journey to Maghar | Wisdom Tales | A Kabir Story for Kids"
 description: |
@@ -18,15 +20,17 @@ publish_at: "2026-12-12T18:30:00+05:30"    # Sat 12 Dec 2026, 6:30 PM IST
 made_for_kids: true
 playlist_id: ""
 playlist_name: "Wisdom Tales"
-thumbnail: the-last-journey-to-maghar-cover.jpg   # from the branch below
+thumbnail: uploads/wisdom-maghar.jpg   # written by build.sh from the Kaggle output
 captions:
-  - {file: the-last-journey-to-maghar.en.srt, language: en, name: English}
+  - {file: uploads/wisdom-maghar.en.srt, language: en, name: English}
 video:
-  repo_branch: review/the-last-journey-to-maghar
-  repo_path: the-last-journey-to-maghar.mp4
+  kaggle_kernels: [wisdom-maghar-part1]
+  build: films/wisdom-maghar/build.sh
 expect:
   duration_s: 199.7
   tolerance_s: 2
   min_height: 1080
   has_audio: true
-  sha256: 0768912661d4cbb067f094ad92bb24aa12bb8882e09e14cc77698c5a58a06045
+review:
+  prompt: films/wisdom-maghar/review/prompt.txt
+  context: [scripts/wisdom-maghar.txt, uploads/wisdom-maghar.en.srt]

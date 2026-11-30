@@ -65,6 +65,26 @@ jobs:
           esac
       - name: Get the video
         run: python3 tools/youtube_upload.py fetch
+      - name: Gemini watch (Check only runs, when the details name a review prompt)
+        if: inputs.check_only
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          read -r prompt ctx < <(python3 -c "import os, yaml; m = yaml.safe_load(open('uploads/' + os.environ['VIDEO'] + '.yml')) or {}; r = m.get('review') or {}; print(r.get('prompt', '-'), ' '.join(r.get('context') or []))")
+          if [ "$prompt" = "-" ]; then echo "No review prompt in uploads/${VIDEO}.yml; no Gemini watch."; exit 0; fi
+          out="reviews/${VIDEO}-final.txt"
+          set +e
+          python3 tools/review_video.py out/final.mp4 "$prompt" "$out" $ctx
+          rc=$?
+          set -e
+          if [ $rc -eq 75 ]; then echo "::warning::Every free Gemini model is out of its daily limit (resets 1:30 PM IST). Run Check only again after that."; exit 0; fi
+          [ $rc -eq 0 ] || exit $rc
+          { echo "### Gemini watch of the finished cut"; echo '```'; cat "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews
+          git commit -q -m "Review: ${VIDEO} (finished cut)" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
       - name: Check and upload
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
