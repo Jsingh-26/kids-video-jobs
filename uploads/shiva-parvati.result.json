@@ -1,0 +1,23 @@
+{
+ "video_id": "8k59j8Ysg0s",
+ "url": "https://youtu.be/8k59j8Ysg0s",
+ "title": "What Do You See? | A Story of Shiva and Parvati | Wisdom Tales",
+ "privacy": "private",
+ "publish_at": "2026-12-03T18:30:00+05:30",
+ "uploaded_at": "2026-11-30T09:16:13+00:00",
+ "sha256": "0c1dc20f4acf509489e58b4afd62a52fd5d201142c588963c7087ab3f22f8cb1",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/shiva-parvati.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-03T13:00:00Z, made for kids no, comments off"
+ },
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-03T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
