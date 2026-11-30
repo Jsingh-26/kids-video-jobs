@@ -1,23 +1,23 @@
 # The Last Journey to Maghar (Wisdom Tales). Read by the Upload to YouTube button (video: wisdom-maghar).
 # Picture rendered on Kaggle from films/wisdom-maghar/src (Start Kaggle render: film wisdom-maghar, parts 1);
 # films/wisdom-maghar/build.sh adds the approved sound and writes the thumbnail and captions below.
-# Okayed by Jaspreet; slot moved to Wed Dec 2, 2026, 6:30 PM IST (daily releases from Nov 30). Gemini watches the finished cut in a Check only run.
+# Okayed by Jaspreet; slot moved to Wed Dec 2, 2026, 6:30 PM IST (daily releases from Nov 30). All ages, not made for kids. Gemini watches the finished cut in a Check only run.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
-title: "The Last Journey to Maghar | Wisdom Tales | A Kabir Story for Kids"
+title: "The Last Journey to Maghar | Wisdom Tales | The Legend of Kabir"
 description: |
   Everyone in old Kashi believed that dying in the holy city meant heaven, and dying in dusty Maghar meant coming back as a donkey. So why did the old weaver Kabir fold his last white sheet and walk to Maghar?
 
-  A gentle, hand-drawn retelling of the legend of Kabir's last journey, and of the flowers he is said to have left behind, for children and grown-ups. To this day, a shrine and a tomb for Kabir stand side by side in Maghar.
+  A gentle, hand-drawn retelling of the legend of Kabir's last journey, and of the flowers he is said to have left behind. To this day, a shrine and a tomb for Kabir stand side by side in Maghar.
 
   Wisdom Tales from Glow Films: wisdom stories from the Jatakas, the Mahabharata and beyond.
 
   Music: "Dhaka" and "Meditation Impromptu 02" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
-tags: [wisdom tales, kabir, sant kabir, kabir story, maghar, kashi, kids stories, moral stories for kids, indian folk tales, glow films]
+tags: [wisdom tales, kabir, sant kabir, kabir story, maghar, kashi, kabir legend, indian legends, wisdom stories, animated short film, glow films]
 category_id: "1"
 language: en
 privacy: private
 publish_at: "2026-12-02T18:30:00+05:30"    # Wed 2 Dec 2026, 6:30 PM IST
-made_for_kids: true
+made_for_kids: false   # all ages, not made for kids (Jaspreet, Nov 30)
 playlist_id: ""
 playlist_name: "Wisdom Tales"
 thumbnail: uploads/wisdom-maghar.jpg   # written by build.sh from the Kaggle output
