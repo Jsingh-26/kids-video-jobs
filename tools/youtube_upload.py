@@ -40,6 +40,8 @@ CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'          # Glow Films
 CHUNK = 8 * 1024 * 1024                          # multiple of 256 KiB, as resumable upload needs
 SECRETS = ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN')
 _masked = []
+QUOTA = ('quotaExceeded', 'dailyLimitExceeded', 'uploadLimitExceeded')
+QUOTA_EXIT = 75 + 1   # exit code 76: YouTube's daily limit is used up; the film stays queued, not a failure
 
 
 # ---------- helpers ----------
@@ -415,6 +417,9 @@ class ApiError(Exception):
     def __init__(self, status, reason, msg):
         super().__init__(f'HTTP {status} {reason}: {msg}')
         self.status, self.reason = status, reason
+        if reason in QUOTA:   # a flag file tells the later films of this press not to try
+            with open(os.path.join(ROOT, 'quota_hit.flag'), 'w') as f:
+                f.write(reason + '\n')
 
     def plain(self):
         if self.reason in ('quotaExceeded', 'dailyLimitExceeded', 'rateLimitExceeded'):
@@ -424,6 +429,14 @@ class ApiError(Exception):
         if self.reason in ('insufficientPermissions', 'ACCESS_TOKEN_SCOPE_INSUFFICIENT'):
             return 'The YouTube key is missing a permission. Run tools/youtube_token.py again.'
         return str(self)
+
+
+def quota_or_die(e):
+    if e.reason in QUOTA:
+        print('::warning::YouTube\'s daily quota is used up. This film stays queued; quota resets 1:30 PM IST.')
+        summary('**Left queued:** YouTube\'s daily quota is used up (resets 1:30 PM IST). Nothing was uploaded.')
+        sys.exit(QUOTA_EXIT)
+    die(e.plain())
 
 
 def check_channel(token):
@@ -611,7 +624,7 @@ def send():
             else check_playlist(token, extra['playlist_id'])
         dup = same_title_exists(token, uploads, body['snippet']['title'])
     except ApiError as e:
-        die(e.plain())
+        quota_or_die(e)
     if channel_for_kids and not body['status']['selfDeclaredMadeForKids']:
         die('This film is set as not made for kids (all ages, comments on), but the Glow Films channel\'s audience '
             'is set to made for kids, which forces every video to made for kids. In YouTube Studio, open Settings, '
@@ -644,7 +657,7 @@ def send():
     try:
         video = upload_video(token, body)
     except ApiError as e:
-        die(e.plain())
+        quota_or_die(e)
     vid = video['id']
     result = {'video_id': vid, 'url': f'https://youtu.be/{vid}', 'title': body['snippet']['title'],
               'privacy': video.get('status', {}).get('privacyStatus'),
@@ -706,6 +719,28 @@ def send():
             else:
                 result['steps']['comments'] = 'not checked: ' + e.plain()
         save_result(name, result)
+    # Read back what YouTube holds, for every film: privacy, publish time, made for kids, comments.
+    try:
+        items = call('GET', f'{API}/videos', token, params={'part': 'status', 'id': vid}).json().get('items') or []
+        s = (items[0].get('status') if items else None) or {}
+        kids = s.get('madeForKids') is True or s.get('selfDeclaredMadeForKids') is True
+        comments = result['steps'].get('comments') or ('off (made for kids)' if kids else 'not checked')
+        result['read_back'] = {'privacy': s.get('privacyStatus'), 'publish_at': s.get('publishAt'),
+                               'made_for_kids': kids, 'comments': comments}
+        result['steps']['read back'] = (f'privacy {s.get("privacyStatus")}, publish time {s.get("publishAt") or "none"}, '
+                                        f'made for kids {"yes" if kids else "no"}, comments {comments}')
+        if s.get('privacyStatus') != 'private':
+            failed.append(f'privacy: YouTube has it as {s.get("privacyStatus")}, not private')
+        try:
+            same = (not when) or (datetime.datetime.fromisoformat(str(s.get('publishAt')).replace('Z', '+00:00')) ==
+                                  datetime.datetime.fromisoformat(str(when).replace('Z', '+00:00')))
+        except ValueError:
+            same = True   # a time format this check can't compare: shown in the summary, not failed
+        if not same:
+            failed.append(f'publish time: YouTube has {s.get("publishAt")}, the details say {when}')
+    except ApiError as e:
+        result['steps']['read back'] = 'not checked: ' + e.plain()
+    save_result(name, result)
     summary(f'**Uploaded:** {result["url"]}  \n' +
             '  \n'.join(f'{k}: {v}' for k, v in result['steps'].items()))
     if failed:

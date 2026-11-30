@@ -1,9 +1,10 @@
 name: Upload to YouTube
-run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 'next queued film' }}"
+run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 'queued films' }}"
 
 # Started only by a person pressing Run workflow, after the video and its details were approved
 # in chat. Nothing needs typing: with the video box empty it uploads the next film in
-# queue/youtube-upload.txt and, once that upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
+# queue/youtube-upload.txt (at most 4 a press, to stay inside YouTube's daily quota; the rest stay
+# queued) and, once each upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
 # builds the final cut if the details say how, and uploads it to Glow Films with the details in
 # uploads/<video>.yml.
 # The run checks the film and its details before uploading anything, so no separate check-only
@@ -12,10 +13,10 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: "Film to upload (filled in with the next film in queue/youtube-upload.txt). Empty also means the next queued film."
+        description: "Leave empty to upload every film in queue/youtube-upload.txt (4 at most); or type one film"
         type: string
         required: false
-        default: ""   # next queued film; kept in step with the queue by tools/sync_upload_default.py
+        default: ""   # stays empty; tools/sync_upload_default.py keeps it so
       check_only:
         description: "Check only: get the video and test the details and key; uploads nothing"
         type: boolean
@@ -30,44 +31,107 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  upload:
+  plan:
+    name: Pick the films
     runs-on: ubuntu-latest
-    timeout-minutes: 350   # a light 2D film is drawn here (video.render)
-    env:
-      CHECK_ONLY: ${{ inputs.check_only }}
+    outputs:
+      films: ${{ steps.plan.outputs.films }}
+      left: ${{ steps.plan.outputs.left }}
     steps:
+      # the branch as it is when the job starts, so a second press sees the queue the first one left
       - uses: actions/checkout@v4
-      - name: Pick the film
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Pick the films
+        id: plan
         env:
           VIDEO: ${{ inputs.video }}
         run: |
-          QUEUED=false
-          HEAD=$(grep -Ev '^[[:space:]]*(#|$)' queue/youtube-upload.txt 2>/dev/null | awk 'NR==1{print $1}' || true)
-          if [ -n "$VIDEO" ] && [ "$CHECK_ONLY" != "true" ] && ! grep -Eq "^[[:space:]]*${VIDEO}([[:space:]]|$)" queue/youtube-upload.txt \
-             && grep -q '"video_id"' "uploads/${VIDEO}.result.json" 2>/dev/null; then
-            # the box still held a film that is already up (its default had not caught up): take the next queued film
-            echo "::notice::${VIDEO} is already on YouTube, so this run uploads the next queued film instead."
-            VIDEO=""
+          python3 - <<'PY'
+          import json, os, re
+          video, check = os.environ['VIDEO'].strip(), os.environ['CHECK_ONLY'] == 'true'
+          queue = []
+          for line in open('queue/youtube-upload.txt'):
+              line = line.strip()
+              if line and not line.startswith('#'):
+                  queue.append(line.split()[0])
+          films, left = [], []
+          if video:
+              done = os.path.exists(f'uploads/{video}.result.json') and '"video_id"' in open(f'uploads/{video}.result.json').read()
+              if not check and video not in queue and done and queue:
+                  # the box still held a film that is already up: take the next queued film
+                  print(f'::notice::{video} is already on YouTube, so this run uploads the next queued film instead.')
+                  video = ''
+          if video:
+              films = [video]
+          else:
+              films = queue if check else queue[:4]   # YouTube's daily quota: 4 uploads a press
+              left = [] if check else queue[4:]
+          if not films:
+              print('::error::No film is queued for upload (queue/youtube-upload.txt is empty).')
+              raise SystemExit(1)
+          items = [{'video': f, 'queued': 'true' if f in queue else 'false'} for f in films]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
+              o.write('films=' + json.dumps(items) + '\n')
+              o.write('left=' + ' '.join(left) + '\n')
+          msg = ('Check only: ' if check else 'Upload: ') + ', '.join(films)
+          if left:
+              msg += '\n\nLeft queued for the next press (4 films a press keeps inside YouTube\'s daily quota): ' + ', '.join(left)
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(msg + '\n')
+          PY
+    env:
+      CHECK_ONLY: ${{ inputs.check_only }}
+
+  upload:
+    needs: plan
+    name: "${{ inputs.check_only && 'Check' || 'Upload' }} ${{ matrix.video }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 350   # a light 2D film is drawn here (video.render)
+    strategy:
+      max-parallel: 1      # one film at a time
+      fail-fast: false     # a film that fails doesn't stop the others
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.films) }}
+    env:
+      CHECK_ONLY: ${{ inputs.check_only }}
+      VIDEO: ${{ matrix.video }}
+      QUEUED: ${{ matrix.queued }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Has YouTube's quota run out in this press?
+        id: gate
+        run: |
+          skip=false
+          if [ "$CHECK_ONLY" != "true" ]; then
+            n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "quota-hit")] | length')
+            if [ "${n:-0}" -gt 0 ]; then
+              skip=true
+              echo "::warning::YouTube's daily quota is used up, so ${VIDEO} is not tried; it stays queued (quota resets 1:30 PM IST)."
+              echo "${VIDEO}: left queued, YouTube's daily quota is used up (resets 1:30 PM IST)" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
-          if [ -z "$VIDEO" ]; then
-            VIDEO="$HEAD"
-            if [ -z "$VIDEO" ]; then echo "::error::No film is queued for upload (queue/youtube-upload.txt is empty)."; exit 1; fi
-          fi
-          if grep -Eq "^[[:space:]]*${VIDEO}([[:space:]]|$)" queue/youtube-upload.txt; then QUEUED=true; fi
-          echo "QUEUED=$QUEUED" >> "$GITHUB_ENV"
-          echo "VIDEO=$VIDEO" >> "$GITHUB_ENV"
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+      - name: Film
+        if: steps.gate.outputs.skip != 'true'
+        run: |
           echo "Film: $VIDEO"
           if [ "$CHECK_ONLY" = "true" ]; then echo "Check only: $VIDEO" >> "$GITHUB_STEP_SUMMARY"; else echo "Upload: $VIDEO" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Free disk space
+        if: steps.gate.outputs.skip != 'true'
         # Finishing a film (films/<name>/build.sh) unpacks every frame, about 10 GB.
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
           df -h /
       - name: Install tools
+        if: steps.gate.outputs.skip != 'true'
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
           pip install -q kaggle requests pyyaml numpy pillow
       - name: Kaggle credentials
+        if: steps.gate.outputs.skip != 'true'
         env:
           KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
@@ -78,6 +142,7 @@ jobs:
             *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
           esac
       - name: Get the video
+        if: steps.gate.outputs.skip != 'true'
         # Build once: an Upload ships the exact film its Check only run built and checked (uploads/<video>.built.json).
         # Only a film with no Check only build is fetched and built here.
         env:
@@ -89,7 +154,7 @@ jobs:
             python3 tools/youtube_upload.py fetch
           fi
       - name: Gemini watch (Check only runs, when the details name a review prompt)
-        if: inputs.check_only
+        if: steps.gate.outputs.skip != 'true' && inputs.check_only
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
         run: |
@@ -109,14 +174,22 @@ jobs:
           git commit -q -m "Review: ${VIDEO} (finished cut)" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
       - name: Check and upload
+        if: steps.gate.outputs.skip != 'true'
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python3 tools/youtube_upload.py send
+        id: send
+        run: |
+          set +e
+          python3 tools/youtube_upload.py send
+          rc=$?
+          if [ $rc -eq 76 ]; then echo "state=quota" >> "$GITHUB_OUTPUT"; exit 0; fi   # YouTube's daily quota: film stays queued
+          [ $rc -eq 0 ] || exit $rc
+          if [ "$CHECK_ONLY" = "true" ]; then echo "state=checked" >> "$GITHUB_OUTPUT"; else echo "state=uploaded" >> "$GITHUB_OUTPUT"; fi
       - name: Keep the checked film (Check only)
         id: keep
-        if: success() && inputs.check_only
+        if: steps.gate.outputs.skip != 'true' && success() && inputs.check_only && steps.send.outputs.state == 'checked'
         run: |
           if python3 -c "import os,yaml,sys; sys.exit(0 if (yaml.safe_load(open('uploads/'+os.environ['VIDEO']+'.yml')) or {}).get('test_only') else 1)"; then
             echo "Test details file: nothing kept."; exit 0
@@ -124,7 +197,7 @@ jobs:
           python3 tools/save_checked_film.py
           echo "keep=true" >> "$GITHUB_OUTPUT"
       - name: Store the checked film for its Upload
-        if: success() && steps.keep.outputs.keep == 'true'
+        if: steps.gate.outputs.skip != 'true' && success() && steps.keep.outputs.keep == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: checked-${{ env.VIDEO }}
@@ -133,7 +206,7 @@ jobs:
           retention-days: 14
           compression-level: 0
       - name: Record which build was checked
-        if: success() && steps.keep.outputs.keep == 'true'
+        if: steps.gate.outputs.skip != 'true' && success() && steps.keep.outputs.keep == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -141,7 +214,7 @@ jobs:
           git commit -q -m "Checked build: ${VIDEO} (run ${GITHUB_RUN_ID})" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
       - name: Save the result
-        if: always() && inputs.check_only == false
+        if: always() && steps.gate.outputs.skip != 'true' && inputs.check_only == false
         run: |
           f="uploads/${VIDEO}.result.json"
           [ -f "$f" ] || exit 0
@@ -155,3 +228,81 @@ jobs:
           fi
           git commit -q -m "Uploaded to YouTube: ${VIDEO}" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
+      - name: Tell the later films that YouTube's quota is used up
+        if: always() && hashFiles('quota_hit.flag') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: quota-hit
+          path: quota_hit.flag
+          overwrite: true
+      - name: Note how it ended
+        if: always()
+        run: |
+          mkdir -p outcome
+          if [ "${{ steps.gate.outputs.skip }}" = "true" ]; then s="quota-later"
+          elif [ "${{ job.status }}" != "success" ]; then s="failed"
+          else s="${{ steps.send.outputs.state }}"; fi
+          echo "$s" > "outcome/$VIDEO.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outcome-${{ matrix.video }}
+          path: outcome/${{ matrix.video }}.txt
+
+  summary:
+    # One table for the whole press.
+    needs: [plan, upload]
+    if: always() && needs.plan.result == 'success'
+    name: Summary of this press
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FILMS: ${{ needs.plan.outputs.films }}
+      LEFT: ${{ needs.plan.outputs.left }}
+      VERB: ${{ inputs.check_only && 'Check' || 'Upload' }}
+    steps:
+      - uses: actions/checkout@v4     # the branch tip, with the results the films pushed
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: outcome-*
+          path: outcome
+          merge-multiple: true
+      - name: Table
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          films = json.loads(os.environ['FILMS'])
+          verb = os.environ['VERB']
+          out = subprocess.run(['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}/jobs?per_page=100"],
+                               capture_output=True, text=True).stdout
+          jobs = {j['name']: j for j in (json.loads(out).get('jobs') or [])} if out.strip() else {}
+          quota = "YouTube's daily quota is used up (resets 1:30 PM IST)"
+          rows = ['| Film | Result | Details |', '|---|---|---|']
+          for x in films:
+              f = x['video']
+              try:
+                  s = open(f'outcome/{f}.txt').read().strip()
+              except OSError:
+                  s = 'failed'
+              try:
+                  r = json.load(open(f'uploads/{f}.result.json'))
+              except (OSError, ValueError):
+                  r = {}
+              if s == 'uploaded':
+                  rows.append(f"| {f} | Uploaded | {r.get('url', '?')} ({(r.get('steps') or {}).get('read back', 'no read-back')}) |")
+              elif s == 'checked':
+                  rows.append(f'| {f} | Checked | nothing was uploaded |')
+              elif s in ('quota', 'quota-later'):
+                  rows.append(f'| {f} | Left queued | {quota}' + ('' if s == 'quota' else '; not tried') + ' |')
+              else:
+                  j = jobs.get(f'{verb} {f}') or {}
+                  step = next((t['name'] for t in j.get('steps', []) if t.get('conclusion') == 'failure'), 'did not finish')
+                  more = f" (the video may be up: {r['url']})" if step == 'Check and upload' and r.get('url') and verb == 'Upload' else ''
+                  rows.append(f'| {f} | Failed | step: {step}{more} |')
+          for f in os.environ['LEFT'].split():
+              rows.append(f'| {f} | Left queued | 4 films a press keeps inside the YouTube daily quota; press again for the rest |')
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('## Summary of this press\n\n' + '\n'.join(rows) + '\n')
+          PY

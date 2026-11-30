@@ -1,14 +1,14 @@
 name: Start Kaggle render
-run-name: "Kaggle render: ${{ inputs.film || 'next queued film' }}"
+run-name: "Kaggle render: ${{ inputs.film || 'every queued film' }}"
 
 # Started only by a person pressing Run workflow. Nothing needs typing: with the film box empty it
-# renders the next film in queue/kaggle-render.txt and then takes it off the queue. Dry run reads
-# status only and starts nothing.
+# renders every film in queue/kaggle-render.txt, one after the other, and takes each off the queue.
+# Dry run reads status only and starts nothing.
 on:
   workflow_dispatch:
     inputs:
       film:
-        description: "Leave empty to render the next film in queue/kaggle-render.txt; or type a folder under kaggle/"
+        description: "Leave empty to render every film in queue/kaggle-render.txt; or type one folder under kaggle/"
         type: string
         required: false
         default: ""
@@ -28,6 +28,7 @@ on:
 
 permissions:
   contents: write
+  actions: read      # for the summary table
 
 concurrency:
   group: kaggle-render-${{ inputs.film || 'queue' }}
@@ -35,56 +36,65 @@ concurrency:
 
 jobs:
   pick:
-    # Reads the queue first, so the render job below can carry the film's name on the run page.
-    name: Pick the film
+    # Reads the queue first, so the render jobs below can carry each film's name on the run page.
+    name: Pick the films
     runs-on: ubuntu-latest
     outputs:
-      film: ${{ steps.pick.outputs.film }}
-      parts: ${{ steps.pick.outputs.parts }}
-      queued: ${{ steps.pick.outputs.queued }}
+      films: ${{ steps.pick.outputs.films }}
       from_queue: ${{ steps.pick.outputs.from_queue }}
     steps:
       # Check out the branch as it is when the job starts, not as it was at the press: a second press
-      # waits for the first (concurrency) and must see the queue after the first took its film off.
+      # waits for the first (concurrency) and must see the queue after the first took its films off.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
-      - name: Pick the film
+      - name: Pick the films
         id: pick
         env:
           FILM: ${{ inputs.film }}
           PARTS: ${{ inputs.parts }}
           RENDER_AGAIN: ${{ inputs.render_again }}
         run: |
-          QUEUED=false
-          if [ -z "$FILM" ]; then
-            # the next film waiting to render: first line of queue/kaggle-render.txt that isn't a comment
-            line=$(grep -Ev '^[[:space:]]*(#|$)' queue/kaggle-render.txt 2>/dev/null | head -n 1 || true)
-            if [ -z "$line" ]; then echo "::error::No film is queued to render (queue/kaggle-render.txt is empty)."; exit 1; fi
-            FILM=$(echo "$line" | awk '{print $1}')
-            [ -n "$PARTS" ] || PARTS=$(echo "$line" | cut -s -d' ' -f2- | xargs)
-            QUEUED=true
-          fi
-          [ -n "$PARTS" ] || PARTS=all
-          if [ "$RENDER_AGAIN" = "true" ]; then FROM_QUEUE=false; else FROM_QUEUE=true; fi
-          {
-            echo "film=$FILM"
-            echo "parts=$PARTS"
-            echo "queued=$QUEUED"
-            echo "from_queue=$FROM_QUEUE"
-          } >> "$GITHUB_OUTPUT"
-          echo "::notice title=Film::Rendering $FILM (parts $PARTS)"
-          echo "## Film: $FILM (parts $PARTS)" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, os
+          film, parts = os.environ['FILM'].strip(), os.environ['PARTS'].strip()
+          films = []
+          if film:
+              films.append({'film': film, 'parts': parts or 'all', 'queued': 'false'})
+          else:
+              # every film waiting to render: each line of queue/kaggle-render.txt that isn't a comment
+              for line in open('queue/kaggle-render.txt'):
+                  line = line.strip()
+                  if line and not line.startswith('#'):
+                      f = line.split()
+                      films.append({'film': f[0], 'parts': parts or ' '.join(f[1:]) or 'all', 'queued': 'true'})
+          if not films:
+              print('::error::No film is queued to render (queue/kaggle-render.txt is empty).')
+              raise SystemExit(1)
+          again = os.environ['RENDER_AGAIN'] == 'true'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
+              o.write('films=' + json.dumps(films) + '\n')
+              o.write('from_queue=' + ('false' if again else 'true') + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as o:
+              o.write('## Films this press\n\n' + '\n'.join(f"- {x['film']} (parts {x['parts']})" for x in films) + '\n')
+          for x in films:
+              print(f"::notice title=Film::Rendering {x['film']} (parts {x['parts']})")
+          PY
 
   render:
     needs: pick
-    name: "Render ${{ needs.pick.outputs.film }}"
+    name: "Render ${{ matrix.film }}"
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      max-parallel: 1       # one film at a time: Kaggle gives 2 GPU slots in all
+      fail-fast: false      # a film that fails doesn't stop the others
+      matrix:
+        include: ${{ fromJSON(needs.pick.outputs.films) }}
     env:
-      FILM: ${{ needs.pick.outputs.film }}
-      PARTS: ${{ needs.pick.outputs.parts }}
-      QUEUED: ${{ needs.pick.outputs.queued }}
+      FILM: ${{ matrix.film }}
+      PARTS: ${{ matrix.parts }}
+      QUEUED: ${{ matrix.queued }}
       FROM_QUEUE: ${{ needs.pick.outputs.from_queue }}
     steps:
       - uses: actions/checkout@v4
@@ -130,3 +140,55 @@ jobs:
             git reset -q --hard "origin/${GITHUB_REF_NAME}"; sleep $((i * 5))
           done
           echo "Next on the render queue: $(grep -Ev '^[[:space:]]*(#|$)' queue/kaggle-render.txt | head -n 1 || echo none)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Note how it ended
+        if: always()
+        run: |
+          mkdir -p outcome
+          if [ "${{ job.status }}" != "success" ]; then s="failed"
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then s="dry run: nothing started"
+          elif grep -q 'were not started' "$RUNNER_TEMP/render.log" 2>/dev/null; then s="left queued: some parts did not start (no free Kaggle slot)"
+          else s="started"; fi
+          echo "$s" > "outcome/$FILM.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outcome-${{ matrix.film }}
+          path: outcome/${{ matrix.film }}.txt
+
+  summary:
+    # One table for the whole press.
+    needs: [pick, render]
+    if: always() && needs.pick.result == 'success'
+    name: Summary of this press
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FILMS: ${{ needs.pick.outputs.films }}
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: outcome-*
+          path: outcome
+          merge-multiple: true
+      - name: Table
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          films = json.loads(os.environ['FILMS'])
+          out = subprocess.run(['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}/jobs?per_page=100"],
+                               capture_output=True, text=True).stdout
+          jobs = {j['name']: j for j in (json.loads(out).get('jobs') or [])} if out.strip() else {}
+          rows = ['| Film | Parts | Result |', '|---|---|---|']
+          for x in films:
+              try:
+                  s = open(f"outcome/{x['film']}.txt").read().strip()
+              except OSError:
+                  s = 'failed'
+              if s == 'failed':
+                  j = jobs.get('Render ' + x['film']) or {}
+                  step = next((t['name'] for t in j.get('steps', []) if t.get('conclusion') == 'failure'), 'did not finish')
+                  s = f'Failed ({step})'
+              rows.append(f"| {x['film']} | {x['parts']} | {s} |")
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('## Summary of this press\n\n' + '\n'.join(rows) + '\n')
+          PY
