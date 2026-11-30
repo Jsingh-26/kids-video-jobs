@@ -1,6 +1,6 @@
 # Moon Puddle (Jelly and Beam playlist on Glow Films). Goes up as it is: the finished 1080p cut that
 # Kaggle notebook mp-clean already built (moon_puddle_clean.mp4, the film's own score and effects, no
-# credit line). No re-render. Scheduled: uploads private, YouTube makes it public at the slot.
+# credit line). No re-render. Goes public as soon as the upload finishes (Jaspreet: "Today as soon as possible").
 channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Glow Films
 title: "Moon Puddle | Jelly and Beam"
 description: |
@@ -10,8 +10,7 @@ description: |
 tags: [kids cartoon, jelly and beam, bedtime story for kids, moon cartoon, wordless cartoon, firefly]
 category_id: "1"                           # Film & Animation
 language: en
-privacy: private
-publish_at: "2026-12-15T18:30:00+05:30"    # Tue 15 Dec 2026, 6:30 PM IST (next slot after Maghar)
+privacy: public
 made_for_kids: true
 playlist_name: Jelly and Beam              # looked up on Glow Films by title
 playlist_create: true                      # not on the channel yet: the first upload makes it (public)
