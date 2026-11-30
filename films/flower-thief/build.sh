@@ -14,9 +14,19 @@ for d in $PARTS; do
   fi
   parts+=("${found[0]}")
 done
+# parts 1-3 are the film; an optional 4th Kaggle part (flower-thief-part4) holds the re-rendered shots.
+# Without it, the same shots come from patch/ in this folder, when that is present.
+patch=()
+if [ "${#parts[@]}" -eq 4 ]; then
+  pj="$(find "$(dirname "${parts[3]}")" -maxdepth 2 -name '*-frames.json' | head -1)"
+  [ -n "$pj" ] || { echo "::error::part 4 has no frames list (flower-thief-part4-frames.json)"; exit 1; }
+  patch=(--patch "${parts[3]}" --patch-frames "$pj"); parts=("${parts[@]:0:3}")
+elif [ -f "$here/patch/flower-thief-part4.mp4" ]; then
+  patch=(--patch "$here/patch/flower-thief-part4.mp4" --patch-frames "$here/patch/flower-thief-part4-frames.json")
+fi
 [ "${#parts[@]}" -eq 3 ] || { echo "::error::expected 3 parts, got ${#parts[@]}"; exit 1; }
 mkdir -p "$WORK/post"
-python3 "$here/scripts/post.py" --parts "${parts[@]}" --work "$WORK/post" --out "$WORK/picture.mp4"
+python3 "$here/scripts/post.py" --parts "${parts[@]}" "${patch[@]}" --work "$WORK/post" --out "$WORK/picture.mp4"
 rm -rf "$WORK/post"
 ffmpeg -v error -y -i "$WORK/picture.mp4" -i "$here/mix.flac" -map 0:v -map 1:a -c:v copy \
   -c:a aac -b:a 256k -shortest -movflags +faststart "$OUT"

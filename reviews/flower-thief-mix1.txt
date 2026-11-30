@@ -1,0 +1,66 @@
+Model: gemini-3.6-flash
+
+Here is the detailed audio and visual review for **"The Flower Thief"**:
+
+---
+
+### 1. Cue-by-Cue Sound Evaluation
+
+* **18.8 s — Raspberry / Taunt sound**
+  * **Sync & Fit:** Excellent alignment with Beam’s animated cheekiness/taunting expression.
+  * **Level & Character Voice:** Perfect mix level over the background acoustic ukulele track; fits Beam’s playful, mischievous voice.
+  * **Rating:** 5/5
+
+* **57.2 s — Sniff-sniff (Bee inspecting trap)**
+  * **Sync & Fit:** Perfectly timed to Beam’s nose twitches as he inspects the stick and bucket trap.
+  * **Level & Character Voice:** Crisp, audible, and nicely balanced without overpowering the music.
+  * **Rating:** 5/5
+
+* **68.8 s — Pot / Bucket whoosh (Bucket landing on Jelly)**
+  * **Sync & Fit:** Synchronized accurately with the motion of the bucket launching upward off Beam and landing onto Jelly's head.
+  * **Level & Character Voice:** Good impact sound effect, well-slotted in the audio space.
+  * **Rating:** 5/5
+
+* **79.8 s — Raspberry / Bronx cheer sound (Seesaw scene)**
+  * **Sync & Fit:** Cleanly synced as Jelly attempts to bounce Beam off the seesaw.
+  * **Level & Character Voice:** Vocal reaction sounds organic, lively, and consistent with Jelly's character sound design.
+  * **Rating:** 5/5
+
+* **99.9 s / 100.5 s / 101.1 s — Sneeze Build-up ("Ah... ah... AAH!") to ~101.4 s (Sneeze)**
+  * **Sync & Fit:** Timing of the 3-part inhale build-up and final sneeze blast perfectly hits Beam’s twitching animation frames and pollen burst.
+  * **Level & Character Voice:** Great dynamic swell into the sneeze blast without clipping.
+  * **Rating:** 5/5
+
+* **105.1 s — Jelly giggle**
+  * **Sync & Fit:** Spot-on sync with Jelly's laughing facial animation and bounce.
+  * **Level & Character Voice:** Fits Jelly's established cute, wordless voice profile seamlessly.
+  * **Rating:** 5/5
+
+* **108.3 s — Gulp sound**
+  * **Sync & Fit:** Cleanly synced with Jelly's nervous reaction when Beam turns around angry.
+  * **Level & Character Voice:** Reads clearly as a cartoon physical comedy beat.
+  * **Rating:** 5/5
+
+---
+
+### 2. Overall Sound Review
+
+* **Music & FX Mix:** The playful acoustic music track remains audible throughout while keeping Foley and character voice reactions sitting cleanly on top.
+* **Clarity & Levels:** No clipping, peak distortion, or overly harsh sound moments detected across the full 117.5s timeline.
+* **Bee Buzzing:** Beam’s wing buzz pitch dynamically shifts with speed/proximity and clearly communicates the presence of the bee throughout.
+* **Pacing & Coverage:** Atmosphere (ambient nature, birds, water splashes, seesaw squeaks, wood thuds) feels complete with no dead/empty audio gaps.
+
+---
+
+### 3. Additional Visual Defects Flagged
+
+* **0:31 - 0:33:** Upside-down camera reflection shot in the pond has a harsh cut transition into the brown screen glitch.
+
+---
+
+### 4. Must-Fix Sound Problems
+* **None**
+
+---
+
+VERDICT: PASS

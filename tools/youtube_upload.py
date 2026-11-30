@@ -263,6 +263,7 @@ def validate(meta):
     for c in captions:
         repo_file(c.get('file', ''), 'Captions file')
     playlist = str(meta.get('playlist_id') or '').strip()
+    playlist_name = str(meta.get('playlist_name') or '').strip()
 
     if not os.path.isfile(OUT):
         problems.append('no finished video at out/final.mp4.')
@@ -301,8 +302,7 @@ def validate(meta):
     snippet['defaultLanguage'] = lang
     snippet['defaultAudioLanguage'] = lang
     return {'snippet': snippet, 'status': status}, {'thumbnail': thumb, 'captions': captions,
-                                                  'playlist_id': playlist,
-                                                  'playlist': str(meta.get('playlist') or '').strip()}
+                                                  'playlist_id': playlist, 'playlist_name': playlist_name}
 
 
 # ---------- YouTube ----------
@@ -381,25 +381,6 @@ def check_channel(token):
     return ch['snippet']['title'], ch['contentDetails']['relatedPlaylists']['uploads']
 
 
-def find_playlist(token, title):
-    """The Glow Films playlist with exactly this title (the details file may name it instead of its ID)."""
-    found, page = [], None
-    while True:
-        params = {'part': 'snippet', 'mine': 'true', 'maxResults': 50}
-        if page:
-            params['pageToken'] = page
-        j = call('GET', f'{API}/playlists', token, params=params).json()
-        found += [i['id'] for i in j.get('items') or []
-                  if i['snippet']['title'].strip().lower() == title.lower()
-                  and i['snippet']['channelId'] == CHANNEL_ID]
-        page = j.get('nextPageToken')
-        if not page:
-            break
-    if len(found) != 1:
-        die(f'Glow Films has {len(found)} playlists called "{title}"; expected one. Put its playlist_id in the details file.')
-    return found[0]
-
-
 def check_playlist(token, playlist):
     if not playlist:
         return None
@@ -408,6 +389,24 @@ def check_playlist(token, playlist):
     if not items or items[0]['snippet']['channelId'] != CHANNEL_ID:
         die(f'Playlist {playlist} is not a Glow Films playlist.')
     return items[0]['snippet']['title']
+
+
+def find_playlist(token, name):
+    """The id of the Glow Films playlist with exactly this title, or stop."""
+    page, hits = None, []
+    for _ in range(10):
+        params = {'part': 'snippet', 'mine': 'true', 'maxResults': 50}
+        if page:
+            params['pageToken'] = page
+        body = call('GET', f'{API}/playlists', token, params=params).json()
+        hits += [it['id'] for it in body.get('items') or []
+                 if it['snippet'].get('title', '').strip().lower() == name.lower()]
+        page = body.get('nextPageToken')
+        if not page:
+            break
+    if len(hits) != 1:
+        die(f'Expected one Glow Films playlist named "{name}", found {len(hits)}. Nothing uploaded.')
+    return hits[0]
 
 
 def same_title_exists(token, uploads, title):
@@ -509,8 +508,8 @@ def send():
     token, scopes = access_token()
     try:
         ch_title, uploads = check_channel(token)
-        if not extra['playlist_id'] and extra['playlist']:
-            extra['playlist_id'] = find_playlist(token, extra['playlist'])
+        if not extra['playlist_id'] and extra['playlist_name']:
+            extra['playlist_id'] = find_playlist(token, extra['playlist_name'])
         pl_title = check_playlist(token, extra['playlist_id'])
         dup = same_title_exists(token, uploads, body['snippet']['title'])
     except ApiError as e:

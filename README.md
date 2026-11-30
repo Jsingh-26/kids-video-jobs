@@ -32,7 +32,7 @@ repository settings.
   thumbnail and captions. Tick **Check only** to do everything except the upload. After an upload,
   `uploads/<name>.result.json` holds the link and stops a second upload of the same video. The video
   is never stored as a download on the run. The playlist can be given by ID (`playlist_id`) or by
-  name (`playlist`). Secrets: `KAGGLE_KEY`, `YT_CLIENT_ID`,
+  title (`playlist_name`). Secrets: `KAGGLE_KEY`, `YT_CLIENT_ID`,
   `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
   - A build script (`video.build`) gets `PARTS`, the notebooks' download folders in order, and must
     write the finished film to `OUT`. It can use ffmpeg, Python, numpy and Pillow, and files

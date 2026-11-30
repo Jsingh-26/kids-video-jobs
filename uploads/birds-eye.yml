@@ -12,7 +12,7 @@ language: en
 privacy: private
 publish_at: "2026-12-06T18:30:00+05:30"    # Sun 6 Dec 2026, 6:30 PM IST
 made_for_kids: true
-playlist: Wisdom Tales                     # looked up on Glow Films by name
+playlist_name: Wisdom Tales                # looked up on Glow Films by title
 thumbnail: the-birds-eye-cover.jpg         # from the branch below (the .png is over 2 MB)
 captions:
   - {file: the-birds-eye.en.srt, language: en, name: English}
