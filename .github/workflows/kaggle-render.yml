@@ -38,7 +38,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
+      # Check out the branch as it is when the job starts, not as it was at the press: a second press
+      # waits for the first (concurrency) and must see the queue after the first took its film off.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - name: Pick the film
         env:
           FILM: ${{ inputs.film }}
