@@ -620,6 +620,20 @@ def send():
             result['steps'][label] = 'failed: ' + msg
             failed.append(f'{label}: {msg}')
         save_result(name, result)
+    if not st.get('selfDeclaredMadeForKids'):
+        # The API can't set a video's comment setting (it follows the channel's upload default), so check it.
+        try:
+            call('GET', f'{API}/commentThreads', token,
+                 params={'part': 'id', 'videoId': vid, 'maxResults': 1})
+            result['steps']['comments'] = 'on'
+        except ApiError as e:
+            if e.reason == 'commentsDisabled':
+                result['steps']['comments'] = 'off'
+                failed.append('comments: they are off on this video. Turn them on in YouTube Studio '
+                              '(the video\'s Comments setting), and check the channel\'s upload default')
+            else:
+                result['steps']['comments'] = 'not checked: ' + e.plain()
+        save_result(name, result)
     summary(f'**Uploaded:** {result["url"]}  \n' +
             '  \n'.join(f'{k}: {v}' for k, v in result['steps'].items()))
     if failed:

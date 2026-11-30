@@ -14,6 +14,9 @@ privacy: public                            # public | private | unlisted
 publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (uploads private, YouTube makes it public then)
 made_for_kids: true                        # Jelly and Beam: true. New Wisdom Tales: false (all ages, comments on).
                                            # Wisdom Tales made for children before Nov 30, 2026 stay true.
+                                           # Not made for kids = comments on. YouTube's API has no per-video comment
+                                           # setting, so the channel's upload default must allow comments; the button
+                                           # checks after upload and fails the run if comments are off.
 playlist_id: ""                            # e.g. PLxxxx, the series' playlist
 playlist_name: ""                          # or the playlist's exact title, e.g. Wisdom Tales (looked up on Glow Films)
 thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here
