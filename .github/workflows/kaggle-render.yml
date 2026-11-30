@@ -34,9 +34,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render:
+  pick:
+    # Reads the queue first, so the render job below can carry the film's name on the run page.
+    name: Pick the film
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    outputs:
+      film: ${{ steps.pick.outputs.film }}
+      parts: ${{ steps.pick.outputs.parts }}
+      queued: ${{ steps.pick.outputs.queued }}
+      from_queue: ${{ steps.pick.outputs.from_queue }}
     steps:
       # Check out the branch as it is when the job starts, not as it was at the press: a second press
       # waits for the first (concurrency) and must see the queue after the first took its film off.
@@ -44,6 +50,7 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
       - name: Pick the film
+        id: pick
         env:
           FILM: ${{ inputs.film }}
           PARTS: ${{ inputs.parts }}
@@ -59,13 +66,30 @@ jobs:
             QUEUED=true
           fi
           [ -n "$PARTS" ] || PARTS=all
-          echo "PARTS=$PARTS" >> "$GITHUB_ENV"
-          echo "QUEUED=$QUEUED" >> "$GITHUB_ENV"
           if [ "$RENDER_AGAIN" = "true" ]; then FROM_QUEUE=false; else FROM_QUEUE=true; fi
-          echo "FILM=$FILM" >> "$GITHUB_ENV"
-          echo "FROM_QUEUE=$FROM_QUEUE" >> "$GITHUB_ENV"
-          echo "Film: $FILM, parts: $PARTS"
-          echo "Kaggle render: $FILM (parts $PARTS)" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "film=$FILM"
+            echo "parts=$PARTS"
+            echo "queued=$QUEUED"
+            echo "from_queue=$FROM_QUEUE"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice title=Film::Rendering $FILM (parts $PARTS)"
+          echo "## Film: $FILM (parts $PARTS)" >> "$GITHUB_STEP_SUMMARY"
+
+  render:
+    needs: pick
+    name: "Render ${{ needs.pick.outputs.film }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      FILM: ${{ needs.pick.outputs.film }}
+      PARTS: ${{ needs.pick.outputs.parts }}
+      QUEUED: ${{ needs.pick.outputs.queued }}
+      FROM_QUEUE: ${{ needs.pick.outputs.from_queue }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - name: Build the notebook (films kept as readable source)
         run: |
           if [ -f "kaggle/$FILM/make_notebook.py" ]; then python3 "kaggle/$FILM/make_notebook.py"; fi
