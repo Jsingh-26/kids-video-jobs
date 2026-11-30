@@ -1,0 +1,121 @@
+Model: gemini-3.6-flash
+
+### FILE A: `library-candidates.wav` / `library-candidates.mp3`
+
+Below is the clip-by-clip assessment for candidates in the sound library.
+
+* **01 (0.00–3.93 s):** Rustling cloth/footstep shuffling sound. **(a) Head-scratch scritch: 2/5** (sounds like rustling/walking, not a clean head scritch).
+* **02 (5.43–5.78 s):** Wet liquid swallow/pop. **(b) Nervous cartoon gulp: 4/5** (good wet cartoon swallowing effect).
+* **03 (7.28–7.78 s):** Liquid slurp sound. **(b) Nervous cartoon gulp: 3/5**.
+* **04 (9.28–9.72 s):** Quick liquid drop/swallow. **(b) Nervous cartoon gulp: 3/5**.
+* **05 (11.22–11.67 s):** Short liquid gulp sound. **(b) Nervous cartoon gulp: 3/5**.
+* **06 (13.17–13.62 s):** Quick wet glug. **(b) Nervous cartoon gulp: 3/5**.
+* **07 (15.12–16.95 s):** Liquid pouring and container squishing. **(b) Nervous cartoon gulp: 1/5**.
+* **08 (18.45–19.35 s):** Squeezing a plastic liquid container. **(b) Nervous cartoon gulp: 2/5**.
+* **09 (20.85–24.79 s):** Animal snorting/scraping noises (hedgehog). **(c) Sniff-sniff: 1/5** (animal noise).
+* **10 (26.29–28.71 s):** High-pitched air spray/hiss. **(c) Sniff-sniff: 1/5**.
+* **11 (30.21–33.07 s):** Pressurized air spray pump. **(c) Sniff-sniff: 1/5**.
+* **12 (34.57–36.99 s):** Continuous air hiss. **(c) Sniff-sniff: 1/5**.
+* **13 (38.49–42.49 s):** Air blowing hiss. **(c) Sniff-sniff: 1/5**.
+* **14 (43.99–46.70 s):** Rattling air spray. **(c) Sniff-sniff: 1/5**.
+* **15 (48.20–52.20 s):** Heavy throat clearing and coughing fit. **(e) Grumpy nose hmph: 1/5** (sick cough).
+* **16 (53.70–57.68 s):** Group/crowd giggling. **(d) Short happy giggle: 2/5** (crowd sound, not a single small character).
+* **17 (59.18–60.66 s):** Voice speaking the word "Osumanu". **(d) Short happy giggle: 1/5** (spoken word).
+* **18 (62.16–64.12 s):** Voice speaking the word "Yunfa". **(d) Short happy giggle: 1/5** (spoken word).
+* **19 (65.62–65.97 s):** Short flatulent squeak. **(e) Grumpy nose hmph: 1/5**.
+* **20 (67.47–68.14 s):** Human throat cough/snort. **(e) Grumpy nose hmph: 1/5**.
+* **21 (69.64–70.08 s):** Heavy throat snort. **(e) Grumpy nose hmph: 2/5**.
+* **22 (71.58–71.97 s):** High squeaky animal noise. **(e) Grumpy nose hmph: 2/5**.
+* **23 (73.47–73.93 s):** Chirpy creature squeak. **(e) Grumpy nose hmph: 2/5**.
+* **24 (75.43–76.04 s):** Creature squeak. **(e) Grumpy nose hmph: 2/5**.
+* **25 (77.54–78.05 s):** Creature squeak. **(e) Grumpy nose hmph: 2/5**.
+* **26 (79.55–80.06 s):** High squeak. **(e) Grumpy nose hmph: 2/5**.
+* **27 (81.56–82.00 s):** Cute chirp. **(e) Grumpy nose hmph: 2/5**.
+* **28 (83.50–83.79 s):** Soft squeak. **(e) Grumpy nose hmph: 2/5**.
+* **29 (85.29–85.67 s):** Creature chirp. **(e) Grumpy nose hmph: 2/5**.
+* **30 (87.17–87.77 s):** Short squeak sound. **(e) Grumpy nose hmph: 2/5**.
+* **31 (89.27–89.75 s):** Creature chirp sound. **(e) Grumpy nose hmph: 2/5**.
+* **32 (91.25–92.18 s):** Low monster growl. **(e) Grumpy nose hmph: 2/5**.
+* **33 (93.68–94.21 s):** Short creature grunt. **(e) Grumpy nose hmph: 2/5**.
+* **34 (95.71–96.38 s):** Monster grunt. **(e) Grumpy nose hmph: 2/5**.
+* **35 (97.88–98.49 s):** Low monster noise. **(e) Grumpy nose hmph: 2/5**.
+* **36 (99.99–100.64 s):** Deep creature growl. **(e) Grumpy nose hmph: 2/5**.
+* **37 (102.14–102.88 s):** Low creature vocal "ooh" grunt. **(e) Grumpy nose hmph: 3/5**.
+* **38 (104.38–105.96 s):** 8-bit synthetic chiptune rising tone. **(f) Cartoon slide whistle: 2/5** (arcade bleep synth effect).
+* **39 (107.46–110.37 s):** 8-bit synthetic chiptune falling pitch. **(f) Cartoon slide whistle: 2/5** (arcade bleep synth effect).
+
+#### Best Clips from File A for Jobs (a)–(f):
+* **(a) Head-scratch scritch:** none usable
+* **(b) Nervous cartoon gulp:** Clip 02 (5.43–5.78 s) — 4/5
+* **(c) Quick curious sniff-sniff:** none usable
+* **(d) Short happy giggle:** none usable
+* **(e) Low grumpy nose "hmmph":** none usable
+* **(f) Cartoon slide whistle:** none usable
+
+---
+
+### FILES B: Voice Reactions Assessment
+
+#### 1. `jelly-reactions-Aoede.wav`
+1. **"Hmmph!" (0.00–0.75 s):** Soft spoken breath sound. Spoken. Rating: 3/5.
+2. **"Pffffffft!" (1.00–4.90 s):** Long blown air/hiss sound. Performed. Rating: 3/5.
+3. **"Sniff, sniff!" (5.00–8.80 s):** Double sniffing sound. Performed. Rating: 4/5.
+4. **"Ah... ah... AAAH..." (9.10–15.70 s):** Sneeze buildup ending in a scream. Performed. Rating: 4/5.
+5. **"Hee hee hee!" (16.00–19.80 s):** Bright cute giggling. Performed. Rating: 4/5.
+6. **"Gulp!" (20.10–22.70 s):** Spoken word "Gulp" followed by "Hmmph". Spoken. Rating: 1/5.
+
+#### 2. `jelly-reactions-Laomedeia.wav`
+1. **"Hmmph!" (0.00–0.60 s):** Soft exhaled breath. Spoken. Rating: 3/5.
+2. **"Pffffffft!" (0.60–3.10 s):** Blowing air through lips. Performed. Rating: 3/5.
+3. **"Sniff, sniff!" (3.10–4.80 s):** Quick double sniff. Performed. Rating: 4/5.
+4. **"Ah... ah... AAAH..." (4.80–7.50 s):** Short vocal sneeze buildup. Performed. Rating: 4/5.
+5. **"Hee hee hee!" (7.50–9.60 s):** Quick character giggle. Performed. Rating: 4/5.
+6. **"Gulp!" (9.60–12.10 s):** Spoken word "Gulp". Spoken. Rating: 1/5.
+
+#### 3. `jelly-reactions-Leda.wav`
+1. **"Hmmph!" (0.00–0.70 s):** Spoken vocal breath. Spoken. Rating: 3/5.
+2. **"Pffffffft!" (0.70–3.20 s):** Wet lip-flutter raspberry sound. Performed. Rating: 4/5.
+3. **"Sniff, sniff!" (3.20–5.10 s):** Quick double sniff. Performed. Rating: 4/5.
+4. **"Ah... ah... AAAH..." (5.10–8.90 s):** Sneeze buildup. Performed. Rating: 4/5.
+5. **"Hee hee hee!" (8.90–12.10 s):** Wordless character giggling. Performed. Rating: 4/5.
+6. **"Gulp!" (12.10–14.60 s):** Spoken word "Gulp". Spoken. Rating: 1/5.
+
+#### 4. `jelly-reactions-Zephyr.wav`
+1. **"Hmmph!" (0.00–0.60 s):** Soft spoken puff. Spoken. Rating: 3/5.
+2. **"Pffffffft!" (0.60–3.10 s):** Blowing breath noise. Performed. Rating: 3/5.
+3. **"Sniff, sniff!" (3.10–5.00 s):** Clear sharp double sniff. Performed. Rating: 4/5.
+4. **"Ah... ah... AAAH..." (5.00–12.40 s):** Complete sneeze buildup and "Achoo!". Performed. Rating: 5/5.
+5. **"Hee hee hee!" (12.40–15.50 s):** Playful cute giggle. Performed. Rating: 4/5.
+6. **"Gulp!" (15.50–18.50 s):** Spoken word "Gulp". Spoken. Rating: 1/5.
+
+#### Best Take for Each Reaction Across Voice Files:
+1. **"Hmmph!":** none usable (all are weak spoken breaths < 4/5)
+2. **"Pffffffft!":** `jelly-reactions-Leda.wav` (0.70–3.20 s) — 4/5
+3. **"Sniff, sniff!":** `jelly-reactions-Zephyr.wav` (3.10–5.00 s) — 4/5
+4. **"Ah... ah... AAAH...":** `jelly-reactions-Zephyr.wav` (5.00–12.40 s) — 5/5
+5. **"Hee hee hee!":** `jelly-reactions-Aoede.wav` (16.00–19.80 s) — 4/5
+6. **"Gulp!":** none usable (all voices literally say the word "Gulp")
+
+---
+
+### FILE C: `beam-hum-Kore.wav`
+
+* **Tone review:** The humming sounds distinctly artificial, monotone, and synthetic rather than warm or charming.
+* **Rating:** 2/5.
+* **Usability:** No 1–2 second stretch is suitable for release without sounding overly robotic.
+
+---
+
+### SUMMARY LIST
+
+* **(a) Head-scratch scritch:** none usable
+* **(b) Nervous cartoon gulp:** `library-candidates.wav` Clip 02 (5.43–5.78 s) — 4/5
+* **(c) Quick curious sniff-sniff:** `jelly-reactions-Zephyr.wav` (3.10–5.00 s) — 4/5
+* **(d) Short happy giggle:** `jelly-reactions-Aoede.wav` (16.00–19.80 s) — 4/5
+* **(e) Low grumpy nose "hmmph":** none usable
+* **(f) Cartoon slide whistle:** none usable
+* **(g) Raspberry ("Pffffffft!"):** `jelly-reactions-Leda.wav` (0.70–3.20 s) — 4/5
+* **(h) Sneeze buildup:** `jelly-reactions-Zephyr.wav` (5.00–12.40 s) — 5/5
+* **(i) Bee character humming:** none usable
+
+VERDICT: FIX
