@@ -1,19 +1,22 @@
 name: Start Kaggle render
-run-name: "Kaggle render: ${{ inputs.film }}"
+run-name: "Kaggle render: ${{ inputs.film || 'next queued film' }}"
 
-# Started only by a person pressing Run workflow. Dry run reads status only and starts nothing.
+# Started only by a person pressing Run workflow. Nothing needs typing: with the film box empty it
+# renders the next film in queue/kaggle-render.txt and then takes it off the queue. Dry run reads
+# status only and starts nothing.
 on:
   workflow_dispatch:
     inputs:
       film:
-        description: "Folder under kaggle/. The default is the next film; Claude updates it when a film is ready to render"
+        description: "Leave empty to render the next film in queue/kaggle-render.txt; or type a folder under kaggle/"
         type: string
         required: false
-        default: flower-thief
+        default: ""
       parts:
-        description: "Which parts: all, or numbers like 3 or 1 2. The default is the queued film's parts; Claude updates it with the film"
+        description: "Leave empty for the queued film's parts; or all, or numbers like 3 or 1 2"
         type: string
-        default: "4"
+        required: false
+        default: ""
       dry_run:
         description: "Only show what it would start; starts nothing"
         type: boolean
@@ -24,10 +27,10 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: kaggle-render-${{ inputs.film }}
+  group: kaggle-render-${{ inputs.film || 'queue' }}
   cancel-in-progress: false
 
 jobs:
@@ -39,14 +42,26 @@ jobs:
       - name: Pick the film
         env:
           FILM: ${{ inputs.film }}
+          PARTS: ${{ inputs.parts }}
           RENDER_AGAIN: ${{ inputs.render_again }}
         run: |
-          if [ -z "$FILM" ]; then echo "::error::No film given. Type a folder name under kaggle/ in the film box."; exit 1; fi
+          QUEUED=false
+          if [ -z "$FILM" ]; then
+            # the next film waiting to render: first line of queue/kaggle-render.txt that isn't a comment
+            line=$(grep -Ev '^[[:space:]]*(#|$)' queue/kaggle-render.txt 2>/dev/null | head -n 1 || true)
+            if [ -z "$line" ]; then echo "::error::No film is queued to render (queue/kaggle-render.txt is empty)."; exit 1; fi
+            FILM=$(echo "$line" | awk '{print $1}')
+            [ -n "$PARTS" ] || PARTS=$(echo "$line" | cut -s -d' ' -f2- | xargs)
+            QUEUED=true
+          fi
+          [ -n "$PARTS" ] || PARTS=all
+          echo "PARTS=$PARTS" >> "$GITHUB_ENV"
+          echo "QUEUED=$QUEUED" >> "$GITHUB_ENV"
           if [ "$RENDER_AGAIN" = "true" ]; then FROM_QUEUE=false; else FROM_QUEUE=true; fi
           echo "FILM=$FILM" >> "$GITHUB_ENV"
           echo "FROM_QUEUE=$FROM_QUEUE" >> "$GITHUB_ENV"
-          echo "Film: $FILM"
-          echo "Kaggle render: $FILM" >> "$GITHUB_STEP_SUMMARY"
+          echo "Film: $FILM, parts: $PARTS"
+          echo "Kaggle render: $FILM (parts $PARTS)" >> "$GITHUB_STEP_SUMMARY"
       - name: Build the notebook (films kept as readable source)
         run: |
           if [ -f "kaggle/$FILM/make_notebook.py" ]; then python3 "kaggle/$FILM/make_notebook.py"; fi
@@ -65,6 +80,25 @@ jobs:
       - name: Start render
         env:
           FROM_QUEUE: ${{ env.FROM_QUEUE }}
-          PARTS: ${{ inputs.parts }}
+          PARTS: ${{ env.PARTS }}
           DRY_RUN: ${{ inputs.dry_run }}
-        run: python3 tools/kaggle_render.py
+        run: python3 tools/kaggle_render.py | tee "$RUNNER_TEMP/render.log"
+      - name: Take the film off the render queue
+        # only when it came from the queue and was really started, so the next press renders the next film
+        if: success() && env.QUEUED == 'true' && inputs.dry_run == false
+        run: |
+          if grep -q 'were not started' "$RUNNER_TEMP/render.log"; then
+            echo "Some parts of $FILM did not start, so it stays first on the render queue." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}"
+            awk -v f="$FILM" '$1 != f' queue/kaggle-render.txt > queue/.next && mv queue/.next queue/kaggle-render.txt
+            git add queue/kaggle-render.txt
+            git diff --cached --quiet && break
+            git commit -q -m "Render queue: started ${FILM}"
+            git push -q && break
+            git reset -q --hard "origin/${GITHUB_REF_NAME}"; sleep $((i * 5))
+          done
+          echo "Next on the render queue: $(grep -Ev '^[[:space:]]*(#|$)' queue/kaggle-render.txt | head -n 1 || echo none)" >> "$GITHUB_STEP_SUMMARY"

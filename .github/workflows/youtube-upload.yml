@@ -1,9 +1,9 @@
 name: Upload to YouTube
-run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video }}"
+run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 'next queued film' }}"
 
 # Started only by a person pressing Run workflow, after the video and its details were approved
-# in chat. Nothing needs typing: the default of the video input is the film queued for upload
-# (Claude updates it when a film is ready), unless another name is typed. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
+# in chat. Nothing needs typing: with the video box empty it uploads the next film in
+# queue/youtube-upload.txt and, once that upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
 # builds the final cut if the details say how, and uploads it to Glow Films with the details in
 # uploads/<video>.yml.
 # The run checks the film and its details before uploading anything, so no separate check-only
@@ -12,10 +12,10 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: "Name of uploads/<name>.yml. The default is the film queued for upload; Claude updates it"
+        description: "Leave empty to upload the next film in queue/youtube-upload.txt; or type the name of uploads/<name>.yml"
         type: string
         required: false
-        default: talkative-tortoise
+        default: ""
       check_only:
         description: "Check only: get the video and test the details and key; uploads nothing"
         type: boolean
@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: youtube-upload-${{ inputs.video }}
+  group: youtube-upload-${{ inputs.video || 'queue' }}
   cancel-in-progress: false
 
 jobs:
@@ -40,7 +40,13 @@ jobs:
         env:
           VIDEO: ${{ inputs.video }}
         run: |
-          if [ -z "$VIDEO" ]; then echo "::error::No video given. Type the name of uploads/<name>.yml in the video box."; exit 1; fi
+          QUEUED=false
+          if [ -z "$VIDEO" ]; then
+            VIDEO=$(grep -Ev '^[[:space:]]*(#|$)' queue/youtube-upload.txt 2>/dev/null | awk 'NR==1{print $1}' || true)
+            if [ -z "$VIDEO" ]; then echo "::error::No film is queued for upload (queue/youtube-upload.txt is empty)."; exit 1; fi
+            QUEUED=true
+          fi
+          echo "QUEUED=$QUEUED" >> "$GITHUB_ENV"
           echo "VIDEO=$VIDEO" >> "$GITHUB_ENV"
           echo "Film: $VIDEO"
           if [ "$CHECK_ONLY" = "true" ]; then echo "Check only: $VIDEO" >> "$GITHUB_STEP_SUMMARY"; else echo "Upload: $VIDEO" >> "$GITHUB_STEP_SUMMARY"; fi
@@ -99,5 +105,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$f"
+          if [ "$QUEUED" = "true" ]; then
+            # uploaded (the result file exists): take it off the upload queue so the next press uploads the next film
+            awk -v f="$VIDEO" '$1 != f' queue/youtube-upload.txt > queue/.next && mv queue/.next queue/youtube-upload.txt
+            git add queue/youtube-upload.txt
+          fi
           git commit -q -m "Uploaded to YouTube: ${VIDEO}" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
