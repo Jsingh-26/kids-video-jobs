@@ -489,11 +489,33 @@ def set_thumbnail(token, vid, rel):
              headers={'Content-Type': ctype}, data=f.read())
 
 
-def add_to_playlist(token, vid, playlist):
-    call('POST', f'{API}/playlistItems', token, params={'part': 'snippet'},
-         headers={'Content-Type': 'application/json'},
-         data=json.dumps({'snippet': {'playlistId': playlist,
-                                      'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}))
+def in_playlist(token, vid, playlist):
+    r = call('GET', f'{API}/playlistItems', token,
+             params={'part': 'snippet', 'playlistId': playlist, 'videoId': vid, 'maxResults': 5})
+    return bool(r.json().get('items'))
+
+
+def add_to_playlist(token, vid, playlist, tries=5):
+    # A playlist made seconds ago, or a busy moment at YouTube, can answer 409 SERVICE_UNAVAILABLE
+    # (or a 5xx). That is brief: wait and try again before calling the step failed.
+    for attempt in range(tries):
+        try:
+            call('POST', f'{API}/playlistItems', token, params={'part': 'snippet'},
+                 headers={'Content-Type': 'application/json'},
+                 data=json.dumps({'snippet': {'playlistId': playlist,
+                                              'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}))
+            return
+        except ApiError as e:
+            if attempt == tries - 1 or not (e.status == 409 or e.status >= 500 or e.reason == 'SERVICE_UNAVAILABLE'):
+                raise
+            wait = 10 * 2 ** attempt
+            print(f'Playlist add answered {e}; trying again in {wait} s')
+            time.sleep(wait)
+            try:
+                if in_playlist(token, vid, playlist):
+                    return
+            except ApiError:
+                pass
 
 
 def add_captions(token, vid, c):

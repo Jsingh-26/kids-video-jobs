@@ -12,10 +12,10 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: "Leave empty to upload the next film in queue/youtube-upload.txt; or type the name of uploads/<name>.yml"
+        description: "Film to upload (filled in with the next film in queue/youtube-upload.txt). Empty also means the next queued film."
         type: string
         required: false
-        default: ""
+        default: ""   # next queued film; kept in step with the queue by tools/sync_upload_default.py
       check_only:
         description: "Check only: get the video and test the details and key; uploads nothing"
         type: boolean
@@ -41,11 +41,18 @@ jobs:
           VIDEO: ${{ inputs.video }}
         run: |
           QUEUED=false
-          if [ -z "$VIDEO" ]; then
-            VIDEO=$(grep -Ev '^[[:space:]]*(#|$)' queue/youtube-upload.txt 2>/dev/null | awk 'NR==1{print $1}' || true)
-            if [ -z "$VIDEO" ]; then echo "::error::No film is queued for upload (queue/youtube-upload.txt is empty)."; exit 1; fi
-            QUEUED=true
+          HEAD=$(grep -Ev '^[[:space:]]*(#|$)' queue/youtube-upload.txt 2>/dev/null | awk 'NR==1{print $1}' || true)
+          if [ -n "$VIDEO" ] && [ "$CHECK_ONLY" != "true" ] && ! grep -Eq "^[[:space:]]*${VIDEO}([[:space:]]|$)" queue/youtube-upload.txt \
+             && grep -q '"video_id"' "uploads/${VIDEO}.result.json" 2>/dev/null; then
+            # the box still held a film that is already up (its default had not caught up): take the next queued film
+            echo "::notice::${VIDEO} is already on YouTube, so this run uploads the next queued film instead."
+            VIDEO=""
           fi
+          if [ -z "$VIDEO" ]; then
+            VIDEO="$HEAD"
+            if [ -z "$VIDEO" ]; then echo "::error::No film is queued for upload (queue/youtube-upload.txt is empty)."; exit 1; fi
+          fi
+          if grep -Eq "^[[:space:]]*${VIDEO}([[:space:]]|$)" queue/youtube-upload.txt; then QUEUED=true; fi
           echo "QUEUED=$QUEUED" >> "$GITHUB_ENV"
           echo "VIDEO=$VIDEO" >> "$GITHUB_ENV"
           echo "Film: $VIDEO"
