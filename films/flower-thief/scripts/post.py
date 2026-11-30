@@ -22,6 +22,8 @@ ap.add_argument('--grade', default="curves=master='0/0 0.06/0.04 0.5/0.51 0.9/0.
                                    "colorbalance=rm=0.015:bm=-0.02:rh=0.01:bh=-0.01,"
                                    "vignette=angle=PI/14,noise=alls=3:allf=t")
 ap.add_argument('--only', default='', help='comma list of film frames: write titled stills to --work/check only')
+ap.add_argument('--patch', help='video of re-rendered shots (flower-thief-part4.mp4), spliced over the parts')
+ap.add_argument('--patch-frames', help='json list: the film frame of each patch video frame, in order')
 a = ap.parse_args()
 EV = json.load(open(os.path.join(CH2, 'final_events.json')))
 FPS, LAST, OPEN_F, END0 = EV['fps'], EV['last'], EV['open_f'], EV['end_fade']
@@ -39,6 +41,17 @@ if a.parts:                                   # unpack the Kaggle part videos in
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-start_number', str(start), os.path.join(src, '%04d.png')], check=True)
         print('UNPACKED', p, n, 'frames from', start); start += n
 frame = lambda f: os.path.join(src, f'{f:04d}.png')
+if a.patch:                                    # re-rendered shots replace their frames from the parts
+    fl = json.load(open(a.patch_frames))
+    pd = os.path.join(a.work, 'patch'); shutil.rmtree(pd, ignore_errors=True); os.makedirs(pd)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.patch, '-start_number', '1', os.path.join(pd, '%04d.png')], check=True)
+    got = sorted(glob.glob(os.path.join(pd, '[0-9]*.png')))
+    if len(got) != len(fl):
+        sys.exit(f'patch video has {len(got)} frames but its list has {len(fl)}')
+    for i, f in enumerate(fl):
+        os.replace(got[i], frame(f))
+    shutil.rmtree(pd, ignore_errors=True)
+    print('PATCHED', len(fl), 'frames:', fl[0], '...', fl[-1])
 missing = [f for f in range(1, LAST + 1) if not os.path.exists(frame(f))]
 if missing and not a.only:
     sys.exit(f'missing {len(missing)} frames, first {missing[:10]}')
