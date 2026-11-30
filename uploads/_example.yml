@@ -11,7 +11,7 @@ tags: [kids cartoon, jelly and beam]
 category_id: "1"                           # Film & Animation
 language: en
 privacy: public                            # public | private | unlisted
-publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (needs privacy: private)
+publish_at: ""                             # scheduled release, e.g. 2026-12-03T18:30:00+05:30 (uploads private, YouTube makes it public then)
 made_for_kids: true                        # always true on Glow Films
 playlist_id: ""                            # e.g. PLxxxx, the series' playlist
 thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here

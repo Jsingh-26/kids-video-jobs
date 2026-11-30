@@ -206,6 +206,8 @@ def validate(meta):
     if meta.get('made_for_kids') is not True:
         problems.append('made_for_kids must be true: every Glow Films video is made for kids.')
     privacy = str(meta.get('privacy') or '').strip()
+    if str(meta.get('publish_at') or '').strip():
+        privacy = 'private'   # a scheduled video waits as private; YouTube makes it public at publish_at
     if privacy not in ('public', 'private', 'unlisted'):
         problems.append('privacy must be public, private or unlisted.')
     publish_at = str(meta.get('publish_at') or '').strip()
@@ -218,9 +220,6 @@ def validate(meta):
             problems.append('publish_at needs a date, time and zone, like 2026-12-03T18:30:00+05:30.')
         elif when < datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15):
             problems.append(f'publish_at {publish_at} is not at least 15 minutes in the future.')
-        if privacy != 'private':
-            problems.append('a scheduled video (publish_at) must have privacy private; '
-                            'YouTube makes it public at that time.')
     thumb = meta.get('thumbnail')
     if thumb:
         tp = repo_file(thumb, 'Thumbnail')
@@ -491,7 +490,8 @@ def send():
         die(e.plain())
     vid = video['id']
     result = {'video_id': vid, 'url': f'https://youtu.be/{vid}', 'title': body['snippet']['title'],
-              'privacy': video.get('status', {}).get('privacyStatus'), 'publish_at': when,
+              'privacy': video.get('status', {}).get('privacyStatus'),
+              'publish_at': when,
               'uploaded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
               'sha256': sha256(OUT), 'steps': {}}
     save_result(name, result)
