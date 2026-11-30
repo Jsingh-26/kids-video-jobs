@@ -1,4 +1,4 @@
-You are reviewing a finished 3 minute 20 second animated film for a YouTube kids channel (Glow Films, series "Wisdom Tales", made for kids, ages 6 to 12 and their families). Watch the whole video with sound. The narration script and the English captions are attached after the video.
+You are reviewing a finished 3 minute 20 second animated film for a YouTube channel (Glow Films, series "Wisdom Tales", for viewers of all ages; not made for kids). Watch the whole video with sound. The narration script and the English captions are attached after the video.
 
 The film: "The Last Journey to Maghar", a gentle hand-drawn retelling of the legend of the poet-weaver Kabir. Style: black ink line art drawn stroke by stroke on white paper, soft watercolour washes, slow pans and zooms. Opens with the Glow Films logo, ends with a "Wisdom Tales" card and "Subscribe for more".
 
@@ -7,8 +7,8 @@ Check, with timestamps for anything you find:
 2. Sync: does each picture match what the narrator is saying at that moment? Do the three handwritten text cards appear with the matching lines and stay long enough to read?
 3. Sound: narration clear and never buried by the music; no clicks, cuts, silent gaps, clipping or sudden loudness jumps; music suits a calm story.
 4. Captions: do they match the narration word for word and in time?
-5. Kid safety and respect: the death is told calmly with no body shown; the quarrel between the Hindu and Muslim followers stays gentle and both groups are drawn with equal kindness; nothing frightening, mocking or disrespectful to either faith.
-6. Story: is it easy for a child to follow, and does the ending land?
+5. Care and respect: the death is told calmly with no body shown; the quarrel between the Hindu and Muslim followers stays gentle and both groups are drawn with equal kindness; nothing frightening, mocking or disrespectful to either faith.
+6. Story: is it easy to follow for a first-time viewer, and does the ending land?
 7. Branding: Glow Films at the start only; Wisdom Tales and "Subscribe for more" at the end.
 
 List only real problems, most serious first, each with its timestamp and a one-line fix. Say plainly if something is fine.
