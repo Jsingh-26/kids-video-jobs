@@ -43,7 +43,7 @@ def gemini(prompt, w, h, seed, model):
 
 def hfspace(prompt, w, h, seed, space, extra):
     from gradio_client import Client
-    tok = os.environ.get("HF_TOKEN") or None
+    tok = None if os.environ.get("HF_ANON") else (os.environ.get("HF_TOKEN") or None)
     c = Client(space, token=tok)
     try:
         res = c.predict(prompt=prompt, seed=seed, randomize_seed=False, width=w, height=h, api_name="/infer", **extra)
@@ -67,6 +67,7 @@ ROUTES = {
 
 def main(path, out):
     cfg = json.load(open(path)); os.makedirs(out, exist_ok=True)
+    if cfg.get("anon"): os.environ["HF_ANON"] = "1"
     order = cfg.get("routes", list(ROUTES))
     w, h = cfg.get("width", 1344), cfg.get("height", 768)
     log = open(os.path.join(out, "log.txt"), "w")
@@ -74,14 +75,16 @@ def main(path, out):
     for it in cfg["items"]:
         prompt = it["prompt"] + " " + cfg.get("style", "")
         for seed in it.get("seeds", cfg.get("seeds", [11])):
+            done = False
             for r in order:
-                if r in dead: continue
+                if r in dead or done: continue
                 for attempt in range(3):
                     try:
                         img = ROUTES[r](prompt, w, h, seed)
                         fn = f"{it['id']}_s{seed}_{r}.png"
                         open(os.path.join(out, fn), "wb").write(img)
                         print(f"OK {fn} {len(img)}", file=log, flush=True); print("OK", fn)
+                        done = True
                         break
                     except Exception as e:
                         msg = str(e)[:300]
