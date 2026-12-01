@@ -29,46 +29,52 @@
   const probe = (o) => Ch.twigs(scratch, Object.assign({}, o, { shadow: false }));
 
   // ---------------- Twigs at time t ----------------
-  const REST = { x: X0, y: GR, s: 1, eyes: 'closed', lid: 1, mouth: 'snore', cap: 'off', bumps: [], lean: 0.2, headRot: 0.3 };
+  const REST = { x: X0, y: GR, s: 1, eyes: 'normal', lid: 1, mouth: 'smile', cap: 'off', bumps: [], lean: 0.2, headRot: 0 };
+  const SLEEP_ROT = 0.3;
   const KNOTU = 0.5;
   function twigs(t) {
     const o = Object.assign({}, REST, { bumps: [] });
     const pops = [];
     const stretch = (tp) => pops.push(tp);
-    // ---- HOOK ----
+    // ---- HOOK: a greedy leaf gulp (the cause), the lump goes DOWN, the tummy rumbles, the first HIC comes UP ----
     if (t < B(3)) {
-      if (t < Y.pop1) {
-        const k = ratchet(t, Y.climb1[0], Y.climb1[1], 4);
-        o.bumps.push({ u: lerp(0.42, 0.9, k), r: 42 });
-        if (t >= Y.climb1[1]) { o.cheeks = seg(t, Y.climb1[1], Y.climb1[1] + 0.15); if (inR(t, B(1, 3) + 0.2, B(1, 3) + 0.32)) o.eyes = 'normal', o.lid = 0.15; }
-      } else {
+      o.headRot = 0;
+      if (t < Y.gulp) { o.mouth = 'munch'; o.cheeks = 0.9 + 0.2 * Math.abs(Math.sin(t * 16)); o.eyes = 'happy'; }
+      else if (t < Y.lumpDown[0]) { o.mouth = 'o'; o.eyes = 'wide'; o.cheeks = lerp(1, 0, seg(t, Y.gulp, Y.gulp + 0.1)); o.brows = 'up'; o.earsUp = 0.6; }
+      else if (t < Y.land) {
+        const k = ss(seg(t, Y.lumpDown[0], Y.lumpDown[1]));
+        o.leafLump = lerp(0.92, 0.02, k); o.bumps.push({ u: o.leafLump, r: 30, spread: 0.05 });
+        o.mouth = 'blep'; o.eyes = 'happy'; o.brows = 'neutral';
+      } else if (t < Y.rumble[0]) { o.bellyBump = 1.2 * pulse(t, Y.land, 0.35) + 0.3; o.mouth = 'smile'; o.eyes = 'happy'; }
+      else if (t < Y.climb1[0]) { o.bellyBump = 0.6 + 0.6 * Math.abs(Math.sin((t - Y.rumble[0]) * 18)); o.rot = 0.025 * Math.sin((t - Y.rumble[0]) * 18); o.eyes = 'normal'; o.lookY = 1; o.brows = 'sad'; o.mouth = 'o'; }
+      else if (t < Y.pop1) { const k = ratchet(t, Y.climb1[0], Y.climb1[1] - 0.04, 4); o.bumps.push({ u: lerp(0.02, 0.92, k), r: 40 }); o.eyes = 'normal'; o.cross = 0.8 * k; o.lookY = lerp(1, -0.2, k); o.brows = 'sad'; o.mouth = 'o'; o.cheeks = k > 0.9 ? 0.8 : 0; }
+      else {
         stretch(Y.pop1);
         o.bumps.push({ u: 0.97, r: 30 * (1 - seg(t, Y.pop1, Y.pop1 + 0.12)) });
-        o.headRot = lerp(-0.3, 0.0, ss(seg(t, Y.pop1, Y.capNose)));
+        o.headRot = lerp(-0.3, 0, ss(seg(t, Y.pop1, B(3))));
         o.eyes = 'wide'; o.mouth = 'hic'; o.brows = 'up'; o.earsUp = 1;
-        if (t >= Y.capNose) { o.mouth = 'o'; }                                       // 2:1 frozen, eyes huge
-        if (t >= B(2, 2)) { o.eyes = 'normal'; o.mouth = 'flat'; o.earsUp = 0.3; o.brows = 'neutral'; o.look = t < B(2, 2) + BT / 2 ? -1 : 1; }   // who did that?
-        if (t >= B(2, 3)) { o.look = 0; o.mouth = 'smile'; o.cheeks = 0; o.brows = 'up'; o.earsUp = 0; }   // sheepish smile to us
-        if (t >= Y.blow) { o.eyes = 'normal'; o.lid = lerp(1, 0.3, seg(t, Y.blow, B(3))); o.mouth = 'o'; o.headRot = lerp(0, REST.headRot, ss(seg(t, Y.blow + 0.1, B(3) + 0.2))); }   // yawn
       }
       return finish(o, pops, t);
     }
-    // ---- PLAIN HICCUP ----
+    // ---- PLAIN HICCUP: a sheepish smile, a second leaf, and HUC takes it away ----
     if (t < B(5)) {
-      o.headRot = REST.headRot;
+      o.headRot = 0; o.eyes = 'normal'; o.mouth = 'smile'; o.brows = 'up'; o.cheeks = 0;
+      if (t >= Y.reach) { o.lean = lerp(0.2, 0.42, ss(seg(t, Y.reach, Y.reach + 0.3))); o.headRot = lerp(0, -0.25, ss(seg(t, Y.reach, Y.reach + 0.3))); o.lookY = -0.8; o.look = 0.6; o.mouth = 'o'; o.brows = 'neutral'; }
+      if (t >= Y.reach + 0.35) { o.lean = 0.3; o.headRot = 0; o.leafInMouth = 1; o.mouth = 'smile'; o.eyes = 'happy'; }
       if (t < Y.pop2) {
         const a = Y.climb2[0], b = Y.climb2[1];
         if (t >= a) { const k = ratchet(t, a, b, 6); o.bumps.push({ u: lerp(0.02, 0.9, k), r: 40 }); o.bellyBump = 1 - seg(t, a, a + 0.2); }
         else if (t >= a - 0.25) o.bellyBump = seg(t, a - 0.25, a);
-        if (t >= Y.eye2) { o.eyes = 'normal'; o.lid = 0.5; o.lookY = lerp(1, -0.6, seg(t, Y.eye2, b)); o.look = 0.3; o.brows = 'sad'; o.mouth = 'flat'; }
-        if (t >= b) { o.cheeks = seg(t, b, b + 0.15); o.lid = 1; o.eyes = 'wide'; o.lookY = -0.2; }
+        if (t >= Y.eye2) { o.eyes = 'normal'; o.lid = 1; o.lookY = lerp(1, -0.4, seg(t, Y.eye2, b)); o.look = 0.2; o.brows = 'sad'; o.mouth = 'puff'; }
+        if (t >= b) { o.cheeks = seg(t, b, b + 0.15); o.eyes = 'wide'; o.lookY = -0.2; }
       } else {
         stretch(Y.pop2);
+        o.leafInMouth = 0;
         o.bumps.push({ u: 0.97, r: 30 * (1 - seg(t, Y.pop2, Y.pop2 + 0.12)) });
-        o.headRot = lerp(-0.3, 0.1, ss(seg(t, Y.pop2, Y.pop2 + 0.4)));
-        o.eyes = 'wide'; o.mouth = 'hic'; o.earsUp = pulse(t, Y.pop2, 0.4);
-        if (t >= Y.pop2 + 0.25) { o.eyes = 'narrow'; o.lid = 0.5; o.mouth = 'frown'; o.brows = 'angry'; o.look = 0; }
-        if (t >= Y.idea) { o.eyes = 'normal'; o.lid = 1; o.lookY = 1; o.look = -0.2; o.brows = 'up'; o.mouth = 'smile'; }
+        o.headRot = lerp(-0.3, 0.05, ss(seg(t, Y.pop2, Y.pop2 + 0.4)));
+        o.eyes = 'wide'; o.mouth = 'hic'; o.earsUp = pulse(t, Y.pop2, 0.4); o.brows = 'up';
+        if (t >= Y.pop2 + 0.25) { o.eyes = 'normal'; o.mouth = 'o'; o.look = 0.8; o.lookY = -0.8; o.brows = 'sad'; }   // watches the leaf fly off
+        if (t >= Y.idea) { o.eyes = 'normal'; o.lookY = 1; o.look = -0.2; o.brows = 'up'; o.mouth = 'smile'; }        // looks at his neck: idea
       }
       return finish(o, pops, t);
     }
@@ -122,11 +128,11 @@
       if (t < Y.rocket) { o.lean = lerp(0.2, BEND.lean, bendK); o.headRot = lerp(0.1, BEND.headRot, bendK); o.tipBend = BEND.tipBend * bendK; }
       if (t >= Y.peek && t < Y.scribble[0]) { o.mouth = 'smile'; o.brows = 'neutral'; o.lookY = 1; o.look = 0.3; }
       if (t >= Y.scribble[0]) { o.brows = 'up'; o.mouth = 'smile'; }
-      if (t >= Y.scribble[0] + 0.15) { o.eyes = 'narrow'; o.brows = 'angry'; o.mouth = 'grit'; o.look = 0; o.lookY = 0; }            // try one: still cute
-      if (t >= B(9, 4)) { o.mouth = 'scary'; o.eyes = 'narrow'; o.lid = 0.7; o.shake = 1.5; }                                         // try two
-      if (t >= Y.show) { o.mouth = 'scary'; o.eyes = 'pin'; o.brows = 'angry'; o.shake = 2.5; o.earsUp = 0.6; }                     // the real one, to camera
-      if (t >= Y.check) { o.lookY = 1; o.look = 0.4; }
-      if (t >= Y.take) { o.eyes = 'pin'; o.mouth = 'o'; o.brows = 'up'; o.earsUp = 1; o.sy = 1 + 0.08 * pulse(t, Y.take, 0.25); o.shake = 3; }
+      if (t >= Y.scribble[0] + 0.15) { o.cheeks = 1; o.mouth = 'puff'; o.look = 0; o.lookY = 0; o.brows = 'up'; }                       // boo try one: cheeks
+      if (t >= B(9, 4)) { o.cheeks = 1.3; o.earsUp = 1; o.mouth = 'puff'; }                                                             // try two: cheeks + ears
+      if (t >= Y.show) { o.mouth = 'blep'; o.cheeks = 1.7; o.earsUp = 1; o.cross = 1; o.eyes = 'normal'; o.brows = 'up'; o.shake = 1.5; }   // the big silly BOO, to camera
+      if (t >= Y.check) { o.lookY = 1; o.look = 0.4; o.cross = 0; }
+      if (t >= Y.take) { o.eyes = 'wide'; o.mouth = 'o'; o.cheeks = 0; o.brows = 'up'; o.earsUp = 1; o.cross = 0; o.sy = 1 + 0.08 * pulse(t, Y.take, 0.25); o.shake = 3; }
       if (t >= Y.rocket && t < Y.crash) { o.y = GR - 2600 * ei(seg(t, Y.rocket, Y.rocket + 0.35)); o.sy = 1.15; o.lean = 0.2; o.headRot = 0.1; o.eyes = 'pin'; o.mouth = 'o'; }
       if (t >= Y.crash) {
         const k = seg(t, Y.crash - 0.12, Y.crash);
@@ -156,10 +162,10 @@
     }
     // ---- THE PLUG (holding his breath) ----
     if (t < B(20)) {
-      o.headRot = 0.1; o.eyes = 'narrow'; o.lid = 0.55; o.brows = 'angry'; o.mouth = 'flat'; o.look = 0; o.lookY = 0;
+      o.headRot = 0.1; o.eyes = 'normal'; o.lid = 1; o.brows = 'up'; o.mouth = 'smile'; o.look = 0; o.lookY = 0;   // idea: determined little smile
       if (t >= Y.catch - 0.15) { o.mouth = 'o'; o.cheeks = 0.3; o.eyes = 'wide'; o.lid = 1; o.brows = 'up'; o.sy = 1 + 0.05 * seg(t, Y.catch - 0.15, Y.catch); }   // huge gulp of air
-      if (t >= Y.catch) { o.mouth = 'clamp'; o.cheeks = 1; o.eyes = 'narrow'; o.lid = 0.55; o.brows = 'neutral'; o.sy = 1; }
-      if (t >= B(14, 3)) { o.brows = 'up'; o.lid = 0.5; }                 // smug
+      if (t >= Y.catch) { o.mouth = 'puff'; o.cheeks = 1; o.eyes = 'normal'; o.lid = 1; o.brows = 'up'; o.sy = 1; }
+      if (t >= B(14, 3)) { o.eyes = 'happy'; o.headRot = -0.12; }          // proud, chin up
       if (t >= Y.climb5[0]) {
         o.eyes = 'normal'; o.lid = 0.7; o.brows = 'neutral';
         if (t < Y.turn) {
@@ -178,9 +184,9 @@
       if (t >= Y.pomp) {
         const k = seg(t, Y.pomp, Y.pomp + 0.3);
         o.rumpBump = 1 - eo(seg(t, Y.pomp, Y.pomp + 0.06)); o.tailUp = 1; o.rot = -0.07 * Math.sin(Math.PI * k); o.y = GR - 40 * Math.sin(Math.PI * k);
-        o.eyes = 'pin'; o.brows = 'up'; o.cheeks = 1; o.mouth = 'clamp'; o.earsUp = 1; o.flush = 0.4;
+        o.eyes = 'wide'; o.brows = 'up'; o.cheeks = 1; o.mouth = 'puff'; o.earsUp = 1; o.flush = 0.4;
         if (t >= Y.lookBack) { o.eyes = 'normal'; o.lid = 1; o.look = -1; o.lookY = 0.6; o.brows = 'sad'; o.earsUp = 0; }
-        if (t >= Y.lookCam) { o.look = 0; o.lookY = 0; o.lid = 0.55; o.eyes = 'narrow'; o.brows = 'neutral'; }
+        if (t >= Y.lookCam) { o.look = 0; o.lookY = 0; o.lid = 1; o.eyes = 'wide'; o.brows = 'up'; }
       }
       if (t >= Y.ping[0]) {
         // ping-pong: top hit (cheeks) / bottom hit (tail + hop), faster and faster; he gets redder
@@ -194,7 +200,7 @@
           const hitTop = pulse(t, P[i], 0.12) * (top ? 1 : 0), hitBot = pulse(t, P[i], 0.12) * (top ? 0 : 1);
           o.cheeks = 1 + 0.9 * hitTop + 0.3 * seg(t, Y.ping[0], Y.ping[1]); o.y = GR - 30 * hitBot; o.rot = -0.05 * hitBot; o.rumpBump = 0.7 * hitBot;
           o.shake = t > B(19) ? 4 : 0; o.blur = t > B(19, 3) ? 1 : 0;
-        } else { o.eyes = 'pin'; o.sweat = 1; o.cheeks = 1.4; o.tailUp = 1; o.flush = 1; }
+        } else { o.eyes = 'dizzy'; o.sweat = 1; o.cheeks = 1.4; o.tailUp = 1; o.flush = 1; }
       }
       return finish(o, pops, t);
     }
@@ -206,25 +212,34 @@
         const k = ratchet(t, Y.climb6[0], Y.climb6[1], 6);
         o.bellyBump = t < Y.climb6[0] + 0.5 ? 2 * seg(t, Y.climb6[0] + 0.2, Y.climb6[0] + 0.5) : 0;
         if (t >= Y.climb6[0] + 0.5) o.bumps.push({ u: lerp(0.02, 0.84, k), r: 74, spread: 0.075 });
-        if (t >= B(20, 2)) { o.lookY = lerp(1, -0.4, k); o.look = 0; o.mouth = 'frown'; o.brows = 'sad'; o.headRot = 0.12 * Math.sin((t - Y.climb6[0]) * 7); }   // shaking "no"
-        if (t >= Y.hush[0]) { o.headRot = 0; o.cheeks = 1.7; o.mouth = 'clamp'; o.look = 0; o.lookY = 0; o.lid = 1; o.eyes = 'wide'; o.flush = 0.5; o.shake = 1.2; }
+        if (t >= B(20, 2)) { o.lookY = lerp(1, -0.4, k); o.look = 0; o.mouth = 'wobble'; o.brows = 'sad'; o.headRot = 0.12 * Math.sin((t - Y.climb6[0]) * 7); }   // worried "no no no"
+        if (t >= Y.hush[0]) { o.headRot = 0; o.cheeks = 1.7; o.mouth = 'puff'; o.look = 0; o.lookY = 0; o.lid = 1; o.eyes = 'wide'; o.brows = 'sad'; o.shake = 1.2; }
       } else {
         stretch(Y.pop6);
         o.bumps.push({ u: lerp(0.84, 1, seg(t, Y.pop6 - 3 * F, Y.pop6)), r: 74 * (1 - seg(t, Y.pop6, Y.pop6 + 0.1)), spread: 0.075 });
         o.mouth = 'hic'; o.cheeks = 0; o.eyes = 'closed'; o.earsUp = -0.6; o.headRot = lerp(-0.85, -0.2, ss(seg(t, Y.pop6, Y.pop6 + 0.8)));
-        if (t >= Y.clonk) { o.eyes = 'normal'; o.lid = 1; o.mouth = 'o'; o.earsUp = 0; o.lookY = -0.8; o.look = 0.6; o.brows = 'up'; }   // winces at the CLONK
-        if (t >= Y.night + 0.2) { o.eyes = 'wide'; o.look = 0; o.lookY = 0; o.mouth = 'flat'; o.brows = 'sad'; }   // guilty
-        if (t >= Y.stars[0] + BT) { o.eyes = 'normal'; o.mouth = 'grin'; o.brows = 'neutral'; }                    // small grin to us
+        if (t >= Y.clonk) { o.eyes = 'wide'; o.mouth = 'o'; o.earsUp = 1; o.lookY = -0.8; o.look = 0.6; o.brows = 'up'; o.headRot = -0.2; }   // surprise freeze
+        if (t >= Y.night) { o.eyes = 'normal'; o.mouth = 'wobble'; o.brows = 'sad'; o.earsUp = 0; o.look = 0; o.lookY = 0; o.headRot = 0; }  // oops
+        // listening for hiccups: tummy, mid-neck, throat ... nothing!
+        const L = Y.listen;
+        if (t >= L[0]) { o.lookY = 1; o.look = -0.3; o.headRot = 0.25; o.mouth = 'o'; }
+        if (t >= L[1]) { o.lookY = 0.8; o.look = -0.6; o.headRot = 0.15; o.brows = 'neutral'; }
+        if (t >= L[2]) { o.lookY = 0.5; o.look = -0.8; o.headRot = 0.05; o.eyes = 'wide'; o.brows = 'up'; }
+        if (t >= Y.phew) { o.eyes = 'happy'; o.mouth = 'bigsmile'; o.brows = 'up'; o.flush = 0.6; o.look = 0; o.lookY = 0; o.headRot = 0.1 * Math.sin((t - Y.phew) * 14) * (1 - seg(t, Y.phew, Y.phew + 0.6)); o.earsUp = -0.4; }
       }
       return finish(o, pops, t);
     }
-    // ---- BUTTON ----
+    // ---- BUTTON: asleep on the pink cloud; one tiny hic pops the sun right back up ----
     o.eyes = 'normal'; o.lid = 0.6; o.mouth = 'smile'; o.headRot = 0.0;
-    if (t >= Y.moon[0]) { o.lookY = 0.6; o.look = 0.5; }
-    if (t >= Y.snore) { o.headRot = lerp(0, REST.headRot, ss(seg(t, Y.snore, Y.snore + 0.4))); o.eyes = 'closed'; o.mouth = 'snore'; }
-    if (t >= Y.tick) { const k = ratchet(t, Y.tick, B(26), 6); o.bumps.push({ u: lerp(0.2, 0.47, k), r: 24 + 12 * seg(t, Y.tick, Y.eyeCam) }); }
-    if (t >= Y.eyeOpen) { o.eyes = 'normal'; o.lid = 0.45; o.look = 0.6; o.lookY = 0.6; o.mouth = 'flat'; }
-    if (t >= Y.eyeCam) { o.look = 0; o.lookY = 0; o.brows = 'sad'; }
+    if (t >= Y.moon[0]) { o.lookY = 0.6; o.look = 0.5; o.lid = lerp(0.6, 0.3, seg(t, Y.moon[0], Y.snore)); }
+    if (t >= Y.snore) { o.headRot = lerp(0, SLEEP_ROT, ss(seg(t, Y.snore, Y.snore + 0.4))); o.eyes = 'closed'; o.mouth = 'smile'; }
+    if (t >= Y.tick && t < Y.eyeOpen) { const k = ratchet(t, Y.tick, Y.eyeOpen - 0.05, 2); o.bumps.push({ u: lerp(0.7, 0.94, k), r: 18 }); o.cheeks = 0.5 * k; }
+    if (t >= Y.eyeOpen) {
+      stretch(Y.eyeOpen);
+      o.eyes = 'wide'; o.lid = 1; o.mouth = 'o'; o.brows = 'up'; o.earsUp = 0.6; o.headRot = lerp(-0.15, 0.05, seg(t, Y.eyeOpen, Y.eyeOpen + 0.3));
+      if (t >= Y.sunUp + 0.08) { o.look = 1; o.lookY = -0.3; }                     // looks at the sun ...
+      if (t >= Y.eyeCam) { o.look = 0; o.lookY = 0; o.eyes = 'normal'; o.mouth = 'smile'; o.flush = 0.7; o.earsUp = 0; o.y = GR - 18 * Math.abs(Math.sin((t - Y.eyeCam) * 12)) * (1 - seg(t, Y.eyeCam, B(26))); }   // ... then a sheepish smile at us
+    }
     return finish(o, pops, t);
   }
   function finish(o, pops, t) {
@@ -239,13 +254,6 @@
   // his cloud pillow: under his chin while he sleeps; bursts into a fluffy collar at the first pop
   function cloudAt(t) {
     const base = { x: HEAD0[0] + 30, y: HEAD0[1] + 200, s: 1.0 };
-    if (t < B(5)) {
-      let split = 0;
-      if (t >= Y.pop1 && t < B(3)) split = eo(seg(t, Y.pop1, Y.pop1 + 0.1)) * (1 - ss(seg(t, Y.blow, B(3))));
-      if (t >= Y.pop2) split = eo(seg(t, Y.pop2, Y.pop2 + 0.1));
-      const a = t >= Y.pop2 ? 1 - seg(t, Y.pop2 + 0.4, B(5)) : 1;
-      return Object.assign(base, { split, a, squash: 0.06 * Math.sin(t * 2) });
-    }
     if (t >= Y.moon[0]) { // the pink sunset cloud drifts over and parks under his chin again
       const k = eo(seg(t, Y.moon[0], Y.moon[1]));
       return Object.assign(base, { x: lerp(base.x + 700, base.x, k), split: 0, a: 1, tint: 1, squash: 0.06 * Math.sin(t * 2) });
@@ -253,15 +261,26 @@
     return null;
   }
   const SUN = { x: 800, y: 320 };
+  const SUN_UP = { x: 745, y: 1200 };                // where the tiny hic pops it back up: right beside his face
   function sunAt(t) {
     if (t < Y.clonk) return { x: SUN.x, y: SUN.y, face: 'sleepy' };
-    if (t >= Y.night) return null;
-    const k = seg(t, Y.clonk, Y.night);
-    return { x: SUN.x + 140 * k, y: SUN.y + 1500 * k * k, face: 'ow', squash: 0.35 * (1 - k), rot: k * 4 };
+    if (t < Y.night) { const k = seg(t, Y.clonk, Y.night); return { x: SUN.x + 140 * k, y: SUN.y + 1500 * k * k, face: 'ow', squash: 0.35 * (1 - k), rot: k * 4 }; }
+    if (t < Y.sunUp) return null;
+    const k = seg(t, Y.sunUp, Y.sunUp + 4 * F);       // up like toast in 4 frames
+    return { x: SUN_UP.x, y: lerp(1900, SUN_UP.y, eo(k)) - 30 * Math.sin(Math.PI * seg(t, Y.sunUp + 4 * F, Y.sunUp + 0.4)), face: t < Y.eyeCam ? 'peek' : 'sleepy', squash: -0.1 * pulse(t, Y.sunUp + 4 * F, 0.2) };
   }
 
+  function bigLeaf(ctx, x, y, rot, k = 1) {
+    if (k <= 0.01) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+    G.limb(ctx, [[-70, 0], [-46, 0]], { color: '#5E9A36', lw: 10, ink: '#22150F', outline: 4, seed: 1101 });
+    G.shape(ctx, [[-48, 0], [-20, -26], [30, -30], [70, 0], [30, 30], [-20, 26]], { fill: '#7CC64A', lw: 5, seed: 1102, stroke: '#22150F', amp: 0.2 });
+    G.line(ctx, [[-44, 0], [62, 0]], { lw: 4, color: '#4E8A2E', seed: 1103 });
+    for (const dx of [-10, 14, 38]) { G.line(ctx, [[dx, 0], [dx + 14, -16]], { lw: 3, color: '#4E8A2E', seed: 1104 + dx }); G.line(ctx, [[dx, 0], [dx + 14, 16]], { lw: 3, color: '#4E8A2E', seed: 1105 + dx }); }
+    ctx.restore();
+  }
   function drawWorld(ctx, t) {
-    const sunset = t >= Y.night ? 1 : 0;
+    const sunset = t >= Y.night && t < Y.sunUp + 4 * F ? 1 : 0;
     const o = twigs(t);
     const A = probe(o);
     Set.sky(ctx, { sunset, sun: sunAt(t) });
@@ -273,11 +292,13 @@
       Set.puddle(ctx, PUD.x, PUD.y, (c) => {
         // the reflection: his own face, upside down, as big as his head
         if (!(t >= Y.peek && t < Y.rocket)) return;
-        const mon = t >= Y.take;   // the reflection is the monster
-        const ro = mon ? { eyes: 'pin', mouth: 'scary', brows: 'angry', earsUp: 0.6 } : { eyes: o.eyes, lid: o.lid, mouth: o.mouth === 'scary' ? 'scary' : o.mouth, brows: o.brows, look: o.look, lookY: -(o.lookY ?? 0), cheeks: o.cheeks };
-        c.save(); c.translate(PUD.x, PUD.y); c.scale(1, -0.6); Ch.twigsHead(c, ro, 0, -30, 0.92 + (mon ? 0.12 * pulse(t, Y.take, 0.3) : 0)); c.restore();
+        const drip = t >= Y.check + 0.15;   // a drip wobbles the reflection: his BOO face balloons up huge
+        const wob = drip ? 1 + 0.35 * ss(seg(t, Y.check + 0.15, Y.take)) + 0.06 * Math.sin(t * 22) : 1;
+        const ro = drip ? { eyes: 'normal', mouth: 'blep', cheeks: 2.2, earsUp: 1, cross: 1, brows: 'up' } : { eyes: o.eyes, lid: o.lid, mouth: o.mouth, brows: o.brows, look: o.look, lookY: -(o.lookY ?? 0), cheeks: o.cheeks, earsUp: o.earsUp, cross: o.cross };
+        c.save(); c.translate(PUD.x, PUD.y); c.scale(wob * (1 + 0.05 * Math.sin(t * 17)), -0.6 * wob); Ch.twigsHead(c, ro, 0, -30, 0.92); c.restore();
       });
     }
+    if (inR(t, Y.check + 0.15, Y.take + 0.3)) { const k = seg(t, Y.check + 0.15, Y.take + 0.3); ctx.save(); ctx.globalAlpha = 0.8 * (1 - k); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(PUD.x + 60, PUD.y + 10, 20 + 120 * k, 6 + 30 * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     if (inR(t, Y.rocket, Y.crash)) { // one ripple ring settles on the puddle
       const k = seg(t, Y.rocket + 0.2, Y.crash - 0.3); ctx.save(); ctx.globalAlpha = 0.7 * (1 - k); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(PUD.x, PUD.y, 40 + 100 * k, 10 + 26 * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
@@ -295,6 +316,13 @@
     const hide = t >= Y.rocket + 0.32 && t < Y.crash - 0.12;
     if (!hide) Ch.twigs(ctx, o);
     if (cloud && cloud.split) Set.cloud(ctx, cloud);
+    // the leaf: munched, slurped in, sliding down his neck (we see it through him), a second one in his lips, then HUC sends it flying
+    const M = A.mouth;
+    if (t < Y.gulp) bigLeaf(ctx, M[0] + 86, M[1] + 6, -0.15 + 0.12 * Math.sin(t * 16), 1.7);
+    else if (t < Y.lumpDown[0]) { const k = seg(t, Y.gulp, Y.gulp + 0.18); bigLeaf(ctx, M[0] + 70 * (1 - k), M[1] + 6, -0.15, 1.25 * (1 - k)); }
+    if (o.leafLump != null) { const p = A.neckAt(o.leafLump); bigLeaf(ctx, p[0], p[1], 1.4, 0.45); }
+    if (o.leafInMouth) bigLeaf(ctx, M[0] + 70, M[1] + 6, -0.2, 1.1);
+    if (inR(t, Y.pop2, Y.pop2 + 0.9)) { const k = seg(t, Y.pop2, Y.pop2 + 0.9); bigLeaf(ctx, M[0] + 70 + 420 * k, M[1] - 700 * k + 300 * k * k, -0.2 + k * 9, 1.1); }
     // the giant HIIIC: three thick white rings in a straight line from his mouth to the sun
     if (inR(t, Y.pop6, Y.clonk + 0.15)) {
       for (let i = 0; i < 3; i++) {
@@ -339,7 +367,12 @@
   const ecuOn = (o, u) => { const p = probe(o).neckAt(u); return { cx: p[0] - 10, cy: p[1], z: 4.0 }; };
   const ECU0 = ecuOn(Object.assign({}, REST, { bumps: [{ u: 0.42, r: 42 }] }), 0.42);
   function camAt(t) {
-    if (t < B(1, 3)) return camLerp(ECU0, NECK, ss(seg(t, B(1, 1) + 0.25, B(1, 3))));
+    const FACE0 = { cx: HEAD0[0] + 30, cy: HEAD0[1] + 40, z: 2.6 };
+    const HOOKBODY = { cx: 520, cy: 1150, z: 1.25 };
+    if (t < B(1, 3)) return FACE0;
+    if (t < Y.land) return camLerp(FACE0, HOOKBODY, ss(seg(t, B(1, 3), Y.land)));
+    if (t < Y.climb1[0]) return HOOKBODY;
+    if (t < Y.pop1) return camLerp(HOOKBODY, NECK, ss(seg(t, Y.climb1[0], Y.pop1 - 0.05)));
     if (t < B(5)) return NECK;
     if (t < B(9)) return MID;
     if (t < B(14)) {
@@ -355,10 +388,8 @@
       return { cx: lerp(NECK.cx, X0 - 20, k), cy: lerp(NECK.cy, GR - 380, k), z: 1.6 };
     }
     if (t < B(20)) return { cx: 470, cy: 1130, z: 1.15 };
-    if (t < Y.moon[0]) return WIDE;
-    if (t < Y.push[0]) return camLerp(WIDE, { cx: CHIN0[0] - 40, cy: CHIN0[1] + 260, z: 1.45 }, ss(seg(t, Y.tick, Y.eyeCam)));
-    const end = ecuOn(twigs(B(26) - 0.01), twigs(B(26) - 0.01).bumps[0].u);
-    return camLerp({ cx: CHIN0[0] - 40, cy: CHIN0[1] + 260, z: 1.45 }, end, eo(seg(t, Y.push[0], Y.push[0] + 0.35)));
+    const k = ss(seg(t, B(24), B(26)));
+    return { cx: lerp(WIDE.cx, 640, k), cy: lerp(WIDE.cy, 1040, k), z: lerp(WIDE.z, 1.05, k) };
   }
   function shake(t) {
     let a = 0;
@@ -369,9 +400,18 @@
     return [Math.sin(t * 91) * a, Math.cos(t * 77) * a];
   }
 
+  // the series ending: GIFFY (G, I, F are his neck), then Subscribe for more
+  function endCard(ctx, t) {
+    const lt = t - Y.logo;
+    Set.cam(ctx, 540, 960, 1, (c) => { Set.sky(c, { sunset: 0 }); Set.land(c, {}); });
+    const s = 0.86, x = (G.W - 1060 * s) / 2 + 26, y = 1120;
+    Logo.jiffy(ctx, x, y, lt, s, { eyes: lt > 1.7 && lt < 1.9 ? 'happy' : 'normal', mouth: 'grin', brows: 'up' });
+    if (t >= Y.subscribe) G.text(ctx, 'Subscribe for more', G.W / 2, 1330, { size: 84, fam: 'Caveat', weight: '700', color: '#FFFFFF', align: 'center', baseline: 'middle', alpha: seg(t, Y.subscribe, Y.subscribe + 0.25), stroke: '#22150F', strokeW: 10 });
+  }
   Studio.film({
     fadeOut: 0,
     draw(ctx, t) {
+      if (t >= Y.logo) { endCard(ctx, t); return; }
       const TH = typeof process !== 'undefined' && process.env.THUMB;
       const c = TH ? { cx: HEAD0[0] - 60, cy: HEAD0[1] + 170, z: 1.3 } : camAt(t), sh = TH ? [0, 0] : shake(t);
       ctx.save(); ctx.translate(sh[0], sh[1]);
@@ -381,12 +421,12 @@
       // Glow Films mark, small, the first 20 frames only
       if (t < 21 / 24) G.text(ctx, 'Glow Films', 80, 300, { size: 64, fam: 'Caveat', weight: '700', color: '#FFF8E6', alpha: 1 - seg(t, 14 / 24, 21 / 24), stroke: '#22150F', strokeW: 9 });
       // title in the empty sky where the sun was, then Subscribe; both gone by 25:2
-      if (t >= Y.title && t < Y.eyeOpen) {
+      if (false) {
         const a = 1 - seg(t, Y.tick, Y.eyeOpen), k = seg(t, Y.title, Y.title + 0.15), bounce = 1 + 0.25 * Math.sin(Math.PI * k) * (k < 1 ? 1 : 0);
         ctx.save(); ctx.translate(G.W / 2 + 60, 380); ctx.scale(bounce, bounce);
         G.text(ctx, 'HIC!', 0, 0, { size: 210, fam: 'Caveat', weight: '700', color: '#FFE27A', align: 'center', baseline: 'middle', alpha: a, stroke: '#22150F', strokeW: 14 });
         ctx.restore();
-        if (t >= Y.snore) G.text(ctx, 'Subscribe for more', G.W / 2 + 60, 525, { size: 58, fam: 'Caveat', weight: '700', color: '#FFFFFF', align: 'center', baseline: 'middle', alpha: a * seg(t, Y.snore, Y.snore + 0.3), stroke: '#22150F', strokeW: 8 });
+        if (false) G.text(ctx, 'Subscribe for more', G.W / 2 + 60, 525, { size: 58, fam: 'Caveat', weight: '700', color: '#FFFFFF', align: 'center', baseline: 'middle', alpha: a * seg(t, Y.snore, Y.snore + 0.3), stroke: '#22150F', strokeW: 8 });
       }
     },
   });

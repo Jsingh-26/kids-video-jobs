@@ -12,7 +12,7 @@
   const clock = makeClock({ bpm: 120, offset: 0 });
   const { T, BEAT, BAR } = clock;
   const B = (bar, beat = 1) => T(bar - 1, beat - 1);
-  const DURATION = B(26);
+  const DURATION = B(28);   // 25 bars of film + 2 bars of the JIFFY logo ending
 
   const S = {
     hook: [0, B(3)], plain: [B(3), B(5)], knot: [B(5), B(9)], scare: [B(9), B(14)], plug: [B(14), B(20)],
@@ -21,7 +21,8 @@
   // every hiccup: when its bump starts climbing, when it arrives (hold starts), and the POP
   const sync = {
     // hook
-    climb1: [B(1, 1), B(1, 3)], pop1: B(1, 4), capNose: B(2, 1), blow: B(2, 4),
+    munch: [B(1, 1), B(1, 2)], gulp: B(1, 2), lumpDown: [B(1, 3), B(2, 1)], land: B(2, 1), rumble: [B(2, 2), B(2, 3)],
+    climb1: [B(2, 3), B(2, 4)], pop1: B(2, 4), capNose: B(3, 1), reach: B(3, 2), blow: B(3, 1),
     // plain hiccup
     climb2: [B(3, 3), B(4, 2)], eye2: B(3, 4), pop2: B(4, 3), idea: B(4, 4),
     // knot
@@ -37,7 +38,9 @@
     // giant
     climb6: [B(20, 1), B(21, 3)], hush: [B(21, 3), B(22, 1)], pop6: B(22, 1), clonk: B(22, 2), night: B(22, 3), stars: [B(22, 4), B(23, 3)], title: B(23, 3),
     // button
+    listen: [B(22, 4), B(23, 1), B(23, 2)], phew: B(23, 3), sunUp: B(25, 2) + 0.25,
     moon: [B(24, 1), B(24, 3)], snore: B(24, 3), tick: B(25, 1), eyeOpen: B(25, 2), eyeCam: B(25, 3), push: [B(25, 4), B(26)],
+    logo: B(26), subscribe: B(27),
   };
   // ping-pong: bump hits (top/bottom alternate), accelerating beats -> eighths -> sixteenths
   const ping = [];
@@ -45,7 +48,7 @@
     while (t < end - 1e-6) { ping.push(t); const step = t < B(19) ? BEAT : t < B(19, 3) ? BEAT / 2 : BEAT / 4; t += step; k++; } }
   sync.pings = ping;
   const markers = {};
-  for (const k of ['pop1', 'pop2', 'flump', 'show', 'rocket', 'crash', 'pop4', 'boing', 'pomp', 'pop6', 'clonk', 'night', 'title']) markers[k] = { t: sync[k], sync: 'av' };
+  for (const k of ['pop1', 'pop2', 'flump', 'show', 'rocket', 'crash', 'pop4', 'boing', 'pomp', 'pop6', 'clonk', 'night', 'title', 'logo']) markers[k] = { t: sync[k], sync: 'av' };
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE: false, STYLE: 'paper', DURATION, clock, T, B, BEAT, BAR, S, m, sync, markers };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();

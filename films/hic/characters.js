@@ -113,7 +113,7 @@
 
   // ---------- head: round, facing us (local: neck joint at 0,0) ----------
   function eyeOne(ctx, ex, ey, sd, o, seed) {
-    const eyes = o.eyes ?? 'normal', lid = o.lid ?? 1, look = o.look ?? 0, lookY = o.lookY ?? 0;
+    const eyes = o.eyes ?? 'normal', lid = o.lid ?? 1, look = (o.look ?? 0) + (o.cross ?? 0) * -sd * 0.7, lookY = o.lookY ?? 0;
     const rx = 36, ry = 42;
     if (eyes === 'closed') { G.line(ctx, [[ex - 26, ey - 2], [ex, ey + 12], [ex + 26, ey - 2]], { lw: 6, color: INK, seed }); G.line(ctx, [[ex + sd * 24, ey - 2], [ex + sd * 34, ey - 10]], { lw: 4, color: INK, seed: seed + 1 }); return; }
     if (eyes === 'happy') { G.line(ctx, [[ex - 26, ey + 8], [ex, ey - 12], [ex + 26, ey + 8]], { lw: 6, color: INK, seed }); return; }
@@ -146,7 +146,11 @@
     G.line(ctx, [[ex + sd * rx * 0.7 * big, ey - ry * 0.75 * big], [ex + sd * rx * 1.12 * big, ey - ry * 1.02 * big]], { lw: 4.5, color: INK, seed: seed + 6 });
     G.line(ctx, [[ex + sd * rx * 0.92 * big, ey - ry * 0.45 * big], [ex + sd * rx * 1.32 * big, ey - ry * 0.62 * big]], { lw: 4.5, color: INK, seed: seed + 7 });
   }
+  // Giffy is cute only (owner, Dec 1): never teeth, never anger. Old expressions map to cute ones.
+  const CUTE_MOUTH = { grit: 'wobble', scary: 'boo', frown: 'wobble', clamp: 'puff', flat: 'puff' };
+  const CUTE_BROW = { angry: 'sad' };
   function head(ctx, o, seed, A, out) {
+    o = Object.assign({}, o, { mouth: CUTE_MOUTH[o.mouth] || o.mouth, brows: CUTE_BROW[o.brows] || o.brows, eyes: o.eyes === 'narrow' ? 'normal' : o.eyes, lid: o.eyes === 'narrow' ? Math.min(o.lid ?? 1, 0.6) : o.lid });
     const mouth = o.mouth ?? 'smile', cheeks = o.cheeks ?? 0, br = o.brows ?? 'neutral';
     const cx = 8, cy = -92;
     // ears (behind), droop a little when sad
@@ -166,13 +170,12 @@
     if (cheeks > 0.05) for (const sd of [-1, 1]) G.ellipse(ctx, cx + sd * (70 + 16 * cheeks), cy + 44, 26 + 30 * cheeks, 24 + 24 * cheeks, { fill: P.hide, lw: OL, seed: seed + 9 + sd, stroke: INK });
     // the round head
     G.ellipse(ctx, cx, cy, 118, 108, { fill: P.hide, lw: OL, seed: seed + 11, stroke: INK });
-    if ((o.flush ?? 0) > 0.01) { ctx.save(); ctx.globalAlpha = 0.5 * o.flush; G.ellipse(ctx, cx, cy + 6, 110, 98, { fill: '#FF4E5E', lw: 0, seed: seed + 70 }); ctx.restore(); }
     if ((o.lump ?? 0) > 0.02) G.ellipse(ctx, cx, cy - 112 - 16 * o.lump, 26 * o.lump, 22 * o.lump, { fill: '#FF9FB0', lw: 5, seed: seed + 71, stroke: INK });
     // fluffy forelock between the horns
     G.shape(ctx, [[cx - 34, cy - 96], [cx - 18, cy - 122], [cx - 4, cy - 104], [cx + 10, cy - 128], [cx + 22, cy - 102], [cx + 38, cy - 116], [cx + 34, cy - 88]], { fill: P.hide, lw: 4.5, seed: seed + 12, stroke: INK, amp: 0.3 });
     for (const [sx, sy, r, k] of [[-74, -78, 11, 1], [66, -86, 10, 2], [-98, -6, 11, 3], [98, 12, 9, 4]]) G.ellipse(ctx, cx + sx, cy + sy, r, r * 0.9, { fill: P.spot, lw: 3, seed: seed + 13 + k, stroke: INK });
     // blush
-    ctx.save(); ctx.globalAlpha = 0.55 + 0.35 * Math.min(1, cheeks); for (const sd of [-1, 1]) G.ellipse(ctx, cx + sd * 78, cy + 22, 20, 12, { fill: P.cheek, lw: 0, seed: seed + 18 + sd }); ctx.restore();
+    const fl = o.flush ?? 0; ctx.save(); ctx.globalAlpha = Math.min(0.95, 0.55 + 0.35 * Math.min(1, cheeks) + 0.3 * fl); for (const sd of [-1, 1]) G.ellipse(ctx, cx + sd * 78, cy + 22, 20 + 14 * fl, 12 + 8 * fl, { fill: P.cheek, lw: 0, seed: seed + 18 + sd }); ctx.restore();
     // muzzle
     const my = cy + 52;
     G.ellipse(ctx, cx, my, 66 + cheeks * 6, 46, { fill: P.muzzle, lw: OL, seed: seed + 20, stroke: INK });
@@ -182,6 +185,12 @@
     if (mouth === 'smile') { G.line(ctx, [[mx - 24, mY - 4], [mx, mY + 10], [mx + 24, mY - 4]], { lw: 5, color: INK, seed: seed + 24 }); }
     else if (mouth === 'grin') { G.shape(ctx, [[mx - 28, mY - 6], [mx + 28, mY - 6], [mx + 14, mY + 14], [mx - 14, mY + 14]], { fill: '#8E2A22', lw: 4.5, seed: seed + 24, stroke: INK }); G.ellipse(ctx, mx, mY + 9, 10, 5, { fill: '#FF7F8F', lw: 0, seed: seed + 25 }); }
     else if (mouth === 'frown') G.line(ctx, [[mx - 20, mY + 8], [mx, mY - 4], [mx + 20, mY + 8]], { lw: 5, color: INK, seed: seed + 24 });
+    else if (mouth === 'bigsmile') { G.shape(ctx, [[mx - 26, mY - 6], [mx + 26, mY - 6], [mx + 16, mY + 12], [mx, mY + 18], [mx - 16, mY + 12]], { fill: '#8E2A22', lw: 4.5, seed: seed + 24, stroke: INK }); G.ellipse(ctx, mx, mY + 10, 11, 6, { fill: '#FF7F8F', lw: 0, seed: seed + 25 }); }
+    else if (mouth === 'blep') { G.line(ctx, [[mx - 22, mY - 2], [mx, mY + 8], [mx + 22, mY - 2]], { lw: 5, color: INK, seed: seed + 24 }); G.shape(ctx, [[mx + 2, mY + 5], [mx + 20, mY + 1], [mx + 20, mY + 18], [mx + 11, mY + 24], [mx + 3, mY + 16]], { fill: '#FF7F8F', lw: 4, seed: seed + 25, stroke: INK, amp: 0.2 }); }
+    else if (mouth === 'munch') { const k = Math.abs(Math.sin(G.t * 16)); G.ellipse(ctx, mx, mY + 2, 16, 6 + 6 * k, { fill: '#8E2A22', lw: 4.5, seed: seed + 24, stroke: INK }); }
+    else if (mouth === 'wobble') G.line(ctx, [[mx - 20, mY + 4], [mx - 10, mY - 1], [mx, mY + 4], [mx + 10, mY - 1], [mx + 20, mY + 4]], { lw: 5, color: INK, seed: seed + 24, step: 5 });
+    else if (mouth === 'puff') { G.line(ctx, [[mx - 12, mY], [mx, mY + 6], [mx + 12, mY]], { lw: 5, color: INK, seed: seed + 24 }); }
+    else if (mouth === 'boo') { G.ellipse(ctx, mx, mY + 8, 26, 30, { fill: '#8E2A22', lw: 5, seed: seed + 24, stroke: INK }); G.ellipse(ctx, mx, mY + 24, 15, 9, { fill: '#FF7F8F', lw: 0, seed: seed + 25 }); }
     else if (mouth === 'flat') G.line(ctx, [[mx - 18, mY + 2], [mx + 18, mY + 2]], { lw: 5, color: INK, seed: seed + 24 });
     else if (mouth === 'clamp') G.line(ctx, [[mx - 22, mY + 2], [mx - 11, mY - 3], [mx, mY + 3], [mx + 11, mY - 3], [mx + 22, mY + 2]], { lw: 5, color: INK, seed: seed + 24, step: 6 });
     else if (mouth === 'o' || mouth === 'hic' || mouth === 'snore') {

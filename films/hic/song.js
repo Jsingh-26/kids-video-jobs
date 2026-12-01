@@ -84,22 +84,23 @@ function lullaby(t0, stop, { g = 0.42, full = false } = {}) {
   });
 }
 
-// ---------- HOOK (bars 1-2) ----------
-lullaby(-2 * BEAT, Y.pop1);                                        // already playing as we arrive
-add(fx, snore(Y.climb1[1]), 0, 0.5);
+// ---------- HOOK (bars 1-2): the greedy leaf gulp ----------
+for (let i = 0; i < 8; i++) { add(band, I.pizz(m(['F4', 'A4', 'C5', 'A4', 'F4', 'A4', 'C5', 'F5'][i]), { seed: i }), i * E, 0.4); add(bassB, I.pizz(m(i % 2 ? 'C3' : 'F2'), { seed: i + 9 }), i * E, i % 2 ? 0 : 0.3); }
+for (let i = 0; i < 4; i++) add(fx, I.pop(700 + (i % 2) * 200), Y.munch[0] + i * E * 0.5 + 0.02, 0.35);   // nom nom
+add(fx, slide(300, 1800, 0.22, { gain: 0.35 }), Y.gulp - 0.2, 0.5);            // slurp
+add(fx, tuba(m('C3'), 0.12, 6), Y.gulp, 0.9); add(perc, I.thud(120, 0.08), Y.gulp, 0.7);   // GULP
+add(fx, slide(1600, 300, Y.lumpDown[1] - Y.lumpDown[0], { gain: 0.35, curve: 0.8 }), Y.lumpDown[0], 0.5);   // falling slide whistle
+add(perc, I.thud(90, 0.12), Y.land, 0.9); add(fx, I.bwomp(), Y.land, 0.5);     // bloomp
+for (let i = 0; i < 4; i++) add(fx, slide(160 + i * 30, 90, 0.12, { gain: 0.5, vib: 0.3, square: 0.6 }), Y.rumble[0] + i * 0.12, 0.6);   // tummy gurgle
 ticks(Y.climb1[0], Y.climb1[1], 4, { from: 0 });
-add(fx, slide(700, 760, 0.25, { gain: 0.2, vib: 0.02 }), Y.climb1[1] + 0.1, 0.4);   // the held breath under the chin
 add(fx, hic(1250, 0.085), Y.pop1, 1.0); pops(Y.pop1);
-add(fx, I.paperFwip(1.2, 3), Y.pop1 + 0.03, 0.4);                  // through the cloud
-add(perc, I.ting(m('E6'), { seed: 6 }), B(2, 2), 0.25); add(perc, I.ting(m('G6'), { seed: 7 }), B(2, 2) + BEAT / 2, 0.25);   // eyes dart
-add(fx, slide(500, 260, 0.6, { gain: 0.25, vib: 0.04 }), Y.blow, 0.5);   // yawn
-add(fx, I.launchWhistle(0.4, 4), Y.pop1 + 0.05, 0.25);
-add(band, I.pizz(m('C5'), { seed: 3 }), B(2, 2), 0.35);
 // ---------- PLAIN HICCUP (bars 3-4) ----------
 lullaby(B(3), Y.climb2[1] + 0.25);
+add(fx, slide(400, 700, 0.25, { gain: 0.2 }), Y.reach, 0.4);   // stretches for a second leaf
 ticks(Y.climb2[0], Y.climb2[1], 6, { from: -4 });
 add(band, I.pizz(m('E4'), { seed: 5 }), Y.eye2, 0.4);               // the eye opens
 add(fx, tuba(m('F2'), 0.22, 5), Y.pop2, 1.0); add(fx, I.bwomp(), Y.pop2, 0.5); add(perc, I.thud(70, 0.1), Y.pop2, 0.6);
+add(fx, I.paperFwip(1.6, 4), Y.pop2 + 0.05, 0.6);                     // the leaf flies off
 add(perc, I.bell(2600, 0.5), Y.idea, 0.35);                         // idea "ding"
 // ---------- THE KNOT (bars 5-8) ----------
 for (let i = 0; i < 5; i++) add(fx, slide(900 + i * 140, 1400 + i * 160, 0.07, { gain: 0.25 }), Y.tie[0] + i * 0.18, 0.4);
@@ -120,10 +121,10 @@ add(fx, slide(1200, 300, 0.15, { gain: 0.4 }), B(9) + 0.05, 0.6);              /
 add(fx, I.glass(3, { size: 0.6 }), Y.peek, 0.3);                     // the puddle twinkles
 add(fx, slide(700, 900, 0.12, { gain: 0.25 }), Y.scribble[0], 0.5); add(fx, slide(500, 700, 0.15, { gain: 0.3, square: 0.5 }), B(9, 4), 0.5);   // two little "rrr" tries
 for (let i = 0; i < 8; i++) add(band, I.pizz(m(['F4', 'A4', 'C5', 'A4'][i % 4]), { seed: i }), Y.scribble[0] + i * E, 0.35);
-for (const n of ['F2', 'B2']) addS(band, I.brassNote(m(n), 0.9, { stab: false }), Y.show, 0.22);
-add(fx, slide(160, 120, 0.8, { gain: 0.45, square: 0.9, vib: 0.08 }), Y.show, 0.6);   // RRAAH growl
+for (const n of ['F3', 'C4']) addS(band, I.brassNote(m(n), 0.4, { stab: true }), Y.show, 0.18);
+add(fx, slide(260, 240, 0.7, { gain: 0.4, square: 0.9, vib: 0.35 }), Y.show, 0.6);   // BLBLBL raspberry
 add(perc, I.timpani(m('F2'), { decay: 0.7 }), Y.show, 0.6);
-add(band, I.pizz(m('C5'), { seed: 9 }), Y.check, 0.3);
+add(band, I.pizz(m('C5'), { seed: 9 }), Y.check, 0.3); add(band, I.marimba(m('C6'), { decay: 0.3 }), Y.check + 0.15, 0.5);   // plip
 add(fx, I.boing(), Y.take, 0.25); add(perc, I.crash(5), Y.take, 0.2);
 add(fx, slide(1200, 2600, 0.12, { gain: 0.5 }), Y.take, 0.5);       // the scream is a slide whistle
 add(fx, I.launchWhistle(0.5, 6), Y.rocket, 0.8); add(fx, slide(400, 3000, 0.45, { gain: 0.35, curve: 2 }), Y.rocket, 0.5);
@@ -162,17 +163,33 @@ add(fx, I.launchWhistle(0.25, 8), Y.pop6 + 0.02, 0.5);
 add(perc, anvil(), Y.clonk, 0.9); add(perc, I.bell(800, 0.25, 2.5, 1.5), Y.clonk, 0.6);   // CLONK
 add(fx, slide(900, 150, Y.night - Y.clonk, { gain: 0.3 }), Y.clonk + 0.05, 0.4);
 for (const n of ['F3', 'A3', 'C4', 'F4', 'A4']) addS(pad, I.padNote(m(n), 1.6, { cutoff: 1800, attack: 0.05, release: 0.8 }), Y.night, 0.14);   // warm bloom: sunset
-[['A5', 0], ['C6', 1], ['F6', 2]].forEach(([n, i]) => { const x = I.musicBox(m(n), { decay: 1.2 }); add(band, x, Y.stars[0] + i * BEAT * 0.7, 0.4); add(verb, x, Y.stars[0] + i * BEAT * 0.7, 0.5); });
-for (const n of ['F3', 'A3', 'C4', 'F4']) addS(band, I.brassNote(m(n), 1.0), Y.title, 0.12);
-add(perc, I.ting(m('F6'), { seed: 4 }), Y.title, 0.3);
+Y.listen.forEach((t, i) => { const x = I.musicBox(m(['A5', 'C6', 'F6'][i]), { decay: 1.2 }); add(band, x, t, 0.4); add(verb, x, t, 0.5); });
+add(fx, I.noiseSweep(0.7, 1200, 400, { q: 0.6, pink: true }), Y.phew, 0.5);        // a big happy "phew"
+for (const n of ['F4', 'A4', 'C5']) add(band, I.marimba(m(n), { decay: 0.5 }), Y.phew + 0.1, 0.35);
 // ---------- BUTTON (bars 24-25) ----------
 add(fx, slide(300, 600, 1.0, { gain: 0.15 }), Y.moon[0], 0.4);
 lullaby(B(24), B(25), { g: 0.42, full: true });                       // the tune finally reaches bar two...
-add(fx, snore(B(25) - Y.snore + 0.3), Y.snore, 0.45);
-ticks(Y.tick, Y.tick + BEAT, 2, { from: 0, g: 0.9 });                 // ...and the ticks cut across it
-ticks(Y.tick + BEAT, B(26), 4, { from: 2, g: 0.9 });
-add(band, I.pizz(m('E4'), { seed: 7 }), Y.eyeOpen, 0.4);
+add(fx, snore(Y.eyeOpen - Y.snore), Y.snore, 0.45);
+ticks(Y.tick, Y.eyeOpen, 2, { from: 0, g: 0.6 });
+add(fx, hic(1400, 0.07, 0.4), Y.eyeOpen, 0.8);                                     // the tiny hic
+add(perc, I.bell(1800, 0.5), Y.sunUp, 0.6); add(fx, I.boing(), Y.sunUp + 0.03, 0.6);   // ding-boing: the sun pops back up
 addS(pad, I.strings(m('C5'), B(26) - Y.eyeCam + 0.2, { attack: 0.1 }), Y.eyeCam, 0.12);   // one held note to the end
+
+// ---------- THE JIFFY LOGO (bars 26-27): the lullaby finally finishes, the letters pop on ----------
+{
+  const L0 = Y.logo;
+  add(fx, slide(300, 900, 0.4, { gain: 0.3 }), L0, 0.5);                                  // J grows
+  add(fx, slide(400, 1100, 0.35, { gain: 0.25 }), L0 + 0.18, 0.45);                      // I grows
+  add(fx, slide(500, 1300, 0.35, { gain: 0.25 }), L0 + 0.36, 0.45);                      // F grows
+  add(fx, I.boing(), L0 + 0.45, 0.5); add(fx, I.pop(1500), L0 + 0.44, 0.6);              // his face pops on
+  add(fx, I.pop(1100), L0 + 0.95, 0.8); add(perc, I.thud(140, 0.06), L0 + 0.97, 0.5);    // F
+  add(fx, I.pop(1300), L0 + 1.1, 0.8); add(perc, I.thud(160, 0.06), L0 + 1.12, 0.5);     // Y
+  for (const n of ['F3', 'A3', 'C4', 'F4']) addS(band, I.brassNote(m(n), 0.9), L0 + 1.4, 0.13);   // ta-da
+  add(perc, I.ting(m('C7'), { seed: 9 }), L0 + 1.45, 0.3);
+  // the last bar of the lullaby, at long last: Bb A G A | F
+  [['Bb4', 0, 1], ['A4', 1, 1], ['G4', 2, 1], ['A4', 3, 1], ['F4', 4, 4]].forEach(([n, b], i) => { const x = I.musicBox(m(n), { decay: i === 4 ? 2.4 : 1.4 }); add(band, x, L0 + 1.6 + b * BEAT * 0.8, 0.42); add(verb, x, L0 + 1.6 + b * BEAT * 0.8, 0.35); });
+  for (const n of ['F3', 'A3', 'C4']) addS(pad, I.padNote(m(n), 2.2, { cutoff: 1400, attack: 0.3, release: 0.8 }), L0 + 1.6, 0.09);
+}
 
 // ---------- mix ----------
 const stems = { band, bass: bassB, perc, fx, pad, verb: reverb(verb, { room: 0.8, damp: 0.35 }) };
@@ -183,6 +200,7 @@ const mixb = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null 
 MIX.highpass(mixb, 30);
 MIX.gate(mixb, B(11, 2), Y.crash - 0.2);           // the empty frame is truly silent
 MIX.gate(mixb, Y.hush[0], Y.pop6 - 0.003);         // two beats of nothing before the giant HIIIC
+MIX.fadeOut(mixb, DURATION - 0.5, DURATION);
 const M = MIX.master(mixb, 0.8, undefined, { lufs: -14 });
 MIX.writeWav(path.join(out, 'music.wav'), mixb);
 console.log(`wrote out/music.wav (${DURATION.toFixed(2)}s, ${M.lufs !== undefined ? M.lufs.toFixed(1) + ' LUFS' : ''})`);
