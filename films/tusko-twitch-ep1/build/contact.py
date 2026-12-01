@@ -46,6 +46,19 @@ class Contact:
         fe.to_mesh_clear()
         self.floe = BVHTree.FromPolygons([Vector(c) for c in co], fp)
 
+    def gap_to_cut(self, name, dg):
+        """Smallest distance from a mesh's low vertices to the cut floe (the floe with the raft notch)."""
+        if not hasattr(self, 'cut'):
+            co = _mesh_np('floe_cut', dg)
+            fe = bpy.data.objects['floe_cut'].evaluated_get(dg)
+            me = fe.to_mesh(); fp = [tuple(p.vertices) for p in me.polygons]; fe.to_mesh_clear()
+            self.cut = BVHTree.FromPolygons([Vector(c) for c in co], fp)
+        pts = _mesh_np(name, dg)
+        pts = pts[pts[:, 2] < 0.25]
+        if len(pts) == 0:
+            return 1.0
+        return min(self.cut.find_nearest(Vector(c))[3] for c in pts[::3])
+
     def floor_under(self, x, y):
         hit = self.floe.ray_cast(Vector((x, y, 3.0)), Vector((0, 0, -1)))
         return None if hit[0] is None else hit[0].z

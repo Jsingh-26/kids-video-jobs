@@ -99,9 +99,17 @@ def solve(ep, f0, f1, tu, tw, objs):
                 st['pos'] = st['pos'] + Vector((dx_tu[f], 0, 0))
                 CT.tu_apply(tu, st)
                 bpy.context.view_layer.update()
+        if 5492 <= f < 5700:
+            # the anchor must bite: lower him until the tusk tips are in the ice, without his chest touching the floe edge
+            dg = bpy.context.evaluated_depsgraph_get()
+            tz = min(float(contact._mesh_np(n, dg)[:, 2].min()) for n in ('TU_tusk.L', 'TU_tusk.R'))
+            bg = C.gap_to_cut('TU_body', dg)
+            dz_tu[f] = -max(0.0, min(tz + 0.03, bg - 0.006))
+            continue
         grounded = ep.ev['TU']['p'][f][2] < 0.02 and not _in(f, TU_NO_SNAP)
         dz_tu[f] = C.ground_dz(['TU_body'], grounded, contact.TU_GAP)
     sm_tu = np.maximum(contact.smooth_signed(dz_tu), np.where(dz_tu > 0, dz_tu, -1e9))   # never under a needed lift
+    sm_tu[5492:5700] = np.maximum(sm_tu[5492:5700], dz_tu[5492:5700])                    # never deeper than the anchor allows
     sm_dx = np.maximum(contact.smooth_signed(dx_tu, 3.0), dx_tu)
     print('tusko solved', round(time.time() - t0, 1), 's', flush=True)
     for f in range(f0, fe):
@@ -173,13 +181,13 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
     sc.frame_start, sc.frame_end = f0, f1 - 1
     objs = bpy.data.objects
     ep = animate.Episode()
+    pr = props.Props(sc, s)                  # before the solve: it measures against the cut floe
     if corr_file and os.path.exists(corr_file):
         z = np.load(corr_file); corr = {'TU': z['TU'], 'TW': z['TW']}
     else:
         corr = solve(ep, f0, f1, tu, tw, objs)
         if corr_file:
             np.savez(corr_file, **corr)
-    pr = props.Props(sc, s)
     cam = bpy.data.objects.new('CAM_SHOT', bpy.data.cameras.new('CAM_SHOT'))
     sc.collection.objects.link(cam)
     cam.data.sensor_width = 36
