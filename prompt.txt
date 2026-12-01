@@ -9,3 +9,5 @@ Use the attached beat list to know what each moment should show. Watch the whole
 4. Story readability: any beat in the list that does not read on screen, or where the gag is unclear.
 5. Visual glitches: flicker, objects appearing or disappearing wrongly, odd lighting, black or blank frames.
 Rank the problems from most to least important, and say for each whether a viewer would notice it. Then give a short overall judgement of whether the animation is on track for a polished final.
+
+This is a second cut. A first review flagged: Twitch seeming to float during the tail-up nap shot (shot re-angled side-on), the deflated Twitch looking like a fish during the balloon flight (now round), and blur smearing across a cut near 1:33 (fixed). The tusk-anchor at about 1:33 is meant: Tusko props himself on his tusks at the crack edge with his chin over the water.
