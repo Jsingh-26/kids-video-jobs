@@ -418,6 +418,16 @@ class Episode:
             d = 0.025 * math.sin(2 * math.pi * (f - 6240) / 10.0)
             tu['p'][f] = (0.70 + d, -1.9, 0)
             tw['p'][f] = (0.25 + d, -1.9, 0)
+        # B09b-d: anchor 12 cm further from the crack so his head never reaches over the raft as it pulls away
+        for f in range(5470, 5830):
+            k = smooth((f - 5470) / 16.0) * (1 - smooth((f - 5790) / 40.0))
+            x, y, z = tu['p'][f]
+            tu['p'][f] = (x + 0.12 * k, y, z)
+        # B10: Twitch sits 1.5 cm off Tusko's tail so the two read as resting back to back, not merged
+        for f in range(5880, N_FRAMES):
+            k = smooth((f - 5880) / 20.0)
+            x, y, z = tw['p'][f]
+            tw['p'][f] = (x - 0.015 * k, y, z)
         # body-centre keys: convert to root heights where the plan gave the centre
         refs = sorted(self.T['TW'].refc)
         if refs:

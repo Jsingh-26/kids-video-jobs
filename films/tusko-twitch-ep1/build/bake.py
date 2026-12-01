@@ -85,18 +85,28 @@ def solve(ep, f0, f1, tu, tw, objs):
     C = contact.Contact()
     n = N_FRAMES
     fe = min(f1, 6360)                              # the end card (6360+) has no characters
-    dz_tu = np.zeros(n); push = np.zeros((n, 3)); dz_tw = np.zeros(n)
+    dz_tu = np.zeros(n); push = np.zeros((n, 3)); dz_tw = np.zeros(n); dx_tu = np.zeros(n)
     for f in range(f0, fe):
         st = ep.tu_state(f)
         CT.tu_apply(tu, st)
         bpy.context.view_layer.update()
+        if 5480 <= f < 5700:
+            # B09b: the second Tusk Anchor bites the floe, never the raft: keep both tusks east of the crack (x 0.85)
+            dg = bpy.context.evaluated_depsgraph_get()
+            xmin = min(float(contact._mesh_np(n, dg)[:, 0].min()) for n in ('TU_tusk.L', 'TU_tusk.R', 'TU_jaw', 'TU_nose'))
+            dx_tu[f] = max(0.0, 0.93 - xmin)
+            if dx_tu[f] > 0:
+                st['pos'] = st['pos'] + Vector((dx_tu[f], 0, 0))
+                CT.tu_apply(tu, st)
+                bpy.context.view_layer.update()
         grounded = ep.ev['TU']['p'][f][2] < 0.02 and not _in(f, TU_NO_SNAP)
         dz_tu[f] = C.ground_dz(['TU_body'], grounded, contact.TU_GAP)
     sm_tu = np.maximum(contact.smooth_signed(dz_tu), np.where(dz_tu > 0, dz_tu, -1e9))   # never under a needed lift
+    sm_dx = np.maximum(contact.smooth_signed(dx_tu, 3.0), dx_tu)
     print('tusko solved', round(time.time() - t0, 1), 's', flush=True)
     for f in range(f0, fe):
         st = ep.tu_state(f)
-        st['pos'] = st['pos'] + Vector((0, 0, sm_tu[f]))
+        st['pos'] = st['pos'] + Vector((sm_dx[f], 0, sm_tu[f]))
         CT.tu_apply(tu, st)
         bpy.context.view_layer.update()
         st2 = ep.tw_state(f)
@@ -123,19 +133,20 @@ def solve(ep, f0, f1, tu, tw, objs):
                 v = v + w
         push[f] = v
         g2 = g_tw and push[f][2] <= 1e-6
-        dz_tw[f] = C.ground_dz(['TW_body', 'TW_foot.L', 'TW_foot.R'], g2, contact.TW_GAP)
+        dz_tw[f] = C.ground_dz(['TW_body', 'TW_foot.L', 'TW_foot.R', 'TW_cheek.L', 'TW_cheek.R', 'TW_ear.L', 'TW_ear.R'], g2, contact.TW_GAP)
         if f % 500 == 0:
             print('solved', f, round(time.time() - t0, 1), 's', flush=True)
     sm_push = contact.spread_smooth(push)
     sm_tw = np.maximum(contact.smooth_signed(dz_tw), np.where(dz_tw > 0, dz_tw, -1e9))
     corr = {'TU': np.zeros((n, 3)), 'TW': sm_push.copy(), 'raw_push': push, 'raw_tu': dz_tu, 'raw_tw': dz_tw}
     corr['TU'][:, 2] = sm_tu
+    corr['TU'][:, 0] = sm_dx
     corr['TW'][:, 2] += sm_tw
     # refine: re-check every frame with the smoothed corrections in place; fix what smoothing let back in
     push2 = np.zeros((n, 3))
     for f in range(f0, fe):
         st = ep.tu_state(f)
-        st['pos'] = st['pos'] + Vector((0, 0, sm_tu[f]))
+        st['pos'] = st['pos'] + Vector((sm_dx[f], 0, sm_tu[f]))
         CT.tu_apply(tu, st)
         bpy.context.view_layer.update()
         st2 = ep.tw_state(f)
