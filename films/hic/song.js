@@ -91,11 +91,10 @@ ticks(Y.climb1[0], Y.climb1[1], 4, { from: 0 });
 add(fx, slide(700, 760, 0.25, { gain: 0.2, vib: 0.02 }), Y.climb1[1] + 0.1, 0.4);   // the held breath under the chin
 add(fx, hic(1250, 0.085), Y.pop1, 1.0); pops(Y.pop1);
 add(fx, I.paperFwip(1.2, 3), Y.pop1 + 0.03, 0.4);                  // through the cloud
+add(perc, I.ting(m('E6'), { seed: 6 }), B(2, 2), 0.25); add(perc, I.ting(m('G6'), { seed: 7 }), B(2, 2) + BEAT / 2, 0.25);   // eyes dart
+add(fx, slide(500, 260, 0.6, { gain: 0.25, vib: 0.04 }), Y.blow, 0.5);   // yawn
 add(fx, I.launchWhistle(0.4, 4), Y.pop1 + 0.05, 0.25);
-add(perc, I.thud(160, 0.07), Y.capNose, 0.8); add(fx, I.bwomp(), Y.capNose, 0.3);
 add(band, I.pizz(m('C5'), { seed: 3 }), B(2, 2), 0.35);
-add(fx, slide(300, 900, 0.3, { gain: 0.3 }), Y.blow, 0.5);        // blows the cap back up
-add(perc, I.thud(180, 0.06), B(3) - 0.02, 0.5);
 // ---------- PLAIN HICCUP (bars 3-4) ----------
 lullaby(B(3), Y.climb2[1] + 0.25);
 ticks(Y.climb2[0], Y.climb2[1], 6, { from: -4 });
@@ -114,23 +113,23 @@ Y.trip.forEach((t, i) => {
   add(fx, hic(1500 + i * 250, 0.06, 0.4), t, 0.7);
   add(perc, I.woodTick(0.42), t + 0.04, 1.2); add(perc, I.tom(150, 0.12), t + 0.04, 0.5);
 });
-add(fx, I.paperFwip(0.6, 9), Y.leaf1, 0.6);
-add(perc, I.thud(60, 0.2), Y.flump, 1.0); add(fx, rustle(0.6, 2), Y.flump, 1.0); add(perc, I.subBoom(0.5, 70, 35), Y.flump, 0.4);
-add(perc, I.ting(m('E6'), { seed: 2 }), B(9) + 0.3, 0.2); add(perc, I.ting(m('E6'), { seed: 3 }), B(9) + 1.3, 0.2);   // blinks in the heap
+add(fx, slide(220, 260, 0.7, { gain: 0.5, vib: 0.25, square: 0.4 }), Y.leaf1, 0.6); add(fx, I.boing(), Y.leaf1, 0.5);   // neck twangs like a spring
+add(fx, slide(500, 1500, 0.1, { gain: 0.45 }), Y.flump, 0.7);                 // bwip: a lump pops up on his head
+add(fx, slide(1200, 300, 0.15, { gain: 0.4 }), B(9) + 0.05, 0.6);              // bloop: it sinks back in
 // ---------- THE SCARE (bars 9-13) ----------
-add(fx, rustle(0.3, 5), Y.peek, 0.8); add(fx, I.pop(900), Y.peek, 0.4);
-add(fx, I.scribble(Y.show - Y.scribble[0], 31), Y.scribble[0], 0.7);
+add(fx, I.glass(3, { size: 0.6 }), Y.peek, 0.3);                     // the puddle twinkles
+add(fx, slide(700, 900, 0.12, { gain: 0.25 }), Y.scribble[0], 0.5); add(fx, slide(500, 700, 0.15, { gain: 0.3, square: 0.5 }), B(9, 4), 0.5);   // two little "rrr" tries
 for (let i = 0; i < 8; i++) add(band, I.pizz(m(['F4', 'A4', 'C5', 'A4'][i % 4]), { seed: i }), Y.scribble[0] + i * E, 0.35);
-for (const n of ['F2', 'B2']) addS(band, I.brassNote(m(n), 0.5, { stab: true }), Y.show, 0.25);
+for (const n of ['F2', 'B2']) addS(band, I.brassNote(m(n), 0.9, { stab: false }), Y.show, 0.22);
+add(fx, slide(160, 120, 0.8, { gain: 0.45, square: 0.9, vib: 0.08 }), Y.show, 0.6);   // RRAAH growl
 add(perc, I.timpani(m('F2'), { decay: 0.7 }), Y.show, 0.6);
 add(band, I.pizz(m('C5'), { seed: 9 }), Y.check, 0.3);
 add(fx, I.boing(), Y.take, 0.25); add(perc, I.crash(5), Y.take, 0.2);
 add(fx, slide(1200, 2600, 0.12, { gain: 0.5 }), Y.take, 0.5);       // the scream is a slide whistle
 add(fx, I.launchWhistle(0.5, 6), Y.rocket, 0.8); add(fx, slide(400, 3000, 0.45, { gain: 0.35, curve: 2 }), Y.rocket, 0.5);
-add(fx, rustle(0.5, 7), Y.rocket, 0.8);
 // (11:2 - 11:4: silence, gated in the mix)
 add(fx, slide(3000, 300, 0.2, { gain: 0.3 }), Y.crash - 0.2, 0.5);  // falling whistle
-add(perc, I.thud(55, 0.2), Y.crash, 1.0); add(perc, I.crash(3), Y.crash, 0.25);
+add(perc, I.thud(55, 0.2), Y.crash, 1.0); add(fx, I.noiseSweep(0.3, 1800, 400, { q: 0.8, pink: true }), Y.crash, 0.8);   // splat into the puddle
 add(band, accordion(m('C3'), 0.18, { wheeze: 0.6 }), Y.crash, 0.9);  // accordion crunch
 add(band, accordion(m('F#3'), 0.18, { wheeze: 0.6 }), Y.crash + 0.02, 0.6);
 ticks(Y.climb4[0], Y.climb4[1], 5, { from: 0, pan: (i) => (i % 2 ? 0.6 : -0.6) });
@@ -138,8 +137,8 @@ add(band, accordion(m('A4'), 0.6), Y.pop4, 1.0); add(fx, hic(900, 0.05, 0.25), Y
 ticks(Y.pop4 + 0.1, Y.pop4b - 0.1, 3, { from: 4, g: 0.6 });
 add(band, accordion(m('C5') - 12, 0.5), Y.pop4b, 1.0); add(fx, I.boing(), Y.pop4b + 0.05, 0.4);   // the second note, low honk
 // ---------- THE PLUG (bars 14-19) ----------
-add(fx, slide(400, 1300, 0.2, { gain: 0.3 }), Y.flick, 0.5);
-add(fx, I.pop(500), Y.catch, 0.9); add(fx, I.bwomp(), Y.catch, 0.4);   // "pfomp"
+add(fx, I.noiseSweep(0.3, 600, 3000, { q: 0.9, pink: true }), Y.catch - 0.3, 0.6);   // hhhp: a huge gulp of air
+add(fx, slide(1800, 2600, 0.08, { gain: 0.35, square: 0.3 }), Y.catch, 0.5);         // rubber squeak as the lips seal
 lullaby(B(14, 3), Y.boing, { g: 0.38 });
 ticks(Y.climb5[0], Y.climb5[1], 8, { from: 0 });
 add(fx, I.boing(), Y.boing, 0.9); add(perc, I.thud(220, 0.05), Y.boing, 0.6);
@@ -153,6 +152,7 @@ Y.pings.forEach((t, i) => {
   else { add(bassB, tuba(m('F1'), Math.min(0.14, BEAT * 0.4), 0), t, 0.9); add(perc, I.kick(), t, 0.35); }   // "pomp" at the bottom
 });
 // ---------- THE GIANT (bars 20-23) ----------
+add(fx, I.noiseSweep(0.35, 2500, 500, { q: 0.7, pink: true }), Y.climb6[0], 0.7); add(fx, tuba(m('C3'), 0.25, 4), Y.climb6[0], 0.4);   // PAAH
 add(fx, rumble(Y.climb6[1] - Y.climb6[0] + 0.05), Y.climb6[0], 0.8);
 for (let i = 0; i < 6; i++) add(perc, I.timpani(m('C2') + i, { decay: 0.45 }), Y.climb6[0] + i * BEAT, 0.9);
 // (21:3 - 21:4: total silence, gated in the mix)
@@ -161,7 +161,7 @@ add(perc, I.subBoom(1.0, 70, 30), Y.pop6, 0.8); add(fx, I.noiseSweep(0.4, 2000, 
 add(fx, I.launchWhistle(0.25, 8), Y.pop6 + 0.02, 0.5);
 add(perc, anvil(), Y.clonk, 0.9); add(perc, I.bell(800, 0.25, 2.5, 1.5), Y.clonk, 0.6);   // CLONK
 add(fx, slide(900, 150, Y.night - Y.clonk, { gain: 0.3 }), Y.clonk + 0.05, 0.4);
-add(fx, I.tvClick(), Y.night, 1.0);                                 // light switch
+for (const n of ['F3', 'A3', 'C4', 'F4', 'A4']) addS(pad, I.padNote(m(n), 1.6, { cutoff: 1800, attack: 0.05, release: 0.8 }), Y.night, 0.14);   // warm bloom: sunset
 [['A5', 0], ['C6', 1], ['F6', 2]].forEach(([n, i]) => { const x = I.musicBox(m(n), { decay: 1.2 }); add(band, x, Y.stars[0] + i * BEAT * 0.7, 0.4); add(verb, x, Y.stars[0] + i * BEAT * 0.7, 0.5); });
 for (const n of ['F3', 'A3', 'C4', 'F4']) addS(band, I.brassNote(m(n), 1.0), Y.title, 0.12);
 add(perc, I.ting(m('F6'), { seed: 4 }), Y.title, 0.3);
