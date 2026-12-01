@@ -549,9 +549,11 @@ class Episode:
             st['bones']['flipper.L'] = (70, 50, -40); st['bones']['flipper.R'] = (70, -50, 40)
 
     def extra_tw(self, f, st):
+        if 3900 <= f < 3990:                                    # B07b close-up: narrowed, but pupils must show
+            st['lids'] = {k: max(v, 0.6) for k, v in st['lids'].items()}
         if 6184 <= f < 6347:                                    # B10c shoves: legs push the ice in step with each shove
             ph = 2 * math.pi * (f - 6240) / 10.0 if f >= 6240 else 2 * math.pi * (f - 6184) / 24.0
-            a = 28 * math.sin(ph)
+            a = 14 * math.sin(ph)
             st['bones']['leg.L'] = (a, 0, 0); st['bones']['leg.R'] = (-a, 0, 0)
             st['bones']['foot.L'] = (-0.6 * a, 0, 0); st['bones']['foot.R'] = (0.6 * a, 0, 0)
         if 1233 <= f < 1268:                                    # tumbles in the air

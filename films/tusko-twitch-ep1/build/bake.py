@@ -199,7 +199,7 @@ def solve(ep, f0, f1, tu, tw, objs):
             dz_tu[f] = -max(0.0, min(tz + 0.03, bg - 0.006))
             continue
         grounded = ep.ev['TU']['p'][f][2] < 0.02 and not _in(f, TU_NO_SNAP)
-        dz_tu[f] = C.ground_dz(['TU_body'], grounded, contact.TU_GAP)
+        dz_tu[f] = C.ground_dz(['TU_body', 'TU_flipper.L', 'TU_flipper.R'], grounded, contact.TU_GAP)
     sm_tu = np.maximum(contact.smooth_signed(dz_tu), np.where(dz_tu > 0, dz_tu, -1e9))   # never under a needed lift
     sm_tu[5492:5700] = np.maximum(sm_tu[5492:5700], dz_tu[5492:5700])                    # never deeper than the anchor allows
     sm_dx = np.maximum(contact.smooth_signed(dx_tu, 3.0), dx_tu)

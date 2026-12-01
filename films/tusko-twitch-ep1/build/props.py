@@ -232,8 +232,20 @@ class Props:
                 continue
             if any((P - c['land']).length < 0.3 for c in self.chunks):
                 continue
-            r = rnd.uniform(0.08, 0.16)
-            self.chunks.append(dict(land=P, fl=fl, r=r, apex=rnd.uniform(1.2, 2.6), spin=rnd.uniform(8, 20),
+            apex = rnd.uniform(1.2, 2.6); r_ = rnd.uniform(0.08, 0.16)
+            # the flight must clear Tusko: no point of the arc within 0.85 m of his root while below 1.1 m
+            ok = True
+            for k in range(1, 20):
+                t = k / 20.0; fk = int(BALL_END + t * (fl - BALL_END))
+                q = C0.lerp(P + Vector((0, 0, r_ * 0.8)), t)
+                q.z += 4 * (apex - 0.5 * (C0.z + r_)) * t * (1 - t)
+                tk = Vector(ep.ev['TU']['p'][fk])
+                if (Vector((q.x, q.y)) - Vector((tk.x, tk.y))).length < 0.85 and q.z < 1.1:
+                    ok = False; break
+            if not ok:
+                continue
+            r = r_
+            self.chunks.append(dict(land=P, fl=fl, r=r, apex=apex, spin=rnd.uniform(8, 20),
                                     axis=Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))).normalized(),
                                     melt=rnd.randint(3300, 3390)))
         self.chunk_objs = [lumpy(f'chunk{i:02d}', c['r'], 200 + i, None, self.m_snow) for i, c in enumerate(self.chunks)]
