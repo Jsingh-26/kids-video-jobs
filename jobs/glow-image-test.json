@@ -2,8 +2,16 @@
  "job": "glow-image-test",
  "kernel": "kaggle/glow_image_test.py",
  "slug": "jsingh2602/kids-glow-image-test",
- "status": "running",
+ "status": "done",
  "gpu": true,
- "updated": "2026-12-01T09:05:54Z",
- "started": "2026-12-01T09:05:54Z"
+ "updated": "2026-12-01T11:05:30Z",
+ "started": "2026-12-01T09:05:54Z",
+ "status_kaggle": "complete",
+ "files": [
+  "flux2-klein-4b_s22.png",
+  "image-test.json",
+  "flux2-klein-4b_s11.png",
+  "kids-glow-image-test.log"
+ ],
+ "branch": "renders/glow-image-test"
 }
