@@ -10,4 +10,9 @@ Use the attached beat list to know what each moment should show. Watch the whole
 5. Visual glitches: flicker, objects appearing or disappearing wrongly, odd lighting, black or blank frames.
 Rank the problems from most to least important, and say for each whether a viewer would notice it. Then give a short overall judgement of whether the animation is on track for a polished final.
 
-This is a second cut. A first review flagged: Twitch seeming to float during the tail-up nap shot (shot re-angled side-on), the deflated Twitch looking like a fish during the balloon flight (now round), and blur smearing across a cut near 1:33 (fixed). The tusk-anchor at about 1:33 is meant: Tusko props himself on his tusks at the crack edge with his chin over the water.
+This is the third cut. Notes from the makers so you can tell intended moments from errors:
+- About 1:31-1:36: Tusko anchors himself with his tusks at the crack edge and leans out over the water gap. His body is measured to stay above the ice surface the whole time; he overhangs the gap on purpose (the gag is that he cannot reach the drifting raft).
+- About 0:54-0:58 was re-shot over Twitch's shoulder so Twitch (napping on the sunny spot) and Tusko are no longer stacked.
+- The back-to-back ending was re-staged so Tusko's rear flippers splay aside and Twitch's back rests against Tusko's tail.
+- Earlier fixes: the tail-up stuck shot is side-on, the deflated Twitch flies as a round balloon, no blur across cuts.
+A gap smaller than about 1 cm between bodies that touch is intended (they rest against each other).

@@ -25,6 +25,7 @@ def setup_render(sc, engine='CYCLES', resx=960, samples=32):
     sc.render.resolution_y = int(resx * 9 / 16)
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
+    sc.render.motion_blur_position = 'START'      # shutter opens on the frame, so no blur smears across a cut
     if engine == 'CYCLES':
         sc.cycles.samples = samples
         sc.cycles.use_denoising = True

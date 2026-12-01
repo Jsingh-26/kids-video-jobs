@@ -60,8 +60,8 @@ class Cam:
             return Vector((1.05, 1.0, 0.35)), self.tracked('TU', f, 3), 50
         if f < 1300:
             return named('WIDE')
-        if f < 1560:
-            return Vector((-1.5, -2.5, 0.32)), Vector((1.2, 1.4, 0.45)), 45
+        if f < 1560:                                         # B03c: side-on, so the tail-up silhouette and the nap both read
+            return Vector((4.1, -1.65, 0.75)), Vector((1.05, 1.1, 0.32)), 35
         if f < 1800:
             return Vector((5.0, 0.33, 0.6)), Vector((2.2, 2.45, 0.45)), 50
         if f < 2344:
@@ -97,8 +97,8 @@ class Cam:
         if f < 3300:
             t = smooth((f - 3165) / 75.0)
             return Vector((0, -10, 1.6)), lerpv(Vector((0.6, -0.4, 0.9)), Vector((0, 0.5, 0.45)), t), 35
-        if f < 3450:
-            return Vector((0.35, -5.0, 0.7)), Vector((0.35, -0.45, 0.35)), 50
+        if f < 3450:                                         # B06c: over Twitch's shoulder onto Tusko's face, so neither hides the other
+            return Vector((-0.71, 1.66, 0.5)), Vector((0.45, -0.6, 0.33)), 40
         if f < 3720:
             pw, tw_, lw = named('WIDE'); pd, td, ld = named('DUELW')
             t = smooth((f - 3600) / 100.0) if f >= 3600 else 0.0

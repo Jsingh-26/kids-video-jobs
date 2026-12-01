@@ -319,6 +319,9 @@ def lerp3(a, b, w):
 class Episode:
     def __init__(self):
         self.plan, self.beats, self.T = load_tracks()
+        # B08e: the pancake against the sneeze lasts 2 frames, then he is a round balloon until he goes limp (5066)
+        self.T['TW'].ch['ss'].add(4912, 100.0)
+        self.T['TW'].ch['ss'].add(5058, 100.0)
         self.ev = {}
         for who, t in self.T.items():
             dflt = {'p': (-6.0, 0, 0) if who == 'TU' else (6.0, 0, 0), 'face': 0.0 if who == 'TU' else 180.0,
@@ -511,7 +514,8 @@ class Episode:
                 st['smear'] = 1.0
         # B10a: pivots on belly 180 CW from 180 to 0 (f5904-5922) and stays facing 0
         if f >= 5904:
-            st['bones']['rearflip.L'] = (0, 25, 0); st['bones']['rearflip.R'] = (0, 25, 0)
+            # rear flippers splay to the sides, so Twitch's back meets the tail and no flipper hides him
+            st['bones']['rearflip.L'] = (0, 60, 0); st['bones']['rearflip.R'] = (0, -60, 0)
         # whole-body spin pose sweep blur not modelled; flipper hiccup
         if 2342 <= f < 2346:
             b = st['bones'].get('flipper.L', (0, 0, 0))
@@ -553,7 +557,7 @@ class Episode:
             if v.length > 1e-4:
                 st['face'] = math.degrees(math.atan2(v.y, v.x)) + 180
                 st['bodyrot'] = (math.degrees(math.atan2(v.z, v.xy.length)) * -1, 0, 0)
-            st['stretch'] = 1.0 + min(0.8, v.length * 6)
+            st['stretch'] = 1.0 + min(0.45, v.length * 4)    # a balloon, not a fish: keep him round
         if 5066 <= f < 5104:
             st['bodyrot'] = (-80, 0, 20 * math.sin((f - 5066) * 0.25))
         if 4700 <= f < 4748:
@@ -574,7 +578,7 @@ class Episode:
             seat = objs['TU_nose_seat'].matrix_world
             p = seat.translation
             face_tu = self.ev['TU']['face'][f][0]
-            st['pos'] = Vector((p.x, p.y, p.z - 0.03))
+            st['pos'] = Vector((p.x, p.y, p.z - 0.05))       # sits down into the fur; the solver keeps him out of it
             st['face'] = face_tu + (180 if f < 1076 else 0)
         if 2302 <= f < 2344:
             fl = tu_rig.pose.bones['flipper.L']

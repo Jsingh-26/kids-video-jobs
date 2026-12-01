@@ -103,7 +103,7 @@ def solve(ep, f0, f1, tu, tw, objs):
         ep.tw_attach(f, st2, tu)
         CT.tw_apply(tw, st2)
         bpy.context.view_layer.update()
-        g_tw = ep.ev['TW']['p'][f][2] < 0.02 and not _in(f, TW_RIDE)
+        g_tw = ep.ev['TW']['p'][f][2] < 0.09 and not _in(f, TW_RIDE)
         v = Vector((0, 0, 0))
         if (tw.matrix_world.translation - tu.matrix_world.translation).length < 1.8:
             mode = 'up' if _in(f, TW_RIDE) else ('flat' if g_tw else 'free')
@@ -144,7 +144,7 @@ def solve(ep, f0, f1, tu, tw, objs):
         CT.tw_apply(tw, st2)
         bpy.context.view_layer.update()
         if (tw.matrix_world.translation - tu.matrix_world.translation).length < 1.8:
-            g_tw = ep.ev['TW']['p'][f][2] < 0.02 and not _in(f, TW_RIDE)
+            g_tw = ep.ev['TW']['p'][f][2] < 0.09 and not _in(f, TW_RIDE)
             mode = 'up' if _in(f, TW_RIDE) else ('flat' if g_tw else 'free')
             push2[f] = C.tw_push(mode)
     fixed = int((np.abs(push2).sum(1) > 0).sum())
@@ -237,6 +237,12 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
     for o in (tu, tw):
         for pb in o.pose.bones:
             pb.rotation_mode = 'QUATERNION'
+    # B00: the floe is empty until B01a (240)
+    for o in objs:
+        if o.type == 'MESH' and (o.name.startswith('TU_') or o.name.startswith('TW_')):
+            for fk, h in ((0, True), (239, True), (240, False)):
+                o.hide_render = h
+                o.keyframe_insert('hide_render', frame=fk)
     sc.frame_set(f0)
     if out:
         bpy.ops.wm.save_as_mainfile(filepath=out)
