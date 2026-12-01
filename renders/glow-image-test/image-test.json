@@ -1,0 +1,49 @@
+{
+ "prompt": "Stylized 3D animated feature film still, high-end cartoon render. A chubby brown baby walrus pup with huge glossy brown eyes, bushy eyebrows, whiskers and two small white tusks belly-slides fast across shiny turquoise sea ice, open-mouthed and surprised, front flippers stretched forward, a spray of ice crystals flying up behind it. To the right, a tiny round fluffy golden-orange lemming with big shiny eyes and two buck teeth speed-skates on one foot, grinning, holding a fluffy snowball high in one paw. Warm low sunset sun, pink and peach sky, tall icebergs in the background, reflections on the glossy ice, soft subsurface scattering, cinematic wide shot, appealing character design, rich colour, sharp detail.",
+ "size": [
+  1344,
+  768
+ ],
+ "seeds": [
+  11,
+  22
+ ],
+ "models": {
+  "zimage-turbo": {
+   "repo": "Tongyi-MAI/Z-Image-Turbo",
+   "steps": 8,
+   "images": [],
+   "load_s": 90.4,
+   "dtype": "torch.bfloat16",
+   "errors": [
+    "torch.bfloat16: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.82 GiB. GPU 0 has a total capacity of 14.56 GiB of which 288.81 MiB is free. Including non-PyTorch memory, this process has 14.28 GiB memory in use. Of the allocated memory 13.78 GiB is allocated by PyTorch, and 377.25 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-c"
+   ]
+  },
+  "flux2-klein-4b": {
+   "repo": "black-forest-labs/FLUX.2-klein-4B",
+   "steps": 4,
+   "images": [
+    {
+     "file": "flux2-klein-4b_s11.png",
+     "seconds": 24.7
+    },
+    {
+     "file": "flux2-klein-4b_s22.png",
+     "seconds": 24.8
+    }
+   ],
+   "load_s": 132.2,
+   "dtype": "torch.float16"
+  }
+ },
+ "gpu": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "setup_s": 25.3,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "diffusers": "0.43.0"
+ },
+ "total_minutes": 11.8
+}
