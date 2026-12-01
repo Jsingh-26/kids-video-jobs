@@ -304,5 +304,30 @@ jobs:
                   rows.append(f'| {f} | Failed | step: {step}{more} |')
           for f in os.environ['LEFT'].split():
               rows.append(f'| {f} | Left queued | 4 films a press keeps inside the YouTube daily quota; press again for the rest |')
-          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('## Summary of this press\n\n' + '\n'.join(rows) + '\n')
+          # Comments off on a not-made-for-kids film goes first, never only in the table.
+          flagged = []
+          for x in films:
+              try:
+                  r = json.load(open(f"uploads/{x['video']}.result.json"))
+              except (OSError, ValueError):
+                  continue
+              c = (r.get('steps') or {}).get('comments')
+              if r.get('url') and c and c != 'on':
+                  when = r.get('publish_at')
+                  try:
+                      import datetime
+                      t = datetime.datetime.fromisoformat(str(when).replace('Z', '+00:00')).astimezone(
+                          datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+                      slot = t.strftime('%a %-d %b, %-I:%M %p') + ' IST'
+                  except (TypeError, ValueError):
+                      slot = str(when or 'no publish time')
+                  flagged.append(f"\"{r.get('title', x['video'])}\" ({r['url']}, public {slot})" +
+                                 ('' if c == 'off' else ': comments could not be read'))
+          head = ''
+          if flagged:
+              head = ('**Comments are OFF on: ' + '; '.join(flagged) + '. Turn them on in YouTube Studio before '
+                      'each slot (Content, the video, Show more, Comments, Allow all), and set Settings, Upload '
+                      'defaults, Advanced settings, Comments to Allow all.** The uploads themselves went through.\n\n')
+              print('::warning title=Comments off::' + head.replace('**', '').strip())
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(head + '## Summary of this press\n\n' + '\n'.join(rows) + '\n')
           PY
