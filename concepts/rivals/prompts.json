@@ -1,0 +1,35 @@
+{
+ "style": "",
+ "seeds": [
+  101,
+  202
+ ],
+ "items": [
+  {
+   "id": "p1-rhino-beetle",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A chubby lavender-grey baby rhino with a stubby cream horn skids on all fours, eyes bulging in panic, dust flying. In front, a tiny glossy emerald scarab beetle with a golden belly balances on one leg atop a smooth terracotta clay ball, one arm raised calmly to stop him. Golden savanna waterhole, acacia tree, both full bodies visible."
+  },
+  {
+   "id": "p2-puffin-crab",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A round black-and-white puffin with a big orange-and-teal striped beak belly-slides across wet rock, wings flung back, eyes wide. Ahead, a small violet-blue fiddler crab with one oversized coral-pink claw holds a glowing turquoise pebble high, scuttling sideways, smirking. Sunny rocky shore, red-and-white lighthouse behind, both full bodies visible."
+  },
+  {
+   "id": "p3-chameleon-gecko",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A chunky coral-pink chameleon with a yellow crest, flushing angry red at the cheeks, leaps with arms out, eyes pointing different ways. Above, an indigo gecko with mint spots and huge amber eyes clings upside-down to a glowing orange paper lantern, tongue out, teasing. Terracotta rooftop at dusk, string lights, both full bodies visible."
+  },
+  {
+   "id": "p4-armadillo-toucan",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A peach-and-copper armadillo curled halfway into a ball bounces off a mossy stone step, grinning, eyes locked on the prize. Above, a plump navy-blue toucan with an enormous lime-and-orange beak teeters on one foot on a branch, juggling a golden mango, alarmed. Sunlit jungle ruins, both full bodies visible."
+  },
+  {
+   "id": "p5-frog-snail",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A lime-green tree frog with orange toe pads is frozen mid-leap, limbs splayed, mouth open in shock. Below on a pink lily pad, a butter-yellow snail with a glossy spiral raspberry-red shell looks up with one eyebrow raised, perfectly calm. Sunny garden pond, reeds, both full bodies visible."
+  }
+ ],
+ "routes": [
+  "hfspace-flux-dev",
+  "hfspace-flux-schnell"
+ ],
+ "width": 1360,
+ "height": 768
+}

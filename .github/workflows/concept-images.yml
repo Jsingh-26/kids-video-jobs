@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
+      - run: pip install -q gradio_client
       - name: Draw every changed prompts file
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

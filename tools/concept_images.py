@@ -41,7 +41,25 @@ def gemini(prompt, w, h, seed, model):
         if "inlineData" in part: return base64.b64decode(part["inlineData"]["data"])
     raise RuntimeError("gemini: no image part")
 
+def hfspace(prompt, w, h, seed, space, extra):
+    from gradio_client import Client
+    tok = os.environ.get("HF_TOKEN") or None
+    c = Client(space, token=tok)
+    try:
+        res = c.predict(prompt=prompt, seed=seed, randomize_seed=False, width=w, height=h, api_name="/infer", **extra)
+    except Exception as e:
+        try:
+            info = c.view_api(print_info=False, return_format="str")
+        except Exception:
+            info = ""
+        raise RuntimeError(f"{space}: {e} | api: {str(info)[:600]}")
+    path = res[0] if isinstance(res, (list, tuple)) else res
+    if isinstance(path, dict): path = path.get("path") or path.get("url")
+    return open(path, "rb").read()
+
 ROUTES = {
+    "hfspace-flux-dev": lambda p, w, h, s: hfspace(p, w, h, s, "black-forest-labs/FLUX.1-dev", {"guidance_scale": 3.5, "num_inference_steps": 28}),
+    "hfspace-flux-schnell": lambda p, w, h, s: hfspace(p, w, h, s, "black-forest-labs/FLUX.1-schnell", {"num_inference_steps": 4}),
     "gemini-flash-image": lambda p, w, h, s: gemini(p, w, h, s, "gemini-2.5-flash-image"),
     "hf-flux-schnell": lambda p, w, h, s: hf(p, w, h, s, "black-forest-labs/FLUX.1-schnell"),
     "pollinations-flux": pollinations,
@@ -68,7 +86,7 @@ def main(path, out):
                     except Exception as e:
                         msg = str(e)[:300]
                         print(f"FAIL {it['id']} s{seed} {r} try{attempt}: {msg}", file=log, flush=True); print("FAIL", r, msg)
-                        if any(k in msg for k in ("401", "402", "403", "404", "no HF_TOKEN", "no AISTUDIO")):
+                        if any(k in msg.lower() for k in ("401", "402", "403", "404", "no hf_token", "no aistudio", "quota", "429")):
                             dead.add(r); break
                         time.sleep(10 * (attempt + 1))
                 time.sleep(3)
