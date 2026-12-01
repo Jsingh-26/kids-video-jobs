@@ -439,7 +439,7 @@ class Episode:
     def tu_state(self, f):
         e, t = self.ev['TU'], self.T['TU']
         st = {'pos': Vector(e['p'][f]), 'face': float(e['face'][f][0]), 'head': tuple(e['head'][f]),
-              'ss': float(e['ss'][f][0]), 'brow': float(e['brow'][f][0])}
+              'ss': float(e['ss'][f][0]), 'brow': float(e['brow'][f][0]), 'f': f}
         prev, cur, w = t.disc['pose'].at(f)
         cur = cur or 'lie'
         bones_c, Pc = tu_pose_state(cur, st)

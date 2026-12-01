@@ -6,6 +6,18 @@ import numpy as np
 import bpy
 from mathutils import Vector, Quaternion, Euler, Matrix
 import scene, animate, controls as CT, props, contact
+
+_tu_apply = CT.tu_apply
+
+
+def _tu_apply_dent(rig, st, _f=[None]):
+    _tu_apply(rig, st)
+    kb = bpy.data.objects['TU_body'].data.shape_keys
+    if kb and 'dent' in kb.key_blocks and 'f' in st:
+        kb.key_blocks['dent'].value = dent_value(st['f'])
+
+
+CT.tu_apply = _tu_apply_dent
 from camera import Cam, CUTS
 from tracks import N_FRAMES
 
@@ -69,6 +81,86 @@ class Rec:
 
 def head_world(who, rig):
     return (bpy.data.objects[f'{who}_eye.L'].matrix_world.translation + bpy.data.objects[f'{who}_eye.R'].matrix_world.translation) / 2
+
+
+
+# ----------------------------------------------------------------------------- belly dent and hero whisker
+def dent_value(f):
+    """Plan B08a: belly_dent 1.0 = 0.10 m. Quick attack, short hold, quick release."""
+    def env(a, b, v, att=2, rel=4):
+        if f < a - att or f > b + rel:
+            return 0.0
+        if f < a:
+            return v * (f - (a - att)) / att
+        if f <= b:
+            return v
+        return v * (1 - (f - b) / rel)
+    d = max(env(4228, 4240, 1.0), env(4340, 4346, 1.2), env(4434, 4448, 2.0, att=3, rel=4))
+    if 4310 <= f < 4336:                                  # bicycle kicks: a 0.4 pulse every 5 f
+        d = max(d, 0.4 * max(0.0, math.cos(math.pi * ((f - 4310) % 5) / 2.5)))
+    return d
+
+
+def build_dent(ep, tu, tw):
+    """Shape key 'dent' on Tusko's belly, centred where Twitch's lead foot meets it at the first kick."""
+    body = bpy.data.objects['TU_body']
+    st = ep.tu_state(4230); CT.tu_apply(tu, st)
+    st2 = ep.tw_state(4230); CT.tw_apply(tw, st2)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    foot = (bpy.data.objects['TW_foot.L'].matrix_world.translation + bpy.data.objects['TW_foot.R'].matrix_world.translation) / 2
+    co = contact._mesh_np('TU_body', dg)
+    i = int(np.argmin(np.linalg.norm(co - np.array(foot), axis=1)))
+    me = body.data
+    if me.shape_keys is None:
+        body.shape_key_add(name='Basis', from_mix=False)
+    sk = body.shape_key_add(name='dent', from_mix=False)
+    P0 = me.vertices[i].co.copy()
+    n0 = me.vertices[i].normal.copy()
+    for k, v in enumerate(me.vertices):
+        d = (v.co - P0).length
+        if d < 0.24:
+            w = math.exp(-(d / 0.085) ** 2)
+            sk.data[k].co = v.co - n0 * 0.10 * w
+    sk.slider_max = 2.5
+    sk.value = 0.0
+    print('dent built at rest', tuple(round(x, 3) for x in P0), flush=True)
+    return sk
+
+
+WHISK = 'TU_whisk.L0'
+
+
+class Whisker:
+    """Hero whisker: stretched to Twitch's paws while he holds it (B02d reins, B08c slingshot), snaps back after."""
+    def __init__(self):
+        self.o = bpy.data.objects[WHISK]
+        self.rest = self.o.matrix_basis.copy()
+        xs = [v.co.x for v in self.o.data.vertices]
+        self.L = max(xs) - min(xs)
+        self.last = None
+
+    def update(self, f):
+        o = self.o
+        o.matrix_basis = self.rest
+        bpy.context.view_layer.update()
+        hold = (1094 <= f < 1212) or (4700 <= f < 4748)
+        if hold:
+            base = o.matrix_world.translation.copy()
+            O = bpy.data.objects
+            tgt = (O['TW_hand.L'].matrix_world.translation + O['TW_hand.R'].matrix_world.translation) / 2
+            d = tgt - base
+            if d.length > 1e-4:
+                q = Vector((1, 0, 0)).rotation_difference(d.normalized())
+                M = Matrix.Translation(base) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((d.length / self.L, 1, 1, 1))
+                o.matrix_world = M
+                self.last = o.matrix_basis.copy()
+        elif self.last is not None and ((1212 <= f < 1222) or (4748 <= f < 4758)):
+            t = (f - (1212 if f < 1222 else 4748)) / 10.0
+            a = self.last.decompose(); b = self.rest.decompose()
+            loc = a[0].lerp(b[0], t); rot = a[1].slerp(b[1], t); sc = a[2].lerp(b[2], t)
+            wob = 1 + 0.15 * math.sin(t * 9) * (1 - t)
+            o.matrix_basis = Matrix.LocRotScale(loc, rot, Vector((sc.x * wob, sc.y, sc.z)))
 
 
 TU_NO_SNAP = [(1200, 1800)]          # Tusk Anchor: tusks in the ice, body held off it on purpose
@@ -182,6 +274,7 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
     objs = bpy.data.objects
     ep = animate.Episode()
     pr = props.Props(sc, s)                  # before the solve: it measures against the cut floe
+    dent = build_dent(ep, tu, tw)            # before the solve too, so Twitch's feet sit in the dent
     if corr_file and os.path.exists(corr_file):
         z = np.load(corr_file); corr = {'TU': z['TU'], 'TW': z['TW']}
     else:
@@ -200,6 +293,7 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
     lids_tw = [o for o in objs if o.name.startswith('TW_lid')]
     ml = objs['TW_mouthline']
     tw_head_prev = Vector((2.4, 0, 0.2))
+    wh = Whisker()
     for f in range(f0, f1):
         # Tusko
         st = ep.tu_state(f)
@@ -229,6 +323,7 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
         for sd in ('L', 'R'):
             CT.set_bone_q(tw.pose.bones['eye.' + sd], eq2[sd])
         bpy.context.view_layer.update()
+        wh.update(f)
         heads[('TU', f)] = head_world('TU', tu)
         heads[('TW', f)] = head_world('TW', tw)
         heads[('TUnose', f)] = objs['TU_nose'].matrix_world.translation.copy()
@@ -246,6 +341,10 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
         for o in lids_tu + lids_tw:
             rec.put(o, 'rotation_euler', f, o.rotation_euler)
         rec.put(ml, 'modifiers["bend"].angle', f, [ml.modifiers['bend'].angle])
+        rec.obj_xform(wh.o, f)
+        if 4190 <= f <= 4470:
+            kb = objs['TU_body'].data.shape_keys
+            rec.put(kb, 'key_blocks["dent"].value', f, [kb.key_blocks['dent'].value])
         rec.put(cam.data, 'lens', f, [lens])
         pr.record(rec, f)
         if f % 500 == 0:

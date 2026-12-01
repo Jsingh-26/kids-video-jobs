@@ -102,7 +102,7 @@ class Props:
 
     # ------------------------------------------------------------------ builders
     def _build_ring(self):
-        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.05, major_segments=96, minor_segments=8)
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.018, major_segments=96, minor_segments=8)
         r = bpy.context.object; r.name = 'shock_ring'
         for c in r.users_collection:
             c.objects.unlink(r)
