@@ -1,0 +1,20 @@
+Model: gemini-3-flash-preview
+
+This is a high-quality draft with excellent character acting, timing, and clear storytelling. The slapstick energy is well-realized. However, there are several technical physics and clipping errors that need to be addressed for a "quality-first" channel.
+
+**1. Physics and Contact Errors**
+*   **00:47:** As the snowball passes over Tusko, his raised left flipper (screen right) clips through the geometry of the snowball. A viewer would likely notice the lack of collision here.
+*   **01:15 – 01:17:** During the rapid spin, Tusko’s flippers repeatedly clip through the surface of the ice floe. This is quite noticeable as the brown mesh disappears into the white floor.
+*   **01:41:** When Twitch slumps against Tusko, his back and bottom intersect significantly with Tusko’s side mesh. While the notes mention a "hair of space" is intended, the current animation shows the meshes merging, which looks like a mistake rather than a close contact.
+*   **01:21:** During the buildup to the "ultimate kick," Twitch’s feet appear to sink into Tusko’s nose/face mesh before the actual impact.
+
+**2. Visual Glitches**
+*   **00:44:** A small white sphere (likely a snowball particle or prop) pops into existence on the ice near Tusko’s tail. It is a minor distraction that a sharp-eyed viewer would catch.
+
+**3. Motion and Staging**
+*   **00:19:** The whisker snap is very fast. While the notes say this is intended, adding one or two frames of "snap-back" vibration would make the physics of the whisker feel more tactile and less like a digital line disappearing.
+
+**Overall Judgement**
+The animation is very much on track. The "acting" of the characters—especially Tusko’s "slow burn" expressions and Twitch’s smugness—is professional and engaging. The gags are readable and the pacing is tight. Once the clipping issues (especially the flippers hitting the ice and the snowball) are cleaned up, this will be a very polished piece.
+
+VERDICT: FIX
