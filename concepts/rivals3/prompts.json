@@ -1,0 +1,31 @@
+{
+ "style": "",
+ "seeds": [
+  1
+ ],
+ "routes": [
+  "kie-gpt-image-2-6"
+ ],
+ "items": [
+  {
+   "id": "pair-6-hamster-and-robot-vacuum",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A cosy living room at night, warm lamp glow on a wooden floor. A round cream-and-caramel hamster with huge bulging cheeks sprints inside a clear plastic exercise ball, glancing back in panic. Chasing close behind, a glossy teal disc-shaped robot vacuum with angry orange LED-dot eyes, tilted on one edge mid-swerve, cookie crumbs spraying. One chocolate-chip cookie lies ahead beside a sofa leg, both full bodies visible."
+  },
+  {
+   "id": "pair-7-mole-and-tortoise",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A sunny vegetable garden with rich brown soil and green rows. A plump charcoal-grey mole with pink nose and big paddle paws bursts from a hole, tugging the leaves of a giant magenta radish, squinting gleefully. Opposite, a small olive-green tortoise with a honey-yellow domed shell leaps in a flying kick, brows furrowed, a tiny red watering can spinning in the air, both full bodies visible."
+  },
+  {
+   "id": "pair-8-walrus-and-lemming",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A turquoise ice floe under a pale pink arctic sky, one golden sunbeam spot on the ice. A chubby cinnamon-brown walrus pup with tiny white tusks slides helplessly on its belly, flippers flailing, eyes wide. In front, a tiny round butterscotch lemming skates on one foot in a martial-arts pose, cheeky grin, a snowball raised overhead, ice spray trailing behind both, both full bodies visible."
+  },
+  {
+   "id": "pair-9-bumblebee-and-hummingbird",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A bright alpine meadow, blurred green hills, one large pink flower in the centre. A round fuzzy-striped golden-and-black bumblebee with tiny blurred wings tumbles through the air, cheeks puffed, determined scowl. Facing it, a sleek emerald-and-ruby hummingbird hovers upright, wings a soft blur, beak pointed like a fencing sword, one eyebrow raised smugly, pollen sparkles drifting between them, both full bodies visible."
+  },
+  {
+   "id": "pair-10-pufferfish-and-seahorse",
+   "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A sunlit coral reef inside a sunken wooden shipwreck, teal water with light rays and bubbles. A lemon-yellow pufferfish with tiny fins, fully inflated into a spiky ball, eyes bulging in alarm, drifts upward. Below, a slim coral-orange seahorse hooks its curled tail round a brass rail, swinging to kick, calm half-lidded eyes. A glowing white pearl floats between them, both full bodies visible."
+  }
+ ]
+}
