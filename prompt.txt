@@ -1,0 +1,11 @@
+You are reviewing a DRAFT preview of a wordless 3D slapstick cartoon for a quality-first YouTube animation channel (Glow Films). Two characters: Tusko, a big brown walrus pup, and Twitch, a small tan lemming. They fight over one warm patch of sunlight on an ice floe. No dialogue; soundtrack only.
+
+This is a deliberately low-resolution (512 px), 30 fps draft with TEMPORARY music and effects borrowed from an older film. Do not flag the low resolution, the small text, the frame rate, the "DRAFT" label, or the fact that the music is not tailored. Judge the animation, staging and storytelling.
+
+Use the attached beat list to know what each moment should show. Watch the whole video and list, with timestamps (mm:ss):
+1. Physics and contact errors: a character passing through the other character, the ice, the snowball or a prop; floating above the ice when it should be standing or lying on it; sinking into the ice; parts of a face (eyes, nose, teeth, whiskers) detached from the head or sunk inside it; limbs bending wrongly.
+2. Motion problems: popping or jerky moves, sudden jumps in position or facing, jitter, sliding feet, anything that looks broken rather than cartoony.
+3. Camera and staging: shots where the action that matters is out of frame, hidden behind something, too close or too far to read, or a cut that confuses where they are.
+4. Story readability: any beat in the list that does not read on screen, or where the gag is unclear.
+5. Visual glitches: flicker, objects appearing or disappearing wrongly, odd lighting, black or blank frames.
+Rank the problems from most to least important, and say for each whether a viewer would notice it. Then give a short overall judgement of whether the animation is on track for a polished final.

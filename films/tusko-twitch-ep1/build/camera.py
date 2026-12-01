@@ -111,9 +111,13 @@ class Cam:
             pos = tgt + Vector((0.85, -1.6, 0.02)) * 0.6
             return push(pos, tgt, 0.04 * t), tgt, 85
         if f < 4080:
-            t = (f - 3990) / 90.0                           # B07c: Tusko's eyes, plan angle, 1.3 m off
+            t = (f - 3990) / 90.0                           # B07c: Tusko's eyes, from in front, 1.25 m off
             tgt = self.tracked('TU', 3990, 1)
-            pos = tgt + Vector((-0.6, -1.9, 0.08)) * 0.66
+            fwd = self.head_of('TUnose', 3990) - tgt
+            fwd.z = 0
+            fwd = fwd.normalized() if fwd.length > 1e-6 else Vector((-1, 0, 0))
+            side = Vector((0, 0, 1)).cross(fwd)              # toward the camera side (-Y) when he faces -X
+            pos = tgt + fwd * 1.1 + side * 0.55 + Vector((0, 0, 0.04))
             return push(pos, tgt, 0.04 * t), tgt, 85
         if f < 4200:
             pos, tgt, lens = named('DUEL')

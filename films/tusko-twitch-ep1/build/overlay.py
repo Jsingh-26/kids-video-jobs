@@ -20,7 +20,7 @@ class Overlay:
         s = H / 1080.0
         self.glow_title = titles.Writer([('Glow Films', (255, 248, 230))], titles.caveat(int(150 * s)), W, H,
                                         W / 2, H * 0.64, outline=(176, 112, 40), ow=max(1, int(3 * s)), glow=(255, 196, 90))
-        self.series = titles.Writer([('Tusko', (181, 103, 58)), (' and ', (255, 255, 255)), ('Twitch', (242, 180, 90))],
+        self.series = titles.Writer([('Tusko', (181, 103, 58)), (' and ', (122, 92, 70)), ('Twitch', (242, 180, 90))],
                                     titles.caveat(int(170 * s)), W, H, W / 2, H * 0.44, outline=(255, 255, 255),
                                     ow=max(1, int(7 * s)))
         self.sub = titles.Writer([('Subscribe for more', (31, 111, 120))], titles.caveat(int(84 * s), 600), W, H,

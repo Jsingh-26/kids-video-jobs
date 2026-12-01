@@ -58,12 +58,12 @@ def mat_ice():
     nt = m.node_tree
     p = nt.nodes['Principled BSDF']
     p.inputs['Base Color'].default_value = hexcol('#9FE6E6')
-    p.inputs['Roughness'].default_value = 0.15
+    p.inputs['Roughness'].default_value = 0.3
     p.inputs['Subsurface Weight'].default_value = 0.35
     p.inputs['Subsurface Radius'].default_value = (0.2, 0.7, 0.9)
     p.inputs['Subsurface Scale'].default_value = 0.3
-    p.inputs['Coat Weight'].default_value = 0.6
-    p.inputs['Coat Roughness'].default_value = 0.05
+    p.inputs['Coat Weight'].default_value = 0.25
+    p.inputs['Coat Roughness'].default_value = 0.2
     tc = nt.nodes.new('ShaderNodeTexCoord')
     # faint white fracture lines + snow dusting on x < -3.1
     vor = nt.nodes.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'; vor.inputs['Scale'].default_value = 1.3
@@ -91,7 +91,7 @@ def mat_ice():
     nt.links.new(m1.outputs[2], m2.inputs[6]); m2.inputs[7].default_value = hexcol('#F4FBFF')
     nt.links.new(snow.outputs['Result'], m2.inputs['Factor'])
     nt.links.new(m2.outputs[2], p.inputs['Base Color'])
-    rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.12; rr.inputs['To Max'].default_value = 0.6
+    rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.3; rr.inputs['To Max'].default_value = 0.6
     nt.links.new(snow.outputs['Result'], rr.inputs['Value'])
     nt.links.new(rr.outputs['Result'], p.inputs['Roughness'])
     return m
@@ -171,7 +171,7 @@ def build_water(col):
     for c in o.users_collection:
         c.objects.unlink(o)
     col.objects.link(o)
-    m = mat_plain('water', '#2FA7B8', rough=0.06, spec=0.5)
+    m = mat_plain('water', '#1E8A9C', rough=0.09, spec=0.5)
     nt = m.node_tree
     p = nt.nodes['Principled BSDF']
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 6.0

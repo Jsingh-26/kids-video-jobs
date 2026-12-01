@@ -212,6 +212,7 @@ def bake(f0=0, f1=N_FRAMES, out=None, corr_file=None):
         bpy.context.view_layer.update()
         heads[('TU', f)] = head_world('TU', tu)
         heads[('TW', f)] = head_world('TW', tw)
+        heads[('TUnose', f)] = objs['TU_nose'].matrix_world.translation.copy()
         tw_head_prev = heads[('TW', f)]
         # props and camera
         pr.update(f, ep, tu, tw)
