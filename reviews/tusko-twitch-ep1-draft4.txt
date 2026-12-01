@@ -1,0 +1,24 @@
+Model: gemini-3-flash-preview
+
+This review is based on the fourth cut draft. The animation is expressive and the slapstick timing is excellent, particularly the "cork pop" and "balloon sneeze" sequences.
+
+**1. Physics and contact errors**
+*   **01:34:** As Tusko lunges for the raft, his lower chest/belly clips through the corner of the ice floe. Despite the maker's note about the body being checked, the intersection of the brown walrus geometry and the ice geometry is clearly visible. A viewer would notice this.
+
+**2. Motion problems**
+*   **01:43:** During the final shoving match, Twitch’s feet slide across the ice surface without a corresponding walking or pushing leg animation. It looks like the character model is being moved while the feet remain static. A viewer would notice this.
+*   **00:34:** During the "revolving door" gag, Twitch’s feet slide slightly on the ice as he is repositioned by the flipper hits. This is minor and might be missed by a casual viewer but breaks the grounded feel of the character.
+
+**3. Camera and staging**
+*   The staging is very effective. The use of close-ups for the "kung-fu" standoff (01:05-01:10) adds to the comedic tension. No issues found.
+
+**4. Story readability**
+*   All beats from the plan are clearly communicated. The "whisker slingshot" (01:21) and the "belly bounce" (00:52) are particularly readable and well-timed.
+
+**5. Visual glitches**
+*   No flickering or disappearing objects were noted.
+
+**Overall Judgement**
+The animation is on track for a high-quality final product. The character acting and comedic timing are professional. However, the clipping at 01:34 is a significant technical error that needs to be addressed to maintain the "quality-first" standard of the channel.
+
+VERDICT: FIX
