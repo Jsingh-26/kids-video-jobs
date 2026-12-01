@@ -1,0 +1,36 @@
+Model: gemini-3.6-flash
+
+Here is the quality control review for the draft preview of **Tusko and Twitch**:
+
+### Identified Issues (by timestamp)
+
+1. **01:33–01:35 — Physics / Geometry Clipping (Critical)**
+   * **Beat B09b:** As Tusko lunges towards the loosening ice raft, his belly and lower body clip directly through the solid edge of the ice floe during his dive. 
+   * *Viewer Noticeability:* High. The character model visibly cuts through the environment geometry.
+
+2. **00:55–00:57 — Contact & Staging Error (Moderate)**
+   * **Beat B06b:** After the snowball shatters, Twitch remains suspended floating in mid-air right against Tusko’s snout before falling to the ground at 00:59. Per beat B06b, Twitch should land cleanly on the sunny spot following the bounce.
+   * *Viewer Noticeability:* High. The floating effect breaks physics and timing.
+
+3. **01:39–01:44 — Mesh Contact Clipping (Moderate)**
+   * **Beat B10a:** When Twitch slumps back-to-back with Tusko in the cold, Twitch's rear end clips into Tusko's body mesh instead of resting on his outer surface.
+   * *Viewer Noticeability:* Moderate. Intersecting body volumes are visible in the close shot.
+
+4. **00:19–00:20 — Contact Error (Minor)**
+   * **Beat B02d:** In the close-up framing of Tusko sliding around the ice rim, Twitch hovers slightly above Tusko’s head without making physical contact with his fur.
+   * *Viewer Noticeability:* Low to Moderate. Attentive viewers will notice the small gap between the characters.
+
+---
+
+### Priority Ranking
+1. **01:33–01:35 (Ice edge clipping):** Most severe; breaks environmental collision.
+2. **00:55–00:57 (Floating Twitch after snowball burst):** Disrupts gag readability and physical continuity.
+3. **01:39–01:44 (Character mesh overlap):** Minor visual defect during an emotional beat.
+4. **00:19–00:20 (Floating ride contact):** Minor offset bug in close-up.
+
+---
+
+### Overall Judgment
+The animation timing, expressive character posing, and comedic slapstick pacing are on track and match the plan beats effectively. Resolving the character collision and mesh clipping issues listed above will bring this episode to release quality.
+
+VERDICT: FIX
