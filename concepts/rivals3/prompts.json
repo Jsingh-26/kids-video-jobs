@@ -1,10 +1,11 @@
 {
  "style": "",
  "seeds": [
-  1
+  202
  ],
  "routes": [
-  "kie-gpt-image-2-6"
+  "hfspace-flux-dev",
+  "hfspace-flux-schnell"
  ],
  "items": [
   {
@@ -27,5 +28,7 @@
    "id": "pair-10-pufferfish-and-seahorse",
    "prompt": "Stylised 3D animated feature film still, soft global illumination, subsurface-scattering materials, big expressive eyes, clean readable silhouettes, saturated harmonious colours, shallow depth of field, 16:9 cinematic frame, no text. A sunlit coral reef inside a sunken wooden shipwreck, teal water with light rays and bubbles. A lemon-yellow pufferfish with tiny fins, fully inflated into a spiky ball, eyes bulging in alarm, drifts upward. Below, a slim coral-orange seahorse hooks its curled tail round a brass rail, swinging to kick, calm half-lidded eyes. A glowing white pearl floats between them, both full bodies visible."
   }
- ]
+ ],
+ "width": 1360,
+ "height": 768
 }
