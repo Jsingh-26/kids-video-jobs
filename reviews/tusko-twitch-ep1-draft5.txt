@@ -1,0 +1,24 @@
+Model: gemini-3-flash-preview
+
+This review is based on the fifth draft of "The Sunny Spot."
+
+**1. Physics and contact errors**
+*   **01:18 (B08c):** As Twitch grabs the whisker for the slingshot, his right arm and torso clip through the whisker geometry before the tension is applied. This is a high-priority fix as it breaks the physical logic of the gag. A viewer would notice the "ghosting" effect.
+*   **01:11 (B08a):** During the kicks, Twitch’s feet sink significantly into Tusko’s mesh. While intended to show blubber softness, the lack of surface deformation makes it look like a simple intersection error. Medium importance; a casual viewer might overlook it as "cartoon physics," but it looks unpolished.
+
+**2. Motion problems**
+*   **00:46 (B05d):** Tusko’s belly-suck animation is slightly "poppy." The transition from his normal state to the sucked-in state happens in too few frames, making it look like a jump in the rig rather than a muscular contraction. Low importance; unlikely to be noticed by most viewers.
+
+**3. Camera and staging**
+*   **01:27 (B08g):** The final clash happens very quickly. While the staging is correct, the impact of both characters hitting the ice simultaneously is slightly muddy due to the speed. Low importance; the story remains readable.
+
+**4. Story readability**
+*   All beats from the plan are clearly represented. The "revolving door" gag (00:33) and the "Tusk Anchor" (00:20 and 01:31) are particularly well-staged and easy to follow.
+
+**5. Visual glitches**
+*   **00:53 (B06b):** The fragments of the shattered snowball disappear instantly and simultaneously. They should ideally fall to the ice or fade out individually. Medium importance; the abrupt disappearance is jarring and will be noticed.
+
+**Overall Judgement**
+The animation is in excellent shape. The character personalities are distinct, and the slapstick timing is professional. The "Tusk Anchor" overhang gag at 01:31 is perfectly executed according to the maker's notes. Once the whisker clipping and the snowball particle disappearance are addressed, this will be a high-quality piece.
+
+VERDICT: FIX

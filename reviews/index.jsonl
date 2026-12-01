@@ -15,3 +15,4 @@
 {"sha256": "d32cbf45d66f0ae6a73ddea3ea8681b0c2cba1c7cbc6177638921afa27be8281", "out": "reviews/tusko-twitch-ep1-draft2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-01 13:54 UTC"}
 {"sha256": "cf09eefdff526a7aaf1203b6d8f59246ab583982f1a64d514eb93937e76b4d23", "out": "reviews/tusko-twitch-ep1-draft3.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-01 14:43 UTC"}
 {"sha256": "b0498464a99f470557083c7fc2f3024f3732ea280e8cff270ffaa253c2d131cf", "out": "reviews/tusko-twitch-ep1-draft4.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-01 15:29 UTC"}
+{"sha256": "ff7b6d279eff4303cd70d39f9eb12d42f765fa74aed5e31476dd3bd999f1e319", "out": "reviews/tusko-twitch-ep1-draft5.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-01 15:57 UTC"}
