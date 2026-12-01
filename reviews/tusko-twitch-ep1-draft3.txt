@@ -1,0 +1,43 @@
+Model: gemini-3.6-flash
+
+Here is the review of the draft preview for *Tusko and Twitch*, Episode 1 ("The Sunny Spot"):
+
+---
+
+### **Detailed Issue List (Ranked from Most to Least Important)**
+
+#### **1. Physics & Contact Errors (High Importance — Highly Noticeable)**
+* **01:32 – 01:35 (Tusko lunges at the crack edge):** 
+  * **Issue:** When Tusko lunges forward and anchors his tusks, his belly and hind legs clip directly down *through* the solid ice floe surface geometry. Although he is meant to overhang the water gap, his midsection physically intersects and sinks through the ice floe deck.
+  * **Viewer Noticeability:** **Yes**, very noticeable as half his body passes through solid ground.
+* **01:39 – 01:45 (Ending back-to-back slump):**
+  * **Issue:** As Twitch slumps against Tusko, Twitch’s back and head clip significantly *into* Tusko’s tail/rear mesh rather than resting against the outer surface.
+  * **Viewer Noticeability:** **Yes**, highly noticeable in this slow, emotional close-up shot.
+* **00:55 – 00:57 (After snowball explosion):**
+  * **Issue:** When Twitch is lying dazed on the ground after the snowball shatters, his cheek and side sink/clip slightly below the ice plane.
+  * **Viewer Noticeability:** **Yes**, noticeable on modern displays.
+
+---
+
+#### **2. Motion Problems & Glitches (Medium Importance — Noticeable)**
+* **00:29 – 00:30 (Tusko dislodges from the ice hole):**
+  * **Issue:** When Tusko wiggles free from his tail-up stuck position, his model pops/snaps abruptly in a single frame into his sitting position, breaking the continuous arc of motion.
+  * **Viewer Noticeability:** **Yes**, feels like a missing transition frame/pop.
+* **01:05 – 01:06 (Close-up on Twitch’s face):**
+  * **Issue:** During Twitch’s extreme close-up ("eyes twitch" beat), his right-side whiskers detach slightly from the cheek mesh and float/clip awkwardly.
+  * **Viewer Noticeability:** **Moderate**; sharp-eyed viewers will spot the whisker detachment during the face close-up.
+
+---
+
+#### **3. Camera, Staging & Story Readability (Low Importance — Minor / Good)**
+* **Story Readability:** Excellent. Every gag in the beat list (the long slide, snowball bowling, kung-fu fight, balloon-sneeze deflation, ice crack separation) reads clearly on screen and lands effectively.
+* **Camera & Staging:** Staging is clear throughout; the re-shot over-the-shoulder angle at 00:54 works well.
+
+---
+
+### **Overall Judgement**
+The animation, timing, character expression, and comic pacing are in great shape and fully convey the slapstick narrative outlined in the plan. However, key geometry clipping (particularly Tusko penetrating the ice at 01:32 and Twitch clipping into Tusko at the ending shot) needs cleanup before final render.
+
+---
+
+VERDICT: FIX

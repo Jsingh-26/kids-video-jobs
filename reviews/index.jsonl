@@ -13,3 +13,4 @@
 {"sha256": "4db07807d999dd718917007e0db31aec674caf54742690e8f6ad027083118660", "out": "reviews/quota-test-fallback3.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-11-30 21:40 UTC"}
 {"sha256": "54490cfccffe8394a04706c428d11cdfa964a6ce316d6eaaba2530214918f665", "out": "reviews/tusko-twitch-ep1-draft.txt", "model": "gemini-3.5-flash", "verdict": "FIX", "at": "2026-12-01 13:28 UTC"}
 {"sha256": "d32cbf45d66f0ae6a73ddea3ea8681b0c2cba1c7cbc6177638921afa27be8281", "out": "reviews/tusko-twitch-ep1-draft2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-01 13:54 UTC"}
+{"sha256": "cf09eefdff526a7aaf1203b6d8f59246ab583982f1a64d514eb93937e76b4d23", "out": "reviews/tusko-twitch-ep1-draft3.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-01 14:43 UTC"}
