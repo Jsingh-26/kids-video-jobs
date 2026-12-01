@@ -1,0 +1,3 @@
+KIE balance before: 6.34
+FAIL pair-6-hamster-and-robot-vacuum s1 kie-gpt-image-2-6 try0: kie refused (403): 402 Credits insufficient : Your current balance isn’t enough to run this request. Please top up to continue.
+KIE credits per image: []; balance after: 6.34
