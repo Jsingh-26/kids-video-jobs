@@ -24,6 +24,10 @@ repository settings.
     one-minute GPU test.
   - Secret: `KAGGLE_KEY`, a Kaggle API token from kaggle.com > Settings > API > Create New Token
     (the key from kaggle.json, or the newer token). Kaggle username is set to `jsingh2602`.
+- **Kaggle image test** (`.github/workflows/image-test.yml`): press Run workflow, nothing to type.
+  Runs `kaggle/glow_image_test.py` on Kaggle's free GPU: two open models with commercial-use
+  licences (Z-Image-Turbo, FLUX.2 klein 4B) draw one concept picture, two seeds each. The watcher
+  brings the PNGs and `image-test.json` (timings, GPU minutes) to branch `renders/glow-image-test`.
 - **Upload to YouTube** (`.github/workflows/youtube-upload.yml`): press Run workflow after the video
   and its details are approved in chat. Nothing to type: it uses the `default:` of the `video` input
   (or a name you type); it reads `uploads/<name>.yml`
