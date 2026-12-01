@@ -1,0 +1,10 @@
+FAIL pair-6-hamster-and-robot-vacuum s202 hfspace-flux-dev try0: black-forest-labs/FLUX.1-dev: You have exceeded your ZeroGPU runs limit. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU | api: Client.predict() Usage Info
+---------------------------
+Named API endpoints: 1
+
+ - predict(prompt, se
+FAIL pair-6-hamster-and-robot-vacuum s202 hfspace-flux-schnell try0: black-forest-labs/FLUX.1-schnell: You have exceeded your ZeroGPU runs limit. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU | api: Client.predict() Usage Info
+---------------------------
+Named API endpoints: 1
+
+ - predict(prompt
