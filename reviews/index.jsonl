@@ -11,3 +11,4 @@
 {"sha256": "1291d8c556259ce4c50c6805496b2c2250540614969e959329b0de81b7a28d77", "out": "reviews/wisdom-maghar-final.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-11-30 09:09 UTC"}
 {"sha256": "4db07807d999dd718917007e0db31aec674caf54742690e8f6ad027083118660", "out": "reviews/quota-test-fallback2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-11-30 21:33 UTC"}
 {"sha256": "4db07807d999dd718917007e0db31aec674caf54742690e8f6ad027083118660", "out": "reviews/quota-test-fallback3.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-11-30 21:40 UTC"}
+{"sha256": "54490cfccffe8394a04706c428d11cdfa964a6ce316d6eaaba2530214918f665", "out": "reviews/tusko-twitch-ep1-draft.txt", "model": "gemini-3.5-flash", "verdict": "FIX", "at": "2026-12-01 13:28 UTC"}
