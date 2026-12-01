@@ -67,6 +67,18 @@ def die(msg):
     sys.exit(2)
 
 
+def slot_ist(when):
+    """A publish time as Jaspreet reads it, e.g. Wed 2 Dec, 6:30 PM IST."""
+    if not when:
+        return 'with no publish time set'
+    try:
+        t = datetime.datetime.fromisoformat(str(when).replace('Z', '+00:00'))
+        t = t.astimezone(datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+        return 'on ' + t.strftime('%a %-d %b, %-I:%M %p') + ' IST'
+    except ValueError:
+        return 'at ' + str(when)
+
+
 def summary(text):
     p = os.environ.get('GITHUB_STEP_SUMMARY')
     if p:
@@ -714,10 +726,21 @@ def send():
         except ApiError as e:
             if e.reason == 'commentsDisabled':
                 result['steps']['comments'] = 'off'
-                failed.append('comments: they are off on this video. Turn them on in YouTube Studio '
-                              '(the video\'s Comments setting), and check the channel\'s upload default')
             else:
                 result['steps']['comments'] = 'not checked: ' + e.plain()
+        # Comments off (or unread) on a not-made-for-kids film is never silent, but the upload stands:
+        # it goes first in the run's summary and as a warning at the top of the run page.
+        c = result['steps']['comments']
+        if c != 'on':
+            result['comments_flag'] = ('comments OFF' if c == 'off' else 'comments not confirmed') + \
+                ', fix in Studio before slot'
+            what = 'are OFF' if c == 'off' else 'could not be read'
+            warn = (f'Comments {what} on "{body["snippet"]["title"]}" ({result["url"]}), which goes public '
+                    f'{slot_ist(when)}. Turn them on in YouTube Studio before then: Content, the video, '
+                    'Show more, Comments, Allow all. Also set Settings, Upload defaults, Advanced settings, '
+                    'Comments to Allow all, so the next upload has them on.')
+            print('::warning title=Comments off::' + warn)
+            summary('**' + warn + '**')
         save_result(name, result)
     # Read back what YouTube holds, for every film: privacy, publish time, made for kids, comments.
     try:
