@@ -1,0 +1,37 @@
+Model: gemini-3.6-flash
+
+VERDICT: PASS
+
+**1. Hook (00:00–00:04):**
+The opening 2 seconds are bright, high-energy, and instantly clear. Giffy greedily gulping the leaf, the lump travelling down his neck, and his tummy rumbling immediately communicate why the hiccups start.
+
+**2. Story Clarity (Sound-off test):**
+Every beat reads perfectly without audio:
+- **00:04–00:08:** Second leaf gets blown away by a hiccup.
+- **00:08–00:16:** Bending his neck into a tight knot, followed by hiccup bumps queuing up and untying it step-by-step.
+- **00:16–00:26:** Sneaky bump creeping up when he looks away, freezing when he looks down, ending with the accordion-neck squashing.
+- **00:26–00:38:** Holding breath, the bump travelling down and popping out of his bottom with a puff (00:33), then fast ping-ponging up and down.
+- **00:38–00:46:** Giant hiccup soundwave blasting the sun down behind the hills into sunset pink.
+- **00:46–00:50:** One tiny final hiccup popping the sun straight back up to blue sky.
+
+**3. Humor:**
+The visual comedy is well-paced for 3–8 year olds. Key laugh points: the knot untying itself, the accordion squash recoil (00:20), the bottom pop (00:33), and the sun being knocked out of the sky (00:42). None of the gags drag.
+
+**4. Cuteness & Expression Rules:**
+100% compliant. Eyes remain wide and expressive (no spiral/circling eyes), mouth stays toothless, blushing remains sweet, and Giffy displays no anger or scary expressions.
+
+**5. 3D & Technical Review:**
+- No mesh clipping detected (head and neck clear the tree trunk effortlessly).
+- Neck deformation during the knot (00:10) and accordion stretch (00:20) remains smooth without mesh tearing or bad artifacts.
+- Subject matter and text elements sit within safe UI regions for YouTube Shorts / Reels.
+
+**6. Ending:**
+The sun restoration beat finishes cleanly at 00:50 before transitioning into the GIFFY neck-spelling logo. "Subscribe for more" at 00:52 is bold, clear, and easy to read on a mobile screen.
+
+**7. Sound:**
+Audio levels are well-balanced with no sudden harsh peaks. The music-box melody fits the playful tone, and sound effects map accurately to visual hits.
+
+**8. Overall:**
+Animation, audio, and visual storytelling are polished and ready for full-resolution rendering.
+
+VERDICT: PASS

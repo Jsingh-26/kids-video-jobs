@@ -22,3 +22,4 @@
 {"sha256": "5ed84d93c21258dffab39a5a0085b1e464ae04f6ec5f6c7185bbc13459b2b3a0", "out": "reviews/giffy-hic-v4.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-02 02:07 UTC"}
 {"sha256": "ea88030537cce15f8fff62806710e74815ec19477dc4b87c3c408f212af8d98a", "out": "reviews/same-people-narration.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-02 04:50 UTC"}
 {"sha256": "3c62aebe7e533435fe9e2ae6239d6945355b2299444f77a0fae0cfcaf01b1a93", "out": "reviews/listen-same-people-music.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-02 05:00 UTC"}
+{"sha256": "c1d76f3095ab137840d6701f53622aa03aafbe2f4c3f0461e2f101582695a5a4", "out": "reviews/giffy-hic-3d-v6.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-02 13:07 UTC"}
