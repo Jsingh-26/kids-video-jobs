@@ -1,0 +1,39 @@
+Model: gemini-3.6-flash
+
+Here is the review for **Giffy in HIC!** (Round 2):
+
+1. **Hook (00:00–00:03):** 
+   * **00:00–00:02:** Giffy swallows a whole leaf without chewing, making it instantly obvious why his neck bulges and tummy rumbles.
+   * **00:03:** The first hiccup pops immediately. It is engaging, visual, and sets up the episode's central plot within 3 seconds.
+
+2. **Story Clarity (Sound-Off):** 
+   * **00:07–00:15 (Knot gag):** Tying his long neck to stop hiccups is clear visual storytelling. The trapped hiccup bumps hitting the tree trunk bonk by bonk read cleanly.
+   * **00:16–00:22 (Puddle gag):** Giffy puffs his face to scare his hiccups (00:17), bends over the puddle (00:19) where his reflection appears, scares himself, flies up, and crashes back down into an accordion neck. The sequence flows smoothly.
+   * **00:26–00:37 (Breath hold & bottom pop):** Holding his breath forces the hiccup downward out of his bottom (00:30), followed by rapid ping-ponging. Extremely clear and easy for a 4-year-old to track.
+   * **00:38–00:42 (Giant hiccup & sun knock):** The building bulge, dramatic two-beat silent pause, and triple shockwave knocking the sun out of the sky clearly communicate the peak of the hiccups.
+   * **00:48–00:49 (Sun pop-back):** The final tiny hiccup popping the sun back into the sky cleanly resolves the night/day switch.
+
+3. **Humor & Pacing:** 
+   * Excellent comedic timing throughout. Standout laughs include the bottom pop cloud (00:30), the accordion neck un-folding (00:23), and the silent pause before the sky-altering hiccup (00:41). Pacing is snappy without feeling rushed.
+
+4. **Cuteness Rule:** 
+   * Giffy remains consistently cute. No visible teeth, no angry brow folds, no harsh red skin tones. Expressions range from goofy to dizzy to sweet.
+
+5. **Drawing & Animation Errors / UI Safety:** 
+   * **Shorts UI Safety:** The puddle (00:16–00:20) and "Subscribe for more" text (00:52) are well clear of the lower 22% UI overlay zone. Top 12% is kept free of critical action.
+   * **Animation check:** Neck knot physics, body deformations, and cloud/sun layers interact cleanly with no visible clipping, floating art, or line pops. "Glow Films" watermark appears only at 00:00.
+
+6. **The Ending & Logo:** 
+   * **00:49:** The sun popping back up provides a strong, cute story payoff before the title sequence.
+   * **00:50–00:54:** The GIFFY neck-letter logo forms cleanly, and "Subscribe for more" is prominent and legible on mobile screens.
+
+7. **Sound:** 
+   * Audio mix is crisp, well-balanced, and synchronized to key beats (leaf chomp, neck bonks, accordion stretch, silence before hic-shockwave). Synth music box theme wraps up neatly at the end screen.
+
+8. **Round 1 Fix Verification:** 
+   * Puddle reflection delayed until he leans over (00:19): **Fixed.**
+   * Puddle position moved out of lower UI overlap: **Fixed.**
+   * Screen transition timing after skyward launch shortened (00:20–00:21): **Fixed.**
+   * "Subscribe for more" raised clear of lower screen edge: **Fixed.**
+
+VERDICT: PASS
