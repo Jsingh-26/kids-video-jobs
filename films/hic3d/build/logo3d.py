@@ -13,7 +13,9 @@ from giffy import mat_toon, mat_spots, ellipsoid, tube, outline, assign, P
 S = 0.005           # 2D pixels -> metres
 W = 64 * S          # neck letter thickness (diameter)
 H = 300 * S
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'hic', 'engine', 'fonts', 'Bungee-Regular.ttf')
+_FD = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts'),
+       os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'hic', 'engine', 'fonts')]
+FONT = next((os.path.join(d, 'Bungee-Regular.ttf') for d in _FD if os.path.exists(os.path.join(d, 'Bungee-Regular.ttf'))), os.path.join(_FD[-1], 'Bungee-Regular.ttf'))
 
 
 def _curve(name, pts, coll, mat, r=W / 2):

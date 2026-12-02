@@ -9,7 +9,9 @@ src, out, fps = sys.argv[1], sys.argv[2], int(sys.argv[3])
 draft = '--draft' in sys.argv
 END = 'Subscribe for more'
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = os.path.join(HERE, '..', '..', 'hic', 'engine', 'fonts', 'Caveat-Bold.ttf')
+_FD = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts'),
+       os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'hic', 'engine', 'fonts')]
+FONT = next((os.path.join(d, 'Caveat-Bold.ttf') for d in _FD if os.path.exists(os.path.join(d, 'Caveat-Bold.ttf'))), os.path.join(_FD[-1], 'Caveat-Bold.ttf'))
 MUSIC = os.path.join(HERE, '..', '..', 'hic', 'out', 'music_short.wav')   # Shorts mix: -16 LUFS, LRA <= 7, TP <= -2 dBTP (owner, Dec 2)
 step = 60 // fps
 tmp = src.rstrip('/') + f'_ov{fps}'
