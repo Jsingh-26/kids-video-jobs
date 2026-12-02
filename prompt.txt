@@ -1,0 +1,12 @@
+You are checking a narration take (one female voice, about 2:29) for a short film. The intended script is attached as script.txt. Listen to the whole audio and compare it with the script, word for word.
+
+Pay special attention to these two lines and quote exactly what you hear:
+A. About 0:30: the script says "He did not greet them." (a speech-to-text check heard "breed").
+B. About 0:39: the script says "What kind of people lived in the town you left?" (a speech-to-text check heard "he left").
+Also check that names and dialogue are clear, and note any mispronounced word, skipped or added word, glitch, click, or unnatural pause.
+
+Reply in this form:
+VERDICT: PASS or FIX
+A: exactly what is said
+B: exactly what is said
+NOTES: numbered list of any other differences from the script with timestamps (m:ss), or "none".
