@@ -1,0 +1,22 @@
+# You Get How You See, Instagram Reel version (the vertical teaser ending "Follow for more"). Uploaded UNLISTED,
+# never public, only so vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) on
+# Fri Dec 4, 7:30 PM IST. Okayed by Jaspreet Dec 2, 2026 ("Adding its version as an unlisted YouTube video. Go for it").
+# Same reviewed build as the film (run 46825724597, out/teaser-reel.mp4).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Get How You See | Wisdom Tales (Instagram Reel)"
+description: |
+  Two travellers ask an old man the same question about the same town. He gives them two different answers. It is not the place. It is the way you look at it.
+
+  Music: "Nu Flute" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/same-people-reel.built.json
+expect:
+  duration_s: 55.17
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: d994ef5e62654d12a65f8f1dc2b42e2734a7dd1945e19ccee1ec849a394b2cbc
