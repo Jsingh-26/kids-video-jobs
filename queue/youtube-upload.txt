@@ -1,5 +1,4 @@
 # Films waiting for "Upload to YouTube", next first: <name of uploads/<name>.yml>
 # Only films that passed Gemini and were okayed. A press with the video box empty uploads the first line; it comes off once uploaded.
-same-people          # You Get How You See (Wisdom Tales), Fri Dec 4 6:30 PM IST
 same-people-short    # its YouTube Short, Fri Dec 4 7:30 PM IST
 same-people-reel     # Instagram Reel version, UNLISTED on YouTube (vidIQ posts it to Instagram Fri Dec 4 7:30 PM IST)
