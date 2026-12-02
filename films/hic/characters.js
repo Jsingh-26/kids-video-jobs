@@ -40,18 +40,32 @@
         p.x += Math.sign(w) * Math.pow(Math.abs(w), 0.5) * 46 * o.zig;
       }
     }
-    // knot: a loop inserted around u = knotU, radius knotR * knot
+    // knot: a loop inserted at u = knotU. The loop leaves the knot point going UP, curls forward over the top,
+    // down the front and back under into the knot point (in front of the neck, so it reads in side view).
+    // knotR = loop radius; loopArc (0..1) = how much of the loop exists while his head is travelling round it:
+    // the rest of the neck is a straight tail from the loop's leading end (so at loopArc 0 it is just his long
+    // neck). pullUp (0..1) = his head poking back up through the loop once it is closed.
     if (o.knot) {
-      const k = o.knot, R = 70 * k, i0 = Math.round((o.knotU ?? 0.45) * N);
-      const M = out[i0], loop = [];
-      const L = 40;
-      for (let j = 1; j < L; j++) {
-        const th = (j / L) * Math.PI * 2;
-        loop.push({ x: M.x + R * Math.sin(th) * 1.15, y: M.y - R * (1 - Math.cos(th)) * 0.95, u: M.u, loop: j / L });
+      const k = o.knot, R = (o.knotR ?? 70) * k, i0 = Math.round((o.knotU ?? 0.45) * N);
+      const arc = o.loopArc ?? 1;
+      const M = out[i0], C = { x: M.x + R * 1.15, y: M.y };
+      const ptAt = (th) => ({ x: C.x - R * Math.cos(th) * 1.15, y: M.y - R * Math.sin(th) * 0.95 });
+      const L = 40, loop = [];
+      const Lk = Math.round(L * arc);
+      for (let j = 1; j <= Math.min(Lk, L - 1); j++) loop.push(Object.assign(ptAt((j / L) * Math.PI * 2), { u: M.u, loop: j / L }));
+      if (arc < 1) {
+        const th = arc * Math.PI * 2, e = ptAt(th);
+        const tx = Math.sin(th) * 1.15, ty = -Math.cos(th) * 0.95, tl = Math.hypot(tx, ty) || 1;
+        const tailLen = (1 - arc) * len * (1 - (o.knotU ?? 0.45)), n = 14, tail = [];
+        for (let j = 1; j <= n; j++) tail.push({ x: e.x + (tx / tl) * tailLen * j / n, y: e.y + (ty / tl) * tailLen * j / n, u: M.u + (1 - M.u) * j / n });
+        if (!tail.length || tailLen < 8) tail.push({ x: e.x + (tx / tl) * 8, y: e.y + (ty / tl) * 8, u: 1 });
+        const pts = out.slice(0, i0).concat([M], loop, [Object.assign({}, e, { u: M.u, loop: 0.998 })], tail);
+        pts[pts.length - 1].u = 1;
+        return { pts, knotStart: i0, knotEnd: i0 + loop.length + 1 };
       }
-      // everything above the knot is pulled down a bit (the neck got shorter)
-      const shrink = R * 0.55;
-      const above = out.slice(i0).map((p) => ({ x: p.x, y: p.y + shrink, u: p.u }));
+      // closed: everything above the knot comes out of it; pullUp slides it out to full length
+      const pu = Math.max(0.12, o.pullUp ?? 1), shrink = R * 0.35;
+      const above = out.slice(i0).map((p) => ({ x: M.x + (p.x - M.x) * pu, y: M.y + (p.y - M.y) * pu + shrink * pu, u: p.u }));
       return { pts: out.slice(0, i0).concat([M], loop, above), knotStart: i0, knotEnd: i0 + loop.length + 1 };
     }
     return { pts: out };
@@ -118,14 +132,11 @@
     if (eyes === 'closed') { G.line(ctx, [[ex - 26, ey - 2], [ex, ey + 12], [ex + 26, ey - 2]], { lw: 6, color: INK, seed }); G.line(ctx, [[ex + sd * 24, ey - 2], [ex + sd * 34, ey - 10]], { lw: 4, color: INK, seed: seed + 1 }); return; }
     if (eyes === 'happy') { G.line(ctx, [[ex - 26, ey + 8], [ex, ey - 12], [ex + 26, ey + 8]], { lw: 6, color: INK, seed }); return; }
     if (eyes === 'x') { G.line(ctx, [[ex - 18, ey - 18], [ex + 18, ey + 18]], { lw: 6, color: INK, seed }); G.line(ctx, [[ex + 18, ey - 18], [ex - 18, ey + 18]], { lw: 6, color: INK, seed: seed + 1 }); return; }
-    const big = eyes === 'wide' || eyes === 'pin' ? 1.18 : 1;
+    // no spiral eyes (owner, Dec 2): the funny face is just big eyes. 'pop' = eyes bulging huge with tiny pupils
+    const big = eyes === 'pop' ? 1.45 : eyes === 'wide' || eyes === 'pin' ? 1.18 : 1;
     G.ellipse(ctx, ex, ey, rx * big, ry * big, { fill: '#FFFFFF', lw: 5, seed: seed + 2, amp: 0.2, stroke: INK });
-    if (eyes === 'dizzy') {
-      const pts = []; for (let i = 0; i <= 30; i++) { const a = i * 0.6 + G.t * 9 * sd, r = 24 * (i / 30); pts.push([ex + Math.cos(a) * r, ey + Math.sin(a) * r]); }
-      G.line(ctx, pts, { lw: 5, color: INK, seed: seed + 3, step: 4 }); return;
-    }
     const pin = eyes === 'pin';
-    const ir = pin ? 10 : eyes === 'wide' ? 25 : 29;
+    const ir = pin ? 10 : eyes === 'pop' ? 12 : eyes === 'wide' ? 25 : 29;
     const px = ex + look * (rx * big - ir - 3) * 0.9, py = ey + lookY * (ry * big - ir * 1.15 - 3) * 0.9;
     ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, rx * big - 2, ry * big - 2, 0, 0, Math.PI * 2); ctx.clip();
     G.ellipse(ctx, px, py, ir, ir * 1.14, { fill: INK, lw: 0, seed: seed + 4, amp: 0.1 });

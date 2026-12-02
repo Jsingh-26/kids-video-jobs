@@ -25,12 +25,12 @@
     climb1: [B(2, 3), B(2, 4)], pop1: B(2, 4), capNose: B(3, 1), reach: B(3, 2), blow: B(3, 1),
     // plain hiccup
     climb2: [B(3, 3), B(4, 2)], eye2: B(3, 4), pop2: B(4, 3), idea: B(4, 4),
-    // knot
-    tie: [B(5, 1), B(5, 2)], smug: B(5, 3),
-    q1: [B(5, 3), B(6, 1)], q2: [B(6, 1.5), B(6, 3)], q3: [B(6, 3.5), B(7, 1)],
-    swell: [B(7, 1), B(7, 3)], creak: B(7, 4), trip: [B(8, 1), B(8, 1.5), B(8, 2)], leaf1: B(8, 3), flump: B(8, 4),
-    // scare
-    peek: B(9, 2), scribble: [B(9, 3), B(10, 1)], show: B(10, 1), check: B(10, 3), take: B(10, 4), rocket: B(11, 1),
+    // knot (Dec 2 fix: he ties it on screen; no tree bonk: the queued hiccups uncork it)
+    stretchUp: [B(5, 1), B(5, 2.5)], wrap: [B(5, 2.5), B(6, 1.5)], tie: [B(6, 1.5), B(6, 2.5)], smug: B(6, 3),
+    q1: [B(6, 4), B(7, 1.5)], q2: [B(7, 2), B(7, 3)], q3: [B(7, 3.25), B(7, 4)],
+    swell: [B(7, 4), B(8, 1.5)], creak: B(8, 1.5), trip: [B(8, 2.5), B(8, 3), B(8, 3.5)], slinky: B(8, 4),
+    // scare without water: false calm, a sneaky hiccup creeps up, freezes when he looks, then startles him sky-high
+    calm: B(9, 1), sigh: B(9, 2), sneak1: [B(9, 3), B(10, 1)], glance: B(10, 1), sneak2: [B(10, 2), B(10, 4)], take: B(10, 4), rocket: B(11, 1),
     crash: B(11, 3), dazed: B(12, 2), climb4: [B(12, 3), B(13, 1)], pop4: B(13, 2), pop4b: B(13, 4),
     // plug
     flick: B(14, 1), catch: B(14, 2), climb5: [B(15, 1), B(16, 1)], boing: B(16, 1), turn: B(16, 3), down5: [B(16, 3), B(17, 3)],
@@ -48,7 +48,7 @@
     while (t < end - 1e-6) { ping.push(t); const step = t < B(19) ? BEAT : t < B(19, 3) ? BEAT / 2 : BEAT / 4; t += step; k++; } }
   sync.pings = ping;
   const markers = {};
-  for (const k of ['pop1', 'pop2', 'flump', 'show', 'rocket', 'crash', 'pop4', 'boing', 'pomp', 'pop6', 'clonk', 'night', 'title', 'logo']) markers[k] = { t: sync[k], sync: 'av' };
+  for (const k of ['pop1', 'pop2', 'slinky', 'take', 'rocket', 'crash', 'pop4', 'boing', 'pomp', 'pop6', 'clonk', 'night', 'title', 'logo']) markers[k] = { t: sync[k], sync: 'av' };
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE: false, STYLE: 'paper', DURATION, clock, T, B, BEAT, BAR, S, m, sync, markers };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();

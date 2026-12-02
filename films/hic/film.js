@@ -24,14 +24,19 @@
     return 0.26 * Math.exp(-d * 7) * Math.cos(d * 21);
   }
   const X0 = 330;                                   // where Twigs stands
-  const PUD = { x: 805, y: 1740 };                  // the puddle (scare only)
-  const scratch = G.makeCanvas(8, 8).getContext('2d');
+    const scratch = G.makeCanvas(8, 8).getContext('2d');
   const probe = (o) => Ch.twigs(scratch, Object.assign({}, o, { shadow: false }));
 
   // ---------------- Twigs at time t ----------------
   const REST = { x: X0, y: GR, s: 1, eyes: 'normal', lid: 1, mouth: 'smile', cap: 'off', bumps: [], lean: 0.2, headRot: 0 };
   const SLEEP_ROT = 0.3;
   const KNOTU = 0.5;
+  // after the uncork: the long neck springs back down like a slinky (squash, overshoot, settle); big eyes, ears droop
+  function slinky(t) {
+    const d = t - Y.slinky;
+    return { neckLen: 390 + 290 * Math.exp(-d * 5) * Math.cos(d * 12), lean: lerp(0.04, 0.2, seg(d, 0, 0.6)), bend: lerp(0.02, 0.12, seg(d, 0, 0.6)), headRot: 0.1,
+      eyes: 'pop', mouth: 'o', brows: 'up', earsUp: lerp(1, -0.6, seg(d, 0, 0.3)), cheeks: 0 };
+  }
   function twigs(t) {
     const o = Object.assign({}, REST, { bumps: [] });
     const pops = [];
@@ -78,14 +83,25 @@
       }
       return finish(o, pops, t);
     }
-    // ---- THE KNOT ----
+    // ---- THE KNOT (Dec 2 fix: tied on screen: stretch up, head goes round his own neck, pokes through, pulls tight) ----
     if (t < B(9)) {
-      o.headRot = 0.1; o.eyes = 'narrow'; o.lid = 0.9; o.mouth = 'grit'; o.brows = 'angry';
-      const kt = ss(seg(t, Y.tie[0], Y.tie[1]));
-      o.knot = t < Y.trip[0] ? kt : 1 - eo(seg(t, Y.trip[0], Y.trip[0] + 2 * F));
-      o.knotU = KNOTU;
-      if (t < Y.tie[1]) o.headRot = 0.1 + 0.5 * Math.sin(kt * Math.PI * 2);
-      if (t >= Y.smug) { o.eyes = 'happy'; o.mouth = 'smile'; o.brows = 'neutral'; }
+      o.headRot = 0.1; o.eyes = 'normal'; o.lid = 1; o.mouth = 'smile'; o.brows = 'up'; o.knotU = KNOTU;
+      const LONG = 560, [s0, s1] = Y.stretchUp, [w0, w1] = Y.wrap, [t0, t1] = Y.tie;
+      if (t < s1) {                       // 1. stretches up tall, chin up, determined
+        const k = ss(seg(t, s0, s1));
+        o.neckLen = lerp(390, LONG, k); o.lean = lerp(0.2, 0.06, k); o.bend = lerp(0.12, 0.02, k); o.lookY = -0.7 * k; o.look = 0.2;
+        o.headRot = lerp(0.1, -0.15, k); o.cheeks = 0.3 * k;
+      } else if (t < t0) {                // 2. his head goes all the way round his own neck
+        const k = ss(seg(t, w0, w1));
+        o.neckLen = LONG; o.lean = 0.06; o.bend = 0.02; o.knot = 1; o.knotR = 120; o.loopArc = k;
+        o.mouth = 'o'; o.brows = 'up'; o.eyes = 'wide'; o.look = -0.3; o.lookY = 0.5;
+      } else if (t < Y.trip[0]) {         // 3. pokes back up through the loop and pulls it tight
+        const k = ss(seg(t, t0, t1));
+        o.knot = 1; o.loopArc = 1; o.pullUp = eo(seg(t, t0, t0 + 0.35)); o.knotR = lerp(120, 70, k); o.neckLen = lerp(LONG, 390, k);
+        o.lean = lerp(0.06, 0.2, k); o.bend = lerp(0.02, 0.12, k);
+        if (t < t1) { o.mouth = 'puff'; o.cheeks = 0.8; o.eyes = 'narrow'; o.lid = 0.7; o.headRot = 0.1 - 0.25 * Math.sin(Math.PI * k); }
+        if (t >= Y.smug) { o.eyes = 'happy'; o.mouth = 'smile'; o.brows = 'neutral'; o.cheeks = 0; o.lid = 1; o.headRot = 0.1 + 0.08 * Math.sin((t - Y.smug) * 12) * (1 - seg(t, Y.smug, Y.smug + 0.5)); }
+      }
       const Q = [Y.q1, Y.q2, Y.q3], stop = [KNOTU - 0.07, KNOTU - 0.15, KNOTU - 0.23];
       let arrived = 0;
       Q.forEach(([a, b], i) => {
@@ -95,51 +111,52 @@
         o.bumps.push({ u: lerp(0.02, stop[i], k), r: 34 * fade, spread: 0.05 });
         if (t >= b) arrived++;
       });
-      if (arrived >= 1) { o.eyes = 'normal'; o.lid = 0.45; o.mouth = 'flat'; o.brows = 'neutral'; o.lookY = 1; }
-      if (arrived >= 2) { o.lid = 0.85; o.brows = 'sad'; }
-      if (arrived >= 3) { o.eyes = 'wide'; o.lid = 1; o.brows = 'up'; o.mouth = 'o'; o.lookY = 0; }
+      if (arrived >= 1) { o.eyes = 'normal'; o.lid = 1; o.mouth = 'o'; o.brows = 'up'; o.lookY = 1; o.look = 0.2; }
+      if (arrived >= 2) { o.eyes = 'wide'; o.brows = 'up'; }
+      if (arrived >= 3) { o.eyes = 'wide'; o.lid = 1; o.brows = 'sad'; o.mouth = 'wobble'; o.lookY = 0; o.look = 0; }
       if (t >= Y.swell[0] && t < Y.trip[0]) {
-        o.swell = 48 * eo(seg(t, Y.swell[0], Y.swell[1])); o.eyes = 'wide'; o.cheeks = 1; o.mouth = 'grit'; o.flush = 0.6 * seg(t, Y.swell[0], Y.swell[1]); o.shake = 2 + 3 * seg(t, Y.swell[0], Y.swell[1]);
-        if (t >= Y.creak) o.shake = 1, o.swell += Math.sin(t * 40) * 2;
+        o.swell = 48 * eo(seg(t, Y.swell[0], Y.swell[1])); o.eyes = 'wide'; o.cheeks = 1; o.mouth = 'puff'; o.flush = 0.6 * seg(t, Y.swell[0], Y.swell[1]); o.shake = 2 + 3 * seg(t, Y.swell[0], Y.swell[1]);
+        if (t >= Y.creak) { o.shake = 1; o.swell += Math.sin(t * 40) * 2; o.eyes = 'pop'; }
       }
+      // 4. the knot pops open like a cork: three hiccups, each one shoots his head higher
       if (t >= Y.trip[0]) {
         Y.trip.forEach(stretch);
-        o.eyes = 'closed'; o.mouth = 'grit'; o.brows = 'angry';
-        // each hiccup throws the head into the trunk: bonk, bonk, bonk
-        const hit = Y.trip.reduce((s, tp) => s + Math.max(0, 1 - Math.abs(t - tp - 0.04) / 0.09), 0);
-        o.lean = 0.2 + 0.36 * Math.min(1, hit); o.headRot = 0.1 + 0.3 * Math.min(1, hit);
-        if (t >= Y.leaf1) { // 8:3 neck twangs like a struck spring
-          const d = t - Y.leaf1; o.bend = 0.12 + 0.5 * Math.exp(-d * 4) * Math.sin(d * 30); o.eyes = 'dizzy'; o.mouth = 'flat'; o.brows = 'neutral'; o.lean = 0.2;
-        }
-        if (t >= Y.flump) { // 8:4 the bump has moved to his head
-          o.bend = 0.12; o.lump = t < B(9) + 0.1 ? eo(seg(t, Y.flump, Y.flump + 0.1)) : 1;
-          o.eyes = 'normal'; o.lookY = -1; o.look = 0; o.brows = 'up'; o.mouth = 'o';
-          if (t >= Y.flump + 0.5) { o.lookY = lerp(-1, 0, seg(t, Y.flump + 0.5, B(9))); o.mouth = 'frown'; o.cheeks = 0.5; o.brows = 'sad'; }
-        }
+        const H = [470, 570, 680];
+        let len = 390; Y.trip.forEach((tp, i) => { if (t >= tp) len = lerp(i ? H[i - 1] : 390, H[i], eo(seg(t, tp, tp + 0.08))); });
+        o.neckLen = len; o.lean = 0.04; o.bend = 0.02; o.headRot = -0.1;
+        o.eyes = t >= Y.trip[2] ? 'pop' : 'wide'; o.mouth = 'hic'; o.brows = 'up'; o.earsUp = 1; o.cheeks = 0;
+        if (t >= Y.slinky) Object.assign(o, slinky(t));
       }
       return finish(o, pops, t);
     }
-    // ---- THE SCARE (the puddle) ----
+    // ---- THE SNEAKY ONE (Dec 2 fix: no water): false calm; a hiccup creeps up, freezes when he looks, then HIC! sends him sky-high ----
     if (t < B(14)) {
-      o.headRot = 0.1; o.eyes = 'normal'; o.lid = 1; o.mouth = 'frown'; o.brows = 'sad';
-      if (t < B(9) + 0.25) { o.lump = 1 - seg(t, B(9), B(9) + 0.25); }
-      const BEND = { lean: 1.4, headRot: -0.55, tipBend: 1.2 };                     // head down over the puddle
-      const bendK = t < Y.peek ? 0 : t < Y.scribble[0] ? ss(seg(t, Y.peek, Y.peek + 0.3)) : t < Y.check ? 1 - ss(seg(t, Y.scribble[0], Y.scribble[0] + 0.25)) : ss(seg(t, Y.check, Y.check + 0.25));
-      if (t < Y.rocket) { o.lean = lerp(0.2, BEND.lean, bendK); o.headRot = lerp(0.1, BEND.headRot, bendK); o.tipBend = BEND.tipBend * bendK; o.neckSquash = lerp(1, 0.8, bendK); o.bendK = bendK; }
-      if (t >= Y.peek && t < Y.scribble[0]) { o.mouth = 'smile'; o.brows = 'neutral'; o.lookY = 1; o.look = 0.3; }
-      if (t >= Y.scribble[0]) { o.brows = 'up'; o.mouth = 'smile'; }
-      if (t >= Y.scribble[0] + 0.15) { o.cheeks = 1; o.mouth = 'puff'; o.look = 0; o.lookY = 0; o.brows = 'up'; }                       // boo try one: cheeks
-      if (t >= B(9, 4)) { o.cheeks = 1.3; o.earsUp = 1; o.mouth = 'puff'; }                                                             // try two: cheeks + ears
-      if (t >= Y.show) { o.mouth = 'blep'; o.cheeks = 1.7; o.earsUp = 1; o.cross = 1; o.eyes = 'normal'; o.brows = 'up'; o.shake = 1.5; }   // the big silly BOO, to camera
-      if (t >= Y.check) { o.lookY = 1; o.look = 0.4; o.cross = 0; }
-      if (t >= Y.take) { o.eyes = 'wide'; o.mouth = 'o'; o.cheeks = 0; o.brows = 'up'; o.earsUp = 1; o.cross = 0; o.sy = 1 + 0.08 * pulse(t, Y.take, 0.25); o.shake = 3; }
-      if (t >= Y.rocket && t < Y.crash) { o.y = GR - 2600 * ei(seg(t, Y.rocket, Y.rocket + 0.35)); o.sy = 1.15; o.lean = 0.2; o.headRot = 0.1; o.eyes = 'pin'; o.mouth = 'o'; }
+      o.headRot = 0.1; o.eyes = 'normal'; o.lid = 1; o.mouth = 'smile'; o.brows = 'neutral';
+      if (t < Y.slinky + 1.4) Object.assign(o, slinky(t));
+      if (t >= Y.calm && t < Y.sigh) { o.eyes = inR(t, Y.calm, Y.calm + 0.1) ? 'closed' : 'normal'; o.lookY = t > Y.calm + 0.15 ? 1 : 0; o.look = 0.2; o.mouth = 'o'; o.brows = 'up'; }
+      if (t >= Y.sigh && t < Y.sneak1[0]) { o.eyes = 'happy'; o.mouth = 'bigsmile'; o.brows = 'up'; o.sy = 1 - 0.03 * Math.sin(Math.PI * seg(t, Y.sigh, Y.sigh + 0.5)); }
+      if (t >= Y.sneak1[0] && t < Y.take) {
+        // humming, eyes shut, head swaying: he doesn't see the little bump tiptoeing up behind
+        o.eyes = 'closed'; o.mouth = 'smile'; o.brows = 'neutral'; o.headRot = 0.1 + 0.08 * Math.sin((t - Y.sneak1[0]) * Math.PI * 2);
+        if (t < Y.glance) { const k = ratchet(t, Y.sneak1[0], Y.sneak1[1], 3); o.bumps.push({ u: lerp(0.02, 0.35, k), r: 22 }); }
+        else if (t < Y.sneak2[0]) {
+          // he glances down: the bump goes flat (red light!); he shrugs and looks away
+          const flat = eo(seg(t, Y.glance, Y.glance + 0.06));
+          o.bumps.push({ u: 0.35, r: 22 * (1 - flat) });
+          o.eyes = 'normal'; o.lookY = t < Y.glance + 0.3 ? 1 : -0.4; o.look = t < Y.glance + 0.3 ? -0.2 : 0.6; o.brows = 'up'; o.mouth = 'o';
+          if (t >= Y.glance + 0.3) { o.mouth = 'smile'; o.headRot = 0.1 + 0.12 * Math.sin(Math.PI * seg(t, Y.glance + 0.3, Y.sneak2[0])); }
+        } else {
+          const k = ratchet(t, Y.sneak2[0], Y.sneak2[1], 3); o.bumps.push({ u: lerp(0.35, 0.92, k), r: lerp(22, 40, k) });
+        }
+      }
+      if (t >= Y.take && t < Y.rocket) { o.bumps.push({ u: 0.93, r: 40 }); o.eyes = 'pop'; o.cheeks = 1.7; o.mouth = 'puff'; o.earsUp = 1; o.brows = 'up'; o.shake = 3; o.headRot = 0.1; }
+      if (t >= Y.rocket && t < Y.crash) { stretch(Y.rocket); o.y = GR - 2600 * ei(seg(t, Y.rocket, Y.rocket + 0.35)); o.sy = 1.15; o.lean = 0.2; o.headRot = 0.1; o.eyes = 'pop'; o.mouth = 'hic'; o.earsUp = 1; o.cheeks = 0; }
       if (t >= Y.crash) {
         const k = seg(t, Y.crash - 0.12, Y.crash);
         o.y = t < Y.crash ? lerp(GR - 1800, GR, k * k) : GR;
-        o.zig = 1; o.neckSquash = 0.66; o.lean = 0.12; o.headRot = 0.1; o.eyes = 'dizzy'; o.mouth = 'o'; o.brows = 'neutral'; o.earsUp = 0;
+        o.zig = 1; o.neckSquash = 0.66; o.lean = 0.12; o.headRot = 0.1; o.eyes = 'pop'; o.mouth = 'o'; o.brows = 'up'; o.earsUp = -0.6;
         o.sy = 1 - 0.18 * pulse(t, Y.crash, 0.2);
-        if (t >= Y.dazed) { o.eyes = inR(t, Y.dazed + 0.3, Y.dazed + 0.38) ? 'closed' : 'normal'; o.lid = 0.6; o.mouth = 'flat'; }
+        if (t >= Y.dazed) { o.eyes = inR(t, Y.dazed + 0.3, Y.dazed + 0.38) ? 'closed' : 'normal'; o.lid = 0.6; o.mouth = 'flat'; o.earsUp = 0; }
         if (t >= Y.climb4[0] && t < Y.pop4) {
           const k4 = ratchet(t, Y.climb4[0], Y.climb4[1], 5); o.bumps.push({ u: lerp(0.05, 0.9, k4), r: 34 });
           o.lookY = lerp(1, -0.2, k4); o.brows = 'sad';
@@ -200,7 +217,7 @@
           const hitTop = pulse(t, P[i], 0.12) * (top ? 1 : 0), hitBot = pulse(t, P[i], 0.12) * (top ? 0 : 1);
           o.cheeks = 1 + 0.9 * hitTop + 0.3 * seg(t, Y.ping[0], Y.ping[1]); o.y = GR - 30 * hitBot; o.rot = -0.05 * hitBot; o.rumpBump = 0.7 * hitBot;
           o.shake = t > B(19) ? 4 : 0; o.blur = t > B(19, 3) ? 1 : 0;
-        } else { o.eyes = 'dizzy'; o.sweat = 1; o.cheeks = 1.4; o.tailUp = 1; o.flush = 1; }
+        } else { o.eyes = 'wide'; o.brows = 'sad'; o.sweat = 1; o.cheeks = 1.4; o.tailUp = 1; o.flush = 1; }
       }
       return finish(o, pops, t);
     }
@@ -285,27 +302,11 @@
     const A = probe(o);
     Set.sky(ctx, { sunset, sun: sunAt(t) });
     Set.land(ctx, { sunset });
-    const treeHit = Y.trip.reduce((s, tp) => s + pulse(t, tp + 0.04, 0.15), 0);
-    Set.tree(ctx, { sunset, treeShake: 7 * treeHit });
-    // the puddle: there from 9:2 until he lands in it at 12:1
-    if (t >= B(9) && t < Y.crash) {
-      Set.puddle(ctx, PUD.x, PUD.y, (c) => {
-        // the reflection: his own face, upside down, as big as his head
-        if (!(t >= Y.peek && t < Y.rocket) || (o.bendK ?? 0) < 0.6) return;   // only while his head is over the water
-        const drip = t >= Y.check + 0.15;   // a drip wobbles the reflection: his BOO face balloons up huge
-        const wob = drip ? 1 + 0.35 * ss(seg(t, Y.check + 0.15, Y.take)) + 0.06 * Math.sin(t * 22) : 1;
-        const ro = drip ? { eyes: 'normal', mouth: 'blep', cheeks: 2.2, earsUp: 1, cross: 1, brows: 'up' } : { eyes: o.eyes, lid: o.lid, mouth: o.mouth, brows: o.brows, look: o.look, lookY: -(o.lookY ?? 0), cheeks: o.cheeks, earsUp: o.earsUp, cross: o.cross };
-        c.save(); c.translate(PUD.x, PUD.y); c.scale(wob * (1 + 0.05 * Math.sin(t * 17)), -0.6 * wob); Ch.twigsHead(c, ro, 0, -30, 0.92); c.restore();
-      });
-    }
-    if (inR(t, Y.check + 0.15, Y.take + 0.3)) { const k = seg(t, Y.check + 0.15, Y.take + 0.3); ctx.save(); ctx.globalAlpha = 0.8 * (1 - k); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(PUD.x + 60, PUD.y + 10, 20 + 120 * k, 6 + 30 * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
-    if (inR(t, Y.rocket, Y.crash)) { // one ripple ring settles on the puddle
-      const k = seg(t, Y.rocket + 0.2, Y.crash - 0.3); ctx.save(); ctx.globalAlpha = 0.7 * (1 - k); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(PUD.x, PUD.y, 40 + 100 * k, 10 + 26 * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
-    if (inR(t, Y.crash, Y.crash + 0.4)) { // splash: the puddle is gone for good
-      const k = seg(t, Y.crash, Y.crash + 0.4);
-      ctx.save(); ctx.globalAlpha = 1 - k;
-      for (let i = 0; i < 9; i++) { const a = -Math.PI + (i / 8) * Math.PI; G.ellipse(ctx, X0 + Math.cos(a) * (60 + 260 * k), GR - 20 + Math.sin(a) * (40 + 220 * k) + 300 * k * k, 18, 24, { fill: '#7CCBF0', lw: 4, seed: 1030 + i, stroke: '#22150F' }); }
+    Set.tree(ctx, { sunset, treeShake: 0 });
+    if (inR(t, Y.crash, Y.crash + 0.5)) { // he lands in a puff of dust (no water anywhere: owner, Dec 2)
+      const k = seg(t, Y.crash, Y.crash + 0.5);
+      ctx.save(); ctx.globalAlpha = 0.9 * (1 - k);
+      for (let i = 0; i < 7; i++) { const sd = i < 3.5 ? -1 : 1, j = i % 4; G.ellipse(ctx, X0 + sd * (90 + 70 * j + 160 * k), GR - 30 - 26 * j - 60 * k, 34 + 30 * k, 26 + 22 * k, { fill: '#F3E7C9', lw: 4, seed: 1030 + i, stroke: '#22150F' }); }
       ctx.restore();
     }
     // the cloud pillow (behind his head; in front of the neck when it bursts into a collar)
@@ -337,16 +338,28 @@
       }
     }
     if (t >= Y.clonk && t < Y.clonk + 0.2) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; G.line(ctx, [[SUN.x - 40 + Math.cos(a) * 80, SUN.y + 40 + Math.sin(a) * 80], [SUN.x - 40 + Math.cos(a) * 160, SUN.y + 40 + Math.sin(a) * 160]], { lw: 10, color: '#FFF3B0', seed: 935 + i }); }
-    // hiccup burst lines at every pop
-    for (const tp of [Y.pop1, Y.pop2, ...Y.trip, Y.pop4, Y.pop4b, Y.pop6]) {
+    // hiccup burst lines: EVERY hiccup that comes out of his mouth gets the same lines (owner, Dec 2: consistent)
+    for (const tp of [Y.pop1, Y.pop2, ...Y.trip, Y.rocket, Y.pop4, Y.pop4b, Y.pop6, Y.eyeOpen]) {
       if (!inR(t, tp, tp + 0.2)) continue;
-      const k = seg(t, tp, tp + 0.2), c = A.mouth, big = tp === Y.pop6 ? 2 : 1;
+      const k = seg(t, tp, tp + 0.2), c = A.mouth, big = tp === Y.pop6 ? 2 : tp === Y.eyeOpen ? 0.6 : 1;
       ctx.save(); ctx.globalAlpha = 1 - k;
       for (let i = 0; i < 7; i++) { const a = -0.3 + i * 0.6; G.line(ctx, [[c[0] + Math.cos(a) * (60 + 60 * k) * big, c[1] + Math.sin(a) * (60 + 60 * k) * big], [c[0] + Math.cos(a) * (100 + 90 * k) * big, c[1] + Math.sin(a) * (100 + 90 * k) * big]], { lw: 8, color: '#22150F', seed: 1000 + i }); }
       ctx.restore();
     }
-    // bonk stars on the trunk
-    for (const tp of Y.trip) if (inR(t, tp + 0.04, tp + 0.3)) { const k = seg(t, tp + 0.04, tp + 0.3); for (let i = 0; i < 3; i++) { const a = -1.2 + i * 1.2; G.star(ctx, A.head[0] + 120 + Math.cos(a) * 90 * (0.5 + k), A.head[1] - 40 + Math.sin(a) * 90 * (0.5 + k), 22, { fill: '#FFE04A', seed: 1020 + i }); } }
+    // blocked hiccups (stopped by the knot, or by his shut mouth): three small lines where they hit
+    const blocked = [];
+    for (const [, b] of [Y.q1, Y.q2, Y.q3]) blocked.push([b, 'knot']);
+    blocked.push([Y.trip[0], 'knot']);   // the knot bursts open
+    blocked.push([Y.boing, 'cheek']);
+    Y.pings.forEach((tp, i) => { if (i % 2 === 0 && tp < B(19, 3)) blocked.push([tp, 'cheek']); });
+    for (const [tp, where] of blocked) {
+      if (!inR(t, tp, tp + 0.18)) continue;
+      const k = seg(t, tp, tp + 0.18);
+      const c = where === 'knot' ? A.neckAt(KNOTU - 0.04) : [A.mouth[0] - 10, A.mouth[1] - 40];
+      ctx.save(); ctx.globalAlpha = 1 - k;
+      for (let i = 0; i < 3; i++) { const a = -1.1 + i * 0.55; G.line(ctx, [[c[0] + Math.cos(a) * (70 + 30 * k), c[1] + Math.sin(a) * (70 + 30 * k)], [c[0] + Math.cos(a) * (100 + 45 * k), c[1] + Math.sin(a) * (100 + 45 * k)]], { lw: 6, color: '#22150F', seed: 1040 + i }); }
+      ctx.restore();
+    }
     // the bottom POMP: a puff behind
     for (const tp of [Y.pomp, ...Y.pings.filter((_, i) => i % 2 === 1)]) {
       if (!inR(t, tp, tp + 0.3)) continue;
@@ -374,13 +387,17 @@
     if (t < Y.climb1[0]) return HOOKBODY;
     if (t < Y.pop1) return camLerp(HOOKBODY, NECK, ss(seg(t, Y.climb1[0], Y.pop1 - 0.05)));
     if (t < B(5)) return NECK;
-    if (t < B(9)) return MID;
+    if (t < Y.trip[0]) return MID;
+    if (t < B(9, 1.5)) return WIDE;                                     // the uncork: his head shoots up, keep it in frame
     if (t < B(14)) {
-      // the monster face: push in until his face fills a third of the frame, then back out to see the puddle
-      const FACE = { cx: probe(twigs(Y.show + 0.2)).head[0], cy: probe(twigs(Y.show + 0.2)).head[1] + 60, z: 2.3 };
-      if (t >= Y.show - 0.08 && t < Y.check) return camLerp(BODY, FACE, eo(seg(t, Y.show - 0.08, Y.show + 0.08)));
-      if (t >= Y.check && t < Y.check + 0.3) return camLerp(FACE, BODY, ss(seg(t, Y.check, Y.check + 0.2)));
-      return BODY;
+      const SNEAK = { cx: 450, cy: 1120, z: 1.45 };   // close enough that the little sneaky bump reads on a phone
+      // the sneaky one: push in on his face as the hiccup arrives at his throat, cut back out for the launch
+      if (t < B(9, 2)) return camLerp(WIDE, SNEAK, ss(seg(t, B(9, 1.5), B(9, 2))));
+      if (t >= Y.take - 0.05 && t < Y.rocket) {
+        const hp = probe(twigs(Y.take + 0.1)).head, FACE = { cx: hp[0], cy: hp[1] + 80, z: 2.0 };
+        return camLerp(SNEAK, FACE, eo(seg(t, Y.take - 0.05, Y.take + 0.12)));
+      }
+      return SNEAK;
     }
     if (t < Y.turn) return NECK;
     if (t < Y.down5[1]) { // tilt down with the bump going the wrong way
@@ -396,7 +413,7 @@
     for (const tp of [Y.pop6]) a += 26 * pulse(t, tp, 0.12);
     for (const tp of [Y.clonk]) a += 14 * pulse(t, tp, 0.15);
     for (const tp of [Y.crash]) a += 16 * pulse(t, tp, 0.15);
-    for (const tp of Y.trip) a += 6 * pulse(t, tp + 0.04, 0.1);
+    for (const tp of Y.trip) a += 6 * pulse(t, tp, 0.1);
     return [Math.sin(t * 91) * a, Math.cos(t * 77) * a];
   }
 
