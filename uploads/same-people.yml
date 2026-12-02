@@ -1,0 +1,34 @@
+# You Get How You See (Wisdom Tales). Read by the Upload to YouTube button (video: same-people).
+# Drawn and finished on GitHub Actions by "Build and Gemini review - You Get How You See" (films/same-people on
+# branch claude/project-thread-psy3uf), run 46825724597; Gemini passed the film. The Upload ships that exact
+# build (uploads/same-people.built.json, every sha256 checked). Okayed by Jaspreet Dec 2, 2026 for Fri Dec 4,
+# 6:30 PM IST. All ages, not made for kids, comments on.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Get How You See | Wisdom Tales | A Traditional Tale"
+description: |
+  Two travellers reach the same town on the same afternoon, and each asks the old man under the tree what kind of people live there. He gives them what sounds like two different answers. His granddaughter notices, and asks him why.
+
+  A hand-drawn retelling of a traditional tale told in many versions around the world: sometimes the old man is a farmer by the road, sometimes a sage at a city gate. The question underneath stays the same: how much of what we find in a new place did we bring with us?
+
+  Wisdom Tales from Glow Films: wisdom stories from the Jatakas, the Mahabharata and beyond.
+
+  Music: "Nu Flute" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, you get how you see, two travellers, traditional tale, moral story, perspective, stories with meaning, animated short film, hand drawn animation, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-04T18:30:00+05:30"    # Fri 4 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids, so comments can be on
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/same-people.jpg          # from the reviewed build
+captions:
+  - {file: uploads/same-people.en.srt, language: en, name: English}
+video:
+  build_once: uploads/same-people.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 165.44
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 70cff1bdfd67ec9265faa01763209075d167829cd5b6a67fe7066b6dea07b6e2

@@ -28,16 +28,17 @@ def main():
     if r.returncode:
         sys.exit(f"::error::The checked film from Check only run {b['run_id']} could not be downloaded "
                  '(artifacts are kept 14 days). Run Check only again, then Upload.')
+    film = b.get('film', 'out/final.mp4')     # which kept file is the video (a Short's teaser, for one)
     for rel, want in b['files'].items():
         p = os.path.join(d, rel)
         if not os.path.isfile(p):
             p = os.path.join(d, os.path.basename(rel))
         if not os.path.isfile(p) or sha(p) != want:
             sys.exit(f'::error::{rel} from the Check only run does not match its sha256; nothing uploaded.')
-        dest = os.path.join(ROOT, 'out', 'final.mp4') if rel == 'out/final.mp4' else os.path.join(ROOT, rel)
+        dest = os.path.join(ROOT, 'out', 'final.mp4') if rel == film else os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copyfile(p, dest)
-    msg = f"Using the film checked in run {b['run_id']} ({b['built_at']}), sha256 {b['files']['out/final.mp4'][:12]}"
+    msg = f"Using the film checked in run {b['run_id']} ({b['built_at']}), sha256 {b['files'][film][:12]}"
     print(msg)
     open(os.environ.get('GITHUB_STEP_SUMMARY', os.devnull), 'a').write(msg + '\n\n')
 
