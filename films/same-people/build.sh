@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Finish You Get How You See: the sound mix (narration, "Nu Flute" by Kevin MacLeod, CC0/PD effects) on the drawn
 # picture, then the vertical teaser cut from the same film. Env: PARTS (folder holding same-people.mp4, cover.jpg,
-# same-people.en.srt from render.sh), WORK (scratch), OUT (the finished film). Also writes TEASER_OUT if set.
+# same-people.en.srt from render.sh), WORK (scratch), OUT (the finished film). Also writes TEASER_OUT (YouTube Short, "Subscribe for more") and TEASER_REEL_OUT (Instagram Reel, "Follow for more") if set.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -29,6 +29,6 @@ echo "Finished film: $(ffprobe -v error -show_entries format=duration -of csv=p=
 if [ -n "${TEASER_OUT:-}" ]; then
   T="$WORK/teaser"; rm -rf "$T"; mkdir -p "$T"
   cp "$here"/src/*.py "$here"/src/*.json "$T"/ && cp -r "$WORK/tp-render/fonts" "$T/fonts"
-  ( cd "$T" && PYTHONUNBUFFERED=1 python3 teaser_tp.py "$a/final.wav" "$a/bed.wav" "$TEASER_OUT" )
+  ( cd "$T" && PYTHONUNBUFFERED=1 python3 teaser_tp.py "$a/final.wav" "$a/bed.wav" "$TEASER_OUT" ${TEASER_REEL_OUT:+"$TEASER_REEL_OUT"} )
   echo "Teaser: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TEASER_OUT") s"
 fi

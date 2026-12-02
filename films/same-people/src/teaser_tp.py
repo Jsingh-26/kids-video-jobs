@@ -1,13 +1,15 @@
 """Vertical teaser (9:16, 1080x1920, under 60 s) for You Get How You See, cut from the film itself: the same frames,
 drawn without the film's wide text cards, reframed to a tall crop, with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
-usage: python3 teaser_tp.py mix.wav bed.wav out.mp4   (env FFMPEG)"""
+usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
+Two endings from the same pieces: the YouTube Short ends "Subscribe for more", the Instagram Reel "Follow for more"
+(Jaspreet, Dec 2 2026: you subscribe on YouTube, you follow on Instagram)."""
 import os, sys, math, subprocess, time
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-MIX, BED, OUT = (sys.argv[1:4] + [None] * 3)[:3]
+MIX, BED, OUT, OUT_REEL = (sys.argv[1:5] + [None] * 4)[:4]
 FF = os.environ.get('FFMPEG', 'ffmpeg')
 FPS = 24
 TW, TH = 1080, 1920
@@ -146,16 +148,24 @@ def seg_frames(args):
     return path
 
 
-def end_card():
+END_LINES = {
+    'short': [('Watch the full film', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
+              ('Subscribe for more', 66, True, 1160)],
+    'reel': [('Full film on YouTube', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
+             ('Follow for more', 66, True, 1160)],
+}
+
+
+def end_card(kind='short'):
     import ink2
     P, G = ink2.paper()
     base = Image.fromarray(np.clip(P, 0, 255).astype(np.uint8)).resize((TH, TW)).rotate(90, expand=True).resize((TW, TH))
     n = int(round(END * FPS))
-    path = 'teaser_end.mp4'
+    path = f'teaser_end_{kind}.mp4'
     p = subprocess.Popen([FF, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{TW}x{TH}', '-r', str(FPS),
                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', path],
                          stdin=subprocess.PIPE)
-    full = text_layer([('Full film on YouTube', 72, False, 760), ('Glow Films', 132, True, 900), ('Wisdom Tales', 60, False, 1060)])
+    full = text_layer(END_LINES[kind])
     al = np.asarray(full, np.float32)
     b = np.asarray(base, np.float32)
     for k in range(n):
@@ -213,24 +223,30 @@ if __name__ == '__main__':
         S = [(a, a + 0.25, c0, c1, ov) for (a, e, c0, c1, ov) in S]
     with Pool(os.cpu_count() or 2) as pool:
         parts = pool.map(seg_frames, list(enumerate(S)))
-    parts.append(end_card())
-    # dissolve each piece into the next (every piece carries XFD extra at its end)
-    durs = [nframes(a, e) / FPS for (a, e, *_r) in S] + [int(round(END * FPS)) / FPS]
-    cmd = [FF, '-y', '-loglevel', 'error']
-    for pth in parts:
-        cmd += ['-i', pth]
-    chain, prev, off = [], '[0:v]', 0.0
-    for i in range(1, len(parts)):
-        off += durs[i - 1] - XFD
-        lab = f'[v{i}]'
-        chain.append(f'{prev}[{i}:v]xfade=transition=fade:duration={XFD}:offset={off:.4f}{lab}')
-        prev = lab
-    cmd += ['-filter_complex', ';'.join(chain), '-map', prev, '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium',
-            '-crf', '14', '-pix_fmt', 'yuv420p', 'teaser_pic.mp4']
-    subprocess.run(cmd, check=True)
     dur = audio(S)
-    subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'teaser_pic.mp4', '-i', 'teaser.wav', '-map', '0:v', '-map', '1:a',
-                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], check=True)
-    for pth in parts + ['teaser_pic.mp4', 'teaser.wav']:
+    durs = [nframes(a, e) / FPS for (a, e, *_r) in S] + [int(round(END * FPS)) / FPS]
+    made = []
+    for kind, out in (('short', OUT), ('reel', OUT_REEL)):
+        if not out:
+            continue
+        allp = parts + [end_card(kind)]
+        # dissolve each piece into the next (every piece carries XFD extra at its end)
+        cmd = [FF, '-y', '-loglevel', 'error']
+        for pth in allp:
+            cmd += ['-i', pth]
+        chain, prev, off = [], '[0:v]', 0.0
+        for i in range(1, len(allp)):
+            off += durs[i - 1] - XFD
+            lab = f'[v{i}]'
+            chain.append(f'{prev}[{i}:v]xfade=transition=fade:duration={XFD}:offset={off:.4f}{lab}')
+            prev = lab
+        cmd += ['-filter_complex', ';'.join(chain), '-map', prev, '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium',
+                '-crf', '14', '-pix_fmt', 'yuv420p', 'teaser_pic.mp4']
+        subprocess.run(cmd, check=True)
+        subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'teaser_pic.mp4', '-i', 'teaser.wav', '-map', '0:v', '-map', '1:a',
+                        '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], check=True)
+        os.remove('teaser_pic.mp4'); os.remove(allp[-1])
+        made.append(out)
+    for pth in parts + ['teaser.wav']:
         os.remove(pth)
-    print('teaser', OUT, round(dur, 1), 's in', round(time.time() - t0), 's', flush=True)
+    print('teaser', made, round(dur, 1), 's in', round(time.time() - t0), 's', flush=True)

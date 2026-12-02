@@ -43,9 +43,9 @@ jobs:
           WORK: ${{ runner.temp }}
         run: |
           mkdir -p out
-          OUT="$PWD/out/final.mp4" TEASER_OUT="$PWD/out/teaser.mp4" bash films/$FILM/build.sh
-          ffprobe -v error -show_entries format=duration:stream=width,height -of compact out/final.mp4 out/teaser.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
-          sha256sum out/final.mp4 out/teaser.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt | tee -a "$GITHUB_STEP_SUMMARY"
+          OUT="$PWD/out/final.mp4" TEASER_OUT="$PWD/out/teaser.mp4" TEASER_REEL_OUT="$PWD/out/teaser-reel.mp4" bash films/$FILM/build.sh
+          ffprobe -v error -show_entries format=duration:stream=width,height -of compact out/final.mp4 out/teaser.mp4 out/teaser-reel.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum out/final.mp4 out/teaser.mp4 out/teaser-reel.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Gemini watches the film and the teaser
         id: review
         env:
@@ -56,8 +56,10 @@ jobs:
           r1=$?
           python3 tools/review_video.py out/teaser.mp4 films/$FILM/review/teaser-prompt.txt reviews/$FILM-teaser.txt
           r2=$?
-          echo "film rc=$r1 teaser rc=$r2" | tee -a "$GITHUB_STEP_SUMMARY"
-          for f in reviews/$FILM-film.txt reviews/$FILM-teaser.txt; do
+          python3 tools/review_video.py out/teaser-reel.mp4 films/$FILM/review/teaser-prompt.txt reviews/$FILM-teaser-reel.txt
+          r3=$?
+          echo "film rc=$r1 teaser rc=$r2 reel rc=$r3" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in reviews/$FILM-film.txt reviews/$FILM-teaser.txt reviews/$FILM-teaser-reel.txt; do
             [ -f "$f" ] && { echo; echo "### $f"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           done
           exit 0
@@ -69,6 +71,7 @@ jobs:
           path: |
             out/final.mp4
             out/teaser.mp4
+            out/teaser-reel.mp4
             uploads/same-people.jpg
             uploads/same-people.en.srt
           retention-days: 14
@@ -80,13 +83,13 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          [ -f out/final.mp4 ] && [ -f out/teaser.mp4 ] || exit 0
+          [ -f out/final.mp4 ] && [ -f out/teaser.mp4 ] && [ -f out/teaser-reel.mp4 ] || exit 0
           d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d
-          cp out/final.mp4 out/teaser.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt $d/
+          cp out/final.mp4 out/teaser.mp4 out/teaser-reel.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt $d/
           cd $d
-          sha256sum final.mp4 teaser.mp4 $FILM.jpg $FILM.en.srt > SHA256SUMS
+          sha256sum final.mp4 teaser.mp4 teaser-reel.mp4 $FILM.jpg $FILM.en.srt > SHA256SUMS
           echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
-          for f in final.mp4 teaser.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done
+          for f in final.mp4 teaser.mp4 teaser-reel.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done
           git init -q -b review/$FILM-files
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
