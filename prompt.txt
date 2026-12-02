@@ -13,4 +13,5 @@ Imagine it on a phone. Answer each point with mm:ss timestamps:
 6. The ending: does the last story beat land as a satisfying payoff before the logo? Does the GIFFY logo read clearly as GIFFY on a phone, and does "Subscribe for more" read?
 7. Sound: anything harsh, too loud, too quiet, out of sync with a hit, or silence that feels like a mistake rather than a deliberate pause? Does the music feel finished at the end?
 8. Anything else that looks or sounds wrong.
+This is round 2. Round 1 asked for: the puddle and "Subscribe for more" moved clear of the Shorts UI, the puddle reflection to show the puffed face only after he makes it and bends over the water, and a shorter empty frame after he shoots out. Check those are fixed, then review everything again.
 Be specific and honest; do not praise what is not there. Then list the fixes in priority order.
