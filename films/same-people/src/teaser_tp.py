@@ -11,7 +11,15 @@ MIX, BED, OUT = (sys.argv[1:4] + [None] * 3)[:3]
 FF = os.environ.get('FFMPEG', 'ffmpeg')
 FPS = 24
 TW, TH = 1080, 1920
-CW = 608                     # crop width in the 1920x1080 film frame (full height)
+# The film frame is shown a little smaller than full height, so everything sits inside the phone's safe area
+# (Gemini round 1: text in the top 12% and feet in the bottom 22% get covered by the app's buttons and captions).
+# The bands above and below are plain paper, and the picture's edges melt into them like a wash.
+SC = 1.38                    # tall pixels per film pixel
+CW = int(round(TW / SC))     # crop width in the 1920x1080 film frame (783)
+PH = int(round(1080 * SC))   # picture height in the tall frame (1490)
+TOP = (TH - PH) // 2         # 215
+EDGE = 90                    # soft edge, tall pixels
+XFD = 0.3                    # dissolve between the teaser's pieces (Gemini round 1: the hard cut at 0:07 jarred)
 SR = 48000
 
 
@@ -19,21 +27,23 @@ def plan():
     import film_tp as F
     V = lambda k: F.v(F.T(k))
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
+    # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word
     S = [
-        (V('hook') - 0.3, V('notsame_e') + 0.5, 560, 960, [('Wisdom Tales', 56, False, 262, 0.0, 3.2)]),
+        (V('hook') - 0.3, V('notsame_e') + 0.6, 560, 960, [('Wisdom Tales', 56, False, 340, 0.0, 3.2)]),
         (V('q1') - 0.2, V('q1_e') + 0.3, 1240, 1240, []),
         (V('q2') - 0.25, V('q2_e') + 0.35, 700, 700, []),
         (V('cheats') - 0.2, V('glad1_e') + 0.35, 1380, 1380, []),
-        (V('sorry') - 0.25, V('same1_e') + 0.45, 640, 640, []),
-        (V('good') - 0.25, V('hurt_e') + 0.35, 1290, 1290, []),
+        (V('sorry') - 0.25, V('grunted') - 0.45, 640, 640, []),
+        (V('good') - 0.25, V('hurt') - 0.45, 1290, 1290, []),
         (V('beglad') - 0.2, V('same2_e') + 0.5, 600, 600, []),
         (V('grandf') - 0.25, V('why_e') + 0.4, 960, 960, []),
-        (V('gave') - 0.25, V('lookat_e') + 1.2, 1000, 1000,
-         [('It is not the place.', 70, True, 300, V('notplace') - V('gave') + 0.25, 99),
-          ('It is the way you look at it.', 70, True, 400, V('lookat') - V('gave') + 0.25, 99)]),
+        (V('gave') - 0.25, V('told') - 0.45, 1000, 1000, []),
+        (V('notplace') - 0.25, V('lookat_e') + 1.2, 1000, 1000,
+         [('It is not the place.', 70, True, 350, 0.5, 99),
+          ('It is the way you look at it.', 70, True, 450, V('lookat') - V('notplace') + 0.25, 99)]),
         (V('newtown') - 0.3, V('neweyes_e') + 1.0, 560, 560,
-         [('A road can take you to a new town.', 58, True, 300, 0.3, 99),
-          ('It cannot give you new eyes.', 58, True, 385, V('neweyes') - V('newtown') + 0.3, 99)]),
+         [('A road can take you to a new town.', 58, True, 350, 0.3, 99),
+          ('It cannot give you new eyes.', 58, True, 435, V('neweyes') - V('newtown') + 0.3, 99)]),
     ]
     return S
 
@@ -59,8 +69,41 @@ def text_layer(lines):
     return im
 
 
+_BG = {}
+
+
+def paper_tall():
+    if 'p' not in _BG:
+        import ink2
+        P, G = ink2.paper()
+        _BG['p'] = np.asarray(Image.fromarray(np.clip(P, 0, 255).astype(np.uint8)).rotate(90, expand=True).resize((TW, TH)),
+                              np.float32)
+        a = np.ones(PH, np.float32)
+        r = np.arange(EDGE, dtype=np.float32) / EDGE
+        a[:EDGE] = r * r * (3 - 2 * r)
+        a[-EDGE:] = a[:EDGE][::-1]
+        _BG['a'] = a[:, None, None]
+    return _BG['p'], _BG['a']
+
+
+def compose(fr, cx):
+    """film frame (1080x1920x3 uint8) -> tall frame: a CW-wide slice around cx, SC times larger, on paper"""
+    bg, a = paper_tall()
+    x0 = int(round(min(1920 - CW, max(0, cx - CW / 2))))
+    pic = np.asarray(Image.fromarray(fr[:, x0:x0 + CW]).resize((TW, PH), Image.LANCZOS)
+                     .filter(ImageFilter.UnsharpMask(radius=1.4, percent=50, threshold=2)), np.float32)
+    out = bg.copy()
+    out[TOP:TOP + PH] = bg[TOP:TOP + PH] * (1 - a) + pic * a
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
 def reveal(u, t0, dur=0.8):
     return min(1.0, max(0.0, (u - t0) / dur))
+
+
+def nframes(a, e):
+    """frames in one piece: its length plus the dissolve into the next piece"""
+    return int(round((e - a + XFD) * FPS))
 
 
 def seg_frames(args):
@@ -70,7 +113,7 @@ def seg_frames(args):
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []
     path = f'teaser_seg_{idx:02d}.mp4'
-    n = int(round((e - a) * FPS))
+    n = nframes(a, e)
     p = subprocess.Popen([FF, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{TW}x{TH}', '-r', str(FPS),
                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', path],
                          stdin=subprocess.PIPE)
@@ -79,9 +122,7 @@ def seg_frames(args):
         ink2.BOIL = int(t * FPS) // 2
         fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
         cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
-        x0 = int(round(min(1920 - CW, max(0, cx - CW / 2))))
-        im = Image.fromarray(fr[:, x0:x0 + CW]).resize((TW, TH), Image.LANCZOS)
-        im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=60, threshold=2))
+        im = compose(fr, cx)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:
@@ -126,29 +167,41 @@ def end_card():
 
 
 def audio(S):
+    """the same pieces of the film's mix, laid end to end with equal-power dissolves (XFD), then the end card's music"""
     import soundfile as sf
     mix, _ = sf.read(MIX)
     bed, _ = sf.read(BED)
-    out = []
-    fd = int(0.06 * SR)
+    pieces = []
     for (a, e, *_r) in S:
-        n = int(round((e - a) * FPS)) * SR // FPS
+        n = nframes(a, e) * SR // FPS
         seg = mix[int(round(a * SR)):int(round(a * SR)) + n].copy()
         if len(seg) < n:
             seg = np.vstack([seg, np.zeros((n - len(seg), 2))])
-        seg[:fd] *= np.linspace(0, 1, fd)[:, None]
-        seg[-fd:] *= np.linspace(1, 0, fd)[:, None]
-        out.append(seg)
-    # end card: the music carries on from where the last segment ended, and fades
-    a = S[-1][1]
+        pieces.append(seg)
+    # end card: the music carries on from where the last piece ended, and fades
+    a = S[-1][1] + XFD
     n = int(round(END * FPS)) * SR // FPS
     seg = bed[int(round(a * SR)):int(round(a * SR)) + n].copy() * 1.6
     if len(seg) < n:
         seg = np.vstack([seg, np.zeros((n - len(seg), 2))])
     seg *= np.clip((END - np.arange(n) / SR) / 2.2, 0, 1)[:, None]
-    seg[:fd] *= np.linspace(0, 1, fd)[:, None]
-    out.append(seg)
-    x = np.vstack(out)
+    pieces.append(seg)
+    ov = int(round(XFD * FPS)) * SR // FPS
+    th = np.linspace(0, np.pi / 2, ov)[:, None]
+    total = sum(len(x) for x in pieces) - ov * (len(pieces) - 1)
+    x = np.zeros((total, 2))
+    pos = 0
+    fd = int(0.04 * SR)
+    for i, seg in enumerate(pieces):
+        seg = seg.copy()
+        if i == 0:
+            seg[:fd] *= np.linspace(0, 1, fd)[:, None]
+        else:
+            seg[:ov] *= np.sin(th)
+        if i < len(pieces) - 1:
+            seg[-ov:] *= np.cos(th)
+        x[pos:pos + len(seg)] += seg
+        pos += len(seg) - ov
     sf.write('teaser.wav', x.astype(np.float32), SR, subtype='FLOAT')
     return len(x) / SR
 
@@ -161,14 +214,23 @@ if __name__ == '__main__':
     with Pool(os.cpu_count() or 2) as pool:
         parts = pool.map(seg_frames, list(enumerate(S)))
     parts.append(end_card())
-    with open('teaser_list.txt', 'w') as f:
-        for pth in parts:
-            f.write(f"file '{os.path.abspath(pth)}'\n")
-    subprocess.run([FF, '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'teaser_list.txt', '-c', 'copy', 'teaser_pic.mp4'],
-                   check=True)
+    # dissolve each piece into the next (every piece carries XFD extra at its end)
+    durs = [nframes(a, e) / FPS for (a, e, *_r) in S] + [int(round(END * FPS)) / FPS]
+    cmd = [FF, '-y', '-loglevel', 'error']
+    for pth in parts:
+        cmd += ['-i', pth]
+    chain, prev, off = [], '[0:v]', 0.0
+    for i in range(1, len(parts)):
+        off += durs[i - 1] - XFD
+        lab = f'[v{i}]'
+        chain.append(f'{prev}[{i}:v]xfade=transition=fade:duration={XFD}:offset={off:.4f}{lab}')
+        prev = lab
+    cmd += ['-filter_complex', ';'.join(chain), '-map', prev, '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium',
+            '-crf', '14', '-pix_fmt', 'yuv420p', 'teaser_pic.mp4']
+    subprocess.run(cmd, check=True)
     dur = audio(S)
     subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'teaser_pic.mp4', '-i', 'teaser.wav', '-map', '0:v', '-map', '1:a',
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], check=True)
-    for pth in parts + ['teaser_pic.mp4', 'teaser.wav', 'teaser_list.txt']:
+    for pth in parts + ['teaser_pic.mp4', 'teaser.wav']:
         os.remove(pth)
     print('teaser', OUT, round(dur, 1), 's in', round(time.time() - t0), 's', flush=True)

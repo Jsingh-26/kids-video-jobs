@@ -73,6 +73,26 @@ jobs:
             uploads/same-people.en.srt
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the same files back for the person's review
+        # the artifact store can't be reached from the workspace, so the exact files (checked by SHA-256) go to a
+        # private review branch of this repo in pieces under 50 MB; each round replaces the branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f out/final.mp4 ] && [ -f out/teaser.mp4 ] || exit 0
+          d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d
+          cp out/final.mp4 out/teaser.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt $d/
+          cd $d
+          sha256sum final.mp4 teaser.mp4 $FILM.jpg $FILM.en.srt > SHA256SUMS
+          echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
+          for f in final.mp4 teaser.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done
+          git init -q -b review/$FILM-files
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Files for review: $FILM (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/$FILM-files
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - name: Commit the reviews to this branch
         if: always()
         run: |

@@ -60,6 +60,10 @@ T = {}
 for k, ph, after in KEYS:
     a, b = find(ph, after)
     T[k] = W[a][1]
+    # the end runs to the end of the clause (the next word carrying , . ? ! ; : or a closing quote), so a hold,
+    # a talking mouth or a cut never lands in the middle of a line (round 1 had "They did not arrive | in the same town")
+    while b < len(W) - 1 and not re.search(r'[.,?!;:"]$', W[b][0]):
+        b += 1
     T[k + '_e'] = W[b][2]
 T['_end'] = round(W[-1][2] + 0.3, 2)
 # silent holds the picture adds: (narration time, seconds)
