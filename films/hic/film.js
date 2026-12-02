@@ -31,10 +31,10 @@
   const REST = { x: X0, y: GR, s: 1, eyes: 'normal', lid: 1, mouth: 'smile', cap: 'off', bumps: [], lean: 0.2, headRot: 0 };
   const SLEEP_ROT = 0.3;
   const KNOTU = 0.5;
-  // after the uncork: the long neck springs back down like a slinky (squash, overshoot, settle); big eyes, ears droop
+  // after the untie: the long neck eases back to normal with a small wobble; big eyes, then ears droop with relief
   function slinky(t) {
     const d = t - Y.slinky;
-    return { neckLen: 390 + 290 * Math.exp(-d * 5) * Math.cos(d * 12), lean: lerp(0.04, 0.2, seg(d, 0, 0.6)), bend: lerp(0.02, 0.12, seg(d, 0, 0.6)), headRot: 0.1,
+    return { neckLen: 390 + 170 * Math.exp(-d * 5) * Math.cos(d * 9), lean: lerp(0.06, 0.2, seg(d, 0, 0.6)), bend: lerp(0.02, 0.12, seg(d, 0, 0.6)), headRot: 0.1,
       eyes: 'pop', mouth: 'o', brows: 'up', earsUp: lerp(1, -0.6, seg(d, 0, 0.3)), cheeks: 0 };
   }
   function twigs(t) {
@@ -118,13 +118,18 @@
         o.swell = 48 * eo(seg(t, Y.swell[0], Y.swell[1])); o.eyes = 'wide'; o.cheeks = 1; o.mouth = 'puff'; o.flush = 0.6 * seg(t, Y.swell[0], Y.swell[1]); o.shake = 2 + 3 * seg(t, Y.swell[0], Y.swell[1]);
         if (t >= Y.creak) { o.shake = 1; o.swell += Math.sin(t * 40) * 2; o.eyes = 'pop'; }
       }
-      // 4. the knot pops open like a cork: three hiccups, each one shoots his head higher
+      // 4. the three queued hiccups shove the knot UNDONE, one step each (v6, owner: show the untying):
+      //    hic 1 loosens the loop and sinks his head back into it, hic 2 unwinds it half way, hic 3 the rest
       if (t >= Y.trip[0]) {
         Y.trip.forEach(stretch);
-        const H = [470, 570, 680];
-        let len = 390; Y.trip.forEach((tp, i) => { if (t >= tp) len = lerp(i ? H[i - 1] : 390, H[i], eo(seg(t, tp, tp + 0.08))); });
-        o.neckLen = len; o.lean = 0.04; o.bend = 0.02; o.headRot = -0.1;
-        o.eyes = t >= Y.trip[2] ? 'pop' : 'wide'; o.mouth = 'hic'; o.brows = 'up'; o.earsUp = 1; o.cheeks = 0;
+        const [h1, h2, h3] = Y.trip, d = 0.22;
+        o.neckLen = 560; o.lean = 0.06; o.bend = 0.02; o.headRot = 0.05; o.swell = 0; o.shake = 0;
+        o.knot = 1; o.knotR = lerp(70, 120, eo(seg(t, h1, h1 + d)));
+        if (t < h2) { o.loopArc = 1; o.pullUp = lerp(1, 0.12, eo(seg(t, h1, h1 + d))); }
+        else if (t < h3) o.loopArc = lerp(0.9999, 0.5, eo(seg(t, h2, h2 + d)));
+        else o.loopArc = lerp(0.5, 0, eo(seg(t, h3, h3 + d)));
+        if (t >= h3 + d) o.knot = 0;
+        o.eyes = t >= h3 ? 'pop' : 'wide'; o.mouth = 'hic'; o.brows = 'up'; o.earsUp = 1; o.cheeks = 0; o.look = 0; o.lookY = 0.3;
         if (t >= Y.slinky) Object.assign(o, slinky(t));
       }
       return finish(o, pops, t);
@@ -150,12 +155,13 @@
         }
       }
       if (t >= Y.take && t < Y.rocket) { o.bumps.push({ u: 0.93, r: 40 }); o.eyes = 'pop'; o.cheeks = 1.7; o.mouth = 'puff'; o.earsUp = 1; o.brows = 'up'; o.shake = 3; o.headRot = 0.1; }
-      if (t >= Y.rocket && t < Y.crash) { stretch(Y.rocket); o.y = GR - 2600 * ei(seg(t, Y.rocket, Y.rocket + 0.35)); o.sy = 1.15; o.lean = 0.2; o.headRot = 0.1; o.eyes = 'pop'; o.mouth = 'hic'; o.earsUp = 1; o.cheeks = 0; }
-      if (t >= Y.crash) {
-        const k = seg(t, Y.crash - 0.12, Y.crash);
-        o.y = t < Y.crash ? lerp(GR - 1800, GR, k * k) : GR;
-        o.zig = 1; o.neckSquash = 0.66; o.lean = 0.12; o.headRot = 0.1; o.eyes = 'pop'; o.mouth = 'o'; o.brows = 'up'; o.earsUp = -0.6;
-        o.sy = 1 - 0.18 * pulse(t, Y.crash, 0.2);
+      if (t >= Y.rocket) {
+        // v6 (owner: nothing going up and down in the air): the HIC is so big its recoil slams his neck down
+        // into an accordion where he stands; feet stay on the ground
+        if (t < Y.rocket + 0.2) stretch(Y.rocket);
+        o.zig = eo(seg(t, Y.rocket + 0.04, Y.rocket + 0.16)); o.neckSquash = lerp(1, 0.66, o.zig); o.lean = 0.12; o.headRot = 0.1;
+        o.eyes = 'pop'; o.mouth = t < Y.rocket + 0.3 ? 'hic' : 'o'; o.brows = 'up'; o.earsUp = t < Y.rocket + 0.5 ? 1 : -0.6; o.cheeks = 0;
+        o.sy = 1 - 0.14 * pulse(t, Y.rocket + 0.04, 0.25);
         if (t >= Y.dazed) { o.eyes = inR(t, Y.dazed + 0.3, Y.dazed + 0.38) ? 'closed' : 'normal'; o.lid = 0.6; o.mouth = 'flat'; o.earsUp = 0; }
         if (t >= Y.climb4[0] && t < Y.pop4) {
           const k4 = ratchet(t, Y.climb4[0], Y.climb4[1], 5); o.bumps.push({ u: lerp(0.05, 0.9, k4), r: 34 });
@@ -303,19 +309,12 @@
     Set.sky(ctx, { sunset, sun: sunAt(t) });
     Set.land(ctx, { sunset });
     Set.tree(ctx, { sunset, treeShake: 0 });
-    if (inR(t, Y.crash, Y.crash + 0.5)) { // he lands in a puff of dust (no water anywhere: owner, Dec 2)
-      const k = seg(t, Y.crash, Y.crash + 0.5);
-      ctx.save(); ctx.globalAlpha = 0.9 * (1 - k);
-      for (let i = 0; i < 7; i++) { const sd = i < 3.5 ? -1 : 1, j = i % 4; G.ellipse(ctx, X0 + sd * (90 + 70 * j + 160 * k), GR - 30 - 26 * j - 60 * k, 34 + 30 * k, 26 + 22 * k, { fill: '#F3E7C9', lw: 4, seed: 1030 + i, stroke: '#22150F' }); }
-      ctx.restore();
-    }
     // the cloud pillow (behind his head; in front of the neck when it bursts into a collar)
     const cloud = cloudAt(t);
     if (cloud && !cloud.split) Set.cloud(ctx, cloud);
     // Twigs (with ghost copies when he's a blur)
     if (o.blur) { for (const [dx, a] of [[-22, 0.25], [22, 0.25], [-44, 0.12]]) { ctx.save(); ctx.globalAlpha = a; ctx.translate(dx, 0); Ch.twigs(ctx, Object.assign({}, o, { shadow: false })); ctx.restore(); } }
-    const hide = t >= Y.rocket + 0.32 && t < Y.crash - 0.12;
-    if (!hide) Ch.twigs(ctx, o);
+    Ch.twigs(ctx, o);
     if (cloud && cloud.split) Set.cloud(ctx, cloud);
     // the leaf: munched, slurped in, sliding down his neck (we see it through him), a second one in his lips, then HUC sends it flying
     const M = A.mouth;
@@ -387,12 +386,11 @@
     if (t < Y.climb1[0]) return HOOKBODY;
     if (t < Y.pop1) return camLerp(HOOKBODY, NECK, ss(seg(t, Y.climb1[0], Y.pop1 - 0.05)));
     if (t < B(5)) return NECK;
-    if (t < Y.trip[0]) return MID;
-    if (t < B(9, 1.5)) return WIDE;                                     // the uncork: his head shoots up, keep it in frame
+    if (t < B(9, 1.5)) return MID;                                      // tie and untie both play in MID
     if (t < B(14)) {
       const SNEAK = { cx: 450, cy: 1120, z: 1.45 };   // close enough that the little sneaky bump reads on a phone
       // the sneaky one: push in on his face as the hiccup arrives at his throat, cut back out for the launch
-      if (t < B(9, 2)) return camLerp(WIDE, SNEAK, ss(seg(t, B(9, 1.5), B(9, 2))));
+      if (t < B(9, 2)) return camLerp(MID, SNEAK, ss(seg(t, B(9, 1.5), B(9, 2))));
       if (t >= Y.take - 0.05 && t < Y.rocket) {
         const hp = probe(twigs(Y.take + 0.1)).head, FACE = { cx: hp[0], cy: hp[1] + 80, z: 2.0 };
         return camLerp(SNEAK, FACE, eo(seg(t, Y.take - 0.05, Y.take + 0.12)));
@@ -412,7 +410,7 @@
     let a = 0;
     for (const tp of [Y.pop6]) a += 26 * pulse(t, tp, 0.12);
     for (const tp of [Y.clonk]) a += 14 * pulse(t, tp, 0.15);
-    for (const tp of [Y.crash]) a += 16 * pulse(t, tp, 0.15);
+    for (const tp of [Y.rocket]) a += 16 * pulse(t, tp + 0.04, 0.15);
     for (const tp of Y.trip) a += 6 * pulse(t, tp, 0.1);
     return [Math.sin(t * 91) * a, Math.cos(t * 77) * a];
   }

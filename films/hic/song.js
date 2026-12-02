@@ -110,13 +110,13 @@ lullaby(Y.smug, Y.swell[1] + 0.2, { g: 0.36 });
 [Y.q1, Y.q2, Y.q3].forEach(([a, b], i) => { ticks(a, b, 3, { from: i * 3, g: 0.7 }); add(perc, I.woodTick(0.32), b, 1.1); add(fx, I.pop(2400 + i * 300), b + 0.02, 0.35); });
 add(fx, slide(180, 900, Y.swell[1] - Y.swell[0], { gain: 0.35, square: 0.6, vib: 0.03 }), Y.swell[0], 0.6);   // rubber stretch
 add(fx, creak(0.45), Y.creak, 0.8);
-add(fx, I.pop(500), Y.trip[0], 0.9);                                             // the knot pops open like a cork
 Y.trip.forEach((t, i) => {
   const x = I.marimba(m(['C6', 'E6', 'G6'][i]), { decay: 0.35 }); add(band, x, t, 0.8);
   add(fx, hic(1500 + i * 250, 0.06, 0.4), t, 0.7);
-  add(fx, slide(600 + i * 300, 1100 + i * 400, 0.1, { gain: 0.35 }), t + 0.02, 0.5);   // head ratchets up
+  add(fx, slide(1400 - i * 250, 900 - i * 250, 0.12, { gain: 0.3 }), t + 0.02, 0.5);   // each one shoves the knot looser
 });
-add(fx, slide(220, 260, 0.7, { gain: 0.5, vib: 0.25, square: 0.4 }), Y.slinky, 0.6); add(fx, I.boing(), Y.slinky, 0.6);   // springs back down like a slinky
+add(fx, slide(2600, 1600, 0.12, { gain: 0.3, square: 0.3 }), Y.slinky - 0.25, 0.5);   // the last of the knot slips free
+add(fx, slide(220, 260, 0.5, { gain: 0.35, vib: 0.25, square: 0.4 }), Y.slinky, 0.5);   // neck wobbles back to normal
 // ---------- THE SNEAKY ONE (bars 9-13): no water ----------
 add(fx, I.noiseSweep(0.35, 1000, 400, { q: 0.6, pink: true }), Y.sigh, 0.3);         // a small "phew"
 for (let i = 0; i < 8; i++) { if (i === 4) continue; add(band, I.pizz(m(['F4', 'A4', 'C5', 'A4'][i % 4]), { seed: i }), Y.sneak1[0] + i * E, 0.35); }   // he hums; stops when he looks
@@ -124,13 +124,10 @@ ticks(Y.sneak1[0], Y.sneak1[1], 3, { from: 0, g: 0.4 });                        
 add(band, I.pizz(m('E4'), { seed: 7 }), Y.glance, 0.45);                          // he glances: it freezes flat
 ticks(Y.sneak2[0], Y.sneak2[1], 3, { from: 3, g: 0.8 });                          // it runs up
 add(fx, slide(1200, 2600, 0.12, { gain: 0.5 }), Y.take, 0.5); add(fx, I.boing(), Y.take, 0.25);   // eep
-add(fx, hic(1250, 0.085), Y.rocket, 1.0); add(fx, tuba(m('F2'), 0.22, 5), Y.rocket, 0.7); pops(Y.rocket);   // HIC! so loud it launches him
-add(fx, I.launchWhistle(0.5, 6), Y.rocket, 0.8); add(fx, slide(400, 3000, 0.45, { gain: 0.35, curve: 2 }), Y.rocket, 0.5);
-// (11:2 - 11:4: silence, gated in the mix)
-add(fx, slide(3000, 300, 0.2, { gain: 0.3 }), Y.crash - 0.2, 0.5);  // falling whistle
-add(perc, I.thud(55, 0.2), Y.crash, 1.0); add(fx, rustle(0.4), Y.crash, 0.8);   // lands in a puff of dust
-add(band, accordion(m('C3'), 0.18, { wheeze: 0.6 }), Y.crash, 0.9);  // accordion crunch
-add(band, accordion(m('F#3'), 0.18, { wheeze: 0.6 }), Y.crash + 0.02, 0.6);
+add(fx, hic(1250, 0.085), Y.rocket, 1.0); add(fx, tuba(m('F2'), 0.22, 5), Y.rocket, 0.7); pops(Y.rocket);   // the big HIC
+add(perc, I.thud(55, 0.2), Y.rocket + 0.04, 1.0);                                  // its recoil slams his neck down
+add(band, accordion(m('C3'), 0.18, { wheeze: 0.6 }), Y.rocket + 0.04, 0.9);  // accordion crunch
+add(band, accordion(m('F#3'), 0.18, { wheeze: 0.6 }), Y.rocket + 0.06, 0.6);
 ticks(Y.climb4[0], Y.climb4[1], 5, { from: 0, pan: (i) => (i % 2 ? 0.6 : -0.6) });
 add(band, accordion(m('A4'), 0.6), Y.pop4, 1.0); add(fx, hic(900, 0.05, 0.25), Y.pop4, 0.5);   // the tune's first note
 ticks(Y.pop4 + 0.1, Y.pop4b - 0.1, 3, { from: 4, g: 0.6 });
@@ -196,7 +193,6 @@ const out = path.join(__dirname, 'out');
 require('fs').mkdirSync(out, { recursive: true });
 const mixb = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mixb, 30);
-MIX.gate(mixb, B(11, 2), Y.crash - 0.2);           // the empty frame is truly silent
 MIX.gate(mixb, Y.hush[0], Y.pop6 - 0.003);         // two beats of nothing before the giant HIIIC
 MIX.fadeOut(mixb, DURATION - 0.5, DURATION);
 const M = MIX.master(mixb, 0.8, undefined, { lufs: -14 });
