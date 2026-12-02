@@ -1,0 +1,11 @@
+Model: gemini-3-flash-preview
+
+VERDICT: FIX
+
+NOTES:
+1. 0:00, 0:12, 0:21, 0:45: Text and thought bubbles are positioned in the top 12% of the frame, which is a "dead zone" where they will be obscured by platform UI (like the "Following/For You" tabs).
+2. 0:01-0:48: The characters are positioned too low in the frame (within the bottom 22% "dead zone"), meaning their lower bodies will be covered by the video's caption and interface buttons.
+3. 0:07: There is a jarring jump cut between the walking scene and the scene under the tree that breaks visual continuity.
+4. 0:07: The narrator's sentence "They did not arrive..." sounds clipped or incomplete before the cut to the traveler speaking.
+
+VERDICT: FIX
