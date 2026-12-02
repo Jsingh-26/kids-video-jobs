@@ -1,0 +1,10 @@
+Model: gemini-3.6-flash
+
+1. km-nu-flute: Features Indian flute and gentle strings/harmonium; slow, warm, atmospheric mood; no heavy drums or jarring swells; perfectly suits an unhurried Indian-town wisdom tale while staying unobtrusive under narration.
+2. km-hidden-wonders: Features acoustic guitar and light percussion; medium-upbeat folk mood; introduces shakers/drums at 0:48 with a busier strumming pattern; feels too Western/folky for an Indian setting.
+3. km-immersed: Features solo piano and slow ambient string pads; very slow, calm, reflective mood; no drums or busy melodies; stays nicely under voice but sounds like Western ambient music rather than an Indian town setting.
+4. oga-night-calm: Features fast plucked acoustic guitar; brisk, playful, jaunty mood; has a very busy, syncopated melody that would fight the narrator and ruin the calm tone.
+
+PICK: km-nu-flute.mp3
+WHY: Its authentic Indian flute melody and warm, unhurried atmosphere perfectly fit the traditional setting while staying soft and gentle beneath narration.
+VERDICT: PASS
