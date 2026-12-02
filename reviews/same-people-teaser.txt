@@ -3,9 +3,10 @@ Model: gemini-3-flash-preview
 VERDICT: FIX
 
 NOTES:
-1. 0:00, 0:12, 0:21, 0:45: Text and thought bubbles are positioned in the top 12% of the frame, which is a "dead zone" where they will be obscured by platform UI (like the "Following/For You" tabs).
-2. 0:01-0:48: The characters are positioned too low in the frame (within the bottom 22% "dead zone"), meaning their lower bodies will be covered by the video's caption and interface buttons.
-3. 0:07: There is a jarring jump cut between the walking scene and the scene under the tree that breaks visual continuity.
-4. 0:07: The narrator's sentence "They did not arrive..." sounds clipped or incomplete before the cut to the traveler speaking.
+1. 0:00 - The opening title "Wisdom Tales" is placed too high, within the top 12% safe zone where it may be obscured by app UI; move it lower.
+2. 0:44 - The subtitle "It is the way you look at it." is too low, within the bottom 22% safe zone where it will be covered by the caption and UI; move it higher.
+3. 0:50 - The moral text "It cannot give you new eyes." is too low, within the bottom 22% safe zone; move it higher.
+4. 0:52 - On the end card, "Watch the full film" is in the top 12% safe zone; move it lower.
+5. 0:53 - On the end card, "Subscribe for more" is in the bottom 22% safe zone; move it higher to ensure it isn't covered by the channel name and caption.
 
 VERDICT: FIX

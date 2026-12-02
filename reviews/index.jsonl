@@ -22,3 +22,6 @@
 {"sha256": "5ed84d93c21258dffab39a5a0085b1e464ae04f6ec5f6c7185bbc13459b2b3a0", "out": "reviews/giffy-hic-v4.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-02 02:07 UTC"}
 {"sha256": "44a35a6f9eaf18e556f7f1efddd75dc4cb9f001fce30548e4296c9fc36da1184", "out": "reviews/same-people-film.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-02 05:51 UTC"}
 {"sha256": "07ba25199d9d5cfedbb9cff7a9cbcec7bc4a403005e16ef0589c23b4fa439a15", "out": "reviews/same-people-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-02 05:57 UTC"}
+{"sha256": "993f630e9b0da95c1938236bbbdb182f152dc96f56231fa25905245149f32671", "out": "reviews/same-people-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-02 07:08 UTC"}
+{"sha256": "5fa82ee0d8dc9621b56c651ecdad17b55913bc9e09a98e6e2d5f12a5c0855697", "out": "reviews/same-people-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-02 07:09 UTC"}
+{"sha256": "702e5d1bf644fa44b01e7273957bb52b482e19fb2f601be10f6d996ac601d5d5", "out": "reviews/same-people-teaser-reel.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-02 07:16 UTC"}

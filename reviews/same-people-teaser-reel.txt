@@ -1,0 +1,9 @@
+Model: gemini-3-flash-preview
+
+VERDICT: FIX
+
+NOTES:
+1. 0:00: The title "Wisdom Tales" is positioned in the top 12% of the frame (inside the top paper band), where it is likely to be obscured by platform UI elements like the Reels or Shorts logo. It should be moved down into the safe middle area.
+2. 0:52: The call to action "Follow for more" is placed very low in the frame, likely within the bottom 22% safe zone, where it risks being covered by the caption text or UI buttons on a phone.
+
+VERDICT: FIX
