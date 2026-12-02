@@ -1,0 +1,9 @@
+Model: gemini-3.6-flash
+
+VERDICT: PASS
+
+A: "He did not greet them."
+B: "What kind of people lived in the town you left?"
+NOTES: none
+
+VERDICT: PASS
