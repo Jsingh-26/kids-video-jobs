@@ -15,6 +15,8 @@ if os.environ.get("STT_ENGINE", "whisper").lower() != "gemini":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from whisper_stt import words, paragraphs, line_timings
     ws = words(src)
+    # word timings too, next to the audio (used to time a film's drawing to the voice)
+    open(os.path.splitext(src)[0] + ".words.json", "w", encoding="utf-8").write(json.dumps([list(w) for w in ws]))
     if script:
         rows = line_timings(ws, open(script, encoding="utf-8").read())
         text = "\n".join(json.dumps(r) for r in rows)
