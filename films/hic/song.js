@@ -188,13 +188,16 @@ addS(pad, I.strings(m('C5'), B(26) - Y.eyeCam + 0.2, { attack: 0.1 }), Y.eyeCam,
 
 // ---------- mix ----------
 const stems = { band, bass: bassB, perc, fx, pad, verb: reverb(verb, { room: 0.8, damp: 0.35 }) };
-const GAIN = { band: 1.0, bass: 0.8, perc: 0.9, fx: 0.95, pad: 1.5, verb: 0.8 };
+// v6 (owner, Dec 2: "it should not be bursting" on phones and earphones): gag SFX sit lower against the music,
+// the master lands at -16 LUFS with true peak <= -2 dBTP, and the first beat fades in instead of bursting
+const GAIN = { band: 1.0, bass: 0.8, perc: 0.62, fx: 0.6, pad: 1.5, verb: 0.8 };
 const out = path.join(__dirname, 'out');
 require('fs').mkdirSync(out, { recursive: true });
 const mixb = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mixb, 30);
 MIX.gate(mixb, Y.hush[0], Y.pop6 - 0.003);         // two beats of nothing before the giant HIIIC
 MIX.fadeOut(mixb, DURATION - 0.5, DURATION);
-const M = MIX.master(mixb, 0.8, undefined, { lufs: -14 });
+{ const n = Math.round(0.3 * 44100 * (mixb.L.length / (DURATION * 44100))); for (let i = 0; i < n && i < mixb.L.length; i++) { const g = i / n; mixb.L[i] *= g; mixb.R[i] *= g; } }   // gentle 0.3 s fade-in
+const M = MIX.master(mixb, 0.8, Math.pow(10, -2.3 / 20), { lufs: -16 });
 MIX.writeWav(path.join(out, 'music.wav'), mixb);
 console.log(`wrote out/music.wav (${DURATION.toFixed(2)}s, ${M.lufs !== undefined ? M.lufs.toFixed(1) + ' LUFS' : ''})`);

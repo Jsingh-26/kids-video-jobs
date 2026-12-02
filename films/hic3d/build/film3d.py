@@ -16,7 +16,7 @@ NFRAMES = 3240
 # ---------------- cameras (plan section 2): T(x, z), H, D, az, el ----------------
 CAMS = {
     'C1': (0.033, 1.422, 1.477, 6.0, 6, 2), 'C2': (-0.040, 0.940, 3.072, 8.0, 6, 6), 'C3': (-0.087, 0.902, 2.400, 8.0, 6, 5),
-    'C4': (0.200, 1.160, 2.704, 8.0, 14, 6), 'C5': (0.120, 0.700, 3.657, 8.0, 0, 15), 'C5b': (-0.016, 1.380, 1.670, 6.5, 0, 10),
+    'C4': (0.200, 1.160, 2.704, 8.0, 14, 6), 'C4w': (0.000, 1.250, 3.050, 8.0, 22, 6), 'C5': (0.120, 0.700, 3.657, 8.0, 0, 15), 'C5b': (-0.016, 1.380, 1.670, 6.5, 0, 10),
     'C6b': (-0.460, 0.760, 2.400, 8.0, 0, 5), 'C7': (-0.140, 0.980, 3.339, 8.0, 0, 6), 'C8': (0.120, 1.220, 4.042, 9.0, -4, 3),
     'C8b': (0.200, 1.160, 3.657, 9.0, -4, 3), 'C9': (-8.0, 0.10, 3.840, 12.0, 0, 0),
 }
@@ -40,14 +40,15 @@ def cam_at(t):
         return camlerp('C2', 'C3', ss(seg(t, Y['climb1'][0], Y['pop1'] - 0.05)))
     if t < B(5):
         return CAMS['C3']
-    if t < B(9):
-        return CAMS['C4']
+    if t < B(9, 1.5):
+        return CAMS['C4w']                # tie and untie both play in C4w (v6: wider, the stretched neck stays in frame)
     if t < B(14):
-        if Y['show'] - 0.08 <= t < Y['check']:
-            return camlerp('C5', 'C5b', eo(seg(t, Y['show'] - 0.08, Y['show'] + 0.08)))
-        if Y['check'] <= t < Y['check'] + 0.3:
-            return camlerp('C5b', 'C5', ss(seg(t, Y['check'], Y['check'] + 0.2)))
-        return CAMS['C5']
+        # the sneaky one: close enough that the little bump reads; push in on his face as it arrives, cut out on the HIC
+        if t < B(9, 2):
+            return camlerp('C4w', 'C3', ss(seg(t, B(9, 1.5), B(9, 2))))
+        if Y['take'] - 0.05 <= t < Y['rocket']:
+            return camlerp('C3', 'C5b', eo(seg(t, Y['take'] - 0.05, Y['take'] + 0.12)))
+        return CAMS['C3']
     if t < Y['turn']:
         return CAMS['C3']
     if t < Y['down5'][1]:
@@ -58,8 +59,8 @@ def cam_at(t):
 
 
 def shake_px(t):
-    a = 26 * pulse(t, Y['pop6'], 0.12) + 14 * pulse(t, Y['clonk'], 0.15) + 16 * pulse(t, Y['crash'], 0.15)
-    a += sum(6 * pulse(t, tp + 0.04, 0.1) for tp in Y['trip'])
+    a = 26 * pulse(t, Y['pop6'], 0.12) + 14 * pulse(t, Y['clonk'], 0.15) + 16 * pulse(t, Y['rocket'] + 0.04, 0.15)
+    a += sum(6 * pulse(t, tp, 0.1) for tp in Y['trip'])
     return math.sin(t * 91) * a, math.cos(t * 77) * a
 
 
@@ -244,6 +245,7 @@ def build():
         F.rings.append(r)
     inkm = F.g['M']['ink']
     F.burst = [unit_tube(f'P_burst{i}', col, 0.016, 0.016, inkm, 0) for i in range(7)]
+    F.block = [unit_tube(f'P_block{i}', col, 0.012, 0.012, inkm, 0) for i in range(3)]
     starm = mat_toon('P_star', '#FFE04A', emit=1.0, sss=0)
     F.stars = [star_obj(f'P_star{i}', col, starm, 0.06) for i in range(3)]
     F.puffs = []
@@ -398,8 +400,7 @@ def apply(F, t):
         savanna.set_sky(S, sunset=sunset, sun_pos=None, t=t)
     else:
         savanna.set_sky(S, sunset=sunset, sun_pos=sp['pos'], sun_face=sp['face'], sun_rot=sp.get('rot', 0), sun_squash=sp.get('squash', 0), t=t)
-    tree_hit = sum(pulse(t, tp + 0.04, 0.15) for tp in Y['trip'])
-    S['trunk'].location.x = math.sin(t * 60) * 0.014 * tree_hit
+    S['trunk'].location.x = 0.0          # v6: nothing hits the tree any more
     pc = S['pillow']
     if Y['moon'][0] <= t < Y['logo']:
         k = eo(seg(t, *Y['moon']))
@@ -510,56 +511,15 @@ def props(F, t, o):
             lb.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(-0.2 + k * 9, 4, 'Y')
         else:
             show(lb, False)
-    # ---- the puddle and the reflection head
-    pd_on = t < Y['crash'] and t < Y['logo']
-    for ob in (F.puddle, F.basin):
-        show(ob, pd_on)
-    gro = bpy.data.objects['S_ground']
-    want = F.ground_hole if pd_on else F.ground_full
-    if gro.data != want:
-        gro.data = want
-    show(F.lid, False)
-    R_ = F.R
-    refl = pd_on and Y['peek'] <= t < Y['rocket'] and o.get('bendK', 0) >= 0.6
+    # ---- v6: no water anywhere (owner, Dec 2): the puddle, its reflection, ripples and drops stay hidden
+    for ob in (F.puddle, F.basin, F.ripple, F.dripring, *F.drops):
+        show(ob, False)
     for ob in F.rfobjs:
-        hid(ob, not refl)
-    if refl:
-        drip = t >= Y['check'] + 0.15
-        wob = 1 + 0.35 * ss(seg(t, Y['check'] + 0.15, Y['take'])) + 0.06 * math.sin(t * 22) if drip else 1.0
-        if drip:
-            rf = dict(eyes='normal', mouth='blep', cheeks=2.2, earsUp=1, cross=1, brows='up')
-        else:
-            rf = dict(eyes=o.get('eyes', 'normal'), lid=max(0.6, o.get('lid', 1)), mouth=o.get('mouth', 'smile'), brows=o.get('brows', 'neutral'),
-                      look=(o.get('look', 0), -o.get('lookY', 0)), cheeks=o.get('cheeks', 0), earsUp=o.get('earsUp', 0), cross=o.get('cross', 0))
-        if rf['eyes'] == 'narrow':
-            rf['eyes'] = 'normal'
-        giffy.set_face(R_, **rf)
-        P = savanna.PUDDLE
-        sc = 0.48 * wob * (1 + 0.05 * math.sin(t * 17))
-        R_['head'].matrix_world = (Matrix.Translation(P + Vector((0, 0.06, -0.045))) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Rotation(-math.pi / 2, 4, 'X')
-                                   @ Matrix.Diagonal((sc, sc * 0.6, sc, 1)) @ Matrix.Translation((0, 0, -0.36)))
-        R_['head'].matrix_world = (Matrix.Translation(P + Vector((0, 0, -0.05))) @ Matrix.Diagonal((1, 1, 0.12, 1)) @ Matrix.Rotation(math.pi, 4, 'Z')
-                                   @ Matrix.Rotation(-math.pi / 2, 4, 'X') @ Matrix.Diagonal((sc, sc, sc, 1)) @ Matrix.Translation((0, -0.0, -0.36)))
-    # ripples
-    show(F.ripple, inR(t, Y['rocket'], Y['crash']) and pd_on)
-    if inR(t, Y['rocket'], Y['crash']):
-        k = seg(t, Y['rocket'] + 0.2, Y['crash'] - 0.3)
-        F.ripple.matrix_world = Matrix.Translation(savanna.PUDDLE + Vector((0, 0, 0.004))) @ Matrix.Diagonal((0.06 + 0.2 * k, 0.05 + 0.24 * k, 0.05, 1))
-        show(F.ripple, k < 1)
-    show(F.dripring, inR(t, Y['check'] + 0.15, Y['take'] + 0.3) and pd_on)
-    if inR(t, Y['check'] + 0.15, Y['take'] + 0.3):
-        k = seg(t, Y['check'] + 0.15, Y['take'] + 0.3)
-        F.dripring.matrix_world = Matrix.Translation(savanna.PUDDLE + Vector((0.12, -0.02, 0.004))) @ Matrix.Diagonal((0.04 + 0.24 * k, 0.03 + 0.2 * k, 0.05, 1))
-    # droplets at the crash
-    for i, d in enumerate(F.drops):
-        on = inR(t, Y['crash'], Y['crash'] + 0.4)
-        show(d, on)
-        if on:
-            k = seg(t, Y['crash'], Y['crash'] + 0.4)
-            a = math.pi * (0.1 + 0.8 * i / 8)
-            sp = 0.6 + 0.5 * ((i * 37) % 7) / 6
-            d.location = savanna.PUDDLE + Vector((math.cos(a) * (0.12 + 0.75 * k * sp), -0.08 * math.sin(i * 1.7), math.sin(a) * (0.05 + 1.3 * k * sp) - 2.6 * k * k + 0.03))
-            d.scale = ((1.2 - 0.6 * k),) * 3
+        hid(ob, True)
+    gro = bpy.data.objects['S_ground']
+    if gro.data != F.ground_full:
+        gro.data = F.ground_full
+    show(F.lid, False)
     # rings from his mouth to the sun
     sun_hit = savanna.SUN_DAY + Vector((-0.08, -0.25, -0.08))
     for i, r in enumerate(F.rings):
@@ -588,29 +548,41 @@ def props(F, t, o):
     cq = F.cam.matrix_world.to_3x3()
     cr, cu = cq @ Vector((1, 0, 0)), cq @ Vector((0, 1, 0))
     active = None
-    for tp in [Y['pop1'], Y['pop2'], *Y['trip'], Y['pop4'], Y['pop4b'], Y['pop6']]:
+    for tp in [Y['pop1'], Y['pop2'], *Y['trip'], Y['rocket'], Y['pop4'], Y['pop4b'], Y['pop6'], Y['eyeOpen']]:
         if inR(t, tp, tp + 0.2):
             active = tp
     for i, b in enumerate(F.burst):
         show(b, active is not None and not o.get('hidden'))
         if active is not None:
             k = seg(t, active, active + 0.2)
-            big = 2 if active == Y['pop6'] else 1
+            big = 2 if active == Y['pop6'] else 0.6 if active == Y['eyeOpen'] else 1
             a = -0.3 + i * 0.6 + math.pi * 0.0
             d = cr * math.cos(a) - cu * math.sin(a)
             s = hs * 0.7
             aim_tube(b, M + d * (0.24 + 0.14 * k) * big * s, M + d * (0.36 + 0.2 * k) * big * s)
-    # bonk stars
+    # v6: no bonk stars. Blocked hiccups (stopped by the knot, or by his shut mouth): three small lines where they hit,
+    # drawn with the star objects' slots replaced by the first three burst-style tubes of F.block
+    blocked = [(b, 'knot') for _, b in (Y['q1'], Y['q2'], Y['q3'])] + [(Y['trip'][0], 'knot'), (Y['boing'], 'cheek')]
+    blocked += [(tp, 'cheek') for i, tp in enumerate(Y['pings']) if i % 2 == 0 and tp < B(19, 3)]
     on = None
-    for tp in Y['trip']:
-        if inR(t, tp + 0.04, tp + 0.3):
-            on = seg(t, tp + 0.04, tp + 0.3)
-    hc = g['face'].matrix_world.translation
-    for i, s in enumerate(F.stars):
-        show(s, on is not None)
+    for tp, where in blocked:
+        if inR(t, tp, tp + 0.18):
+            on = (seg(t, tp, tp + 0.18), where)
+    for s_ in F.stars:
+        show(s_, False)
+    for i, bl in enumerate(F.block):
+        show(bl, on is not None)
         if on is not None:
-            a = -1.2 + i * 1.2
-            s.matrix_world = Matrix.Translation(Vector((0.66, -0.12, hc.z + 0.05)) + Vector((math.cos(a) * 0.12, 0, -math.sin(a) * 0.12)) * (0.5 + on)) @ Matrix.Rotation(on * 3, 4, 'Y')
+            k, where = on
+            if where == 'knot':
+                nl = story.neck_line(o); j = next((i for i, q in enumerate(nl) if q[4] > 0), 1) - 1
+                q = nl[max(0, j - 4)]
+                c = char_matrix(o) @ Vector((q[0] / 500, q[2] - 0.15, -q[1] / 500))
+            else:
+                c = M + up * 0.06 * hs - fwd * 0.04 * hs
+            a = -1.1 + i * 0.55
+            d = cr * math.cos(a) - cu * math.sin(a)
+            aim_tube(bl, c + d * (0.2 + 0.08 * k) * hs, c + d * (0.29 + 0.12 * k) * hs)
     # puffs from his bottom
     rump = g['body'].matrix_world @ Vector((-0.27, 0, 0.04))
     active = None

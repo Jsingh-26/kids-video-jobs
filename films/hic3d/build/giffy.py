@@ -577,22 +577,20 @@ def set_face(g, **kw):
     for e in g['eyes']:
         s = e['s']
         mode = f['eyes']
-        open_ = mode in ('normal', 'wide', 'pin', 'dizzy')
-        big = 1.15 if mode in ('wide', 'pin') else 1.0
+        if mode == 'dizzy':          # no spiral eyes ever (owner, Dec 2): read as big eyes
+            mode = 'wide'
+        open_ = mode in ('normal', 'wide', 'pin', 'pop')
+        big = 1.35 if mode == 'pop' else 1.15 if mode in ('wide', 'pin') else 1.0
         e['pv'].scale = (big, big, big)
         for o in (e['white'], e['pupil'], e['g'][0], e['g'][1], e['lid']):
             hid(o, not open_)
-        hid(e['spiral'], mode != 'dizzy')
-        if mode == 'dizzy':
-            hid(e['pupil'], True)
-            for gl in e['g']:
-                hid(gl, True)
+        hid(e['spiral'], True)
         hid(e['closed'], mode != 'closed')
         hid(e['happy'], mode != 'happy')
         lx, ly = f['look']
         ly = -ly                     # 2D lookY is down-positive
         lx += f['cross'] * -s * 1.6
-        ps = 0.55 if mode == 'pin' else 1.0
+        ps = 0.55 if mode == 'pin' else 0.5 if mode == 'pop' else 1.0
         e['pg'].scale = (ps, 1, ps)
         e['pg'].location = (lx * EY * 0.3, 0, ly * EY * 0.32)
         # lid: 1 = open (shell rotated up behind), 0 = closed over the eye

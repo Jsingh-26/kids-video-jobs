@@ -10,7 +10,7 @@ draft = '--draft' in sys.argv
 END = 'Subscribe for more'
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, '..', '..', 'hic', 'engine', 'fonts', 'Caveat-Bold.ttf')
-MUSIC = os.path.join(HERE, '..', '..', 'hic', 'out', 'music.wav')
+MUSIC = os.path.join(HERE, '..', '..', 'hic', 'out', 'music_short.wav')   # Shorts mix: -16 LUFS, LRA <= 7, TP <= -2 dBTP (owner, Dec 2)
 step = 60 // fps
 tmp = src.rstrip('/') + f'_ov{fps}'
 os.makedirs(tmp, exist_ok=True)
