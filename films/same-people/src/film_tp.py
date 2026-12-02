@@ -920,7 +920,7 @@ _tt = S1.L(T('notsame_e')) + 0.5
 S1.dim = lambda u, t=_tt: 1 - 0.72 * ss((u - t) / 0.8)
 S1._cam = camk([(0.0, (1.0, 960, 560)), (S1.L(T('notsame')), (1.12, 960, 620)), (_tt, (1.3, 960, 600))])
 S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=420, t0=_tt + 0.1, dur=0.7),
-            dict(txt='The Same Kind of People', size=118, bold=True, x=960, y=540, t0=_tt + 0.4, dur=1.3)]
+            dict(txt='You Get How You See', size=124, bold=True, x=960, y=540, t0=_tt + 0.4, dur=1.3)]
 
 
 # ================================================================== S2 the tree, the old man and his granddaughter

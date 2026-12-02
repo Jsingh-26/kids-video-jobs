@@ -268,8 +268,23 @@ BOIL = None
 BOIL_PX = 0.55
 
 
+def _box(pts, pad, lim_w, lim_h):
+    """integer box [x0, x1) x [y0, y1) around points, padded and clipped to the canvas, or None"""
+    if not pts:
+        return None
+    P = np.vstack(pts)
+    x0 = int(math.floor(P[:, 0].min() - pad)); x1 = int(math.ceil(P[:, 0].max() + pad)) + 1
+    y0 = int(math.floor(P[:, 1].min() - pad)); y1 = int(math.ceil(P[:, 1].max() + pad)) + 1
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(lim_w, x1), min(lim_h, y1)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return x0, x1, y0, y1
+
+
 def render_items(items, cam):
-    """items (dynamic form) -> darkness (H,W) and wash factor (H,W,3)"""
+    """items (dynamic form) -> darkness (H,W) and wash factor (H,W,3).
+    Each layer is drawn only inside the box its items cover (same pixels as drawing the whole frame, much faster)."""
     z, cx, cy = cam
 
     def tf(P, s):
@@ -278,18 +293,13 @@ def render_items(items, cam):
     layers = sorted(set(it[-1] for it in items))
     D = np.zeros((H, W), np.float32)
     WF = np.ones((H, W, 3), np.float32)
+    WT = wash_tex()
     off = None
     if BOIL is not None:
         off = np.random.default_rng(1000 + BOIL).normal(0, BOIL_PX, (4096, 2, 2))
     for L in layers:
         its = [it for it in items if it[-1] == L]
-        ink = Image.new("L", (W * SS, H * SS), 0)
-        di = ImageDraw.Draw(ink)
-        has_m = any(it[0] == 'f' for it in its)
-        if has_m:
-            msk = Image.new("L", (W * SS, H * SS), 0)
-            dm = ImageDraw.Draw(msk)
-        washes = {}
+        strokes, fills, masks, washes = [], [], [], {}
         for k, it in enumerate(its):
             kind = it[0]
             if kind == 's':
@@ -299,35 +309,71 @@ def render_items(items, cam):
                     o0, o1 = off[k % len(off)]
                     f = np.linspace(0, 1, len(Q))[:, None]
                     Q = Q + (o0 + (o1 - o0) * f) * SS
-                _line(di, Q, w * z * SS, a)
+                strokes.append((Q, w * z * SS, a))
             elif kind == 'k':
                 _, P, a, _L = it
                 if a > 0.01:
-                    di.polygon([tuple(p) for p in tf(P, SS)], fill=int(255 * min(1, a)))
+                    fills.append((tf(P, SS), a))
             elif kind == 'f':
                 _, P, a, _L = it
                 if a > 0.01:
-                    dm.polygon([tuple(p) for p in tf(P, SS)], fill=int(255 * min(1, a)))
+                    masks.append((tf(P, SS), a))
             elif kind == 'w':
                 _, P, col, a, _L = it
-                if a <= 0.01:
-                    continue
-                if col not in washes:
-                    washes[col] = Image.new("L", (W // WR, H // WR), 0)
-                ImageDraw.Draw(washes[col]).polygon([tuple(p) for p in tf(P, 1.0 / WR)], fill=int(255 * min(1, a)))
-        if has_m:
+                if a > 0.01:
+                    washes.setdefault(col, []).append((tf(P, 1.0 / WR), a))
+        # occluders
+        bx = _box([q for q, _ in masks], 2 * SS, W * SS, H * SS)
+        if bx:
+            x0, x1, y0, y1 = (bx[0] // SS, -(-bx[1] // SS), bx[2] // SS, -(-bx[3] // SS))
+            x1, y1 = min(W, x1), min(H, y1)
+            msk = Image.new("L", ((x1 - x0) * SS, (y1 - y0) * SS), 0)
+            dm = ImageDraw.Draw(msk)
+            o = np.array([x0 * SS, y0 * SS], float)
+            for q, a in masks:
+                dm.polygon([tuple(p) for p in q - o], fill=int(255 * min(1, a)))
             M = np.asarray(msk.reduce(SS), np.float32) / 255.0
-            D *= (1 - M)
-            WF = WF * (1 - M[..., None]) + M[..., None]
-        for col, im in washes.items():
-            A = np.asarray(im.resize((W, H), Image.BICUBIC), np.float32) / 255.0 * wash_tex()
+            D[y0:y1, x0:x1] *= (1 - M)
+            WF[y0:y1, x0:x1] = WF[y0:y1, x0:x1] * (1 - M[..., None]) + M[..., None]
+        # washes, painted at 1/WR size inside their box, then blown up
+        for col, polys in washes.items():
+            bq = _box([q for q, _ in polys], 4, W // WR, H // WR)
+            if not bq:
+                continue
+            qx0, qx1, qy0, qy1 = bq
+            im = Image.new("L", (qx1 - qx0, qy1 - qy0), 0)
+            dw = ImageDraw.Draw(im)
+            o = np.array([qx0, qy0], float)
+            for q, a in polys:
+                dw.polygon([tuple(p) for p in q - o], fill=int(255 * min(1, a)))
+            fx0, fx1, fy0, fy1 = qx0 * WR, qx1 * WR, qy0 * WR, qy1 * WR
+            A = np.asarray(im.resize((fx1 - fx0, fy1 - fy0), Image.BICUBIC), np.float32) / 255.0 * WT[fy0:fy1, fx0:fx1]
             if col == HIC:          # highlight: lifts paper toward pure white (only the sheet uses it)
-                k = 255.0 / PAPER - 1.0
-                WF *= (1 + A[..., None] * k[None, None, :])
+                kk = 255.0 / PAPER - 1.0
+                WF[fy0:fy1, fx0:fx1] *= (1 + A[..., None] * kk[None, None, :])
                 continue
             c = 1 - np.array(col, np.float32) / 255.0
-            WF *= (1 - A[..., None] * c[None, None, :])
-        D = np.maximum(D, np.asarray(ink.reduce(SS), np.float32) / 255.0)
+            WF[fy0:fy1, fx0:fx1] *= (1 - A[..., None] * c[None, None, :])
+        # ink lines and ink fills
+        pts = [q for q, _ in fills] + [q for q, _, _ in strokes]
+        pad = max([w for _, w, _ in strokes] + [0]) / 2 + 2 * SS
+        bi = _box(pts, pad, W * SS, H * SS)
+        if bi:
+            x0, x1, y0, y1 = (bi[0] // SS, -(-bi[1] // SS), bi[2] // SS, -(-bi[3] // SS))
+            x1, y1 = min(W, x1), min(H, y1)
+            ink = Image.new("L", ((x1 - x0) * SS, (y1 - y0) * SS), 0)
+            di = ImageDraw.Draw(ink)
+            o = np.array([x0 * SS, y0 * SS], float)
+            # keep the original drawing order (fills and lines interleaved as the items came)
+            si = fi = 0
+            for it in its:
+                if it[0] == 's':
+                    q, w, a = strokes[si]; si += 1
+                    _line(di, q - o, w, a)
+                elif it[0] == 'k' and it[2] > 0.01:
+                    q, a = fills[fi]; fi += 1
+                    di.polygon([tuple(p) for p in q - o], fill=int(255 * min(1, a)))
+            D[y0:y1, x0:x1] = np.maximum(D[y0:y1, x0:x1], np.asarray(ink.reduce(SS), np.float32) / 255.0)
     return D, WF
 
 
