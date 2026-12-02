@@ -1,13 +1,13 @@
 """Add the 2D overlays to rendered frames and encode.
 Usage: python3 overlay.py FRAMEDIR OUT.mp4 FPS [--draft]
-One neutral end line, "More stories from Glow Films", for both the YouTube Short and the Instagram Reel
-(Jaspreet, Dec 2: one file, one press).
+One end line, "Subscribe for more", for both the YouTube Short and the Instagram Reel
+(Jaspreet, Dec 2: "let it be Subscribe for more"; one file, one press).
 Frames are named fNNNNN.png with 60 fps numbering; FPS 30 uses the even frames."""
 import os, sys, subprocess
 from PIL import Image, ImageDraw, ImageFont
 src, out, fps = sys.argv[1], sys.argv[2], int(sys.argv[3])
 draft = '--draft' in sys.argv
-END = 'More stories from Glow Films'
+END = 'Subscribe for more'
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, '..', '..', 'hic', 'engine', 'fonts', 'Caveat-Bold.ttf')
 MUSIC = os.path.join(HERE, '..', '..', 'hic', 'out', 'music.wav')
@@ -36,7 +36,7 @@ for i, f in enumerate(frames):
         im = text(im, 'Glow Films', 80, 300, 64, a, 'lm')
     if f >= 3120:
         a = max(0, min(1, (f - 3120) / 15))
-        im = text(im, END, 540, 1190, 78, a, 'mm', fill=(255, 255, 255), stroke=10)
+        im = text(im, END, 540, 1190, 84, a, 'mm', fill=(255, 255, 255), stroke=10)
     if draft:
         im = text(im, 'DRAFT preview, low-res', 1050, 230, 40, 0.8, 'rm', fill=(255, 255, 255), stroke=6)
     im.convert('RGB').save(os.path.join(tmp, f'o{i:05d}.png'))
