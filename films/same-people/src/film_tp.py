@@ -497,6 +497,9 @@ def figs_blend(u, keys, maker, x, y, layer=20, seed=7, xf=0.0, t_rev=None, speed
 
 
 def camk(keys):
+    keys = list(keys)
+    if len(keys) > 1 and keys[0][0] <= 0.0 and keys[1][0] > XF + 0.3:
+        keys.insert(1, (XF, keys[0][1]))
     return lambda u: env(u, keys)
 
 
@@ -942,10 +945,10 @@ S2._cam = camk([(0.0, (1.3, 1450, 520)), (S2.L(T('tree')), (1.0, 960, 540)), (S2
 
 # ================================================================== S3 the first traveller
 def d_t1(u, S):
-    ta, tb = S.L(T('first')) - 0.2, S.L(T('slap')) + 0.3
+    ta, tb = S.L(T('first')) - 1.6, S.L(T('slap')) + 0.3
     out = []
     if u < tb:
-        (x,), _ = path(u, ta, tb, (1500,), (T1X,))
+        (x,), _ = path(u, ta, tb, (2000,), (T1X,))
         out += walk_trav(u, 1, x, T1Y, 1.0, -1, eyes='open', mouth='frown', brow='angry', arm='side')
     else:
         q1 = (S.L(T('q1')), S.L(T('q1_e')))
@@ -961,7 +964,7 @@ def d_t1(u, S):
 
 
 S3 = scene('first', start_v=V('first') - 0.5, build=build_world(), dyn=d_t1, seed=3)
-S3._cam = camk([(0.0, (1.3, 760, 640)), (S3.L(T('q1')), (1.35, 720, 650)), (S3.L(T('q2_e')), (1.4, 700, 650))])
+S3._cam = camk([(0.0, (1.05, 900, 560)), (S3.L(T('first')) + 1.5, (1.3, 760, 640)), (S3.L(T('q1')), (1.35, 720, 650)), (S3.L(T('q2_e')), (1.4, 700, 650))])
 
 
 # ================================================================== S4 "Cheats and gossips"
@@ -1015,15 +1018,15 @@ LATER = lambda out, u, cam, S=None: tint(out, 0.08, (245, 200, 140))
 
 
 def d_t2(u, S):
-    ta, tb = S.L(T('second')) - 0.6, S.L(T('shade')) + 0.4
+    ta, tb = S.L(T('second')) - 1.6, S.L(T('shade')) + 0.4
     out = []
     thank = (S.L(T('thanked')), S.L(T('thanked_e')))
     if u < tb:
-        (x,), _ = path(u, ta, tb, (1500,), (T2X,))
+        (x,), _ = path(u, ta, tb, (2050,), (T2X,))
         out += walk_trav(u, 2, x, T2Y, 1.0, -1, eyes='open', mouth='smile', brow='soft', arm='stick')
     else:
         bow = lambda u: 0.16 * math.sin(math.pi * min(1, max(0, (u - thank[0]) / 0.9))) \
-            + 0.22 * ss((u - S.L(T('bread'))) / 0.6) * (1 - ss((u - S.L(T('child1_e')) - 0.4) / 0.6))
+            + 0.22 * ss((u - S.L(T('bread'))) / 0.6) * (1 - ss((u - S.L(T('child1_e')) + 0.2) / 0.6))
         tb_, tc = S.L(T('broke')), S.L(T('child1')) - 0.3
         keys = [(-100, dict(eyes='open', mouth='smile', brow='soft', arm='stick')),
                 (tb_ - 0.1, dict(eyes='open', mouth='smile', brow='soft', arm='chest', bread='whole')),
@@ -1040,7 +1043,7 @@ def d_t2(u, S):
 
 S6 = scene('second', start_v=V('hour') - 0.5, build=build_world(), dyn=d_t2, seed=3, post=LATER)
 S6._cam = camk([(0.0, (1.15, 1180, 580)), (S6.L(T('second')), (1.3, 760, 640)), (S6.L(T('shade_e')), (1.35, 720, 650)),
-                (S6.L(T('broke')), (2.0, 740, 660)), (S6.L(T('child1_e')) + 0.4, (2.05, 730, 660)), (S6.L(T('asked')) - 0.5, (1.35, 720, 650))])
+                (S6.L(T('broke')), (2.0, 740, 660)), (S6.L(T('child1_e')) + 0.4, (2.05, 730, 660))])
 
 
 # ================================================================== S7 the same question; "Good people"
@@ -1060,14 +1063,15 @@ def d_t2b(u, S):
 
 
 S7 = scene('goodpeople', start_v=V('asked') - 0.4, build=build_world(), dyn=d_t2b, seed=3, post=LATER)
-S7._cam = camk([(0.0, (1.35, 720, 650)), (S7.L(T('q3_e')), (1.5, 680, 600)), (S7.L(T('hurt_e')) + 1.0, (1.6, 690, 600))])
+S7._cam = camk([(0.0, (2.05, 730, 660)), (S7.L(T('q3_e')), (1.5, 680, 600)), (S7.L(T('hurt_e')) + 1.0, (1.6, 690, 600))])
 
 
 # ================================================================== S8 "The same kind of people live here." (card 1)
 def d_t2c(u, S):
     out = []
     say = [(S.L(T('beglad')), S.L(T('same2_e')))]
-    ok = [(-100, dict(eyes='open', mouth='smile', arm='knee')), (S.L(T('beglad')) + 0.2, dict(eyes='open', mouth='smile', arm='reach'))]
+    ok = [(-100, dict(eyes='open', mouth='smile', arm='knee')), (S.L(T('beglad')) + 0.2, dict(eyes='open', mouth='smile', arm='reach')),
+          (S.L(T('same2_e')) + 0.8, dict(eyes='open', mouth='smile', arm='knee'))]
     out += old_at(u, ok, extra=lambda u: dict(mouth=mouth_at(u, 'smile', say)), tilt=-0.05)
     out += girl_at(u, [(-100, dict(eyes='open', mouth='smile', arm='bread', bread=True))])
     tw = S.L(T('same2_e')) + 0.3
@@ -1091,6 +1095,11 @@ S8.texts = [dict(knock=True, txt='The same kind of people live here.', size=84, 
 # ================================================================== S9 the child's question
 def d_child(u, S):
     out = []
+    tw = S8.L(T('same2_e')) + 0.3 + S8.start - S.start
+    x, y, s_, k = to_gate(u, tw, tw + 7.0, T2X)
+    if k < 1:
+        out += walk_trav(u, 2, x, y, s_, 1, eyes='open', mouth='smile', brow='soft', arm='stick',
+                         alpha=1 - ss((k - 0.86) / 0.14))
     ask = [(S.L(T('grandf')), S.L(T('why_e')))]
     gk = [(-100, dict(eyes='open', mouth='smile', arm='bread', bread=True)),
           (S.L(T('frowned')), dict(eyes='open', mouth='flat', brow='stern', arm='bread', bread=True)),
