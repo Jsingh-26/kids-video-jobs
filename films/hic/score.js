@@ -31,7 +31,7 @@
     swell: [B(7, 1), B(7, 3)], creak: B(7, 4), trip: [B(8, 1), B(8, 1.5), B(8, 2)], leaf1: B(8, 3), flump: B(8, 4),
     // scare
     peek: B(9, 2), scribble: [B(9, 3), B(10, 1)], show: B(10, 1), check: B(10, 3), take: B(10, 4), rocket: B(11, 1),
-    crash: B(12, 1), dazed: B(12, 2), climb4: [B(12, 3), B(13, 1)], pop4: B(13, 2), pop4b: B(13, 4),
+    crash: B(11, 3), dazed: B(12, 2), climb4: [B(12, 3), B(13, 1)], pop4: B(13, 2), pop4b: B(13, 4),
     // plug
     flick: B(14, 1), catch: B(14, 2), climb5: [B(15, 1), B(16, 1)], boing: B(16, 1), turn: B(16, 3), down5: [B(16, 3), B(17, 3)],
     pomp: B(17, 4), lookBack: B(18, 1), lookCam: B(18, 2), ping: [B(18, 3), B(20, 1)],

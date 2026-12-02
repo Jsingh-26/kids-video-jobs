@@ -24,7 +24,7 @@
     return 0.26 * Math.exp(-d * 7) * Math.cos(d * 21);
   }
   const X0 = 330;                                   // where Twigs stands
-  const PUD = { x: 830, y: 1750 };                  // the puddle (scare only)
+  const PUD = { x: 805, y: 1740 };                  // the puddle (scare only)
   const scratch = G.makeCanvas(8, 8).getContext('2d');
   const probe = (o) => Ch.twigs(scratch, Object.assign({}, o, { shadow: false }));
 
@@ -125,7 +125,7 @@
       if (t < B(9) + 0.25) { o.lump = 1 - seg(t, B(9), B(9) + 0.25); }
       const BEND = { lean: 1.4, headRot: -0.55, tipBend: 1.2 };                     // head down over the puddle
       const bendK = t < Y.peek ? 0 : t < Y.scribble[0] ? ss(seg(t, Y.peek, Y.peek + 0.3)) : t < Y.check ? 1 - ss(seg(t, Y.scribble[0], Y.scribble[0] + 0.25)) : ss(seg(t, Y.check, Y.check + 0.25));
-      if (t < Y.rocket) { o.lean = lerp(0.2, BEND.lean, bendK); o.headRot = lerp(0.1, BEND.headRot, bendK); o.tipBend = BEND.tipBend * bendK; }
+      if (t < Y.rocket) { o.lean = lerp(0.2, BEND.lean, bendK); o.headRot = lerp(0.1, BEND.headRot, bendK); o.tipBend = BEND.tipBend * bendK; o.neckSquash = lerp(1, 0.8, bendK); o.bendK = bendK; }
       if (t >= Y.peek && t < Y.scribble[0]) { o.mouth = 'smile'; o.brows = 'neutral'; o.lookY = 1; o.look = 0.3; }
       if (t >= Y.scribble[0]) { o.brows = 'up'; o.mouth = 'smile'; }
       if (t >= Y.scribble[0] + 0.15) { o.cheeks = 1; o.mouth = 'puff'; o.look = 0; o.lookY = 0; o.brows = 'up'; }                       // boo try one: cheeks
@@ -291,7 +291,7 @@
     if (t >= B(9) && t < Y.crash) {
       Set.puddle(ctx, PUD.x, PUD.y, (c) => {
         // the reflection: his own face, upside down, as big as his head
-        if (!(t >= Y.peek && t < Y.rocket)) return;
+        if (!(t >= Y.peek && t < Y.rocket) || (o.bendK ?? 0) < 0.6) return;   // only while his head is over the water
         const drip = t >= Y.check + 0.15;   // a drip wobbles the reflection: his BOO face balloons up huge
         const wob = drip ? 1 + 0.35 * ss(seg(t, Y.check + 0.15, Y.take)) + 0.06 * Math.sin(t * 22) : 1;
         const ro = drip ? { eyes: 'normal', mouth: 'blep', cheeks: 2.2, earsUp: 1, cross: 1, brows: 'up' } : { eyes: o.eyes, lid: o.lid, mouth: o.mouth, brows: o.brows, look: o.look, lookY: -(o.lookY ?? 0), cheeks: o.cheeks, earsUp: o.earsUp, cross: o.cross };
@@ -360,7 +360,7 @@
 
   // ---------------- the shots ----------------
   const NECK = { cx: HEAD0[0] - 30, cy: HEAD0[1] + 300, z: 1.6 };
-  const BODY = { cx: 560, cy: 1180, z: 1.15 };
+  const BODY = { cx: 600, cy: 1270, z: 1.05 };
   const MID = { cx: 640, cy: 1040, z: 1.42 };
   const WIDE = { cx: 600, cy: 1010, z: 0.95 };
   const camLerp = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), z: lerp(a.z, b.z, k) });
@@ -404,9 +404,9 @@
   function endCard(ctx, t) {
     const lt = t - Y.logo;
     Set.cam(ctx, 540, 960, 1, (c) => { Set.sky(c, { sunset: 0 }); Set.land(c, {}); });
-    const s = 0.86, x = (G.W - 1060 * s) / 2 + 26, y = 1120;
+    const s = 0.86, x = (G.W - 1060 * s) / 2 + 26, y = 1010;
     Logo.jiffy(ctx, x, y, lt, s, { eyes: lt > 1.7 && lt < 1.9 ? 'happy' : 'normal', mouth: 'grin', brows: 'up' });
-    if (t >= Y.subscribe) G.text(ctx, 'Subscribe for more', G.W / 2, 1330, { size: 84, fam: 'Caveat', weight: '700', color: '#FFFFFF', align: 'center', baseline: 'middle', alpha: seg(t, Y.subscribe, Y.subscribe + 0.25), stroke: '#22150F', strokeW: 10 });
+    if (t >= Y.subscribe) G.text(ctx, 'Subscribe for more', G.W / 2, 1190, { size: 84, fam: 'Caveat', weight: '700', color: '#FFFFFF', align: 'center', baseline: 'middle', alpha: seg(t, Y.subscribe, Y.subscribe + 0.25), stroke: '#22150F', strokeW: 10 });
   }
   Studio.film({
     fadeOut: 0,

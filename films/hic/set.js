@@ -97,7 +97,7 @@
     ctx.restore();
   };
   // a small puddle that mirrors whatever is drawn by reflect(ctx) (flipped, tinted)
-  Set.puddle = (ctx, x, y, reflect, RX = 220, RY = 78) => {
+  Set.puddle = (ctx, x, y, reflect, RX = 190, RY = 70) => {
     ctx.save();
     ctx.beginPath(); ctx.ellipse(x, y, RX, RY, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#7CCBF0'; ctx.fill();
