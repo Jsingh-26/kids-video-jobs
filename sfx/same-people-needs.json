@@ -1,0 +1,6 @@
+{"episode": "Wisdom Tales: The Same Kind of People",
+ "needs": [
+  {"id": "market", "use": "a low, distant market murmur in an old town street: voices at a distance, no words clear, under narration", "q": ["market ambience", "marketplace", "market crowd", "crowd murmur", "street market", "bazaar", "crowd ambience", "walla", "people talking distant", "town square ambience", "village market"]},
+  {"id": "gravel", "use": "a few slow footsteps on a dusty gravel road, a traveller arriving", "q": ["footsteps gravel", "walking on gravel", "gravel footsteps", "footsteps dirt", "footsteps path", "walking dirt road", "footsteps sand", "gravel walk"]},
+  {"id": "evening", "use": "soft evening birds at dusk going quiet, crickets beginning", "q": ["evening birds", "dusk ambience", "crickets", "evening ambience", "twilight birds", "night crickets", "sunset ambience"]}
+ ]}
