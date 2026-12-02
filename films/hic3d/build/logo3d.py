@@ -80,14 +80,14 @@ def build(sc):
         assign(t, mane); outline(t, 0.01); t.parent = root; tufts.append((t, 0.5 * i / 40))
     # F Y letters
     letters = []
-    for ch, lx, t0, rot in (('F', 752, 0.95, -0.08), ('Y', 958, 1.1, 0.07)):
+    for ch, lx, t0, rot in (('F', 740, 0.95, -0.08), ('Y', 935, 1.1, 0.07)):
         cu = bpy.data.curves.new(f'LOGO_{ch}', 'FONT')
         cu.body = ch
         try:
             cu.font = bpy.data.fonts.load(os.path.abspath(FONT), check_existing=True)
         except Exception as e:
             print('font', e)
-        cu.size = 330 * S
+        cu.size = 600 * S   # Bungee glyphs come out ~0.35 of size; this gives FY ~60% of the GIF height, as in 2D
         cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
         cu.extrude = 0.07; cu.bevel_depth = 0.018; cu.bevel_resolution = 3
         o = bpy.data.objects.new(f'LOGO_{ch}', cu); col.objects.link(o)
