@@ -1,0 +1,32 @@
+# Giffy in HIC! (Glow Films, Giffy series episode 1), 3D YouTube Short; the same file goes to Instagram as a Reel.
+# Picture rendered on Kaggle CPU from films/giffy-hic (Start Kaggle render: film giffy-hic, parts 1-4);
+# films/giffy-hic/build.sh joins the four parts and adds the approved Shorts sound mix.
+# 3D preview okayed by Jaspreet and passed by Gemini Dec 2, 2026. NOT in the upload queue yet: it goes there only
+# after Gemini watches the finished cut (Check only) and Jaspreet okays the final. Slot (publish_at) set then.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Giffy in HIC! | Giffy the Baby Giraffe #shorts"
+description: |
+  Giffy the baby giraffe gulps a leaf too fast and gets the hiccups. He ties his long neck in a knot, holds his breath and tries everything to make them stop. One giant HIC later...
+
+  Giffy, a Glow Films cartoon.
+tags: [giffy, baby giraffe, giraffe cartoon, hiccups, funny cartoon, kids cartoon, shorts, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: ""                             # set when Jaspreet okays the final
+made_for_kids: true                        # a cartoon made for children (like Jelly and Beam)
+playlist_id: ""
+playlist_name: ""
+thumbnail: uploads/giffy-hic.jpg
+captions: []                               # wordless
+video:
+  kaggle_kernels: [giffy-hic-part1, giffy-hic-part2, giffy-hic-part3, giffy-hic-part4]
+  build: films/giffy-hic/build.sh
+expect:
+  duration_s: 54.0
+  tolerance_s: 0.5
+  min_height: 1920
+  has_audio: true
+review:
+  prompt: films/giffy-hic/review/prompt.txt
+  context: []
