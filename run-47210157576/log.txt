@@ -1,0 +1,5 @@
+===== flf-tap multimodalart/wan-2-2-first-last-frame /generate_video
+result ('/tmp/gradio/bf4077a1b0e68a2c63eb6185d23fc750fb779a9d81070e91eaa4598d63e104b7/tmprt7c5ckf.mp4', 7) secs 10
+saved flf-tap 0 .mp4 114574
+===== flf-jump multimodalart/wan-2-2-first-last-frame /generate_video
+FAILED AppError('You have exceeded your ZeroGPU quota (180s requested vs. 172s left). Try again in 23:59:50. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens') secs 1
