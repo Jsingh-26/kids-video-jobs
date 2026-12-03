@@ -19,7 +19,12 @@ if job['mode'] == 'discover':
         p('=====', sp)
         try:
             info = Client(sp, verbose=False).view_api(return_format='dict', print_info=False)
-            p(json.dumps(info, indent=1)[:6000])
+            for ep, d in info.get('named_endpoints', {}).items():
+                p('ENDPOINT', ep)
+                for q in d.get('parameters', []):
+                    p('   param', q.get('parameter_name'), '| label', q.get('label'), '| default', repr(q.get('parameter_default'))[:80], '| type', str((q.get('python_type') or {}).get('type'))[:90])
+                for q in d.get('returns', []):
+                    p('   returns', q.get('label'), str((q.get('python_type') or {}).get('type'))[:90])
         except Exception as e:
             p('FAILED', repr(e)[:400])
 elif job['mode'] == 'search':
