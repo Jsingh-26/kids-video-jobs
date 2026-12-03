@@ -1,0 +1,38 @@
+name: Narration in parts - One Breath Apart
+run-name: "Narration parts: one-breath (${{ github.sha }})"
+# Runs when films/one-breath/review/voice-request.txt changes on this film's work branch. Reads each part
+# scripts/wisdom-one-breath-pN.txt with Gemini TTS (Sulafat, the series voice) one after another in one job (the one-piece
+# take stopped after the first line, twice), skipping parts already in audio/, and commits audio/wisdom-one-breath-pN.wav.
+on:
+  push:
+    branches: [claude/project-thread-9s6rgv]
+    paths: [films/one-breath/review/voice-request.txt]
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the parts
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          TTS_VOICE: Sulafat
+          TTS_MODEL: gemini-2.5-flash-preview-tts
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting:"
+        run: |
+          redo="$(cat films/one-breath/review/voice-request.txt | grep -o 'redo:.*' | cut -d: -f2)"
+          for i in 1 2 3 4 5; do
+            f=audio/wisdom-one-breath-p$i.wav
+            if [ -f "$f" ] && ! echo " $redo " | grep -q " $i "; then echo "p$i already there"; continue; fi
+            python3 tools/tts.py scripts/wisdom-one-breath-p$i.txt "$f" || echo "::warning::part $i failed"
+            sleep 5
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Narration parts: wisdom-one-breath" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
