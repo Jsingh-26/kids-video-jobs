@@ -1,0 +1,86 @@
+name: Public render self-test (tiny)
+
+# Proves the free public render farm end to end inside this private repo, at tiny size: derive the render
+# key, render 3 tiny parts of Giffy in parallel with public-render/run_part.sh, encrypt and push them, then
+# collect, decrypt and join them. Result: branch tests/public-render. Runs on a push that changes these files.
+on:
+  push:
+    branches: [claude/project-thread-ok20d8]
+    paths: [public-render/**, films/giffy-hic/gh_part.py, tools/render_key.py, tools/public_render_collect.py, .github/workflows/public-render-selftest.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-render-selftest
+  cancel-in-progress: true
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    outputs:
+      pub: ${{ steps.k.outputs.pub }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: k
+        env:
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y age >/dev/null
+          pub=$(python3 tools/render_key.py --public)
+          echo "pub=$pub" >> "$GITHUB_OUTPUT"
+          echo "Render public key: $pub" >> "$GITHUB_STEP_SUMMARY"
+  part:
+    needs: key
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender (bpy 5.3), Mesa software GL, age
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y age libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libgles2 libglvnd0 libxkbcommon0 libsm6 libxi6 libxrender1 >/dev/null
+          pip -q install uv
+          uv venv -q -p 3.13 /tmp/venv
+          uv pip install -q -p /tmp/venv/bin/python bpy==5.3.0 numpy pillow
+      - name: Lay out like the public repo and run one part
+        env:
+          BPY_PYTHON: /tmp/venv/bin/python
+          PART_ARGS: --fps 60 --res 270 --spp 8 --span 1500:1530
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pub="/tmp/pub"; mkdir -p "$pub/films"
+          cp public-render/run_part.sh "$pub/"
+          echo "${{ needs.key.outputs.pub }}" > "$pub/render-key.txt"
+          cp -r films/giffy-hic "$pub/films/"
+          bash "$pub/run_part.sh" giffy-hic "${{ matrix.part }}" 3
+  collect:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect, decrypt, join
+        env:
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y age ffmpeg >/dev/null
+          python3 tools/public_render_collect.py giffy-hic /tmp/parts --repo "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" > /tmp/folders.txt
+          cat /tmp/folders.txt
+          : > /tmp/list.txt
+          for d in $(cat /tmp/folders.txt); do echo "file '$(ls $d/*.mp4)'" >> /tmp/list.txt; done
+          mkdir -p /tmp/res
+          ffmpeg -v error -y -f concat -safe 0 -i /tmp/list.txt -c copy /tmp/res/joined.mp4
+          cp /tmp/parts/p*/*-log.txt /tmp/res/
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,r_frame_rate,width,height -of compact /tmp/res/joined.mp4 | tee /tmp/res/probe.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan tests/public-render
+          git rm -rq --cached . && git clean -fdq -e .git
+          cp /tmp/res/* . && git add -A && git commit -qm "Public render self-test (${GITHUB_SHA::7})"
+          git push -qf origin tests/public-render
+          for b in $(git ls-remote --heads origin 'out/giffy-hic/*' | awk '{print $2}' | sed 's#refs/heads/##'); do git push -q origin --delete "$b"; done
