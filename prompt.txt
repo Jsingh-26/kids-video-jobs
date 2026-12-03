@@ -1,0 +1,15 @@
+You are checking a TECHNICAL change, not the story. This is a low-resolution draft preview of a 3D cartoon
+Short ("Giffy in HIC!", a baby giraffe with hiccups). It was rendered at 30 fps and then raised to 60 fps by
+frame interpolation (RIFE): every second frame is machine-made, halfway between two real frames.
+
+Watch it closely, frame by frame where needed, and report ONLY interpolation faults:
+1. Smearing, ghosting, melting or warping on fast motion: slapstick hits, the neck whipping, head snaps,
+   eyes going big, hiccup jolts, anything flying. Give each with its time (m:ss.ss) and what you see.
+2. Camera cuts: does any cut show a melted or double-exposed in-between frame? (Cuts should be clean.)
+3. Text overlays ("Glow Films" at the start, "Subscribe for more" at the end): do the letters wobble or ghost?
+4. Thin lines (outlines, whiskers, eyelashes, grass) shimmering or breaking up.
+5. Overall: does the motion look smoother than 30 fps would, and is it fit for a portfolio channel at 60 fps?
+
+Answer as: a verdict line (PASS / PASS WITH FIXES / FAIL), then a numbered list of faults with times and
+severity (minor / visible / ugly), then one line on overall smoothness. Ignore the "DRAFT preview" watermark,
+low resolution and anything about story, sound or design.
