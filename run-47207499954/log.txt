@@ -1,0 +1,9 @@
+===== b-pico-sheet-k4 black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/49b6622ec8012389722b71b1604019843d55d796d99b7f93c2339ea5f4bcd91a/image.webp', 24) secs 5
+saved b-pico-sheet-k4 0 .webp 27432
+===== a-temple-k4 black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/13fc60f34a74d9186cfbed2e55a20816d9d8af29febcb0c615deb43ad5a6c0c7/image.webp', 25) secs 5
+saved a-temple-k4 0 .webp 95120
+===== b-temple-k4 black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/d587d4af2c294789468a6d85eab13184dfcc8dd2d260f8b150320593bb0c1515/image.webp', 26) secs 5
+saved b-temple-k4 0 .webp 44998
