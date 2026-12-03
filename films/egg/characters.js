@@ -154,12 +154,25 @@
     for (let c = -1; c <= 1; c++) G.ellipse(ctx, ft[0] + 8 + c * 7, ft[1] + 3, 4, 3.5, { fill: BP.claw, lw: 0, seed: seed + 10 + i * 3 + c });
   }
   // the band pattern Bola and the stone ball share: four bands across the middle, a rim plate at each end
-  Ch.ballBands = (ctx, col, seed, lw) => {
-    for (const x of [-42, -14, 14, 42]) {
-      const pts = []; for (let j = 0; j <= 14; j++) { const v = -1 + (2 * j) / 14; const r = Math.sqrt(Math.max(0, 1 - v * v)); pts.push([x * (0.55 + 0.45 * r), v * (R - 2)]); }
-      G.line(ctx, pts, { lw, color: col, seed: seed + 50 + x, amp: 0.3, step: 14 });
+  // Bola's shell pattern (ball space, centre 0,0, radius R): a darker BELT of three bands across the middle
+  // (they never meet at the poles, so it reads as armour, not a pumpkin), and rows of small round scales on
+  // the front and back shields.
+  Ch.shellPattern = (ctx, seed, beltCol, lineCol, scaleCol) => {
+    const bandX = [-30, 0, 30];
+    // the belt: a darker strip between the outer band lines
+    const strip = []; for (let j = 0; j <= 16; j++) { const v = -1 + (2 * j) / 16; strip.push([-46 * (0.7 + 0.3 * Math.sqrt(1 - v * v)), v * R]); }
+    for (let j = 16; j >= 0; j--) { const v = -1 + (2 * j) / 16; strip.push([46 * (0.7 + 0.3 * Math.sqrt(1 - v * v)), v * R]); }
+    G.shape(ctx, strip, { fill: beltCol, lw: 0, seed: seed + 49, amp: 0.2 });
+    for (const x of [-46, ...bandX, 46]) {
+      const pts = []; for (let j = 0; j <= 14; j++) { const v = -1 + (2 * j) / 14; pts.push([x * (0.7 + 0.3 * Math.sqrt(1 - v * v)), v * (R - 2)]); }
+      G.line(ctx, pts, { lw: Math.abs(x) === 46 ? 5.5 : 3.5, color: lineCol, seed: seed + 50 + x, amp: 0.3, step: 14 });
     }
-    for (const sd of [-1, 1]) { const pts = []; for (let j = 0; j <= 14; j++) { const v = -0.82 + (1.64 * j) / 14; pts.push([sd * (R * 0.78) * Math.sqrt(1 - v * v * 0.55) , v * R * 0.92]); } G.line(ctx, pts, { lw: lw * 0.8, color: col, seed: seed + 60 + sd, amp: 0.3, step: 14 }); }
+    // round scales on the front and back shields, in offset rows
+    for (const sd of [-1, 1]) for (let row = -4; row <= 4; row++) for (let c = 0; c < 3; c++) {
+      const px = sd * (64 + c * 15 + (row % 2 ? 7 : 0)), py = row * 21;
+      if (px * px + py * py > (R - 12) * (R - 12)) continue;
+      G.ellipse(ctx, px, py, 7, 6, { fill: scaleCol, lw: 2.5, seed: seed + 70 + row * 7 + c + sd * 50, stroke: lineCol, amp: 0.15 });
+    }
   };
   Ch.bola = (ctx, o) => {
     const A = anchorer(ctx), out = {};
@@ -188,7 +201,7 @@
     // the pattern: a belt of bands across the middle, scale plates front and back. A roll turns it (2D).
     const roll = o.roll ?? 0;
     ctx.translate(0, g.cy); ctx.rotate(roll); ctx.scale(g.rx / R, g.ry / R);
-    Ch.ballBands(ctx, BP.band, seed, 5.5);
+    Ch.shellPattern(ctx, seed, '#C2622E', BP.band, '#E8915A');
     ctx.restore();
     // re-stroke the rim so it is clean
     G.ellipse(ctx, 0, g.cy, g.rx, g.ry, { lw: OL, seed: seed + 41, stroke: INK });
@@ -207,8 +220,11 @@
     G.ellipse(ctx, 0, 0, r, r, { fill: '#B9B2A2', lw: OL, seed, stroke: INK });
     ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, r - 3, r - 3, 0, 0, Math.PI * 2); ctx.clip();
     ctx.globalAlpha = 0.5; G.ellipse(ctx, -r * 0.32, -r * 0.48, r * 0.42, r * 0.24, { fill: '#D9D3C4', lw: 0, seed: seed + 1 }); ctx.globalAlpha = 1;
-    ctx.save(); ctx.scale(r / R, r / R); Ch.ballBands(ctx, '#857E6E', seed, 5); ctx.restore();
-    for (const [cx, cy] of [[-40, 30], [50, -20], [20, 60]]) G.ellipse(ctx, cx, cy, 6, 4, { fill: '#9C9585', lw: 0, seed: seed + 30 + cx });
+    // one carved ring round the middle (two grooves), seen slightly from above
+    for (const dy of [-10, 12]) { const pts = []; for (let j = 0; j <= 20; j++) { const u = -1 + (2 * j) / 20; pts.push([u * r * Math.sqrt(1 - (dy / r) ** 2), dy + r * 0.16 * (1 - u * u)]); } G.line(ctx, pts, { lw: 4.5, color: '#7C7566', seed: seed + 40 + dy, amp: 0.25, step: 16 }); }
+    // a crack, a few chips and speckles
+    G.line(ctx, [[r * 0.35, -r * 0.6], [r * 0.45, -r * 0.4], [r * 0.38, -r * 0.25], [r * 0.5, -r * 0.12]], { lw: 3.5, color: '#6E6758', seed: seed + 44, amp: 0.2 });
+    for (const [cx, cy, w] of [[-45, 45, 9], [48, 55, 7], [-60, -30, 6], [15, -45, 5], [-20, 70, 5], [62, 18, 6]]) G.ellipse(ctx, cx, cy, w, w * 0.75, { fill: '#9C9585', lw: 0, seed: seed + 30 + cx });
     // moss on top
     G.shape(ctx, [[-r * 0.7, -r * 0.62], [-r * 0.35, -r * 0.95], [r * 0.15, -r * 1.02], [r * 0.55, -r * 0.82], [r * 0.3, -r * 0.7], [-r * 0.1, -r * 0.78], [-r * 0.45, -r * 0.6]], { fill: '#7FBF4D', lw: 0, seed: seed + 13 });
     ctx.restore();

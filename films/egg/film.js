@@ -359,11 +359,11 @@
   }
   // Pico after the cut (home): wobbles in, two eggs, TONK on the stone ball, the truth, the button
   function picoHome(t) {
-    const o = { x: -300, y: GR, face: 1, eyes: 'wide', crest: -0.3, mouth: 'smile' };
+    const o = { x: -600, y: GR, face: 1, eyes: 'wide', crest: -0.3, mouth: 'smile' };
     const PX = 370;
     if (t < Y.twoEggs) {
       const k = seg(t, Y.wobbleIn - 0.25, Y.twoEggs - 0.1);
-      o.x = lerp(-160, PX, k); o.y = GR - 10 * Math.abs(Math.sin(k * 14)); o.rot = 0.12 * Math.sin(k * 14); o.crest = -0.3; o.eyes = 'wide';
+      o.x = lerp(-440, PX, k); o.y = GR - 10 * Math.abs(Math.sin(k * 14)); o.rot = 0.12 * Math.sin(k * 14); o.crest = -0.3; o.eyes = 'wide';
       return o;
     }
     o.x = PX; o.crest = 0.4;

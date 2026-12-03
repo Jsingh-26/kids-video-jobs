@@ -91,8 +91,26 @@
     G.rrect(ctx, x0, y0, x1 - x0, GR - y0 + 4, 6, { fill: c, lw: 6, seed, stroke: INK });
     for (let y = y0 + 64; y < GR - 20; y += 64) G.line(ctx, [[x0 + 6, y], [x1 - 6, y]], { lw: 3.5, color: ln, seed: seed + y, amp: 0.2 });
     G.rrect(ctx, x0 - 14, GR - 34, x1 - x0 + 28, 34, 5, { fill: c, lw: 5, seed: seed + 3, stroke: INK });
+    G.rrect(ctx, x0 - 12, y0, x1 - x0 + 24, 30, 5, { fill: c, lw: 5, seed: seed + 4, stroke: INK });
   };
-  Set.archBack = (ctx) => { const A = Set.ARCH; for (const [x0, x1] of [A.p1, A.p2]) pillar(ctx, x0 + 46, x1 + 46, A.ly1 - 30, true, 1690 + x0); };
+  // the back of the gate: ruined wing walls stepping down on both sides, the shadowed passage, the far pillars
+  Set.archBack = (ctx) => {
+    const A = Set.ARCH;
+    for (const [x0, dir] of [[A.lx0 - 30, -1], [A.lx1 + 30, 1]]) {
+      for (let i = 0; i < 4; i++) {
+        const h = A.ly1 - 40 + i * 70, w = 130;
+        const bx = dir < 0 ? x0 - (i + 1) * w : x0 + i * w;
+        G.rrect(ctx, bx, h, w, GR - h, 6, { fill: '#D7B57A', lw: 5, seed: 1650 + i * 7 + dir, stroke: INK });
+        for (let y = h + 60; y < GR - 10; y += 60) G.line(ctx, [[bx + 6, y], [bx + w - 6, y]], { lw: 3, color: '#A5814E', seed: 1660 + y + i + dir, amp: 0.2 });
+      }
+    }
+    // the passage: a dark, warm shadow inside the gate, with a rounded top
+    const px0 = A.p1[1], px1 = A.p2[0], top = A.ly1 - 20;
+    ctx.save(); ctx.fillStyle = '#7A5532'; ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(px0, GR); ctx.lineTo(px0, top + 60); ctx.quadraticCurveTo((px0 + px1) / 2, top - 40, px1, top + 60); ctx.lineTo(px1, GR); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    for (const [x0, x1] of [A.p1, A.p2]) pillar(ctx, x0 + 46, x1 + 46, A.ly1 - 30, true, 1690 + x0);
+  };
   Set.arch = (ctx, o = {}) => {
     const A = Set.ARCH, sh = o.shake ?? 0;
     for (const [x0, x1] of [A.p1, A.p2]) pillar(ctx, x0, x1, A.ly1 - 6, false, 1700 + x0);
