@@ -1,0 +1,1 @@
+stream|width=270|height=480|r_frame_rate=60/1|nb_read_frames=30|
