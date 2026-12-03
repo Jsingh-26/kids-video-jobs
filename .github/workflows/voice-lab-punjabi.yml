@@ -1,0 +1,107 @@
+name: Voice lab (Punjabi singing test)
+
+# Starts when voice-lab/punjabi/request.txt changes on a claude/ branch. Makes the same Punjabi
+# test line on each route (ACE-Step free, Gemini TTS free, ElevenLabs on the existing plan),
+# has Gemini judge them, and commits the clips and the verdict to voice-lab/punjabi/out/.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["voice-lab/punjabi/request.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: ace-step-15-turbo
+      - name: Install
+        run: |
+          command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -U diffusers transformers accelerate soundfile || true
+          python -c "from diffusers import AceStepPipeline" || pip install -q -U git+https://github.com/huggingface/diffusers
+      - name: ACE-Step takes
+        run: |
+          cd voice-lab/punjabi
+          python3 ../../tools/voice_lab_ace.py out \
+            gurmukhi=pa=line-gurmukhi.txt devanagari=hi=line-devanagari.txt roman=en=line-roman.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ace, path: voice-lab/punjabi/out/, if-no-files-found: ignore}
+
+  gemini:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gemini TTS takes
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          TTS_MODEL: gemini-3.1-flash-tts-preview list
+          TTS_STYLE: "Sing this in Punjabi as a cheerful, simple nursery rhyme for toddlers, with a clear bouncy melody. Warm, gentle young woman, clear Punjabi pronunciation:"
+        run: |
+          mkdir -p voice-lab/punjabi/out
+          for v in Sulafat Leda; do
+            TTS_VOICE=$v python3 tools/tts.py voice-lab/punjabi/line-gurmukhi.txt voice-lab/punjabi/out/gemini-$v.wav || echo "::warning::Gemini $v failed"
+            [ ! -f voice-lab/punjabi/out/gemini-$v.wav ] || ffmpeg -v error -y -i voice-lab/punjabi/out/gemini-$v.wav -b:a 128k voice-lab/punjabi/out/gemini-$v.mp3
+            rm -f voice-lab/punjabi/out/gemini-$v.wav
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: gemini, path: voice-lab/punjabi/out/, if-no-files-found: ignore}
+
+  eleven:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ElevenLabs takes
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY || secrets.ELEVENLABS_API || secrets.ELEVENLABS_KEY || secrets.ELEVENLABS }}
+        run: python3 tools/voice_lab_eleven.py voice-lab/punjabi/line-gurmukhi.txt voice-lab/punjabi/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: eleven, path: voice-lab/punjabi/out/, if-no-files-found: ignore}
+
+  judge:
+    needs: [ace, gemini, eleven]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: lab, merge-multiple: true}
+      - name: Gemini listens and judges
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          mkdir -p voice-lab/punjabi/out
+          cp -r lab/. voice-lab/punjabi/out/ 2>/dev/null || true
+          ls -la voice-lab/punjabi/out
+          args=""
+          for f in voice-lab/punjabi/out/*.mp3; do [ -f "$f" ] && args="$args $(basename "$f" .mp3)=$f"; done
+          [ -n "$args" ] || { echo "no takes"; exit 0; }
+          COMPARE_BRIEF="$(cat voice-lab/punjabi/judge-brief.txt)" \
+            python3 tools/compare_voices.py voice-lab/punjabi/line-gurmukhi.txt voice-lab/punjabi/out/judge.txt $args || echo "::warning::judge failed"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add voice-lab/punjabi/out
+          git commit -m "Voice lab: Punjabi singing takes and verdict" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

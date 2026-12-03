@@ -1,0 +1,10 @@
+You are a native Punjabi speaker and a children's music producer. Every take above is meant to be the same two-line Punjabi children's song lyric (the script is given first, in Gurmukhi). Romanized it reads: "Nikke nikke hatth mere, saaban naal dhovaan, / Jhagg bane bulbule, main hassaan te khedaan!"
+
+For EACH take, in this order:
+1. Transcribe in Gurmukhi exactly what you hear (not what the script says).
+2. Pronunciation: list every word that is wrong, unclear, Hindi-sounding instead of Punjabi, or missing. Say whether a Punjabi-speaking parent would find it natural.
+3. Singing: is it actually sung to a melody, sing-song speech, or plain speech?
+4. Warmth and suitability for children aged 2 to 6.
+5. Scores out of 10: pronunciation, singing, warmth.
+
+Then rank the takes and say which single route is best for an original Punjabi sing-along Short for toddlers, and why, in two sentences. Be strict and honest: if no take sings clear Punjabi, say so.
