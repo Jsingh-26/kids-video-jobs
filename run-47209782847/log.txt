@@ -1,0 +1,4 @@
+search failed wan first last frame InvalidURL("URL can't contain control characters. '/api/spaces?search=wan first last frame&sort=likes&direction=-1&limit=25&full=true' (found at least ' ')")
+search failed wan2.2 flf2v InvalidURL("URL can't contain control characters. '/api/spaces?search=wan2.2 flf2v&sort=likes&direction=-1&limit=25&full=true' (found at least ' ')")
+search failed first last frame video InvalidURL("URL can't contain control characters. '/api/spaces?search=first last frame video&sort=likes&direction=-1&limit=25&full=true' (found at least ' ')")
+search failed wan 2.2 keyframe InvalidURL("URL can't contain control characters. '/api/spaces?search=wan 2.2 keyframe&sort=likes&direction=-1&limit=25&full=true' (found at least ' ')")
