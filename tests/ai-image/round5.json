@@ -1,0 +1,5 @@
+[
+ {"name": "egg-p3", "model": "klein9", "width": 1536, "height": 864, "seed": 32,
+  "refs": ["tests/ai-image/refs/egg-p2-klein9.jpg"],
+  "prompt": "Keep this whole picture exactly the same: both orange balls with their stubby legs, the flat magenta background, the style, every position and size. Two changes only. First: the armadillo's head has popped out of the right side of the right ball, attached to it: a cute peach-coloured face with half-closed sleepy eyes and a soft smile, a long snout pointing right that ends in a round pink nose, and two big ears lined with pink standing straight up. Second: the toucan sitting on top does a big comic shocked take while staying seated in the same spot: eyes huge and perfectly round with tiny dot pupils, its spiky crest feathers shooting straight up, its lower beak dropped wide open. Cute only, no teeth, no angry brows, nothing else changes."}
+]
