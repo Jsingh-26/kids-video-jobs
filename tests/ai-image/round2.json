@@ -1,0 +1,8 @@
+[
+ {"name": "egg-p1b", "model": "klein9", "width": 1536, "height": 864, "seed": 12,
+  "refs": ["tests/ai-image/refs/egg-p1-klein9.jpg", "tests/ai-image/refs/bola-ref.jpg"],
+  "prompt": "Edit the first image. Keep the toucan exactly as it is: same pose, size, position, colours and style. Delete the left orange ball completely. Change the right ball (the one the toucan sits on) into a baby armadillo curled up tight into a perfect ball, drawn like the armadillo shell in the second image: matte orange shell #DC7A40 made of curved overlapping band plates with darker brown band grooves running top to bottom, a soft highlight, no head, no legs, no tail visible. It must not look like a basketball. Same premium 2D cartoon style with clean dark ink outlines and soft painted shading. Flat plain solid magenta background everywhere else, no shadow on the ground, no text."},
+ {"name": "egg-p1b", "model": "klein", "width": 1536, "height": 864, "seed": 12, "steps": 4,
+  "refs": ["tests/ai-image/refs/egg-p1-klein9.jpg", "tests/ai-image/refs/bola-ref.jpg"],
+  "prompt": "Edit the first image. Keep the toucan exactly as it is: same pose, size, position, colours and style. Delete the left orange ball completely. Change the right ball (the one the toucan sits on) into a baby armadillo curled up tight into a perfect ball, drawn like the armadillo shell in the second image: matte orange shell #DC7A40 made of curved overlapping band plates with darker brown band grooves running top to bottom, a soft highlight, no head, no legs, no tail visible. It must not look like a basketball. Same premium 2D cartoon style with clean dark ink outlines and soft painted shading. Flat plain solid magenta background everywhere else, no shadow on the ground, no text."}
+]
