@@ -1,0 +1,49 @@
+name: Collect a public render (glow-render)
+
+# Brings a film rendered on the free public runners (repo glow-render, "Render a film") into this private repo:
+# downloads its encrypted parts, opens them with the key derived from KAGGLE_KEY (tools/render_key.py), checks
+# every part is whole and from one run, and saves the parts to branch renders/<film>-public, plus a joined
+# picture-only preview for review. Nothing to type for the queued film.
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: Film folder name in glow-render
+        default: giffy-hic
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-render-collect-${{ inputs.film }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, open and check the parts
+        env:
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          FILM: ${{ inputs.film }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y age ffmpeg >/dev/null
+          python3 tools/public_render_collect.py "$FILM" /tmp/parts > /tmp/folders.txt
+          : > /tmp/list.txt
+          for d in $(cat /tmp/folders.txt); do echo "file '$(ls $d/*.mp4)'" >> /tmp/list.txt; done
+          mkdir -p /tmp/out && ffmpeg -v error -y -f concat -safe 0 -i /tmp/list.txt -c copy /tmp/out/picture-joined.mp4
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,r_frame_rate,width,height -of compact /tmp/out/picture-joined.mp4 | tee /tmp/out/probe.txt
+          echo "### $FILM: $(cat /tmp/out/probe.txt)" >> "$GITHUB_STEP_SUMMARY"
+          for d in $(cat /tmp/folders.txt); do cp $d/* /tmp/out/; done
+          big=$(find /tmp/out -size +95M); [ -z "$big" ] || { echo "::error::files over 95 MB need splitting: $big"; exit 1; }
+      - name: Save to branch renders/${{ inputs.film }}-public
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          b="renders/${{ inputs.film }}-public"
+          git checkout -q --orphan "$b"
+          git rm -rq --cached . && git clean -fdq -e .git
+          cp /tmp/out/* . && git add -A && git commit -qm "Public render collected: ${{ inputs.film }}"
+          git push -qf origin "$b"
