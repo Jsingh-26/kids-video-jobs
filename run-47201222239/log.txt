@@ -1,0 +1,6 @@
+===== wan22-egg-b zerogpu-aoti/wan2-2-fp8da-aoti-faster /generate_video
+result ('/tmp/gradio/93f6b9c5967d0f2c3fdd1c229e81194524d36ac3b7c8c0a059eee92d702de061/tmprrymjvfu.mp4', 7) secs 36
+saved wan22-egg-b 0 .mp4 346219
+===== wan22-egg-c zerogpu-aoti/wan2-2-fp8da-aoti-faster /generate_video
+result ('/tmp/gradio/42609f2ef01d33123012bc9195154a6d9db8bf6fe3a94cf6aad39e7801d06cdd/tmpkpxaiedz.mp4', 1234) secs 36
+saved wan22-egg-c 0 .mp4 362837
