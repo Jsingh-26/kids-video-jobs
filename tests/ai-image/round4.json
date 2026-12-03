@@ -1,0 +1,5 @@
+[
+ {"name": "egg-p2", "model": "klein9", "width": 1536, "height": 864, "seed": 22,
+  "refs": ["tests/ai-image/refs/egg-p1-klein9.jpg"],
+  "prompt": "Keep this whole picture exactly the same: the toucan, both orange balls, the flat magenta background, the style, every position and size. Add only this: under the right ball (the one the toucan sits on), four short, stubby, rounded cartoon armadillo legs (soft orange-brown #C9693A, little dark brown claw tips), two in front and two behind, poking straight down so the ball stands on them. Cute and simple, not realistic, not creepy."}
+]
