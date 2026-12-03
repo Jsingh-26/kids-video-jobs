@@ -11,13 +11,13 @@
    "error": null
   },
   {
-   "file": "eleven-speech-eleven_v4_turbo.mp3",
-   "model": "eleven_v4_turbo",
+   "file": "eleven-speech-eleven_v3.mp3",
+   "model": "eleven_v3",
    "error": null
   },
   {
-   "file": "eleven-sung-eleven_v4_turbo.mp3",
-   "model": "eleven_v4_turbo",
+   "file": "eleven-sung-eleven_v3.mp3",
+   "model": "eleven_v3",
    "error": null
   },
   {
@@ -28,7 +28,7 @@
  ],
  "plan": {
   "tier": "free",
-  "character_count": 626,
+  "character_count": 905,
   "character_limit": 10000,
   "status": "free"
  },
@@ -38,5 +38,5 @@
   "eleven_v3",
   "eleven_v3_conversational"
  ],
- "voice": "Sarah - Mature, Reassuring, Confident"
+ "voice": "Jessica - Playful, Bright, Warm"
 }

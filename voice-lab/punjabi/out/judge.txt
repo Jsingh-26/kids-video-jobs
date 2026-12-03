@@ -1,0 +1,137 @@
+Model: gemini-3.6-flash
+
+Here is a native Punjabi audio evaluation of each take for a children’s nursery song short.
+
+---
+
+### **1. Take: `ace-devanagari`**
+1. **Gurmukhi Transcription:** ਝੱਗ ਬਣੀ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ
+2. **Pronunciation:** 
+   * **Missing:** Line 1 (*"ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ"*) is completely missing.
+   * **Errors:** *"ਝੱਗ"* is pronounced as unaspirated *"ਜੱਗ"* (jagg), and *"ਬਣੇ"* is sung as *"ਬਣੀ"* (bani), which sounds like Hindi/Devanagari phonetic rendering. A native Punjabi parent would find line 1 missing and the Hindi accent unnatural.
+3. **Singing:** Fully sung to a cute nursery melody with cheerful background music.
+4. **Warmth & Suitability (Ages 2–6):** Very high aesthetic warmth and charming child voice tone, but spoiled by missing words.
+5. **Scores:** 
+   * Pronunciation: **4/10** 
+   * Singing: **9/10** 
+   * Warmth: **9/10**
+
+---
+
+### **2. Take: `ace-gurmukhi`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਜਾਗ/ਜੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ/ਮਨ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ
+2. **Pronunciation:** 
+   * **Errors:** *"ਝੱਗ"* (jhagg with tone/aspiration) is pronounced as flat *"ਜੱਗ"* or *"ਜਾਗ"*. Line 1 is well-pronounced Punjabi (*"Nikke nikke hatth mere, saaban naal dhovaan"*).
+   * **Parent Verdict:** Mostly natural Punjabi sound, though native ears will catch the soft *j* instead of aspirated *jh* in *jhagg*.
+3. **Singing:** Fully sung child melody with backing music track.
+4. **Warmth & Suitability (Ages 2–6):** Excellent, engaging, cheerful, and highly suitable for toddlers.
+5. **Scores:** 
+   * Pronunciation: **7.5/10** 
+   * Singing: **9/10** 
+   * Warmth: **9.5/10**
+
+---
+
+### **3. Take: `ace-roman`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਾਨਾ ਧੋਵਾਂ, ਜੱਗ ਬਾਨੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ
+2. **Pronunciation:** 
+   * **Errors:** *"ਸਾਬਣ ਨਾਲ"* slurs into *"ਸਾਬਾਨਾ"* (saabana), *"ਝੱਗ"* becomes *"ਜੱਗ"*, and *"ਬਣੇ"* becomes *"ਬਾਨੇ"*. 
+   * **Parent Verdict:** Sounds like automated Roman transliteration reading errors; unnatural to a Punjabi speaker.
+3. **Singing:** Fully sung to music.
+4. **Warmth & Suitability (Ages 2–6):** Warm tone, but confusing lyric mispronunciations for learning toddlers.
+5. **Scores:** 
+   * Pronunciation: **5/10** 
+   * Singing: **9/10** 
+   * Warmth: **8.5/10**
+
+---
+
+### **4. Take: `eleven-speech-eleven_v3`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਝੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ।
+2. **Pronunciation:** Flawless standard Punjabi pronunciation (*jhagg*, *dhovaan*, *khedaan* all correct). Parents would consider it 100% natural.
+3. **Singing:** Plain speech (adult narration TTS). Zero singing.
+4. **Warmth & Suitability (Ages 2–6):** Low warmth for a music short; sounds like an audiobook voiceover.
+5. **Scores:** 
+   * Pronunciation: **9.5/10** 
+   * Singing: **1/10** 
+   * Warmth: **4/10**
+
+---
+
+### **5. Take: `eleven-speech-eleven_v4`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਝੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ।
+2. **Pronunciation:** Accurate Punjabi pronunciation. Completely natural.
+3. **Singing:** Plain spoken voiceover with expressive speech inflections, but not musical.
+4. **Warmth & Suitability (Ages 2–6):** Slightly animated, but lacks sing-along music.
+5. **Scores:** 
+   * Pronunciation: **9.5/10** 
+   * Singing: **1/10** 
+   * Warmth: **5/10**
+
+---
+
+### **6. Take: `eleven-speech-eleven_v4_turbo`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਝੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ।
+2. **Pronunciation:** Accurate, fast Punjabi speech.
+3. **Singing:** Plain speech.
+4. **Warmth & Suitability (Ages 2–6):** Too fast and flat for toddlers.
+5. **Scores:** 
+   * Pronunciation: **9/10** 
+   * Singing: **1/10** 
+   * Warmth: **3/10**
+
+---
+
+### **7. Take: `eleven-sung-eleven_v3`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਝੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ।
+2. **Pronunciation:** Accurate Punjabi.
+3. **Singing:** Slightly stretched cadence (sing-song speech), but not melodic singing.
+4. **Warmth & Suitability (Ages 2–6):** Moderate warmth, but feels like rhythmic spoken text rather than a toddler song.
+5. **Scores:** 
+   * Pronunciation: **9/10** 
+   * Singing: **3/10** 
+   * Warmth: **5/10**
+
+---
+
+### **8. Take: `eleven-sung-eleven_v4`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਝੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ।
+2. **Pronunciation:** Accurate Punjabi pronunciation.
+3. **Singing:** Slightly dramatic spoken cadence, not actual melody or singing.
+4. **Warmth & Suitability (Ages 2–6):** Moderate adult storytelling tone.
+5. **Scores:** 
+   * Pronunciation: **9/10** 
+   * Singing: **2/10** 
+   * Warmth: **5/10**
+
+---
+
+### **9. Take: `eleven-sung-eleven_v4_turbo`**
+1. **Gurmukhi Transcription:** ਨਿੱਕੇ ਨਿੱਕੇ ਹੱਥ ਮੇਰੇ, ਸਾਬਣ ਨਾਲ ਧੋਵਾਂ, ਝੱਗ ਬਣੇ ਬੁਲਬੁਲੇ, ਮੈਂ ਹੱਸਾਂ ਤੇ ਖੇਡਾਂ।
+2. **Pronunciation:** Accurate Punjabi speech.
+3. **Singing:** Plain spoken voice.
+4. **Warmth & Suitability (Ages 2–6):** Low warmth.
+5. **Scores:** 
+   * Pronunciation: **8.5/10** 
+   * Singing: **1/10** 
+   * Warmth: **3.5/10**
+
+---
+
+### **Overall Rankings**
+
+1. **`ace-gurmukhi`** (Best musical child track despite minor *jhagg* sound softening)
+2. **`ace-roman`** (Musical child voice, but slight word slurring)
+3. **`ace-devanagari`** (Great melody/warmth, but line 1 is missing)
+4. **`eleven-sung-eleven_v3`** (Correct pronunciation, weak sing-song cadence)
+5. **`eleven-speech-eleven_v4`** (Spoken only)
+6. **`eleven-sung-eleven_v4`** (Spoken only)
+7. **`eleven-speech-eleven_v3`** (Spoken only)
+8. **`eleven-sung-eleven_v4_turbo`** (Spoken only)
+9. **`eleven-speech-eleven_v4_turbo`** (Spoken only)
+
+---
+
+### **Recommendation**
+
+None of the takes provide a perfect combination of flawless Punjabi pronunciation and melodic singing, as the ElevenLabs models fail to sing while the ACE models slightly mispronounce certain consonant sounds. **`ace-gurmukhi`** is the single best route for a toddler YouTube Short because it is the only complete option delivered as a genuine, warm, melodic nursery song that kids will naturally sing along to.
