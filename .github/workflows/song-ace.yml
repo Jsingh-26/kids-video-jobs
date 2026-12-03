@@ -1,0 +1,94 @@
+name: Song (ACE-Step, free, several takes + Gemini pick)
+
+# Starts when songs/<name>/request.txt changes on a claude/ branch. request.txt holds
+#   seconds=48 seeds=11,23,37,51
+# Sings every seed in parallel on free CPU runners, then Gemini judges the takes and
+# writes songs/<name>/takes/judge.txt. Everything is committed back to the branch.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["songs/*/request.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: song-ace-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      song: ${{ steps.p.outputs.song }}
+      seconds: ${{ steps.p.outputs.seconds }}
+      seeds: ${{ steps.p.outputs.seeds }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - id: p
+        run: |
+          req=$(git diff --name-only HEAD~1 HEAD -- 'songs/*/request.txt' | head -1)
+          [ -n "$req" ] || req=$(ls -t songs/*/request.txt | head -1)
+          song=$(dirname "$req")
+          secs=$(grep -oE 'seconds=[0-9.]+' "$req" | cut -d= -f2); secs=${secs:-48}
+          seeds=$(grep -oE 'seeds=[0-9,]+' "$req" | cut -d= -f2); seeds=${seeds:-11,23,37,51}
+          echo "song=$song" >> "$GITHUB_OUTPUT"
+          echo "seconds=$secs" >> "$GITHUB_OUTPUT"
+          echo "seeds=[${seeds}]" >> "$GITHUB_OUTPUT"
+          echo "$song $secs [$seeds]"
+
+  sing:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.plan.outputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install
+        run: |
+          bash tools/ensure_ffmpeg.sh
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -U diffusers transformers accelerate soundfile || true
+          python -c "from diffusers import AceStepPipeline" || pip install -q -U git+https://github.com/huggingface/diffusers
+      - name: Sing
+        run: python3 tools/song_ace.py "${{ needs.plan.outputs.song }}" ${{ matrix.seed }} ${{ needs.plan.outputs.seconds }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "take-${{ matrix.seed }}", path: "${{ needs.plan.outputs.song }}/takes/"}
+
+  judge:
+    needs: [plan, sing]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: takes-in, merge-multiple: true}
+      - name: Gemini listens and picks
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          SONG: ${{ needs.plan.outputs.song }}
+        run: |
+          bash tools/ensure_ffmpeg.sh
+          mkdir -p "$SONG/takes"; cp -r takes-in/. "$SONG/takes/" || true
+          args=""
+          for f in "$SONG"/takes/take-*.mp3; do [ -f "$f" ] && args="$args $(basename "$f" .mp3)=$f"; done
+          [ -n "$args" ] || { echo "no takes"; exit 0; }
+          grep -v '^\[' "$SONG/lyrics.txt" | sed '/^$/d' > /tmp/sung.txt
+          COMPARE_BRIEF="$(cat "$SONG/judge-brief.txt")" \
+            python3 tools/compare_voices.py /tmp/sung.txt "$SONG/takes/judge.txt" $args || echo "::warning::judge failed"
+      - name: Commit
+        env:
+          SONG: ${{ needs.plan.outputs.song }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$SONG/takes"
+          git commit -qm "Song takes and Gemini pick: $SONG" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

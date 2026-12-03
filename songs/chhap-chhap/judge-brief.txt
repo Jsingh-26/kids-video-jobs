@@ -1,0 +1,13 @@
+You are a native Punjabi speaker and a children's music producer. Each take above is meant to sing the same original Punjabi toddler song (lyrics given first, in Gurmukhi, 16 sung lines: verse, chorus, verse, chorus).
+
+For EACH take:
+1. Transcribe in Gurmukhi what you actually hear, line by line.
+2. List every line that is missing, repeated, out of order, or garbled, and every word that is mispronounced or sounds Hindi instead of Punjabi.
+3. Is it a real melody a toddler could sing along to? Is the voice warm and child-friendly? Any harsh, shrill or too-loud moments?
+4. Scores out of 10: lyric accuracy (all 16 lines present and in order), pronunciation, melody/catchiness, warmth.
+
+Then name the single best take for a toddler sing-along Short, and say in one sentence what a Punjabi parent might still notice in it.
+
+Finally, for the best take only, give the start time in seconds (one decimal) of each of the 16 sung lines, as lines of the form
+LINE <n> <start_seconds> <the line in Gurmukhi>
+Be strict and honest.
