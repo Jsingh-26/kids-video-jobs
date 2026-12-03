@@ -1209,8 +1209,8 @@ S1 = scene('hook', start_v=V('hook') - 0.5, build=b_hook, dyn=d_hook, seed=2, sp
 _tt = S1.L(T('ways_e')) + 0.6
 S1.dim = lambda u, t=_tt: 1 - 0.72 * ss((u - t) / 0.8)
 S1._cam = camk([(0.0, (1.0, 960, 540)), (_tt, (1.12, 960, 520))])
-S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=420, t0=_tt + 0.1, dur=0.7),
-            dict(txt='You Are My World', size=124, bold=True, x=960, y=540, t0=_tt + 0.4, dur=1.3)]
+S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=640, t0=_tt + 0.1, dur=0.7),
+            dict(txt='You Are My World', size=124, bold=True, x=960, y=760, t0=_tt + 0.4, dur=1.3)]
 
 
 # ================================================================== S2 Kailash: the family (shots 2 and 3)
@@ -1366,7 +1366,7 @@ def build_strip(t0=0.0, t1=10.0, cam0=960, cam1=5000, ocean=True, hill_end=False
         at(FOREST[0])
         band(sk, FOREST[0] - 600, FOREST[1], STRIP_GY, 1400, (120, 160, 100), 0.2)
         # desert
-        for i, x in enumerate(np.arange(DESERT[0], DESERT[1] + (0 if ocean else 1200), 300)):
+        for i, x in enumerate(np.arange(DESERT[0], DESERT[1] + (0 if ocean else 300), 300)):
             at(x)
             dune(sk, x, x + 270, STRIP_GY + (18 if i % 2 else 52), 60 + 30 * (i % 3))
         at(DESERT[0])
@@ -1380,8 +1380,9 @@ def build_strip(t0=0.0, t1=10.0, cam0=960, cam1=5000, ocean=True, hill_end=False
             at(OCEAN[0])
             band(sk, OCEAN[0], OCEAN[1] + 900, STRIP_GY, 1400, (90, 140, 190), 0.3)
         if hill_end:
-            hx = DESERT[1] + 900
+            hx = DESERT[1] + 1000
             at(hx - 400)
+            sk.on(6)
             hill(sk, hx, STRIP_GY, s=0.8)
     return b
 
