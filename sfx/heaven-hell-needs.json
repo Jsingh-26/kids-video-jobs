@@ -1,0 +1,8 @@
+{"episode": "Wisdom Tales: Heaven and Hell (a Zen story)",
+ "needs": [
+  {"id": "bell", "use": "a deep Japanese temple bell (bonsho) struck once, long natural decay, calm", "q": ["temple bell", "bonsho", "japanese bell", "large bell", "buddhist bell", "gong", "singing bowl", "church bell single", "bell toll"]},
+  {"id": "pines", "use": "soft wind through pine trees in a quiet mountain garden, under narration", "q": ["wind in trees", "wind pine", "forest wind", "gentle wind", "breeze trees", "wind ambience", "mountain wind"]},
+  {"id": "sheath", "use": "a sword sliding back into its scabbard, a clean slow metal slide ending in a soft click", "q": ["sword sheath", "sheathe sword", "sword scabbard", "sword unsheathe", "blade draw", "sword draw", "metal slide"]},
+  {"id": "steps", "use": "a few firm footsteps on wooden temple boards or a stone path, a samurai arriving", "q": ["footsteps wood", "wooden floor footsteps", "footsteps stone", "walking on wood", "footsteps"]},
+  {"id": "garden", "use": "a quiet Japanese garden: distant birds and a little trickling water, very gentle", "q": ["garden ambience", "stream trickle", "water trickle", "birds garden", "fountain", "zen garden"]}
+ ]}
