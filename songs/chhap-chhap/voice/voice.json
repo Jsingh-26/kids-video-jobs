@@ -1,0 +1,67 @@
+{
+ "voice": "Jessica - Playful, Bright, Warm",
+ "model": "eleven_v4",
+ "lines": [
+  {
+   "name": "v1",
+   "text": "ਮੱਖਣ ਆਇਆ ਖੇਡ ਕੇ",
+   "error": null
+  },
+  {
+   "name": "v2",
+   "text": "ਹੱਥਾਂ ਤੇ ਮਿੱਟੀ ਲੈ ਕੇ",
+   "error": null
+  },
+  {
+   "name": "v3",
+   "text": "ਰੋਟੀ ਬੋਲੀ, ਰੁਕ ਜਾ ਤੂੰ!",
+   "error": null
+  },
+  {
+   "name": "v4",
+   "text": "ਪਹਿਲਾਂ ਹੱਥ ਧੋ ਆ ਤੂੰ!",
+   "error": null
+  },
+  {
+   "name": "c1",
+   "text": "ਛਪ-ਛਪ, ਛਪ-ਛਪ, ਹੱਥ ਧੋ!",
+   "error": null
+  },
+  {
+   "name": "c2",
+   "text": "ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ ਧੋ!",
+   "error": null
+  },
+  {
+   "name": "c3",
+   "text": "ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ!",
+   "error": null
+  },
+  {
+   "name": "c4",
+   "text": "ਸਾਫ਼ ਹੋ ਗਏ, ਹੱਸ ਕੇ ਬੋਲ!",
+   "error": null
+  },
+  {
+   "name": "w1",
+   "text": "ਟੂਟੀ ਖੋਲ੍ਹੀ, ਪਾਣੀ ਆਇਆ",
+   "error": null
+  },
+  {
+   "name": "w2",
+   "text": "ਸਾਬਣ ਮਲਿਆ, ਗੀਤ ਗਾਇਆ",
+   "error": null
+  },
+  {
+   "name": "w3",
+   "text": "ਉਂਗਲਾਂ ਵਿੱਚ, ਨਹੁੰਆਂ ਹੇਠਾਂ",
+   "error": null
+  },
+  {
+   "name": "w4",
+   "text": "ਰਗੜ-ਰਗੜ ਕੇ ਮੈਲ ਨੂੰ ਧੋਵਾਂ",
+   "error": null
+  }
+ ],
+ "characters_used": "1277/10000"
+}
