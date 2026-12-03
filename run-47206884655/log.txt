@@ -1,0 +1,12 @@
+===== a-bola-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('The requested GPU duration (190s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 2
+===== a-pico-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('The requested GPU duration (190s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 2
+===== b-bola-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('The requested GPU duration (190s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 1
+===== b-pico-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('The requested GPU duration (190s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 1
+===== a-temple black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('The requested GPU duration (190s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 1
+===== b-temple black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('The requested GPU duration (190s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 2
