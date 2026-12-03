@@ -20,7 +20,10 @@ playlist_name: ""
 thumbnail: uploads/giffy-hic.jpg
 captions: []                               # wordless
 video:
-  kaggle_kernels: [giffy-hic-part1, giffy-hic-part2, giffy-hic-part3, giffy-hic-part4]
+  # Parts 1-3 rendered on Kaggle; Kaggle never started part 4, so it was rendered on the free public runners
+  # (glow-render, film giffy-hic-p4, Jaspreet Dec 3: "Yes, use the farm"); build.sh takes it from branch
+  # renders/giffy-hic-p4-public (Collect a public render).
+  kaggle_kernels: [giffy-hic-part1, giffy-hic-part2, giffy-hic-part3]
   build: films/giffy-hic/build.sh
 expect:
   duration_s: 54.0

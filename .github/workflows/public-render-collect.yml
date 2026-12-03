@@ -37,6 +37,8 @@ jobs:
           ffprobe -v error -count_frames -show_entries stream=nb_read_frames,r_frame_rate,width,height -of compact /tmp/out/picture-joined.mp4 | tee /tmp/out/probe.txt
           echo "### $FILM: $(cat /tmp/out/probe.txt)" >> "$GITHUB_STEP_SUMMARY"
           for d in $(cat /tmp/folders.txt); do cp $d/* /tmp/out/; done
+          # the joined preview is a convenience copy: drop it if it is too big for git; the parts stay
+          if [ -n "$(find /tmp/out -name picture-joined.mp4 -size +95M)" ]; then rm /tmp/out/picture-joined.mp4; echo "Joined preview over 95 MB, not saved (the parts are)" >> "$GITHUB_STEP_SUMMARY"; fi
           big=$(find /tmp/out -size +95M); [ -z "$big" ] || { echo "::error::files over 95 MB need splitting: $big"; exit 1; }
       - name: Save to branch renders/${{ inputs.film }}-public
         run: |
