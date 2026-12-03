@@ -25,6 +25,15 @@ while x < W:
         while x < W and cols[x]: x += 1
         if x - s > 15: runs.append((s, x))
     x += 1
+cnt = legzone.sum(0)
+split = []
+for s0, e0 in runs:                      # two legs that touch: split at the thinnest column in the middle
+    if e0 - s0 > 150:
+        a0, a1 = s0 + int((e0 - s0) * 0.3), s0 + int((e0 - s0) * 0.7)
+        cut = a0 + int(np.argmin(cnt[a0:a1])); split += [(s0, cut), (cut, e0)]
+    else:
+        split.append((s0, e0))
+runs = split
 print('leg runs', runs)
 legs = []
 for s, e in runs:
@@ -87,10 +96,11 @@ for f in range(frames):
         if k < 3:                                   # 3-frame camera shake on the pop
             dx = [-10, 8, -4][int(k)]; canvas = canvas.transform((W, H), Image.AFFINE, (1, 0, dx, 0, 1, 0), resample=Image.BICUBIC)
     # slow push in, centred on Bola
-    z = 1.0 + 0.06 * (t - T0) / (T1 - T0)
+    z = 1.02 + 0.06 * (t - T0) / (T1 - T0)
     cw, ch = W / z, H / z
     cx = W / 2 + (CX - W / 2) * 0.35; cy = H / 2 + (CY - H / 2) * 0.35
-    canvas = canvas.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))).resize((W, H), Image.LANCZOS)
+    x0 = min(max(cx - cw / 2, 0), W - cw); y0 = min(max(cy - ch / 2, 0), H - ch)
+    canvas = canvas.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.LANCZOS)
     canvas.convert('RGB').save(f'{wd}/frames/{f:04d}.png')
 src = '/mnt/project-files/glow-films-new-series/egg-2d-v2/egg-2d-v2.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', f'{wd}/frames/%04d.png', '-ss', str(T0), '-t', str(T1 - T0), '-i', src,
