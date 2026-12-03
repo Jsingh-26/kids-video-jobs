@@ -1,0 +1,38 @@
+===== black-forest-labs/FLUX.2-klein-4B
+ENDPOINT /update_dimensions_from_image
+   param image_list | label Input Image(s) | default [] | type list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly a
+   returns Width float
+   returns Height float
+ENDPOINT /update_steps_from_mode
+   param mode_choice | label Mode | default 'Distilled (4 steps)' | type Literal['Distilled (4 steps)', 'Base (50 steps)']
+   returns Number of inference steps float
+   returns Guidance scale float
+ENDPOINT /infer
+   param prompt | label Prompt | default None | type str
+   param input_images | label Input Image(s) | default [] | type list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly a
+   param mode_choice | label Mode | default 'Distilled (4 steps)' | type Literal['Distilled (4 steps)', 'Base (50 steps)']
+   param seed | label Seed | default 0 | type float
+   param randomize_seed | label Randomize seed | default True | type bool
+   param width | label Width | default 1024 | type float
+   param height | label Height | default 1024 | type float
+   param num_inference_steps | label Number of inference steps | default 4 | type float
+   param guidance_scale | label Guidance scale | default 1.0 | type float
+   param prompt_upsampling | label Prompt Upsampling | default False | type bool
+   returns Result dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   returns Seed float
+===== prithivMLmods/Flux.2-Klein-Edit-Ultra-Fast
+ENDPOINT /edit_image
+   param images_b64_json | label 1st | default None | type str
+   param prompt | label 2nd | default None | type str
+   param seed | label 3rd | default None | type int
+   param randomize_seed | label 4th | default None | type bool
+   param width | label 5th | default None | type int
+   param height | label 6th | default None | type int
+   param steps | label 7th | default None | type int
+   param guidance_scale | label 8th | default None | type float
+   returns 1st dict(str, Any)
+ENDPOINT /load_example
+   param idx | label 1st | default None | type float
+   returns 1st dict(str, Any)
+===== warshanks/FLUX.2-klein-9B
+FAILED ValueError('The current space is in the invalid state: RUNTIME_ERROR. Please contact the owner to fix this.')
