@@ -1,0 +1,5 @@
+{"episode": "Wisdom Tales: Heaven and Hell (a Zen story) - more",
+ "needs": [
+  {"id": "broom", "use": "soft regular strokes of a bamboo or straw broom sweeping dry leaves on earth", "q": ["broom sweeping", "sweeping", "broom", "sweep floor", "raking leaves", "leaves rake", "brush sweep"]},
+  {"id": "draw", "use": "a sword drawn quickly from its scabbard: one clean bright steel ring, short", "q": ["sword unsheathe", "sword draw", "blade draw", "unsheathe", "sword ring", "katana"]}
+ ]}
