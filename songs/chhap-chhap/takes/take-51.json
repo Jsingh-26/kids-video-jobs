@@ -1,0 +1,11 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "seed": 51,
+ "seconds": 48.0,
+ "used": [
+  "bpm",
+  "keyscale",
+  "timesignature"
+ ],
+ "gen_s": 636.9
+}

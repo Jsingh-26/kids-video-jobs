@@ -1,0 +1,100 @@
+Model: gemini-3.6-flash
+
+Here is the professional producer and native speaker evaluation for both takes.
+
+---
+
+### **Take 'take-37' Analysis**
+
+#### 1. Gurmukhi Transcription (What is actually sung)
+1. ਮੱਖਣ ਆਇਆ ਖੇਡ ਕੇ
+2. ਹੱਥਾਂ ਤੇ ਮਿੱਟੀ ਲੈ ਕੇ
+3. ਰੋਟੀ ਬੋਲੀ, ਰੁਕ ਜਾ ਤੂੰ!
+4. ਪਹਿਲਾਂ ਹੱਥ ਧੋ ਆ ਤੂੰ!
+5. ਛਪ-ਛਪ, ਛਪ-ਛਪ, ਹੱਥ ਧੋ
+6. ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ ਧੋ
+7. ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ
+8. ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ *(repeats line 7 instead of line 8)*
+9. *(0:24–0:31 vocal humming break)*
+10. ਛਪ-ਛਪ, ਛਪ-ਛਪ, ਹੱਥ ਧੋ *(Chorus repeat)*
+11. ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ ਧੋ
+12. ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ
+
+#### 2. Discrepancies & Pronunciation Issues
+* **Missing Lines:** Lines 8 and 16 (*"ਸਾਫ਼ ਹੋ ਗਏ, ਹੱਸ ਕੇ ਬੋਲ!"*) are completely omitted. Verse 2 (Lines 9, 10, 11, 12) is omitted entirely.
+* **Repeated/Garbled:** Line 7 is sung twice in the first chorus pass to fill the line 8 spot.
+* **Pronunciation:** Clear overall, but slightly chipmunk-pitched/processed, giving it a synthetic edge.
+
+#### 3. Vocal & Musical Quality
+* **Melody/Tone:** Upbeat electronic pop style. High pitched child-like voice.
+* **Child-friendliness:** Energetic, but vocal processing feels slightly mechanical/artificial rather than acoustic and warm.
+
+#### 4. Scores (out of 10)
+* **Lyric Accuracy:** 5/10 (Missing 6 of 16 lines; line 8 & 16 replaced by line 7 repeat)
+* **Pronunciation:** 8/10
+* **Melody / Catchiness:** 7/10
+* **Vocal Warmth:** 6/10
+
+---
+
+### **Take 'take-51' Analysis**
+
+#### 1. Gurmukhi Transcription (What is actually sung)
+1. ਮੱਖਣ ਆਇਆ ਖੇਡ ਕੇ
+2. ਹੱਥਾਂ ਤੇ ਮਿੱਟੀ ਲੈ ਕੇ
+3. ਰੋਟੀ ਬੋਲੀ, ਰੁਕ ਜਾ ਤੂੰ!
+4. ਪਹਿਲਾਂ ਹੱਥ ਧੋ ਆ ਤੂੰ!
+5. ਛਪ-ਛਪ, ਛਪ-ਛਪ ਹੱਥ *(drops trailing "ਧੋ")*
+6. ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ *(drops trailing "ਧੋ")*
+7. ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ
+8. ਸਾਫ਼ ਹੋ ਗਏ, ਹੱਸ ਕੇ ਬੋਲ!
+9. *(0:26–0:31 instrumental interlude)*
+10. ਛਪ-ਛਪ, ਛਪ-ਛਪ ਹੱਥ
+11. ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ
+12. ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ
+13. ਸਾਫ਼ ਹੋ ਗਏ, ਹੱਸ ਕੇ ਬੋਲ!
+
+#### 2. Discrepancies & Pronunciation Issues
+* **Missing Lines:** Verse 2 (Lines 9–12: *"ਟੂਟੀ ਖੋਲ੍ਹੀ, ਪਾਣੀ ਆਇਆ..."* to *"ਰਗੜ-ਰਗੜ ਕੇ..."*) is completely skipped to keep a short social format.
+* **Omitted Words:** In lines 5, 6, 13, 14, the singer clips the final word *"ਧੋ"* (sings *"ਛਪ-ਛਪ ਛਪ-ਛਪ ਹੱਥ"* instead of *"ਛਪ-ਛਪ ਛਪ-ਛਪ ਹੱਥ ਧੋ"*).
+* **Pronunciation:** Excellent natural Punjabi phonetics with clear tonal inflection.
+
+#### 3. Vocal & Musical Quality
+* **Melody/Tone:** Acoustic guitar folk style, extremely bouncy and organic.
+* **Child-friendliness:** Exceptionally warm, sweet vocal delivery—ideal for toddlers to sing along to.
+
+#### 4. Scores (out of 10)
+* **Lyric Accuracy:** 7/10 (Skipped Verse 2, but delivers full chorus structure with line 8/16 intact)
+* **Pronunciation:** 9/10
+* **Melody / Catchiness:** 9.5/10
+* **Vocal Warmth:** 9.5/10
+
+---
+
+### **Best Take Selection**
+
+**Best Take:** **Take 'take-51'**
+
+**What a Punjabi parent might notice:**
+A Punjabi parent will love the sweet, natural acoustic tone, but will notice that Verse 2 (*"ਟੂਟੀ ਖੋਲ੍ਹੀ..."*) was skipped entirely and that the word *"ਧੋ"* was clipped off the end of *"ਹੱਥ ਧੋ"* in the chorus lines.
+
+---
+
+### **Timestamps for Best Take ('take-51')**
+
+LINE 1 8.0 ਮੱਖਣ ਆਇਆ ਖੇਡ ਕੇ
+LINE 2 10.0 ਹੱਥਾਂ ਤੇ ਮਿੱਟੀ ਲੈ ਕੇ
+LINE 3 12.0 ਰੋਟੀ ਬੋਲੀ, ਰੁਕ ਜਾ ਤੂੰ!
+LINE 4 14.0 ਪਹਿਲਾਂ ਹੱਥ ਧੋ ਆ ਤੂੰ!
+LINE 5 16.2 ਛਪ-ਛਪ, ਛਪ-ਛਪ ਹੱਥ
+LINE 6 18.2 ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ
+LINE 7 20.3 ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ
+LINE 8 23.0 ਸਾਫ਼ ਹੋ ਗਏ, ਹੱਸ ਕੇ ਬੋਲ!
+LINE 9 [MISSING - Verse 2 skipped]
+LINE 10 [MISSING - Verse 2 skipped]
+LINE 11 [MISSING - Verse 2 skipped]
+LINE 12 [MISSING - Verse 2 skipped]
+LINE 13 32.2 ਛਪ-ਛਪ, ਛਪ-ਛਪ ਹੱਥ
+LINE 14 34.2 ਸਾਬਣ ਲਾ ਕੇ ਹੱਥ
+LINE 15 36.3 ਬੁਲਬੁਲੇ, ਬੁਲਬੁਲੇ, ਗੋਲ-ਗੋਲ
+LINE 16 39.0 ਸਾਫ਼ ਹੋ ਗਏ, ਹੱਸ ਕੇ ਬੋਲ!
