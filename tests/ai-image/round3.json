@@ -1,0 +1,8 @@
+[
+ {"name": "egg-p2", "model": "klein9", "width": 1536, "height": 864, "seed": 21,
+  "refs": ["tests/ai-image/refs/egg-p1-klein9.jpg", "tests/ai-image/refs/egg-17.8.jpg"],
+  "prompt": "Edit the first image only. Keep everything exactly the same: the toucan's pose, size, position, colours and style, both orange balls, the flat magenta background. One change only: four short stubby orange-brown armadillo legs with dark little claws now stick out from under the RIGHT ball (the one the toucan sits on), two at the front and two at the back, like the legs under the ball in the second image, so the ball stands on them. Same premium 2D cartoon style, clean dark ink outlines."},
+ {"name": "egg-p3", "model": "klein9", "width": 1536, "height": 864, "seed": 31,
+  "refs": ["tests/ai-image/refs/egg-p1-klein9.jpg", "tests/ai-image/refs/egg-18.4.jpg", "tests/ai-image/refs/bola-ref.jpg"],
+  "prompt": "Edit the first image. Keep the same premium 2D cartoon style, the flat magenta background, the left ball, and the right ball's exact size and position. Changes: the right ball is a curled armadillo whose head has just popped out on its right side like in the second and third images: a cute peach-coloured face with half-closed sleepy eyes and a soft smile, a long snout pointing right ending in a round pink nose, two big ears lined with pink sticking straight up; four short stubby legs with dark claws stand under the ball. The toucan sitting on top is in a big comic shock: eyes huge and round with tiny dot pupils, crest feathers shooting straight up, lower beak dropped open, body leaning back a little, staring at the armadillo's head. Cute only, no teeth, no angry brows."}
+]
