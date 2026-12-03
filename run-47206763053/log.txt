@@ -1,0 +1,12 @@
+===== a-bola-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('Value 1344 is greater than maximum value 1024.') secs 2
+===== a-pico-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('Value 1344 is greater than maximum value 1024.') secs 2
+===== b-bola-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('Value 1344 is greater than maximum value 1024.') secs 2
+===== b-pico-sheet black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('Value 1344 is greater than maximum value 1024.') secs 2
+===== a-temple black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('Value 1344 is greater than maximum value 1024.') secs 2
+===== b-temple black-forest-labs/FLUX.2-klein-9B /generate
+FAILED AppError('Value 1344 is greater than maximum value 1024.') secs 1
