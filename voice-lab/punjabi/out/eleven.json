@@ -1,0 +1,42 @@
+{
+ "takes": [
+  {
+   "file": "eleven-speech-eleven_v4.mp3",
+   "model": "eleven_v4",
+   "error": null
+  },
+  {
+   "file": "eleven-sung-eleven_v4.mp3",
+   "model": "eleven_v4",
+   "error": null
+  },
+  {
+   "file": "eleven-speech-eleven_v4_turbo.mp3",
+   "model": "eleven_v4_turbo",
+   "error": null
+  },
+  {
+   "file": "eleven-sung-eleven_v4_turbo.mp3",
+   "model": "eleven_v4_turbo",
+   "error": null
+  },
+  {
+   "file": "eleven-music.mp3",
+   "model": "music",
+   "error": "skipped: free plan has no music API"
+  }
+ ],
+ "plan": {
+  "tier": "free",
+  "character_count": 626,
+  "character_limit": 10000,
+  "status": "free"
+ },
+ "punjabi_models": [
+  "eleven_v4",
+  "eleven_v4_turbo",
+  "eleven_v3",
+  "eleven_v3_conversational"
+ ],
+ "voice": "Sarah - Mature, Reassuring, Confident"
+}

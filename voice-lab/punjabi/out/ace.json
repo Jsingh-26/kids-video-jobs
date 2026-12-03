@@ -1,0 +1,29 @@
+{
+ "prompt": "children's nursery rhyme, cheerful Punjabi folk pop for toddlers, warm clear young female vocal, simple catchy sing-along melody, light dholak, tumbi, ukulele, handclaps, 110 bpm, bright, gentle, soft dynamics",
+ "seconds": 20.0,
+ "takes": [
+  {
+   "label": "gurmukhi",
+   "lang": "pa",
+   "file": "ace-gurmukhi.mp3",
+   "lang_passed": true,
+   "gen_s": 678.0
+  },
+  {
+   "label": "devanagari",
+   "lang": "hi",
+   "file": "ace-devanagari.mp3",
+   "lang_passed": true,
+   "gen_s": 690.6
+  },
+  {
+   "label": "roman",
+   "lang": "en",
+   "file": "ace-roman.mp3",
+   "lang_passed": true,
+   "gen_s": 680.4
+  }
+ ],
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "total_s": 2122.3
+}
