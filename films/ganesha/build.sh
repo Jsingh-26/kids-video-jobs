@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Finish You Are My World: the sound mix (narration, "Ishikari Lore" by Kevin MacLeod, CC0/PD effects) on the drawn
 # picture, then the vertical teaser cut from the same film. Env: PARTS (folder holding ganesha.mp4, cover.jpg,
-# ganesha.en.srt from render.sh), WORK (scratch), OUT (the finished film), TEASER_OUT (the Short, which is also the Reel).
+# ganesha.en.srt from render.sh), WORK (scratch), OUT (the finished film), TEASER_OUT (Short 1, which is also its Reel),
+# TEASER2_OUT (Short 2: the brother who lost, for the next day).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -34,4 +35,9 @@ if [ -n "${TEASER_OUT:-}" ]; then
   ( cd "$T" && PYTHONUNBUFFERED=1 python3 teaser_gk.py "$a/final.wav" "$a/bed.wav" "$TEASER_OUT" )
   ffmpeg -nostdin -hide_banner -i "$TEASER_OUT" -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3
   echo "Teaser: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TEASER_OUT") s"
+fi
+if [ -n "${TEASER2_OUT:-}" ]; then
+  ( cd "$T" && TEASER_PLAN=2 PYTHONUNBUFFERED=1 python3 teaser_gk.py "$a/final.wav" "$a/bed.wav" "$TEASER2_OUT" )
+  ffmpeg -nostdin -hide_banner -i "$TEASER2_OUT" -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3
+  echo "Teaser 2: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TEASER2_OUT") s"
 fi

@@ -30,6 +30,18 @@ def plan():
     V = lambda k: F.v(F.T(k))
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
     # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word
+    if os.environ.get('TEASER_PLAN') == '2':
+        # Short 2 (Tuesday): the brother who lost, and what his parents told him
+        return [
+            (V('kpea') - 0.25, V('kpea_e') + 0.35, 600, 420, [('One brother raced', 64, True, 350, 0.2, 99),
+                                                              ('around the whole world.', 64, True, 435, 0.2, 99)]),
+            (V('oceans') - 0.2, V('rest_e') + 0.4, 760, 760, []),
+            (V('sunset') - 0.3, V('heard_e') + 0.6, 360, 600, [('His brother had already won.', 60, True, 350, 2.0, 99)]),
+            (V('shout') - 0.25, V('real_e') + 1.2, 720, 720, [('Every mile of it was real.', 64, True, 350, V('real') - V('shout') + 0.25, 99)]),
+            (V('crown') - 0.25, V('hill_e') + 1.0, 780, 960, []),
+            (V('left') - 0.25, V('left_e') + 0.35, 960, 960, []),
+            (V('nobring') - 0.3, V('fruitis_e') + 2.0, 840, 860, [('You are the fruit.', 74, True, 350, V('fruitis') - V('nobring') + 0.3, 99)]),
+        ]
     S = [
         (V('hook') - 0.3, V('ways_e') + 0.6, 960, 960, [('Wisdom Tales', 56, False, 340, 0.0, 3.2)]),
         (V('wanted') - 0.25, V('first_e') + 0.35, 760, 640, []),
