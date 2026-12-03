@@ -25,7 +25,7 @@ jobs:
         run: |
           command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
           pip install -q faster-whisper
-          cd tools && python - <<'PY'
+          mkdir -p films/ganesha/src && cd tools && python - <<'PY'
           import json
           from whisper_stt import words
           ws = words('../audio/wisdom-ganesha.wav')
