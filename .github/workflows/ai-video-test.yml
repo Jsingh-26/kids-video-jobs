@@ -1,0 +1,24 @@
+name: AI video test (free Hugging Face Spaces, thread branch only)
+# Test only: sends one still to free public Spaces and saves the clips to branch renders/ai-video-test.
+on:
+  push:
+    branches: [claude/project-thread-k1xner]
+    paths: [tests/ai-video/job.json]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q gradio_client
+      - run: python3 tests/ai-video/hf_video.py tests/ai-video/job.json /tmp/out || true
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r /tmp/out /tmp/keep
+          git fetch -q origin renders/ai-video-test && git checkout -q -B renders/ai-video-test FETCH_HEAD || { git checkout -q --orphan renders/ai-video-test; git rm -rq --cached . ; git clean -fdq -e .git; }
+          mkdir -p "run-${{ github.run_id }}" && cp -r /tmp/keep/* "run-${{ github.run_id }}/"
+          git add "run-${{ github.run_id }}" && git commit -qm "AI video test ${{ github.run_id }}" && git push -q origin renders/ai-video-test
