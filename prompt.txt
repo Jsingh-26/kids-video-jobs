@@ -1,0 +1,10 @@
+You are checking a narration take for a short animated film before any picture is made. Listen to the whole recording and compare it word by word with the attached script (script.txt). The narrator should be one calm, warm female voice telling an old Sufi tale from Persia for listeners of all ages. The recording was made in five parts joined with short pauses.
+
+Check and report:
+1. Every word of the script is spoken, in order, with nothing added, dropped or changed. Listen especially to: "a wandering holy man", "Only four words, cut inside the band.", both times "This too shall pass." (must be the same four words both times, read slowly and evenly), "a king of nothing", "Drums. Flowers falling. A whole city shouting his name." (three separate short sentences), and the last line before the closing, "That is why we look."
+2. Words said clearly: dervish (DUR-vish), Persia.
+3. Delivery: calm and natural, a clear pause after each sentence, no rushed or swallowed words, no odd emphasis, no glitches, clicks, cut-offs, background noise, hiss, or a change of voice between the parts; "So go back out, and look at it." sounds warm, not stern; "Joy passes too." does not sound sad.
+
+Reply in this form:
+VERDICT: PASS or FIX
+NOTES: a numbered list of concrete problems, each with a timestamp (m:ss), the exact words affected, and what is wrong. Write "none" if there are none.
