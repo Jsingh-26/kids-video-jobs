@@ -22,11 +22,18 @@ jobs:
           TTS_MODEL: gemini-2.5-flash-preview-tts
           TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting:"
         run: |
-          redo="$(cat films/one-breath/review/voice-request.txt | grep -o 'redo:.*' | cut -d: -f2)"
-          for i in 1 2 3 4 5; do
-            f=audio/wisdom-one-breath-p$i.wav
-            if [ -f "$f" ] && ! echo " $redo " | grep -q " $i "; then echo "p$i already there"; continue; fi
-            python3 tools/tts.py scripts/wisdom-one-breath-p$i.txt "$f" || echo "::warning::part $i failed"
+          parts="$(grep -o 'parts:.*' films/one-breath/review/voice-request.txt | cut -d: -f2)"
+          for i in $parts; do
+            f=audio/wisdom-one-breath-$i.wav
+            if [ -f "$f" ]; then echo "$i already there"; continue; fi
+            words=$(wc -w < scripts/wisdom-one-breath-$i.txt)
+            for try in 1 2 3 4; do
+              python3 tools/tts.py scripts/wisdom-one-breath-$i.txt "$f" || { echo "::warning::$i failed"; sleep 10; continue; }
+              # a good take runs about 0.4 s a word; the broken ones trail on for minutes
+              ok=$(python3 -c "import wave,sys; w=wave.open('$f'); d=w.getnframes()/w.getframerate(); print(int(d < 0.75*$words + 6))")
+              [ "$ok" = 1 ] && { echo "$i ok on try $try"; break; }
+              echo "::warning::$i take $try too long, trying again"; rm -f "$f"; sleep 8
+            done
             sleep 5
           done
       - name: Commit
