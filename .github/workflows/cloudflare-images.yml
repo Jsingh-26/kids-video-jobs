@@ -1,0 +1,37 @@
+name: Images (Cloudflare Workers AI, free daily)
+
+# Draws the pictures listed in a prompts.json with Cloudflare's free daily allowance (10,000 neurons a day,
+# reset 5:30 AM IST) and saves them to branch images/<name>. Secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      prompts:
+        description: prompts.json in this repo
+        default: concepts/cloudflare-test/prompts.json
+      name:
+        description: Saved to branch images/<name>
+        default: cloudflare-test
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 tools/cloudflare_image.py "${{ inputs.prompts }}" /tmp/img || echo "::warning::some pictures failed"
+      - name: Save to branch images/${{ inputs.name }}
+        run: |
+          ls /tmp/img/* >/dev/null 2>&1 || { echo "::error::no pictures made"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "images/${{ inputs.name }}"
+          git rm -rq --cached . && git clean -fdq -e .git
+          cp /tmp/img/* . && git add -A && git commit -qm "Images: ${{ inputs.name }}"
+          git push -qf origin "images/${{ inputs.name }}"
