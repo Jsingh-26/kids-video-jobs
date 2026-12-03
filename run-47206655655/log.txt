@@ -1,0 +1,22 @@
+===== black-forest-labs/FLUX.2-klein-9B
+ENDPOINT /update_dimensions_from_image
+   param image_list | label Input Image(s) | default [] | type list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly a
+   returns Width float
+   returns Height float
+ENDPOINT /update_steps_from_mode
+   param mode_choice | label Mode | default 'Distilled (4 steps)' | type Literal['Distilled (4 steps)', 'Base (50 steps)']
+   returns Number of inference steps float
+   returns Guidance scale float
+ENDPOINT /generate
+   param prompt | label Prompt | default None | type str
+   param input_images | label Input Image(s) | default [] | type list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly a
+   param mode_choice | label Mode | default 'Distilled (4 steps)' | type Literal['Distilled (4 steps)', 'Base (50 steps)']
+   param seed | label Seed | default 0 | type float
+   param randomize_seed | label Randomize seed | default True | type bool
+   param width | label Width | default 1024 | type float
+   param height | label Height | default 1024 | type float
+   param num_inference_steps | label Number of inference steps | default 4 | type float
+   param guidance_scale | label Guidance scale | default 1.0 | type float
+   param prompt_upsampling | label Prompt Upsampling | default False | type bool
+   returns Result dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   returns Seed float
