@@ -1,0 +1,689 @@
+===== zerogpu-aoti/wan2-2-fp8da-aoti-faster
+{
+ "named_endpoints": {
+  "/generate_video": {
+   "parameters": [
+    {
+     "label": "Input Image",
+     "parameter_name": "input_image",
+     "parameter_has_default": false,
+     "parameter_default": null,
+     "type": {
+      "properties": {
+       "path": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Path to a local file",
+        "title": "Path"
+       },
+       "url": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Publicly available url or base64 encoded image",
+        "title": "Url"
+       },
+       "size": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Size of image in bytes",
+        "title": "Size"
+       },
+       "orig_name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Original filename",
+        "title": "Orig Name"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "mime type of image",
+        "title": "Mime Type"
+       },
+       "is_stream": {
+        "default": false,
+        "description": "Can always be set to False",
+        "title": "Is Stream",
+        "type": "boolean"
+       },
+       "meta": {
+        "additionalProperties": true,
+        "default": {
+         "_type": "gradio.FileData"
+        },
+        "title": "Meta",
+        "type": "object"
+       }
+      },
+      "title": "ImageData",
+      "type": "object",
+      "additional_description": "For input, either path or url must be provided. For output, path is always provided."
+     },
+     "python_type": {
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "description": "For input, either path or url must be provided. For output, path is always provided."
+     },
+     "component": "Image",
+     "example_input": {
+      "path": "https://raw.githubusercontent.com/gradio-app/gradio/main/test/test_files/bus.png",
+      "meta": {
+       "_type": "gradio.FileData"
+      },
+      "orig_name": "bus.png",
+      "url": "https://raw.githubusercontent.com/gradio-app/gradio/main/test/test_files/bus.png"
+     }
+    },
+    {
+     "label": "Prompt",
+     "parameter_name": "prompt",
+     "parameter_has_default": true,
+     "parameter_default": "make this image come alive, cinematic motion, smooth animation",
+     "type": {
+      "type": "string"
+     },
+     "python_type": {
+      "type": "str",
+      "description": ""
+     },
+     "component": "Textbox",
+     "example_input": "Hello!!"
+    },
+    {
+     "label": "Inference Steps",
+     "parameter_name": "steps",
+     "parameter_has_default": true,
+     "parameter_default": 6,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 1 and 30"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 1
+    },
+    {
+     "label": "Negative Prompt",
+     "parameter_name": "negative_prompt",
+     "parameter_has_default": true,
+     "parameter_default": "\u8272\u8c03\u8273\u4e3d, \u8fc7\u66dd, \u9759\u6001, \u7ec6\u8282\u6a21\u7cca\u4e0d\u6e05, \u5b57\u5e55, \u98ce\u683c, \u4f5c\u54c1, \u753b\u4f5c, \u753b\u9762, \u9759\u6b62, \u6574\u4f53\u53d1\u7070, \u6700\u5dee\u8d28\u91cf, \u4f4e\u8d28\u91cf, JPEG\u538b\u7f29\u6b8b\u7559, \u4e11\u964b\u7684, \u6b8b\u7f3a\u7684, \u591a\u4f59\u7684\u624b\u6307, \u753b\u5f97\u4e0d\u597d\u7684\u624b\u90e8, \u753b\u5f97\u4e0d\u597d\u7684\u8138\u90e8, \u7578\u5f62\u7684, \u6bc1\u5bb9\u7684, \u5f62\u6001\u7578\u5f62\u7684\u80a2\u4f53, \u624b\u6307\u878d\u5408, \u9759\u6b62\u4e0d\u52a8\u7684\u753b\u9762, \u6742\u4e71\u7684\u80cc\u666f, \u4e09\u6761\u817f, \u80cc\u666f\u4eba\u5f88\u591a, \u5012\u7740\u8d70",
+     "type": {
+      "type": "string"
+     },
+     "python_type": {
+      "type": "str",
+      "description": ""
+     },
+     "component": "Textbox",
+     "example_input": "Hello!!"
+    },
+    {
+     "label": "Duration (seconds)",
+     "parameter_name": "duration_seconds",
+     "parameter_has_default": true,
+     "parameter_default": 3.5,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 0.5 and 5.0"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 0.5
+    },
+    {
+     "label": "Guidance Scale - high noise stage",
+     "parameter_name": "guidance_scale",
+     "parameter_has_default": true,
+     "parameter_default": 1,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 0.0 and 10.0"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 0.0
+    },
+    {
+     "label": "Guidance Scale 2 - low noise stage",
+     "parameter_name": "guidance_scale_2",
+     "parameter_has_default": true,
+     "parameter_default": 1,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 0.0 and 10.0"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 0.0
+    },
+    {
+     "label": "Seed",
+     "parameter_name": "seed",
+     "parameter_has_default": true,
+     "parameter_default": 
+===== Lightricks/ltx-video-distilled
+{
+ "named_endpoints": {
+  "/handle_image_upload_for_dims": {
+   "parameters": [
+    {
+     "label": "Input Image",
+     "parameter_name": "image_filepath",
+     "parameter_has_default": false,
+     "parameter_default": null,
+     "type": {
+      "properties": {
+       "path": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Path to a local file",
+        "title": "Path"
+       },
+       "url": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Publicly available url or base64 encoded image",
+        "title": "Url"
+       },
+       "size": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Size of image in bytes",
+        "title": "Size"
+       },
+       "orig_name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Original filename",
+        "title": "Orig Name"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "mime type of image",
+        "title": "Mime Type"
+       },
+       "is_stream": {
+        "default": false,
+        "description": "Can always be set to False",
+        "title": "Is Stream",
+        "type": "boolean"
+       },
+       "meta": {
+        "additionalProperties": true,
+        "default": {
+         "_type": "gradio.FileData"
+        },
+        "title": "Meta",
+        "type": "object"
+       }
+      },
+      "title": "ImageData",
+      "type": "object",
+      "additional_description": "For input, either path or url must be provided. For output, path is always provided."
+     },
+     "python_type": {
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "description": "For input, either path or url must be provided. For output, path is always provided."
+     },
+     "component": "Image",
+     "example_input": {
+      "path": "https://raw.githubusercontent.com/gradio-app/gradio/main/test/test_files/bus.png",
+      "meta": {
+       "_type": "gradio.FileData"
+      },
+      "orig_name": "bus.png",
+      "url": "https://raw.githubusercontent.com/gradio-app/gradio/main/test/test_files/bus.png"
+     }
+    },
+    {
+     "label": "Height",
+     "parameter_name": "current_h",
+     "parameter_has_default": true,
+     "parameter_default": 512,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 256 and 1280"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 256
+    },
+    {
+     "label": "Width",
+     "parameter_name": "current_w",
+     "parameter_has_default": true,
+     "parameter_default": 704,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 256 and 1280"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 256
+    }
+   ],
+   "returns": [
+    {
+     "label": "Height",
+     "type": {
+      "type": "number",
+      "description": "numeric value between 256 and 1280"
+     },
+     "python_type": {
+      "type": "float",
+      "description": "numeric value between 256 and 1280"
+     },
+     "component": "Slider"
+    },
+    {
+     "label": "Width",
+     "type": {
+      "type": "number",
+      "description": "numeric value between 256 and 1280"
+     },
+     "python_type": {
+      "type": "float",
+      "description": "numeric value between 256 and 1280"
+     },
+     "component": "Slider"
+    }
+   ],
+   "description": ""
+  },
+  "/handle_video_upload_for_dims": {
+   "parameters": [
+    {
+     "label": "Input Video",
+     "parameter_name": "video_filepath",
+     "parameter_has_default": false,
+     "parameter_default": null,
+     "type": {
+      "$defs": {
+       "FileData": {
+        "description": "The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded.\n\nAttributes:\n    path: The server file path where the file is stored.\n    url: The normalized server URL pointing to the file.\n    size: The size of the file in bytes.\n    orig_name: The original filename before upload.\n    mime_type: The MIME type of the file.\n    is_stream: Indicates whether the file is a stream.\n    meta: Additional metadata used internally (should not be changed).",
+        "properties": {
+         "path": {
+          "title": "Path",
+          "type": "string"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type
+===== Wan-AI/Wan-2.2-5B
+FAILED RepositoryNotFoundError('401 Client Error. (Request ID: Root=1-6b11d64e-7816b15851e4fcc5297d701a;3233aa0f-25bf-43c4-b5b0-8e9d2f92614b)\n\nRepository Not Found for url: https://huggingface.co/api/spaces/Wan-AI/Wan-2.2-5B.\nPlease make sure you specified the correct `repo_id` and `repo_type`.\nIf you are trying to access a private or gated repo, make sure you are authenticated and your token has the required permissions.\nFor more details, see https://huggingface.co/docs/huggingface_hub/authentica
+===== Lightricks/LTX-2
+FAILED ValueError('The current space is in the invalid state: RUNTIME_ERROR. Please contact the owner to fix this.')
+===== multimodalart/wan2-1-fast
+{
+ "named_endpoints": {
+  "/handle_image_upload_for_dims_wan": {
+   "parameters": [
+    {
+     "label": "Input Image (auto-resized to target H/W)",
+     "parameter_name": "uploaded_pil_image",
+     "parameter_has_default": false,
+     "parameter_default": null,
+     "type": {
+      "properties": {
+       "path": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Path to a local file",
+        "title": "Path"
+       },
+       "url": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Publicly available url or base64 encoded image",
+        "title": "Url"
+       },
+       "size": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Size of image in bytes",
+        "title": "Size"
+       },
+       "orig_name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Original filename",
+        "title": "Orig Name"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "mime type of image",
+        "title": "Mime Type"
+       },
+       "is_stream": {
+        "default": false,
+        "description": "Can always be set to False",
+        "title": "Is Stream",
+        "type": "boolean"
+       },
+       "meta": {
+        "additionalProperties": true,
+        "default": {
+         "_type": "gradio.FileData"
+        },
+        "title": "Meta",
+        "type": "object"
+       }
+      },
+      "title": "ImageData",
+      "type": "object",
+      "additional_description": "For input, either path or url must be provided. For output, path is always provided."
+     },
+     "python_type": {
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "description": "For input, either path or url must be provided. For output, path is always provided."
+     },
+     "component": "Image",
+     "example_input": {
+      "path": "https://raw.githubusercontent.com/gradio-app/gradio/main/test/test_files/bus.png",
+      "meta": {
+       "_type": "gradio.FileData"
+      },
+      "orig_name": "bus.png",
+      "url": "https://raw.githubusercontent.com/gradio-app/gradio/main/test/test_files/bus.png"
+     }
+    },
+    {
+     "label": "Output Height (multiple of 32)",
+     "parameter_name": "current_h_val",
+     "parameter_has_default": true,
+     "parameter_default": 512,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 128 and 896"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 128
+    },
+    {
+     "label": "Output Width (multiple of 32)",
+     "parameter_name": "current_w_val",
+     "parameter_has_default": true,
+     "parameter_default": 896,
+     "type": {
+      "type": "number",
+      "description": "numeric value between 128 and 896"
+     },
+     "python_type": {
+      "type": "float",
+      "description": ""
+     },
+     "component": "Slider",
+     "example_input": 128
+    }
+   ],
+   "returns": [
+    {
+     "label": "Output Height (multiple of 32)",
+     "type": {
+      "type": "number",
+      "description": "numeric value between 128 and 896"
+     },
+     "python_type": {
+      "type": "float",
+      "description": "numeric value between 128 and 896"
+     },
+     "component": "Slider"
+    },
+    {
+     "label": "Output Width (multiple of 32)",
+     "type": {
+      "type": "number",
+      "description": "numeric value between 128 and 896"
+     },
+     "python_type": {
+      "type": "float",
+      "description": "numeric value between 128 and 896"
+     },
+     "component": "Slider"
+    }
+   ]
+  },
+  "/handle_image_upload_for_dims_wan_1": {
+   "parameters": [
+    {
+     "label": "Input Image (auto-resized to target H/W)",
+     "parameter_name": "uploaded_pil_image",
+     "parameter_has_default": false,
+     "parameter_default": null,
+     "type": {
+      "properties": {
+       "path": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Path to a local file",
+        "title": "Path"
+       },
+       "url": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Publicly available url or base64 encoded image",
+        "title": "Url"
+       },
+       "size": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Size of image in bytes",
+        "title": "Size"
+       },
+       "orig_name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Original filename",
+        "title": "Orig Name"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "mime type of image",
+        "title": "Mime Type"
+       },
+       "is_stream": {
+        "default": false,
+    
+===== Lightricks/ltx-2-distilled
+FAILED ValueError('The current space is in the invalid state: RUNTIME_ERROR. Please contact the owner to fix this.')
