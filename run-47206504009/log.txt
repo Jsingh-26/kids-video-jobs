@@ -1,0 +1,741 @@
+===== black-forest-labs/FLUX.2-klein-9B
+{
+ "named_endpoints": {
+  "/update_dimensions_from_image": {
+   "parameters": [
+    {
+     "label": "Input Image(s)",
+     "parameter_name": "image_list",
+     "parameter_has_default": true,
+     "parameter_default": [],
+     "type": {
+      "$defs": {
+       "FileData": {
+        "description": "The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded.\n\nAttributes:\n    path: The server file path where the file is stored.\n    url: The normalized server URL pointing to the file.\n    size: The size of the file in bytes.\n    orig_name: The original filename before upload.\n    mime_type: The MIME type of the file.\n    is_stream: Indicates whether the file is a stream.\n    meta: Additional metadata used internally (should not be changed).",
+        "properties": {
+         "path": {
+          "title": "Path",
+          "type": "string"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Mime Type"
+         },
+         "is_stream": {
+          "default": false,
+          "title": "Is Stream",
+          "type": "boolean"
+         },
+         "meta": {
+          "$ref": "#/$defs/FileDataMeta"
+         }
+        },
+        "required": [
+         "path"
+        ],
+        "title": "FileData",
+        "type": "object"
+       },
+       "FileDataMeta": {
+        "properties": {
+         "_type": {
+          "const": "gradio.FileData",
+          "title": "Type",
+          "type": "string"
+         }
+        },
+        "required": [
+         "_type"
+        ],
+        "title": "FileDataMeta",
+        "type": "object"
+       },
+       "GalleryImage": {
+        "properties": {
+         "image": {
+          "$ref": "#/$defs/ImageData"
+         },
+         "caption": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Caption"
+         }
+        },
+        "required": [
+         "image"
+        ],
+        "title": "GalleryImage",
+        "type": "object"
+       },
+       "GalleryVideo": {
+        "properties": {
+         "video": {
+          "$ref": "#/$defs/FileData"
+         },
+         "caption": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Caption"
+         }
+        },
+        "required": [
+         "video"
+        ],
+        "title": "GalleryVideo",
+        "type": "object"
+       },
+       "ImageData": {
+        "description": "For input, either path or url must be provided. For output, path is always provided.",
+        "properties": {
+         "path": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Path to a local file",
+          "title": "Path"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Publicly available url or base64 encoded image",
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Size of image in bytes",
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Original filename",
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "mime type of image",
+          "title": "Mime Type"
+         },
+         "is_stream": {
+          "default": false,
+          "description": "Can always be set to False",
+          "title": "Is Stream",
+          "type": "boolean"
+         },
+         "meta": {
+          "additionalProperties": true,
+          "default": {
+           "_type": "gradio.FileData"
+          },
+          "title": "Meta",
+          "type": "object"
+         }
+        },
+        "title": "ImageData",
+        "type": "object"
+       }
+      },
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/GalleryImage"
+        },
+        {
+         "$ref": "#/$defs/GalleryVideo"
+        }
+       ]
+      },
+      "title": "GalleryData",
+      "type": "array",
+      "additional_description": null
+     },
+     "python_type": {
+      "type": "list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of i
+===== black-forest-labs/FLUX.2-klein-4B
+{
+ "named_endpoints": {
+  "/update_dimensions_from_image": {
+   "parameters": [
+    {
+     "label": "Input Image(s)",
+     "parameter_name": "image_list",
+     "parameter_has_default": true,
+     "parameter_default": [],
+     "type": {
+      "$defs": {
+       "FileData": {
+        "description": "The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded.\n\nAttributes:\n    path: The server file path where the file is stored.\n    url: The normalized server URL pointing to the file.\n    size: The size of the file in bytes.\n    orig_name: The original filename before upload.\n    mime_type: The MIME type of the file.\n    is_stream: Indicates whether the file is a stream.\n    meta: Additional metadata used internally (should not be changed).",
+        "properties": {
+         "path": {
+          "title": "Path",
+          "type": "string"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Mime Type"
+         },
+         "is_stream": {
+          "default": false,
+          "title": "Is Stream",
+          "type": "boolean"
+         },
+         "meta": {
+          "$ref": "#/$defs/FileDataMeta"
+         }
+        },
+        "required": [
+         "path"
+        ],
+        "title": "FileData",
+        "type": "object"
+       },
+       "FileDataMeta": {
+        "properties": {
+         "_type": {
+          "const": "gradio.FileData",
+          "title": "Type",
+          "type": "string"
+         }
+        },
+        "required": [
+         "_type"
+        ],
+        "title": "FileDataMeta",
+        "type": "object"
+       },
+       "GalleryImage": {
+        "properties": {
+         "image": {
+          "$ref": "#/$defs/ImageData"
+         },
+         "caption": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Caption"
+         }
+        },
+        "required": [
+         "image"
+        ],
+        "title": "GalleryImage",
+        "type": "object"
+       },
+       "GalleryVideo": {
+        "properties": {
+         "video": {
+          "$ref": "#/$defs/FileData"
+         },
+         "caption": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Caption"
+         }
+        },
+        "required": [
+         "video"
+        ],
+        "title": "GalleryVideo",
+        "type": "object"
+       },
+       "ImageData": {
+        "description": "For input, either path or url must be provided. For output, path is always provided.",
+        "properties": {
+         "path": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Path to a local file",
+          "title": "Path"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Publicly available url or base64 encoded image",
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Size of image in bytes",
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Original filename",
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "mime type of image",
+          "title": "Mime Type"
+         },
+         "is_stream": {
+          "default": false,
+          "description": "Can always be set to False",
+          "title": "Is Stream",
+          "type": "boolean"
+         },
+         "meta": {
+          "additionalProperties": true,
+          "default": {
+           "_type": "gradio.FileData"
+          },
+          "title": "Meta",
+          "type": "object"
+         }
+        },
+        "title": "ImageData",
+        "type": "object"
+       }
+      },
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/GalleryImage"
+        },
+        {
+         "$ref": "#/$defs/GalleryVideo"
+        }
+       ]
+      },
+      "title": "GalleryData",
+      "type": "array",
+      "additional_description": null
+     },
+     "python_type": {
+      "type": "list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of i
+===== black-forest-labs/FLUX.2-dev
+{
+ "named_endpoints": {
+  "/update_dimensions_from_image": {
+   "parameters": [
+    {
+     "label": "Input Image(s)",
+     "parameter_name": "image_list",
+     "parameter_has_default": true,
+     "parameter_default": [],
+     "type": {
+      "$defs": {
+       "FileData": {
+        "description": "The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded.\n\nAttributes:\n    path: The server file path where the file is stored.\n    url: The normalized server URL pointing to the file.\n    size: The size of the file in bytes.\n    orig_name: The original filename before upload.\n    mime_type: The MIME type of the file.\n    is_stream: Indicates whether the file is a stream.\n    meta: Additional metadata used internally (should not be changed).",
+        "properties": {
+         "path": {
+          "title": "Path",
+          "type": "string"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Mime Type"
+         },
+         "is_stream": {
+          "default": false,
+          "title": "Is Stream",
+          "type": "boolean"
+         },
+         "meta": {
+          "$ref": "#/$defs/FileDataMeta"
+         }
+        },
+        "required": [
+         "path"
+        ],
+        "title": "FileData",
+        "type": "object"
+       },
+       "FileDataMeta": {
+        "properties": {
+         "_type": {
+          "const": "gradio.FileData",
+          "title": "Type",
+          "type": "string"
+         }
+        },
+        "required": [
+         "_type"
+        ],
+        "title": "FileDataMeta",
+        "type": "object"
+       },
+       "GalleryImage": {
+        "properties": {
+         "image": {
+          "$ref": "#/$defs/ImageData"
+         },
+         "caption": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Caption"
+         }
+        },
+        "required": [
+         "image"
+        ],
+        "title": "GalleryImage",
+        "type": "object"
+       },
+       "GalleryVideo": {
+        "properties": {
+         "video": {
+          "$ref": "#/$defs/FileData"
+         },
+         "caption": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Caption"
+         }
+        },
+        "required": [
+         "video"
+        ],
+        "title": "GalleryVideo",
+        "type": "object"
+       },
+       "ImageData": {
+        "description": "For input, either path or url must be provided. For output, path is always provided.",
+        "properties": {
+         "path": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Path to a local file",
+          "title": "Path"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Publicly available url or base64 encoded image",
+          "title": "Url"
+         },
+         "size": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Size of image in bytes",
+          "title": "Size"
+         },
+         "orig_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Original filename",
+          "title": "Orig Name"
+         },
+         "mime_type": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "mime type of image",
+          "title": "Mime Type"
+         },
+         "is_stream": {
+          "default": false,
+          "description": "Can always be set to False",
+          "title": "Is Stream",
+          "type": "boolean"
+         },
+         "meta": {
+          "additionalProperties": true,
+          "default": {
+           "_type": "gradio.FileData"
+          },
+          "title": "Meta",
+          "type": "object"
+         }
+        },
+        "title": "ImageData",
+        "type": "object"
+       }
+      },
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/GalleryImage"
+        },
+        {
+         "$ref": "#/$defs/GalleryVideo"
+        }
+       ]
+      },
+      "title": "GalleryData",
+      "type": "array",
+      "additional_description": null
+     },
+     "python_type": {
+      "type": "list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of i
