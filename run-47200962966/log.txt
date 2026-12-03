@@ -1,0 +1,3 @@
+===== wan22-egg-a zerogpu-aoti/wan2-2-fp8da-aoti-faster /generate_video
+result ('/tmp/gradio/0df2f61d74bcfb5f9561091d4f96373c8325d4da09c875fca5eaaeb998268b28/tmptlt6dvjn.mp4', 42) secs 36
+saved wan22-egg-a 0 .mp4 382230
