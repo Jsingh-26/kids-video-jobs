@@ -2,13 +2,13 @@
  "mode": "run",
  "runs": [
   {
-   "name": "b-pico-sheet-k4",
+   "name": "pico-p1",
    "space": "black-forest-labs/FLUX.2-klein-4B",
    "api_name": "/infer",
    "args": {
-    "prompt": "Repaint these exact same three views of this exact same character as a still from a big-budget 3D animated feature comedy: soft sculpted rounded forms, chunky caricatured proportions, soft stylised surface texture, warm soft key light from the top left with a gentle rim light, a soft warm glow through the ears and thin parts, glossy eyes with bright catchlights, rich saturated natural colours, cinematic render quality. The character: a navy-blue toucan with a cream bib, a lime-green face band around the eyes, a huge beak banded lime green, orange and a red tip, a small spiky crest, a red patch under the tail, thin blue-grey legs, big friendly eyes. Cute, no teeth. Keep the same three poses in the same order and positions, the same proportions and the same colours. Plain perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no labels.",
+    "prompt": "From this sheet, paint only the middle toucan, alone and full body: a navy-blue toucan with a cream bib, lime-green face band, huge beak banded lime green, orange and a red tip, small spiky crest, red patch under the tail, thin blue-grey legs. Three-quarter view facing right, leaning slightly forward with curious friendly eyes, beak closed. Same design and colours, in the same soft 3D animated feature comedy style: soft sculpted rounded forms, soft stylised texture, warm soft key light from the top left with a gentle rim light, glossy eyes with bright catchlights, rich natural colours, cinematic render quality. Plain perfectly flat neutral mid-grey (#8a8a8a) studio background, no floor, no ground shadow, no text.",
     "mode_choice": "Distilled (4 steps)",
-    "seed": 24,
+    "seed": 41,
     "randomize_seed": false,
     "width": 1024,
     "height": 576,
@@ -18,19 +18,19 @@
    },
    "images": {
     "input_images": [
-     "concepts/style-lock/refs/pico-turn.jpg"
+     "concepts/style-lock/btest/refs/b-pico-sheet-k4.png"
     ]
    },
    "gallery_dict": true
   },
   {
-   "name": "a-temple-k4",
+   "name": "bola-b1",
    "space": "black-forest-labs/FLUX.2-klein-4B",
    "api_name": "/infer",
    "args": {
-    "prompt": "Repaint this exact scene as a classic 1940s American theatrical cartoon background painting: lush hand-painted gouache and watercolour, no outlines, soft visible brush texture, warm afternoon light from the top left, sandstone temple wall with carved square patterns and the carved sun gateway on the right, green vines and big leaves, rolling green hills, blue sky with soft painted clouds, the carved grey stone ball with a moss cap on the left stays where it is. Same camera, layout and proportions. Remove the toucan, the armadillo and the drawn smiling sun completely, leaving empty sandy ground there. No characters, no text.",
+    "prompt": "From this sheet, paint only the middle armadillo, alone and full body: a small round orange armadillo whose body is a ball-shaped shell with darker vertical bands, cream face, big ears lined with pink, four short legs, a little tail. Three-quarter view facing right, dozing: sleepy half-closed eyes and a small content smile. Fix the face: a long tapering armadillo snout ending in a small round pink nose tip, not a pig nose. Same colours, in the same soft 3D animated feature comedy style: soft sculpted rounded forms, soft stylised texture, warm soft key light from the top left with a gentle rim light, glossy eyes with bright catchlights, rich natural colours, cinematic render quality. Plain perfectly flat neutral mid-grey (#8a8a8a) studio background, no floor, no ground shadow, no text.",
     "mode_choice": "Distilled (4 steps)",
-    "seed": 25,
+    "seed": 42,
     "randomize_seed": false,
     "width": 1024,
     "height": 576,
@@ -40,29 +40,7 @@
    },
    "images": {
     "input_images": [
-     "concepts/style-lock/refs/temple.jpg"
-    ]
-   },
-   "gallery_dict": true
-  },
-  {
-   "name": "b-temple-k4",
-   "space": "black-forest-labs/FLUX.2-klein-4B",
-   "api_name": "/infer",
-   "args": {
-    "prompt": "Repaint this exact scene as a background from a big-budget 3D animated feature comedy: rich detailed cinematic environment, weathered sandstone temple wall with real stone texture, carved square patterns and the carved sun gateway on the right, moss and lush stylised vines and leaves, rolling green hills with soft atmospheric haze, warm golden afternoon key light from the top left, soft shadows, the carved grey stone ball with a moss cap on the left stays where it is. Same camera, layout and proportions. Remove the toucan, the armadillo and the drawn smiling sun completely, leaving empty sandy ground there. No characters, no text.",
-    "mode_choice": "Distilled (4 steps)",
-    "seed": 26,
-    "randomize_seed": false,
-    "width": 1024,
-    "height": 576,
-    "num_inference_steps": 4,
-    "guidance_scale": 1.0,
-    "prompt_upsampling": false
-   },
-   "images": {
-    "input_images": [
-     "concepts/style-lock/refs/temple.jpg"
+     "concepts/style-lock/btest/refs/b-bola-sheet-k4.png"
     ]
    },
    "gallery_dict": true
