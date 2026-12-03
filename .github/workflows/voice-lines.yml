@@ -1,0 +1,32 @@
+name: Voice lines (ElevenLabs, one clip per lyric line)
+
+# Starts when songs/<name>/voice-request.txt changes on a claude/ branch; commits songs/<name>/voice/.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["songs/*/voice-request.txt"]
+
+permissions:
+  contents: write
+
+jobs:
+  lines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - name: Make the lines
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY || secrets.ELEVENLABS_API || secrets.ELEVENLABS_KEY || secrets.ELEVENLABS }}
+        run: |
+          req=$(git diff --name-only HEAD~1 HEAD -- 'songs/*/voice-request.txt' | head -1)
+          python3 tools/voice_lines_eleven.py "$(dirname "$req")"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add songs/*/voice
+          git commit -qm "Voice lines (ElevenLabs)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
