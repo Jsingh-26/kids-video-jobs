@@ -1,0 +1,10 @@
+You are checking a narration take for a short animated film before any picture is made. Listen to the whole recording and compare it word by word with the attached script (script.txt). The narrator should be one calm, warm female voice telling an old Indian story for listeners of all ages.
+
+Check and report:
+1. Every word of the script is spoken, in order, with nothing added, dropped or changed. Listen especially to: "A single golden mango." (must be "golden", not anything else), "You asked me to go around the world," said Ganesha. (the words "said Ganesha" must be spoken), "At sunset, Kartikeya landed" (the whole name, four syllables), and "So Shiva and Parvati left their mountain."
+2. Names said clearly and the same way each time: Kartikeya (KAR-ti-KAY-ya), Ganesha, Shiva, Parvati, Kailash, Tamil Nadu, Palani.
+3. Delivery: calm and natural, a clear pause after each sentence, no rushed or swallowed words, no odd emphasis, no glitches, clicks, cut-offs, background noise or a change of voice.
+
+Reply in this form:
+VERDICT: PASS or FIX
+NOTES: a numbered list of concrete problems, each with a timestamp (m:ss), the exact words affected, and what is wrong. Write "none" if there are none.
