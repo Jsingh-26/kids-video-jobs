@@ -1,0 +1,15 @@
+===== a-bola-sheet-k4 black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/9d886c41c0a43e5cfb8e7591c640142dae64ed0469479acdaf0723ea718bb564/image.webp', 21) secs 4
+saved a-bola-sheet-k4 0 .webp 38292
+===== a-pico-sheet-k4 black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/522d1d4e4bf465692acbe1eec5b5aa5d117eb6166a814a4084f49ed502221d9d/image.webp', 22) secs 4
+saved a-pico-sheet-k4 0 .webp 31946
+===== b-bola-sheet-k4 black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/31f7c4c38969cd7081038f219010e26ddc1bd0706baa7252b13e97717511ba26/image.webp', 23) secs 5
+saved b-bola-sheet-k4 0 .webp 26688
+===== b-pico-sheet-k4 black-forest-labs/FLUX.2-klein-4B /infer
+FAILED AppError('You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens') secs 2
+===== a-temple-k4 black-forest-labs/FLUX.2-klein-4B /infer
+FAILED AppError('You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens') secs 2
+===== b-temple-k4 black-forest-labs/FLUX.2-klein-4B /infer
+FAILED AppError('You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens') secs 2
