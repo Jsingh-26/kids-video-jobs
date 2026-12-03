@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: voice-lab-${{ github.ref }}
@@ -18,6 +19,7 @@ concurrency:
 
 jobs:
   ace:
+    if: ${{ !contains(github.event.head_commit.message, '[no-ace]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -48,6 +50,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
       - name: Gemini TTS takes
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
@@ -84,6 +88,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+      - name: Earlier run to reuse takes from
+        id: prev
+        run: echo "run=$(grep -oE 'reuse=[0-9]+' voice-lab/punjabi/request.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.prev.outputs.run != ''
+        continue-on-error: true
+        with: {path: lab, merge-multiple: true, run-id: "${{ steps.prev.outputs.run }}", github-token: "${{ github.token }}", pattern: ace}
       - uses: actions/download-artifact@v4
         with: {path: lab, merge-multiple: true}
       - name: Gemini listens and judges

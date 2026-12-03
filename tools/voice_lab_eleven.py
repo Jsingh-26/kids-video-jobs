@@ -56,7 +56,9 @@ if voices:
     vs = json.loads(voices).get("voices", [])
     def score(v):
         lab = {k: str(x).lower() for k, x in (v.get("labels") or {}).items()}
-        return (lab.get("gender") == "female") * 2 + ("warm" in json.dumps(lab) or "young" in lab.get("age", ""))
+        name = (v.get("name") or "").lower()
+        return ((lab.get("gender") == "female") * 4 + ("young" in lab.get("age", "")) * 2
+                + sum(w in name for w in ("warm", "playful", "bright", "cheer")))
     vs.sort(key=score, reverse=True)
     if vs:
         voice_id, voice_name = vs[0]["voice_id"], vs[0]["name"]
@@ -66,7 +68,7 @@ print("voice:", voice_name)
 lines = [l.strip() for l in line.splitlines() if l.strip()]
 speech_text = "\n".join(lines)
 sung_text = "\n".join(f"[sings cheerfully] {l}" for l in lines)
-for model in pa_models[:2]:
+for model in [m for m in pa_models if m in ("eleven_v4", "eleven_v3")] or pa_models[:2]:
     for kind, text in (("speech", speech_text), ("sung", sung_text)):
         body = {"text": text, "model_id": model, "language_code": "pa",
                 "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.6}}
