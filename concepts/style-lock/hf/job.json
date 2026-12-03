@@ -1,1 +1,43 @@
-{"mode": "discover", "spaces": ["multimodalart/wan-2-2-first-last-frame"]}
+{
+ "mode": "run",
+ "runs": [
+  {
+   "name": "flf-tap",
+   "space": "multimodalart/wan-2-2-first-last-frame",
+   "api_name": "/generate_video",
+   "args": {
+    "prompt": "The blue toucan leans forward and pecks the sleeping orange armadillo on the head with the tip of his beak. Both characters keep exactly the same design. Static camera, soft 3D animated film.",
+    "negative_prompt": "extra creatures, extra animals, changing character design, morphing, melting, distorted face, extra limbs, camera movement, text",
+    "duration_seconds": 1.2,
+    "steps": 6,
+    "guidance_scale": 1.0,
+    "guidance_scale_2": 1.0,
+    "seed": 7,
+    "randomize_seed": false
+   },
+   "images": {
+    "start_image_pil": "concepts/style-lock/btest/flf/first.jpg",
+    "end_image_pil": "concepts/style-lock/btest/flf/last-tap.jpg"
+   }
+  },
+  {
+   "name": "flf-jump",
+   "space": "multimodalart/wan-2-2-first-last-frame",
+   "api_name": "/generate_video",
+   "args": {
+    "prompt": "The sleeping armadillo suddenly wakes with a surprised face and the blue toucan jumps back in fright, flapping his wings and landing a little to the left. Both characters keep exactly the same design. Static camera, soft 3D animated film, cartoon timing.",
+    "negative_prompt": "extra creatures, extra animals, changing character design, morphing, melting, distorted face, extra limbs, camera movement, text",
+    "duration_seconds": 1.2,
+    "steps": 6,
+    "guidance_scale": 1.0,
+    "guidance_scale_2": 1.0,
+    "seed": 7,
+    "randomize_seed": false
+   },
+   "images": {
+    "start_image_pil": "concepts/style-lock/btest/flf/first.jpg",
+    "end_image_pil": "concepts/style-lock/btest/flf/last-jump.jpg"
+   }
+  }
+ ]
+}
