@@ -1,0 +1,6 @@
+===== pico-p3b black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/fc3c113f1d410643eef690420b044cd8d648a88a67d255682016c72bf65ea2cd/image.webp', 61) secs 6
+saved pico-p3b 0 .webp 12716
+===== bola-b2b black-forest-labs/FLUX.2-klein-4B /infer
+result ('/tmp/gradio/3a5b5a9419691773024ea17f9cf1f04fd3e8ef29077fadf89cca29a4c393cfee/image.webp', 62) secs 3
+saved bola-b2b 0 .webp 10396
