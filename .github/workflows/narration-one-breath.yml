@@ -22,6 +22,7 @@ jobs:
           TTS_MODEL: gemini-2.5-flash-preview-tts
           TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting:"
         run: |
+          set +e
           parts="$(grep -o 'parts:.*' films/one-breath/review/voice-request.txt | cut -d: -f2)"
           for i in $parts; do
             f=audio/wisdom-one-breath-$i.wav
@@ -36,7 +37,9 @@ jobs:
             done
             sleep 5
           done
+          exit 0
       - name: Commit
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
