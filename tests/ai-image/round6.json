@@ -1,0 +1,8 @@
+[
+ {"name": "egg-p3head", "model": "klein9", "width": 1536, "height": 864, "seed": 33,
+  "refs": ["tests/ai-image/refs/egg-p2-klein9.jpg"],
+  "prompt": "Keep this whole picture exactly the same, including the toucan, both balls, the legs, the magenta background and the style. Add one thing only: a cute baby armadillo head pokes out from the LOWER RIGHT side of the right ball, at the height of the ball's middle, well below the toucan's beak and not touching the toucan. The head: soft peach face, half-closed sleepy eyes, a small gentle smile with closed mouth, a long snout pointing right ending in a round pink nose, two big ears lined with pink sticking up. Cute only, no teeth."},
+ {"name": "egg-p3pico", "model": "klein9", "width": 1536, "height": 864, "seed": 34,
+  "refs": ["tests/ai-image/refs/egg-p2-klein9.jpg"],
+  "prompt": "Keep this whole picture exactly the same: same toucan body, pose, size, position, colours and style, same balls and legs, same magenta background. Change only the toucan's face to a big comic shocked take: both eyes huge and perfectly round with tiny dot pupils, the spiky crest feathers shooting straight up and taller, the lower half of the beak dropped open. Cute, no teeth, no angry brows."}
+]
