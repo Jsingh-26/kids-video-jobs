@@ -1,0 +1,11 @@
+{
+ "episode": "Wisdom Tales: This Too Shall Pass",
+ "needs": [
+  {"id": "fire", "use": "a city burning far off, low crackle under night wind", "q": ["fire crackling", "campfire", "fire crackle", "burning fire", "bonfire"]},
+  {"id": "drums", "use": "soft frame drums in a victory parade", "q": ["frame drum", "hand drum", "tambourine drum", "drum roll hand", "darbuka", "bendir"]},
+  {"id": "cheer", "use": "a warm far-off crowd cheering in a city street", "q": ["crowd cheer", "crowd cheering", "cheering", "applause crowd", "crowd celebration"]},
+  {"id": "hooves", "use": "one horse walking slowly on a stone street", "q": ["horse hooves", "horse walking", "hoof steps", "horse trot", "hooves"]},
+  {"id": "tap", "use": "a wooden staff tapping on a tiled floor", "q": ["wood tap", "stick tap", "cane tap", "walking stick", "wood knock"]},
+  {"id": "tink", "use": "one small clean metallic ring sound, an iron ring", "q": ["ring metal", "metal ping", "small bell", "ting", "metal clink", "glass ting"]}
+ ]
+}
