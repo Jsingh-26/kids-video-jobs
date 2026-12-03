@@ -1,0 +1,4 @@
+giffy-hic-part9 of 10 frames 41 (3086..3166, step 2) res 1080 spp 16
+40/41 frames, 29.8 s/frame, 0.33 h so far
+41/41 frames, 21.2 s/frame, 0.34 h so far
+WROTE giffy-hic-part9.mp4 41 frames 0 MB in 0.34 h
