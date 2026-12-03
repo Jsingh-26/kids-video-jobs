@@ -2,13 +2,13 @@
  "mode": "run",
  "runs": [
   {
-   "name": "pico-p2",
+   "name": "pico-p3b",
    "space": "black-forest-labs/FLUX.2-klein-4B",
    "api_name": "/infer",
    "args": {
-    "prompt": "Keep this exact same character, same design, colours, size, position, lighting, soft 3D animated feature render style and the same plain grey background. Change only the pose: the toucan leans further forward and tips his head down so the beak points down to the right at about 40 degrees, as if pecking something just in front of him at knee height, eyes focused and playful. Cute.",
+    "prompt": "Keep this exact same character, same design, colours, size, position, three-quarter view facing right, lighting, soft 3D animated feature render style and the same plain grey background. He still faces right with the same long beak pointing right. Change only the expression and wings: a startled take, both eyes huge and perfectly round, crest feathers standing straight up, both wings lifted slightly out from his sides. Cute, no teeth.",
     "mode_choice": "Distilled (4 steps)",
-    "seed": 51,
+    "seed": 61,
     "randomize_seed": false,
     "width": 1024,
     "height": 576,
@@ -24,35 +24,13 @@
    "gallery_dict": true
   },
   {
-   "name": "pico-p3",
+   "name": "bola-b2b",
    "space": "black-forest-labs/FLUX.2-klein-4B",
    "api_name": "/infer",
    "args": {
-    "prompt": "Keep this exact same character, same design, colours, size, position, lighting, soft 3D animated feature render style and the same plain grey background. Change only the pose and face: a big comic startled take, body leaning back away to the left, both wings lifted out from his sides, both eyes huge and perfectly round, crest feathers shooting straight up, beak slightly open. Cute, no teeth, no angry brows.",
+    "prompt": "Keep this exact same character, same design, colours, size, position, three-quarter view facing right, lighting, soft 3D animated feature render style and the same plain grey background. Keep the long tapering snout with the pink nose tip pointing right exactly as it is. Change only the eyes and ears: eyes wide open, big and round with small pupils, ears standing straight up. Cute.",
     "mode_choice": "Distilled (4 steps)",
-    "seed": 52,
-    "randomize_seed": false,
-    "width": 1024,
-    "height": 576,
-    "num_inference_steps": 4,
-    "guidance_scale": 1.0,
-    "prompt_upsampling": false
-   },
-   "images": {
-    "input_images": [
-     "concepts/style-lock/btest/refs/pico-p1.png"
-    ]
-   },
-   "gallery_dict": true
-  },
-  {
-   "name": "bola-b2",
-   "space": "black-forest-labs/FLUX.2-klein-4B",
-   "api_name": "/infer",
-   "args": {
-    "prompt": "Keep this exact same character, same design, colours, size, position, lighting, soft 3D animated feature render style and the same plain grey background. Change only the face: a big wide-awake surprise take, both eyes wide open, huge and perfectly round with small pupils, both ears shooting straight up, a small round open 'o' mouth. Cute, no teeth, no angry brows.",
-    "mode_choice": "Distilled (4 steps)",
-    "seed": 53,
+    "seed": 62,
     "randomize_seed": false,
     "width": 1024,
     "height": 576,
