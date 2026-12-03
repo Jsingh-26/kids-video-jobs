@@ -1,0 +1,23 @@
+{
+ "hdri": {
+  "asset": "kloofendal_48d_partly_cloudy_puresky",
+  "kind": "hdri",
+  "path": "/tmp/cc0/polyhaven/hdris/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
+ },
+ "grass": {
+  "asset": "Grass004",
+  "kind": "material",
+  "maps": {
+   "ao": "/tmp/cc0/ambientcg/Grass004/1K-JPG/Grass004_1K-JPG_AmbientOcclusion.jpg",
+   "diffuse": "/tmp/cc0/ambientcg/Grass004/1K-JPG/Grass004_1K-JPG_Color.jpg",
+   "displacement": "/tmp/cc0/ambientcg/Grass004/1K-JPG/Grass004_1K-JPG_Displacement.jpg",
+   "normal": "/tmp/cc0/ambientcg/Grass004/1K-JPG/Grass004_1K-JPG_NormalGL.jpg",
+   "rough": "/tmp/cc0/ambientcg/Grass004/1K-JPG/Grass004_1K-JPG_Roughness.jpg"
+  }
+ },
+ "frames": [
+  360,
+  1500,
+  2700
+ ]
+}
