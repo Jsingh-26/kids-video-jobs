@@ -1,0 +1,8 @@
+[
+ {"name": "egg-bg", "model": "klein9", "width": 1536, "height": 864, "seed": 7,
+  "refs": ["tests/ai-image/refs/egg-15.9.jpg"],
+  "prompt": "Repaint this exact scene as a premium hand-painted 2D cartoon background, like a high-end animated feature: same camera, same layout and proportions. Warm sandstone temple brick wall with soft weathering, green vines with small leaves, rolling green hills behind, soft blue sky, warm sunlight from the top left, sandy ground with a few pebbles and grass tufts, one big glossy leaf at bottom left, the carved grey stone ball with a green moss cap on the left stays exactly where it is. Remove the blue toucan bird and the orange armadillo ball completely, leaving empty sandy ground and wall there. Rich painterly texture, soft shading, clean dark outlines, no characters, no text."},
+ {"name": "egg-p1", "model": "klein9", "width": 1536, "height": 864, "seed": 11,
+  "refs": ["tests/ai-image/refs/egg-15.9.jpg", "tests/ai-image/refs/pico-ref.jpg"],
+  "prompt": "Redraw only the two characters from the first image as a premium 2D cartoon, like a high-end animated feature: polished clean dark ink outlines, soft painted shading and warm rim light, rich colours. A round orange armadillo curled into a perfect ball (vertical shell bands, no head, no legs visible) and, sitting on top of it, a cute navy-blue toucan with a cream bib, lime-green face band, big round eyes looking down lovingly at the ball, a huge beak banded lime green, orange and red, a small spiky crest. Keep the exact same pose, size and position as in the first image. Place them on a perfectly flat plain solid magenta background (#FF00FF), nothing else, no ground, no shadow, no text."}
+]
