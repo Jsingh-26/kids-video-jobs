@@ -1,4 +1,4 @@
-name: Narration (Gemini TTS)
+name: Narration (Gemini TTS, Kokoro backup)
 
 on:
   workflow_dispatch:
@@ -17,6 +17,12 @@ on:
       model:
         description: Gemini TTS model
         default: gemini-3.1-flash-tts-preview
+      engine:
+        description: "gemini, kokoro (free, no daily limit), or auto (Gemini, and Kokoro only if Gemini fails)"
+        default: gemini
+      kokoro_voice:
+        description: Kokoro voice (af_heart warm US, bf_emma UK, or a blend like af_heart:60,bf_emma:40)
+        default: af_heart
       style:
         description: Style direction read by the model, not spoken
         default: "Say gently and warmly, like a calm young woman telling a bedtime story to small children. Unhurried pace, soft and soothing, no dramatic acting:"
@@ -34,8 +40,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Kokoro (free backup voice)
+        if: inputs.engine != 'gemini'
+        run: pip -q install kokoro-onnx soundfile
       - name: Generate narration
         env:
+          ENGINE: ${{ inputs.engine }}
+          KOKORO_VOICE: ${{ inputs.kokoro_voice }}
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: ${{ inputs.voice }}
           TTS_MODEL: ${{ inputs.model }}
@@ -43,6 +54,16 @@ jobs:
           SCRIPT_PATH: ${{ inputs.script_path }}
           OUT_NAME: ${{ inputs.out_name }}
         run: |
+          if [ "$ENGINE" = "kokoro" ]; then
+            python3 tools/tts_kokoro.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"
+            echo "Narration made with Kokoro ($KOKORO_VOICE)" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$ENGINE" = "auto" ]; then
+            if python3 tools/tts.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"; then exit 0; fi
+            echo "::warning::Gemini TTS failed; made the narration with Kokoro ($KOKORO_VOICE) instead"
+            python3 tools/tts_kokoro.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"
+            echo "Gemini failed: narration made with Kokoro ($KOKORO_VOICE)" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           set -- $TTS_VOICE
           if [ "$#" -eq 1 ]; then
             python3 tools/tts.py "$SCRIPT_PATH" "audio/$OUT_NAME.wav"

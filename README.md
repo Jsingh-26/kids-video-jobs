@@ -5,6 +5,8 @@ repository settings.
 
 - **Narration** (`.github/workflows/narration.yml`): reads a text file from `scripts/` aloud with
   Gemini TTS (voice Sulafat by default) and commits `audio/<name>.wav`. Secret: `AISTUDIO_API_KEY`.
+  Engine `kokoro` uses the free Kokoro-82M voice instead (Apache 2.0, no key, no daily limit); `auto` tries
+  Gemini first and falls back to Kokoro only if Gemini fails (for example its 10-a-day free quota).
 - **Transcription check** (`.github/workflows/transcribe.yml`): transcribes a WAV in `audio/` to
   `audio/<name>.transcript.txt`, or with `script_path` gives per-paragraph start and end times in
   `audio/<name>.timings.jsonl`. Secret: `AISTUDIO_API_KEY`.
@@ -45,6 +47,13 @@ repository settings.
     committed next to it (titles, fonts, the sound mix).
   - Each upload uses 1 unit of YouTube's separate 100-a-day upload quota, plus about 200 of the
     10,000 daily API units (thumbnail, playlist, captions) of the Glow Films Google Cloud project.
+
+- **60 fps** (`tools/rife60.py`): RIFE 4.25 (MIT, free) makes 60 fps from 30 fps, as an MP4 or on a
+  folder of frames rendered on even 60 fps numbers. Camera cuts are held, never morphed; the report lists
+  the fastest-moving frames to check for smearing.
+- **Free CC0 assets** (`tools/cc0_assets.py`, `tools/blender_cc0.py`): Poly Haven HDRIs, textures and
+  models and ambientCG materials, downloaded on the build machine (never committed), credited in
+  CREDITS. In toon films, HDRIs light the scene while the camera keeps the film's own sky.
 
 ## YouTube upload: one-time setup
 
