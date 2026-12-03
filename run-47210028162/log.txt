@@ -1,0 +1,31 @@
+===== multimodalart/wan-2-2-first-last-frame
+ENDPOINT /generate_video
+   param start_image_pil | label Start Frame | default None | type dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   param end_image_pil | label End Frame | default None | type dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   param prompt | label Prompt | default None | type str
+   param negative_prompt | label Negative Prompt | default '色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手 | type str
+   param duration_seconds | label Video Duration (seconds) | default 2.1 | type float
+   param steps | label Inference Steps | default 8 | type float
+   param guidance_scale | label Guidance Scale - high noise | default 1.0 | type float
+   param guidance_scale_2 | label Guidance Scale - low noise | default 1.0 | type float
+   param seed | label Seed | default 42 | type float
+   param randomize_seed | label Randomize seed | default True | type bool
+   returns Generated Video filepath
+   returns Seed float
+ENDPOINT /switch_to_upload_tab
+ENDPOINT /lambda
+   param img | label Start Frame | default None | type dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   returns End Frame dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+ENDPOINT /generate_video_1
+   param start_image_pil | label Start Frame | default None | type dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   param end_image_pil | label End Frame | default None | type dict(path: str | None (Path to a local file), url: str | None (Publicly available url or b
+   param prompt | label Prompt | default None | type str
+   param negative_prompt | label Negative Prompt | default '色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手 | type str
+   param duration_seconds | label Video Duration (seconds) | default 2.1 | type float
+   param steps | label Inference Steps | default 8 | type float
+   param guidance_scale | label Guidance Scale - high noise | default 1.0 | type float
+   param guidance_scale_2 | label Guidance Scale - low noise | default 1.0 | type float
+   param seed | label Seed | default 42 | type float
+   param randomize_seed | label Randomize seed | default True | type bool
+   returns Generated Video filepath
+   returns Seed float
