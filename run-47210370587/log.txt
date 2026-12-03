@@ -1,0 +1,3 @@
+===== flf-jump multimodalart/wan-2-2-first-last-frame /generate_video
+result ('/tmp/gradio/03776defe9a0cc8d8b2c85afc3ee086e95f14e2a443d9935763e5c82bf4030ca/tmpdh_t2q_s.mp4', 7) secs 15
+saved flf-jump 0 .mp4 123790
