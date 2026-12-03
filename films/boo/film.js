@@ -202,17 +202,30 @@
         nk = { tun: p, out: null, tilt: 0 };
         if (t >= Y.popOut) {
           // stage 4: his head pops out of D, dirt on his knobs, facing right ... at his own bottom
+          // v2: the neck comes up leaning a little left, so a clear gap opens between his face and his own rump,
+          // and his raised tail hangs right in that gap, at eye height (v1 hid rump and tail behind his ear)
           const k = seg(t, Y.popOut, Y.popOut + 3 * F);
-          const Jd = [H.D.x + 8, H.D.y + 60], Ju = [H.D.x + 8, H.D.y - 78];
-          const J = k < 1 ? L2(Jd, Ju, back(k)) : Ju;
-          nk = { tun: 1, out: J, tilt: 0.0 };
+          const Jd = [H.D.x + 8, H.D.y + 60], Ju = [H.D.x - 52, H.D.y - 72];
+          let J = k < 1 ? L2(Jd, Ju, back(k)) : Ju;
+          // the double take is aimed at it: at L3 the head lurches toward the rump, then settles
+          const lurch = t >= Y.L3 ? Math.exp(-(t - Y.L3) * 5) * (t < Y.L3 + 2 * F ? (t - Y.L3) / (2 * F) : 1) : 0;
+          J = [J[0] + 26 * lurch, J[1] - 10 * lurch];
+          // before Zip's pop the head straightens back over D (the pose the rest of the film uses)
+          J = L2(J, [H.D.x + 8, H.D.y - 78], ss(seg(t, Y.camLook3 + 0.2, Y.pop3 - 0.05)));
+          nk = { tun: 1, out: J, tilt: -0.1 * ss(seg(t, Y.popOut, Y.popOut + 0.2)) * (1 - ss(seg(t, Y.camLook3 + 0.2, Y.pop3 - 0.05))) + 0.08 * lurch };
           Object.assign(o, { noHead: false, dirt: true, eyes: 'normal', mouth: 'smile', look: 0.9, lookY: 0, brows: 'neutral', earsUp: 0.3, hsy: k < 1 ? lerp(1.15, 1, k) : 1 });
+          // his tail (a touch bolder) hangs in the gap and twitches before he notices it, so the eye finds it first
+          const tk = ss(seg(t, Y.popOut - 0.3, Y.popOut)) * (1 - ss(seg(t, Y.camLook3 + 0.2, Y.pop3 - 0.05)));
+          o.tailS = 1 + 0.5 * tk; o.tailUp = 0.06 * tk;
+          o.tailJig = Math.max(bump01(t, Y.popOut + 0.12, 0.3), 0.8 * bump01(t, Y.blinkD + 0.1, 0.25));
           if (blink(t, Y.blinkD)) o.eyes = 'closed';
-          if (t >= Y.seeBum) { o.eyes = 'wide'; o.mouth = 'o'; o.brows = 'up'; }
+          // double take: a happy glance away to camera ... then snaps back to it
+          if (t >= Y.seeBum) { o.look = 0; o.lookY = 0; o.eyes = 'normal'; o.mouth = 'smile'; }
+          if (t >= Y.seeBum + 0.25) { o.look = 1; o.lookY = 0.15; o.eyes = 'wide'; o.mouth = 'o'; o.brows = 'up'; }
           scare(o, t, Y.L3 - 3 * F, Y.L3);
-          if (t >= Y.L3) { o.look = 0.7; o.lookY = 0.1; }
-          if (t >= Y.wig1) { o.eyes = 'wide'; o.mouth = 'o'; o.look = 0.9; o.earsUp = 0.6; o.tailJig = Math.max(bump01(t, Y.wig1, 0.35), bump01(t, Y.wig2, 0.25), bump01(t, Y.wig2 + 0.25, 0.25)); }
-          if (t >= Y.camLook3) { const k2 = ss(seg(t, Y.camLook3, Y.camLook3 + 0.4)); o.look = lerp(0.9, 0, k2); o.lookY = 0; o.mouth = 'wobble'; o.brows = 'up'; o.eyes = 'normal'; o.earsUp = lerp(0.6, -0.2, k2); }
+          if (t >= Y.L3) { o.look = 1; o.lookY = 0.15; }
+          if (t >= Y.wig1) { o.eyes = 'wide'; o.mouth = 'o'; o.look = 1; o.lookY = 0.15; o.earsUp = 0.6; o.tailJig = Math.max(bump01(t, Y.wig1, 0.35), bump01(t, Y.wig2, 0.25), bump01(t, Y.wig2 + 0.25, 0.25)); }
+          if (t >= Y.camLook3) { const k2 = ss(seg(t, Y.camLook3, Y.camLook3 + 0.4)); o.look = lerp(1, 0, k2); o.lookY = 0; o.mouth = 'wobble'; o.brows = 'up'; o.eyes = 'normal'; o.earsUp = lerp(0.6, -0.2, k2); }
         }
       }
       o.neck = nk; return o;
@@ -731,24 +744,47 @@
   const FIELD = { cx: 500, cy: 1080, z: 0.84 };
   const HOOK = { cx: 800, cy: 1240, z: 1.55 };
   const JUMP = { cx: 660, cy: 930, z: 1.0 };
-  const WHACK = { cx: 520, cy: 1150, z: 0.9 };
   const LOW = { cx: 390, cy: 1300, z: 1.2 };
   const DUO_B = { cx: 650, cy: 1300, z: 1.45 };
+  // v2 (owner: closer camera): the whack-a-mole and the tunnel race follow the action at phone-readable size
+  const W_E = { cx: 515, cy: 1420, z: 1.1 };        // his head at E and burrow A in one frame (Zip pops behind him)
+  const W_A = { cx: 345, cy: 1450, z: 1.6 };        // A, his body, his head arriving
+  const W_C = { cx: 715, cy: 1450, z: 1.6 };        // C (and B), his body
+  const W_B = { cx: 600, cy: 1450, z: 1.6 };
+  const W_FAST = { cx: 525, cy: 1400, z: 1.17 };    // the fast round: A and C both in frame
+  const W_PLUG = { cx: 610, cy: 1420, z: 1.95 };    // smug face corking B
+  const W_TICK = { cx: 430, cy: 1410, z: 1.45 };    // Zip pops at D, tiptoes to his tail, his face at B
+  const JUMP2 = { cx: 440, cy: 840, z: 1.45 };      // the leap: hooves to the top of his pole neck
+  const BUM = { cx: 228, cy: 1165, z: 1.85 };       // his face, the gap, his tail and rump
+  const HOOP = { cx: 480, cy: 1320, z: 1.12 };      // the croquet hoop of neck, D to B, and E where Zip pops
+  const HOOP2 = { cx: 405, cy: 1330, z: 1.4 };     // Zip at B, his head at D
+  const RACE_END = { cx: 290, cy: 1300, z: 1.8 };   // her bump arriving under his chin
+  const camKeys = (t, keys) => { let c = keys[0][2]; for (let i = 1; i < keys.length; i++) { const [a, b, to] = keys[i]; if (t < a) break; c = camLerp(c, to, ss(seg(t, a, b))); } return c; };
+  function whackCam(t) {
+    return camKeys(t, [
+      [0, 0, { cx: 760, cy: 1260, z: 1.35 }],
+      [B(3), Y.popA1, W_E],
+      [Y.popA1 + 0.15, Y.headA1, W_A],
+      [Y.popC1 - 0.05, Y.popC1 + 0.18, W_C],
+      [Y.popB1 - 0.05, Y.popB1 + 0.25, W_B],
+      [Y.fast[0] - 0.2, Y.fast[0] + 0.05, W_FAST],
+      [Y.plug - 0.1, Y.plug + 0.35, W_PLUG],
+      [Y.zipD - 0.15, Y.zipD + 0.12, W_TICK],
+      [Y.jump2 - 0.02, Y.jump2 + 0.22, JUMP2],
+    ]);
+  }
   const face = (t, z = 2.2, dy = 30, dx = 0) => { const a = probeAt(t); return { cx: a.head[0] + dx, cy: a.head[1] + dy, z }; };
   function camAt(t) {
     if (t < Y.jump1) return camLerp({ cx: 760, cy: 1330, z: 1.7 }, HOOK, ss(seg(t, 0, Y.pop1)));
     if (t < Y.peer1) return JUMP;
     if (t < B(3)) return camLerp(JUMP, { cx: 760, cy: 1260, z: 1.35 }, ss(seg(t, Y.peer1, Y.peer1 + 0.4)));
-    if (t < Y.plug) return camLerp({ cx: 760, cy: 1260, z: 1.35 }, WHACK, ss(seg(t, B(3), B(3, 2))));
-    if (t < Y.jump2) return camLerp(WHACK, { cx: 470, cy: 1180, z: 0.95 }, ss(seg(t, Y.zipD - 0.3, Y.zipD + 0.3)));
-    if (t < Y.stare - 0.2) return { cx: 470, cy: 1080, z: 0.9 };
-    if (t < Y.feed[0]) return camLerp({ cx: 470, cy: 1080, z: 0.9 }, DUO_B, ss(seg(t, Y.stare - 0.2, Y.stare + 0.3)));
+    if (t < Y.stare - 0.2) return whackCam(t);
+    if (t < Y.feed[0]) return camLerp(JUMP2, DUO_B, ss(seg(t, Y.stare - 0.2, Y.stare + 0.3)));
     if (t < Y.popOut) return camLerp(DUO_B, LOW, ss(seg(t, Y.feed[0], Y.feed[0] + 0.4)));
-    if (t < Y.L3) return camLerp(LOW, { cx: 210, cy: 1180, z: 1.6 }, ss(seg(t, Y.popOut - 0.05, Y.popOut + 0.2)));   // his head and his own bottom
-    if (t < Y.pop3) { const k = ss(seg(t, Y.L3, Y.L3 + 0.25)); return camLerp({ cx: 210, cy: 1180, z: 1.6 }, FIELD, k); }   // pull back: a croquet hoop of neck
-    if (t < Y.race[0]) return FIELD;
-    if (t < Y.squirt) return camLerp(FIELD, { cx: 380, cy: 1300, z: 1.15 }, ss(seg(t, Y.race[0], Y.race[0] + 0.3)));
-    if (t < Y.tug) { const a = probeAt(Y.blinkG); const ECU = { cx: a.head[0] + 10, cy: a.head[1] + 10, z: 2.4 }; if (t < Y.blinkG) return camLerp({ cx: 380, cy: 1300, z: 1.15 }, { cx: ECU.cx, cy: ECU.cy + 60, z: 1.7 }, ss(seg(t, Y.squirt - 0.1, Y.squirt + 0.15))); if (t < Y.hopOff) return ECU; return camLerp(ECU, { cx: 260, cy: 1250, z: 1.3 }, ss(seg(t, Y.hopOff, Y.goneA + 0.1))); }
+    if (t < Y.camLook3 + 0.25) return camLerp(LOW, BUM, ss(seg(t, Y.popOut - 0.05, Y.popOut + 0.2)));   // his face and his own bottom
+    if (t < Y.race[0]) return camKeys(t, [[0, 0, BUM], [Y.camLook3 + 0.25, Y.pop3 + 0.05, HOOP], [Y.hop3, Y.tap3, HOOP2]]);   // pull back: a croquet hoop of neck, Zip pops at E, hops to B
+    if (t < Y.squirt) return camLerp(HOOP2, RACE_END, zipTunP(t));   // follow her bump under his hooves to D
+    if (t < Y.tug) { const a = probeAt(Y.blinkG); const ECU = { cx: a.head[0] + 10, cy: a.head[1] + 10, z: 2.4 }; if (t < Y.blinkG) return camLerp(RACE_END, { cx: ECU.cx, cy: ECU.cy + 60, z: 1.7 }, ss(seg(t, Y.squirt - 0.1, Y.squirt + 0.15))); if (t < Y.hopOff) return ECU; return camLerp(ECU, { cx: 260, cy: 1250, z: 1.3 }, ss(seg(t, Y.hopOff, Y.goneA + 0.1))); }
     if (t < Y.POP + 6 * F) return camLerp({ cx: 260, cy: 1250, z: 1.3 }, FIELD, ss(seg(t, Y.tug, Y.tug + 0.4)));
     if (t < Y.idea6) { const C = { cx: 500, cy: 1160, z: 0.9 }, R = { cx: 400, cy: 900, z: 1.25 };
       if (t < Y.slide1 + 0.3) return camLerp(FIELD, R, ss(seg(t, Y.reveal - 0.15, Y.reveal + 0.2)));

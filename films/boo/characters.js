@@ -339,8 +339,9 @@
     // tail (stiff + up when the bump goes to his rump); tailJig wiggles its tip
     const tu = o.tailUp ?? 0, base = [-128, -248 + cy], tj = (o.tailJig ?? 0) * Math.sin(G.t * 30);
     const tip = [lerp(-168, -205, tu) + tj * 22, lerp(-170 + cy, -360 + cy, tu) + tj * 6];
-    G.line(ctx, [base, [lerp(-158, -180, tu) + tj * 8, lerp(-210 + cy, -310 + cy, tu)], tip], { lw: 9, color: INK, seed: seed + 50, amp: 0.2 });
-    G.ellipse(ctx, tip[0], tip[1], 15, 22, { fill: P.mane, lw: 4.5, seed: seed + 51, stroke: INK });
+    const ts = o.tailS ?? 1;   // BOO! v2: a bolder tail for the face-to-bottom shot
+    G.line(ctx, [base, [lerp(-158, -180, tu) + tj * 8, lerp(-210 + cy, -310 + cy, tu)], tip], { lw: 9 * ts, color: INK, seed: seed + 50, amp: 0.2 });
+    G.ellipse(ctx, tip[0], tip[1], 15 * ts, 22 * ts, { fill: P.mane, lw: 4.5, seed: seed + 51, stroke: INK });
     // body
     const bb = o.bellyBump ?? 0;
     G.ellipse(ctx, 0, -232 + cy + bb * 14, 140, 88 + bb * 20, { fill: P.hide, lw: OL, seed: seed + 52, stroke: INK });
