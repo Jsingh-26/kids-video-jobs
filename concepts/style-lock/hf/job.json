@@ -2,13 +2,13 @@
  "mode": "run",
  "runs": [
   {
-   "name": "pico-p1",
+   "name": "pico-p2",
    "space": "black-forest-labs/FLUX.2-klein-4B",
    "api_name": "/infer",
    "args": {
-    "prompt": "From this sheet, paint only the middle toucan, alone and full body: a navy-blue toucan with a cream bib, lime-green face band, huge beak banded lime green, orange and a red tip, small spiky crest, red patch under the tail, thin blue-grey legs. Three-quarter view facing right, leaning slightly forward with curious friendly eyes, beak closed. Same design and colours, in the same soft 3D animated feature comedy style: soft sculpted rounded forms, soft stylised texture, warm soft key light from the top left with a gentle rim light, glossy eyes with bright catchlights, rich natural colours, cinematic render quality. Plain perfectly flat neutral mid-grey (#8a8a8a) studio background, no floor, no ground shadow, no text.",
+    "prompt": "Keep this exact same character, same design, colours, size, position, lighting, soft 3D animated feature render style and the same plain grey background. Change only the pose: the toucan leans further forward and tips his head down so the beak points down to the right at about 40 degrees, as if pecking something just in front of him at knee height, eyes focused and playful. Cute.",
     "mode_choice": "Distilled (4 steps)",
-    "seed": 41,
+    "seed": 51,
     "randomize_seed": false,
     "width": 1024,
     "height": 576,
@@ -18,19 +18,19 @@
    },
    "images": {
     "input_images": [
-     "concepts/style-lock/btest/refs/b-pico-sheet-k4.png"
+     "concepts/style-lock/btest/refs/pico-p1.png"
     ]
    },
    "gallery_dict": true
   },
   {
-   "name": "bola-b1",
+   "name": "pico-p3",
    "space": "black-forest-labs/FLUX.2-klein-4B",
    "api_name": "/infer",
    "args": {
-    "prompt": "From this sheet, paint only the middle armadillo, alone and full body: a small round orange armadillo whose body is a ball-shaped shell with darker vertical bands, cream face, big ears lined with pink, four short legs, a little tail. Three-quarter view facing right, dozing: sleepy half-closed eyes and a small content smile. Fix the face: a long tapering armadillo snout ending in a small round pink nose tip, not a pig nose. Same colours, in the same soft 3D animated feature comedy style: soft sculpted rounded forms, soft stylised texture, warm soft key light from the top left with a gentle rim light, glossy eyes with bright catchlights, rich natural colours, cinematic render quality. Plain perfectly flat neutral mid-grey (#8a8a8a) studio background, no floor, no ground shadow, no text.",
+    "prompt": "Keep this exact same character, same design, colours, size, position, lighting, soft 3D animated feature render style and the same plain grey background. Change only the pose and face: a big comic startled take, body leaning back away to the left, both wings lifted out from his sides, both eyes huge and perfectly round, crest feathers shooting straight up, beak slightly open. Cute, no teeth, no angry brows.",
     "mode_choice": "Distilled (4 steps)",
-    "seed": 42,
+    "seed": 52,
     "randomize_seed": false,
     "width": 1024,
     "height": 576,
@@ -40,7 +40,29 @@
    },
    "images": {
     "input_images": [
-     "concepts/style-lock/btest/refs/b-bola-sheet-k4.png"
+     "concepts/style-lock/btest/refs/pico-p1.png"
+    ]
+   },
+   "gallery_dict": true
+  },
+  {
+   "name": "bola-b2",
+   "space": "black-forest-labs/FLUX.2-klein-4B",
+   "api_name": "/infer",
+   "args": {
+    "prompt": "Keep this exact same character, same design, colours, size, position, lighting, soft 3D animated feature render style and the same plain grey background. Change only the face: a big wide-awake surprise take, both eyes wide open, huge and perfectly round with small pupils, both ears shooting straight up, a small round open 'o' mouth. Cute, no teeth, no angry brows.",
+    "mode_choice": "Distilled (4 steps)",
+    "seed": 53,
+    "randomize_seed": false,
+    "width": 1024,
+    "height": 576,
+    "num_inference_steps": 4,
+    "guidance_scale": 1.0,
+    "prompt_upsampling": false
+   },
+   "images": {
+    "input_images": [
+     "concepts/style-lock/btest/refs/bola-b1.png"
     ]
    },
    "gallery_dict": true
