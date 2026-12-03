@@ -1,8 +1,8 @@
 # Giffy in HIC! (Glow Films, Giffy series episode 1), 3D YouTube Short; the same file goes to Instagram as a Reel.
 # Picture rendered on Kaggle CPU from films/giffy-hic (Start Kaggle render: film giffy-hic, parts 1-4);
 # films/giffy-hic/build.sh joins the four parts and adds the approved Shorts sound mix.
-# 3D preview okayed by Jaspreet and passed by Gemini Dec 2, 2026. NOT in the upload queue yet: it goes there only
-# after Gemini watches the finished cut (Check only) and Jaspreet okays the final. Slot (publish_at) set then.
+# 3D preview okayed by Jaspreet and passed by Gemini Dec 2, 2026; finished cut passed Gemini Dec 3 (reviews/giffy-hic-kaggle.txt).
+# Okayed by Jaspreet Dec 3, 2026 with the slot: "Schedule for today 9:30 pm" (Thu Dec 3, 9:30 PM IST), YouTube + Instagram.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Giffy in HIC! | Giffy the Baby Giraffe #shorts"
 description: |
@@ -13,7 +13,7 @@ tags: [giffy, baby giraffe, giraffe cartoon, hiccups, funny cartoon, kids cartoo
 category_id: "1"
 language: en
 privacy: private
-publish_at: ""                             # set when Jaspreet okays the final
+publish_at: "2026-12-03T21:30:00+05:30"    # Thu 3 Dec 2026, 9:30 PM IST
 made_for_kids: true                        # a cartoon made for children (like Jelly and Beam)
 playlist_id: ""
 playlist_name: ""
