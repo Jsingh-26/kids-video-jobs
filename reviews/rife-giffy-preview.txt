@@ -1,0 +1,12 @@
+Model: gemini-3.6-flash
+
+**PASS WITH FIXES**
+
+1. **0:20–0:24 (Visible)**: The rapid accordion neck compression/expansion creates slight edge shimmering and minor distortion around the tight yellow and brown ring folds.
+2. **0:37–0:38 (Minor)**: High-speed vertical neck extension causes mild trailing blur/smearing along the neck outline against the tree foliage and sun background.
+3. **0:00 (Start Overlay)** & **0:51 (End Overlay)**: "Glow Films" and "Subscribe for more" text pop and render cleanly without ghosting or edge jitter.
+4. **0:49–0:50 (Scene Cut)**: The transition from the sunset scene to the title card is clean with no interpolated double-exposure frames.
+
+**Overall Smoothness**: The 60 fps interpolation significantly enhances the fluid slapstick squash-and-stretch animation, presenting high visual fluidity overall.
+
+VERDICT: PASS
