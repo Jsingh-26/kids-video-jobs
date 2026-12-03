@@ -14,7 +14,15 @@ log = open(os.path.join(out, 'log.txt'), 'a')
 def p(*a):
     s = ' '.join(str(x) for x in a); print(s, flush=True); log.write(s + '\n'); log.flush()
 
-if job['mode'] == 'search':
+if job['mode'] == 'discover':
+    for sp in job['spaces']:
+        p('=====', sp)
+        try:
+            info = Client(sp, verbose=False).view_api(return_format='dict', print_info=False)
+            p(json.dumps(info, indent=1)[:6000])
+        except Exception as e:
+            p('FAILED', repr(e)[:400])
+elif job['mode'] == 'search':
     seen = []
     for q in job['queries']:
         url = f'https://huggingface.co/api/spaces?search={q}&sort=likes&direction=-1&limit=25&full=true'

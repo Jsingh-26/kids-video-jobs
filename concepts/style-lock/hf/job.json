@@ -1,1 +1,1 @@
-{"mode": "search", "queries": ["flux.2-klein", "flux2-klein", "FLUX.2", "flux-2-klein"], "discover": 5}
+{"mode": "discover", "spaces": ["black-forest-labs/FLUX.2-klein-9B", "black-forest-labs/FLUX.2-klein-4B", "black-forest-labs/FLUX.2-dev"]}
