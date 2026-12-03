@@ -1,1 +1,6 @@
-{"mode": "discover", "spaces": ["zerogpu-aoti/wan2-2-fp8da-aoti-faster", "Lightricks/ltx-video-distilled", "Wan-AI/Wan-2.2-5B", "Lightricks/LTX-2", "multimodalart/wan2-1-fast", "Lightricks/ltx-2-distilled"]}
+{"mode": "run", "runs": [
+ {"name": "wan22-egg-a", "space": "zerogpu-aoti/wan2-2-fp8da-aoti-faster", "api_name": "/generate_video",
+  "image_arg": "input_image", "image": "tests/ai-video/start-frame.jpg",
+  "args": {"prompt": "2D cartoon animation, static camera. The round orange ball the blue toucan is sitting on wiggles, then four short stubby armadillo legs pop out from underneath it one after another and the ball stands up on them. Then an armadillo head with a long pink-nosed snout and two big pink ears pops out of the right side of the ball. The toucan is shocked: its eyes go huge, its crest feathers shoot straight up and its beak drops open. Bouncy, snappy cartoon timing, clean outlines, characters keep exactly the same design and colours.",
+           "steps": 6, "duration_seconds": 3.5, "seed": 42, "randomize_seed": false}}
+]}
