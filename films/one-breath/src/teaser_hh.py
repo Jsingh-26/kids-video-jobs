@@ -44,11 +44,11 @@ def plan(kind=1):
             (V('stopped') - 0.25, V('stopped_e') + 1.0, G, G, []),
             (V('lowered') - 0.25, V('bowdeep_e') + 0.8, G, G, []),
             (V('smiled') - 0.25, V('gateheaven_e') + 1.0, 1150, 1150, [HEAV[:4] + (V('gateheaven') - V('smiled') + 0.25, 99)]),
-            (V('die') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 330, V('apart') - V('die') + 0.4, 99)]),
+            (V('apart') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 330, 0.7, 99)]),
         ]
     else:
         S = [
-            (V('seen') - 0.3, V('waiting_e') + 0.8, 1080, 640, [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
+            (V('night') - 0.3, V('waiting_e') + 0.8, 1080, 640, [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
             (V('bowed') - 0.25, V('hell1_e') + 0.35, G, G, []),
             (V('burned') - 0.2, V('hard_e') + 0.3, 830, 830, []),
             (V('flew') - 0.3, V('rose_e') + 0.4, 900, 960, []),

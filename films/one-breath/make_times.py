@@ -52,20 +52,65 @@ KEYS = [  # key, phrase, after
     ('climbedmt', 'the samurai had climbed', 0), ('found', 'he found both', 0), ('feet', 'and he had not moved', 0),
     ('die', 'we do not have to die', 0), ('apart', 'heaven and hell are one', 0), ('subscribe', 'for more wisdom', 0),
 ]
-T = {}
+T, FIRST = {}, {}
 for k, ph, after in KEYS:
     a, b = find(ph, after)
     T[k] = W[a][1]
+    FIRST[k] = W[a][2]
     # the end runs to the end of the clause (the next word carrying , . ? ! ; : or a closing quote), so a hold,
     # a talking mouth or a cut never lands in the middle of a line (round 1 had "They did not arrive | in the same town")
     while b < len(W) - 1 and not re.search(r'[.,?!;:"]$', W[b][0]):
         b += 1
     T[k + '_e'] = W[b][2]
+# Whisper hands the silence before a word to that word ("For" ran 158.74-160.0 when it is said at 159.7), so a hold
+# placed after its word end could cut into the next spoken word. Snap every start and end to the voice itself.
+import numpy as np, soundfile as sf
+_y, _sr = sf.read('../../audio/wisdom-one-breath.wav')
+if _y.ndim > 1:
+    _y = _y.mean(1)
+_hop = _sr // 100
+_env = np.sqrt(np.convolve(_y ** 2, np.ones(_hop * 2) / (_hop * 2), 'same'))[::_hop] > 10 ** (-38 / 20)
+
+
+def _runs(i0, i1, min_len):
+    """silent runs (start, end) in 10 ms steps, at least min_len steps long"""
+    out, i = [], i0
+    i1 = min(i1, len(_env))
+    while i < i1:
+        if not _env[i]:
+            j = i
+            while j < len(_env) and not _env[j]:
+                j += 1
+            if j - i >= min_len:
+                out.append((i, j))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+for k in [k for k in T if not k.endswith('_e')]:
+    i0, i1 = int(T[k] * 100), int(FIRST[k] * 100)
+    r = _runs(i0, i1, 20)
+    if r:                                   # Whisper began the word inside the pause before it
+        T[k] = round(r[-1][1] / 100, 2)
+    e = int(T[k + '_e'] * 100)               # ... and ended it inside the pause after it
+    r = [x for x in _runs(int(T[k] * 100), e + 10, 15) if x[1] >= e - 15]
+    if r:
+        T[k + '_e'] = round(r[0][0] / 100 + 0.05, 2)
+
+
+def _gap_at(t):
+    # the middle of the first real pause (0.15 s or more) after t, never inside a word
+    a, b = _runs(int(t * 100) - 10, len(_env), 15)[0]
+    return round((a + b) / 200, 2)
+
+
 T['_end'] = round(W[-1][2] + 0.3, 2)
 # silent holds the picture adds: (narration time, seconds)
-T['_gaps'] = [[T['breath_e'] + 0.2, 3.4], [T['waiting_e'] + 0.2, 1.5], [T['dull_e'] + 0.2, 1.0],
-              [T['gatehell_e'] + 0.2, 2.5], [T['stopped_e'] + 0.2, 2.0], [T['bowdeep_e'] + 0.2, 1.5],
-              [T['gateheaven_e'] + 0.2, 3.0], [T['feet_e'] + 0.2, 1.0], [T['apart_e'] + 0.2, 3.5]]
+T['_gaps'] = [[_gap_at(T[k + '_e']), g] for k, g in (('breath', 3.4), ('waiting', 1.5), ('dull', 1.0), ('gatehell', 2.5),
+                                                      ('stopped', 2.0), ('bowdeep', 1.5), ('gateheaven', 3.0),
+                                                      ('feet', 1.0), ('apart', 3.5))]
 json.dump(T, open('src/times.json', 'w'), indent=1)
 g = sum(x[1] for x in T['_gaps'])
 print(len(KEYS), 'keys; narration end', T['_end'], '; holds', g, '; film about', round(T['_end'] + 3.6 + g + 4.0, 1), 's')
