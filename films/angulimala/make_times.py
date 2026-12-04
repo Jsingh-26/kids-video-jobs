@@ -1,4 +1,4 @@
-"""times.json for This Too Shall Pass: key moments (narration seconds) from the narration's word timings,
+"""times.json for Angulimala: key moments (narration seconds) from the narration's word timings,
 plus the silent holds the film adds (gaps). Run from films/angulimala/: python3 make_times.py"""
 import difflib, json, re
 # captions and timing use the script's own words, timed from Whisper's word timestamps (Whisper mishears a few:
@@ -33,30 +33,32 @@ def find(seq, after=0.0):
 
 
 KEYS = [  # key, phrase, after
-    ('hook', 'one king', 0), ('ring1', 'one plain ring', 0), ('four1', 'and four words', 0), ('worst', 'his worst day', 0),
-    ('best', 'and on his best', 0),
-    ('longago', 'long ago in persia', 0), ('everything', 'who had everything', 0), ('steady', 'except a steady heart', 0),
-    ('proud', 'a good day made', 0), ('broke', 'a bad day broke', 0),
-    ('sent', 'so he sent for', 0), ('holy', 'a wandering holy man', 0), ('make', 'make me a ring', 0),
-    ('sad', 'one that will make', 0),
-    ('came', 'the dervish came back', 0), ('nojewel', 'no jewel', 0), ('only4', 'only four words', 0),
-    ('donot', 'do not read them', 0), ('until', 'until you have nowhere', 0),
-    ('years', 'years later', 0), ('war', 'war came', 0), ('army', 'army was broken', 0), ('burned', 'his city burned', 0),
-    ('night', 'that night he sat', 0), ('nothing', 'a king of nothing', 0),
-    ('remembered', 'then he remembered', 0), ('turned', 'he turned it', 0), ('pass1', 'this too shall pass', 0),
-    ('smoke', 'the smoke would pass', 0), ('shame', 'the shame would pass', 0), ('even', 'even this night', 0),
-    ('stood', 'he stood up', 0), ('walked', 'and walked down', 0),
-    ('rebuild', 'it took years', 0), ('morning', 'then one bright', 0), ('rode', 'he rode home', 0),
-    ('drums', 'drums', 0), ('flowers', 'flowers falling', 0), ('city', 'a whole city', 0),
-    ('lifted', 'he lifted his hand', 0), ('sun', 'the sun caught', 0), ('pass2', 'this too shall pass', 'sun'),
-    ('lowered', 'the king lowered', 0), ('silence', 'and rode on in silence', 0),
-    ('evening', 'that evening he sent', 0), ('cruel', 'your ring is cruel', 0), ('onhill', 'on the hill', 0),
-    ('today', 'today it took', 0),
-    ('tooknot', 'it took nothing', 0), ('oldman', 'said the old man', 0), ('twice', 'it only told you', 0),
-    ('goback', 'so go back out', 0),
-    ('balcony', 'the king went out', 0), ('dance', 'he watched his people', 0), ('lastlamp', 'until the last lamp', 0),
-    ('sorrow', 'sorrow passes', 0), ('comfort', 'that is a comfort', 0), ('joy', 'joy passes too', 0),
-    ('look', 'that is why we look', 0),
+    ('hook', 'a bandit who', 0), ('horse', 'outrun a horse', 0), ('walking0', 'who was only walking', 0),
+    ('never', 'he never caught', 0),
+    ('longago', 'long ago near', 0), ('road', 'a road ran', 0), ('nobody', 'nobody used it', 0),
+    ('travellers', 'travellers reached', 0), ('turned', 'and turned back', 0),
+    ('forest', 'in that forest', 0), ('named', 'a bandit named', 0), ('noone', 'no one who met', 0),
+    ('morning1', 'one morning a monk', 0), ('alone', 'alone', 0), ('robe', 'a robe a bowl', 0),
+    ('buddha1', 'it was the buddha', 0),
+    ('farmers', 'farmers ran out', 0), ('notway', 'not that way', 0), ('listened', 'he listened', 0),
+    ('walkedon', 'then he walked on', 0),
+    ('saw', 'angulimala saw him', 0), ('oneman', 'one man with', 0), ('took', 'he took his sword', 0),
+    ('ran', 'and ran', 0),
+    ('ranas', 'he ran as', 0), ('hurry', 'the monk did not', 0), ('lookback', 'he did not look back', 0),
+    ('still', 'and still the gap', 0),
+    ('atlast', 'at last angulimala', 0), ('shouted', 'and shouted', 0), ('stop', 'stop monk', 0),
+    ('kept', 'the buddha kept walking', 0), ('ihave', 'i have stopped angulimala', 0), ('nowyou', 'now you stop', 0),
+    ('youare', 'you are walking', 0), ('how', 'how have you', 0), ('istopped', 'i stopped harming', 0),
+    ('running', 'you are the one', 0),
+    ('fell', 'the sword fell', 0), ('never2', 'he never picked', 0),
+    ('followed', 'angulimala the bandit followed', 0), ('became', 'and became a monk', 0),
+    ('most', 'most tellings end', 0), ('hisdid', 'his did not', 0),
+    ('village', 'one morning he walked', 0), ('knew', 'the people knew', 0), ('doors', 'doors shut', 0),
+    ('stones', 'then the stones', 0),
+    ('hurt', 'he came back hurt', 0), ('forgive', 'they will never', 0),
+    ('bear', 'bear it', 0), ('inforest', 'in the forest you', 0), ('nowstop', 'now stop running', 0),
+    ('next', 'the next morning', 0), ('slowly', 'slowly', 0), ('didnot', 'he did not run', 0),
+    ('moment', 'to stop doing harm', 0), ('stay', 'to stay and face', 0),
     ('subscribe', 'for more wisdom', 0),
 ]
 T = {}
@@ -81,11 +83,10 @@ def sent_end(t):
     return W[b][2]
 
 
-T['_gaps'] = [[T['best_e'] + 0.2, 1.0], [T['broke_e'] + 0.2, 0.4], [sent_end(T['only4_e']) + 0.2, 0.6],
-              [T['until_e'] + 0.2, 0.5], [T['nothing_e'] + 0.2, 1.4], [T['pass1_e'] + 0.2, 2.6],
-              [T['walked_e'] + 0.2, 0.6], [T['city_e'] + 0.2, 0.4], [T['pass2_e'] + 0.2, 2.6],
-              [T['silence_e'] + 0.2, 1.2], [T['today_e'] + 0.2, 0.4], [sent_end(T['goback_e']) + 0.2, 2.0],
-              [T['lastlamp_e'] + 0.2, 2.0], [T['look_e'] + 0.2, 2.2]]
+T['_gaps'] = [[sent_end(T[k + '_e']) + 0.2, g] for k, g in (
+    ('never', 2.0), ('noone', 1.0), ('walkedon', 0.5), ('still', 1.0), ('stop', 1.5), ('nowyou', 3.0),
+    ('running', 1.0), ('never2', 1.5), ('hisdid', 1.0), ('stones', 1.5), ('forgive', 0.5), ('nowstop', 2.5),
+    ('didnot', 2.0), ('stay', 3.0))]
 json.dump(T, open('src/times.json', 'w'), indent=1)
 g = sum(x[1] for x in T['_gaps'])
 print(len(KEYS), 'keys; narration end', T['_end'], '; holds', g, '; film about', round(T['_end'] + 3.6 + g + 4.0, 1), 's')

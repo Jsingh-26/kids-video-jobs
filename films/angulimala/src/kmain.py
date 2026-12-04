@@ -1,4 +1,4 @@
-"""Draw every frame of This Too Shall Pass (1920x1080, 24 fps), encode the picture (no sound), then the
+"""Draw every frame of Angulimala (1920x1080, 24 fps), encode the picture (no sound), then the
 cover and the captions. Env: TP_OUT (folder for you-get-how-you-see.mp4, cover.jpg, cover.png, .en.srt),
 TP_TEST (optional: draw only the first N frames), FFMPEG."""
 import os, sys, math, time, shutil, subprocess

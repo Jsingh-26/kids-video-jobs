@@ -1,13 +1,14 @@
-"""Thumbnail for This Too Shall Pass -> cover.png (1920x1080) and cover.jpg (1280x720).
-Left: the city burning at night, small, under smoke. Right: the king in saffron light, his hand raised, the plain iron
-ring catching the sun. "Four words" in hand lettering."""
-import os, math
+"""Thumbnail for Angulimala -> cover.png (1920x1080) and cover.jpg (1280x720).
+The chase in one frame: the ochre road between dark forest trunks; at the left, large and cut at the knees, the bandit
+running, sword low, dust behind him; far down the road at the right, small, the saffron monk walking on. A dotted line
+across the long gap. "Stop, monk!" in hand lettering over the dark trees."""
+import os
 import numpy as np
 from PIL import Image, ImageDraw
 import ink2
-from ink2 import Sketch, at_time, render_items, compose, to_image, ellpoly
+from ink2 import render_items, compose, to_image
 import film_ag as F
-import figs_ag as K
+import figs_am as A
 
 
 def thick(items, k=1.4, wk=1.15):
@@ -24,41 +25,33 @@ def thick(items, k=1.4, wk=1.15):
 
 ink2.BOIL = None
 u = 1e5
-sk = Sketch(3, speed=1e9)
-sk.on(0)
-for k in range(6):
-    sk.wash(np.array([(880 + 60 * k, -200), (2200, -200), (2200, 1300), (880 + 60 * k, 1300)], float), F.SAFF, 0.15)
-CX, WY, CS = 430, 930, 0.5
-F.city(sk, CX, WY, CS, t0=-50)
-items = at_time(sk.items, 1e9)
-items += F.gap_items(CX, WY, CS, [(CX - 520 * CS, CX - 430 * CS), (CX + 400 * CS, CX + 500 * CS)])
-items += F.smoke_items(1e3, 0, (CX, WY + 10), 0.55, n=8)
-items += F.sun_items(1640, 250, 90, k=1.0, L=20)
-items += F.petals_items(9.0, 1000, 1920, 0, 1080, n=36, t0=0, seed=4, speed=30)
-# the ring, big, on the seam between the two halves
-items += K.ring_items(900, 520, 5.2, k=1.0, ticks=1.0, glint=0.0, tilt=0.6, L=60)
-items.append(("w", F.ellpoly(1010, 455, 70, 70, 24), (252, 236, 190), 0.45, 63))
-# the king, close, looking at it
-X, Y, S = 1480, 1790, 3.5
-items += F.dynfig(u, None, K.king(arm='side', eyes='open', mouth='flat', ring=False), X, Y, layer=40, seed=21, s=S, f=-1, tilt=0.0)
+items = [('w', np.array([(-100, -100), (2100, -100), (2100, F.GROUND_Y), (-100, F.GROUND_Y)]), F.FGREEN, 0.18, 0)]
+items += [('w', np.array([(-100, F.GROUND_Y), (2100, F.GROUND_Y), (2100, F.ROAD_B), (-100, F.ROAD_B)]), F.OCHRE, 0.5, 1),
+          ('s', np.array([(-100, F.GROUND_Y), (2100, F.GROUND_Y)]), 2.4, 0.8, 1),
+          ('w', np.array([(-100, F.ROAD_B), (2100, F.ROAD_B), (2100, 1200), (-100, 1200)]), (172, 160, 118), 0.3, 1)]
+items += F.trunks_dyn(300.0, 150.0, seed=21, L=10)
+# far down the road, small: the monk walking on
+items += F.dynfig(u, None, A.buddha(stride=0.5, lift=(0, 6), arm='bowl', eyes='down', mouth='flat'), 1560, F.GROUND_Y + 40,
+                  layer=40, seed=71, s=0.7, f=1)
+# the bandit, big, cut at the knees, mid-stride
+X, Y, S = 470, 1330, 2.5
+fig = A.bandit(stride=1.9, lift=(30, 0), arm='side', sword=True, mouth='open', brow='stern', sword_ang=150, far_arm='run_f')
+items += F.dynfig(u, None, fig, X, Y, layer=60, seed=81, s=S, f=1, bow=0.3)
+items += F.dust(X - 60, F.GROUND_Y + 60, 2.0, L=62)
+items += F.dotted(np.array([(860, 560), (1500, 560)]), 1.0, col=(90, 90, 96), a=0.9, L=70, r=6.0, gap=36.0)
 D, WF = render_items(thick(items), (1.0, 960, 540))
 out = compose(D, WF)
-yy, xx = F.grid()
-m = np.clip((900 - xx) / 160.0, 0, 1)[..., None]
-warm = F.tint(out.copy(), 0.28, F.SAFF)
-night = F.ember(F.tint(out.copy(), 0.62, F.NIGHTC), 0.7, (1, 960, 540), WY + 40)
-out = warm * (1 - m) + night * m
 im = to_image(out)
 d = ImageDraw.Draw(im)
 paper = tuple(int(c) for c in ink2.PAPER)
 ink = tuple(int(c) for c in ink2.INK)
-for txt, size, bold, x, y in (('Four', 170, True, 330, 150), ('words', 170, True, 360, 320)):
-    f = F.font(size, bold)
+for txt, size, x, y in (('Stop,', 170, 1390, 170), ('monk!', 170, 1450, 340)):
+    f = F.font(size, True)
     l, t, r_, b = d.textbbox((0, 0), txt, font=f, stroke_width=12)
     d.text((x - (r_ - l) / 2 - l, y - (b - t) / 2 - t), txt, font=f, fill=paper, stroke_width=12, stroke_fill=ink)
 f = F.font(58, False)
 l, t, r_, b = d.textbbox((0, 0), 'Wisdom Tales', font=f, stroke_width=8)
-d.text((330 - (r_ - l) / 2 - l, 1030 - (b - t) / 2 - t), 'Wisdom Tales', font=f, fill=paper, stroke_width=8, stroke_fill=ink)
+d.text((1560 - (r_ - l) / 2 - l, 1010 - (b - t) / 2 - t), 'Wisdom Tales', font=f, fill=paper, stroke_width=8, stroke_fill=ink)
 im.save(os.environ.get('COVER_PNG', 'cover.png'))
 im.resize((1280, 720), Image.LANCZOS).convert('RGB').save(os.environ.get('COVER_JPG', 'cover.jpg'), quality=92)
 print('ok')

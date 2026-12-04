@@ -9,11 +9,11 @@ from figs_mg import person, _hand, ARM_HANDS, SKINS
 from ink2 import seg, poly, arc, ell, ellpoly, smooth, rot
 
 SAFF_ROBE = (226, 142, 58)     # the Buddha's robe: deep saffron, the film's one warm constant
-SAFF_ROBE2 = (236, 176, 96)    # Angulimala's robe after he becomes a monk: paler, newer saffron
+SAFF_ROBE2 = (240, 196, 124)   # Angulimala's robe after he becomes a monk: paler, newer saffron
 SKIN_B = (206, 158, 116)       # the Buddha
 SKIN_A = (176, 126, 90)        # Angulimala, sun-dark
-BANDIT = (84, 70, 64)          # his dark, worn cloth
-BANDIT2 = (118, 96, 80)
+BANDIT = (154, 74, 43)         # his rust-brown wrap and band (brown earth-red, never blood red)
+BANDIT2 = (128, 70, 46)
 HAIR_A = (40, 34, 34)
 BOWL = (92, 66, 50)
 STEEL = (196, 206, 216)
@@ -74,7 +74,7 @@ def _wild_hair(F, cx, cy, rx, ry, lo=3):
                (cx - rx * 0.2, cy - ry * 0.3), (cx + rx * 0.3, cy - ry * 0.55), (cx + rx * 0.7, cy - ry * 0.85))
     F.occ(P, g=g, lo=lo)
     F.s(P, w=2.4, g=g, lo=lo)
-    F.ink(P, g=g, lo=lo, a=0.7)
+    F.ink(P, g=g, lo=lo, a=0.9)
     for k in range(4):
         x0 = cx - rx * (0.6 + 0.2 * k)
         F.s(smooth((x0, cy - ry * 0.4), (x0 - rx * 0.3, cy + ry * 0.6), (x0 - rx * 0.4, cy + ry * (1.4 + 0.15 * k))),
@@ -105,32 +105,42 @@ def _sword(F, hx, hy, ang, length=150, lo=7, glint=0.0):
 
 
 def bandit(stride=0.0, lift=(0.0, 0.0), arm='sword_low', eyes='open', mouth='flat', brow='stern', sword=True,
-           far_arm=None, glint=0.0, monk=False):
+           far_arm=None, glint=0.0, monk=False, sword_ang=None):
     """Angulimala: tall and heavy, bare arms, dark cloth from waist to knee and a cloth over one shoulder, long wild
     hair and a short dark beard, a sword in the near hand. monk=True: shaven, in a saffron robe, no sword."""
     if monk:
         F = person(dress='wrap', col=SAFF_ROBE2, col2=None, head=None, hcol=SAFF_ROBE2, beard=None, skin=SKIN_A,
-                   stride=stride, lift=lift, arm=arm, eyes=eyes, mouth=mouth, brow='soft', who='tanzan', girth=1.08,
+                   stride=stride, lift=lift, arm=arm, eyes=eyes, mouth=mouth, brow='soft', who='tanzan', girth=1.14,
                    h=1.06, far_arm=far_arm)
         _robe_drape(F, SAFF_ROBE2)
+        # the same heavy brow he had as a bandit, so he is known at once
+        F.s(smooth((16, -298 * 1.06 - 14), (28, -298 * 1.06 - 18), (40, -298 * 1.06 - 14)), w=3.6, g='head', lo=4)
         F.wash(np.array(arc(10, -298, 27, 30, 190, 350, 20).tolist() + [(37, -300), (-17, -300)]), (90, 80, 76), 0.18,
                g='head', lo=3)
         return F
-    F = person(dress='dhoti', col=BANDIT2, col2=BANDIT, head=None, hcol=HAIR_A, beard='short', skin=SKIN_A,
+    F = person(dress='wrap', col=BANDIT, col2=None, head=None, hcol=HAIR_A, beard=None, skin=SKIN_A,
                stride=stride, lift=lift, arm=arm, eyes=eyes, mouth=mouth, brow=brow, who='tanzan', girth=1.12, h=1.06,
                far_arm=far_arm)
     # a dark cloth over the far shoulder, crossing the chest
     S = np.array([(-20, -258), (2, -262), (40, -168), (24, -160)], float) * np.array([1, 1.06])
     F.occ(S, lo=1)
     F.s(np.vstack([S, S[:1]]), w=2.0, lo=1)
-    F.wash(S, BANDIT, 0.8, lo=1)
-    # the beard darker
+    F.wash(S, BANDIT2, 0.8, lo=1)
     hx, hy, rx, ry = 10, -298 * 1.06, 29, 33
+    F.s(smooth((16, hy - 14), (28, hy - 18), (40, hy - 14)), w=3.6, g='head', lo=4)
+    from figs_ag import _dark_beard
+    n0 = len(F.parts)
+    _dark_beard(F, hx, hy, rx, ry, lo=3)
+    for p_ in F.parts[n0:]:
+        if p_['k'] == 'w':
+            p_['col'], p_['a'] = (52, 44, 44), 0.85
     _wild_hair(F, hx, hy, rx, ry)
     if sword and arm in ('sword_low', 'sword_up', 'run_f', 'run_b', 'side', 'reach'):
         ax, ay = ARM_HANDS[arm]
         ay *= 1.06
         ang = {'sword_low': math.radians(30), 'sword_up': math.radians(-150), 'run_f': math.radians(-20),
-               'run_b': math.radians(150), 'side': math.radians(80), 'reach': math.radians(10)}[arm]
+               'run_b': math.radians(150), 'side': math.radians(100), 'reach': math.radians(10)}[arm]
+        if sword_ang is not None:
+            ang = math.radians(sword_ang)
         _sword(F, ax, ay, ang, glint=glint)
     return F

@@ -1,6 +1,6 @@
 """usage: mix_ag.py narr.wav music.mp3|wav sfx_dir out.wav
-This Too Shall Pass: voice on the film timeline (with its silent holds) + "Dhaka" (Kevin MacLeod, CC BY 4.0) in one
-run + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
+Angulimala: voice on the film timeline (with its silent holds) + "Meditation Impromptu 02" (Kevin MacLeod, CC BY 4.0)
+in one run + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
 import os, sys, subprocess
 import numpy as np, soundfile as sf, pyloudnorm as pl
 
@@ -78,11 +78,14 @@ def H(k, nxt, up=3):
     return [(V(k + '_e') + 0.1, 0), (V(k + '_e') + 0.6, up), (V(nxt) - 0.6, up), (V(nxt) - 0.1, 0)]
 
 
-pts = [(0.0, -60), (1.2, 0)] + H('best', 'longago', 3) + H('nothing', 'remembered', 1) + H('pass1', 'smoke', 2) + \
-      H('silence', 'evening', 2) + H('goback', 'balcony', 2) + H('lastlamp', 'sorrow', 2) + \
-      [(V('look_e') + 0.1, 0), (V('look_e') + 0.6, 3), (DUR, 3)]
-# the fire and the hill: the music thins to almost nothing
-pts = sorted(pts + [(V('burned') - 0.5, 0), (V('burned') + 0.5, -5), (V('walked_e'), -5), (V('rebuild'), 0)])
+pts = [(0.0, -60), (1.2, 0)] + H('never', 'longago', 3) + H('noone', 'morning1', 1) + H('stop', 'kept', 0) + \
+      H('running', 'fell', 1) + H('never2', 'followed', 2) + H('hisdid', 'village', 0) + H('forgive', 'bear', 1) + \
+      H('nowstop', 'next', 2) + H('didnot', 'moment', 1) + \
+      [(V('stay_e') + 0.1, 0), (V('stay_e') + 0.6, 3), (DUR, 3)]
+# three near-silences: card 2, the stones, the door. The music thins to almost nothing there.
+for (a_, e_) in ((V('nowyou_e') - 0.2, V('youare') - 0.3), (V('stones'), V('hurt') - 0.4), (V('didnot_e'), V('moment') - 0.3)):
+    pts += [(a_ - 0.4, 0), (a_ + 0.3, -7), (e_ - 0.3, -7), (e_ + 0.3, 0)]
+pts = sorted(pts)
 px, py = zip(*pts)
 curve = np.interp(t, px, py) + BASE
 win = sec(0.05)
@@ -144,36 +147,66 @@ def put(x, at, rel_db, fade_in=0.0, fade_out=0.0, length=None, start=0.0):
     fx[i:i + k] += x[:k]
 
 
-names = ('birds.ogg', 'gravel.ogg', 'wind.ogg', 'tink.ogg', 'fire.wav', 'drums.flac', 'applause.wav', 'crowd.ogg',
-         'trot.ogg', 'hammer.wav')
-birds, gravel, wind, tink, fire, drums, applause, crowd, trot, hammer = (load(n) for n in names)
-crowd_far = lowpass(crowd, 900)
-# the ring speaks: one small clean ding, the same each time
-put(tink, V('hook') + 0.8, -26, fade_out=1.6)
-put(tink, V('only4') + 0.4, -31, fade_out=1.6)
-put(tink, V('pass1') + 1.6, -24, fade_out=1.8)
-put(tink, V('pass2') + 1.6, -24, fade_out=1.8)
-# the dervish's steps: coming in, going out; coming in again in the evening
-for (a, e, db) in ((V('sent') - 0.2, V('holy_e') + 0.4, -32), (V('until_e') + 0.6, V('until_e') + 3.4, -33),
-                   (V('evening') + 0.1, V('evening_e') + 0.6, -32), (V('walked'), V('walked_e') + 2.6, -31)):
-    put(loop(gravel, e - a, 0.4), a, db, fade_in=0.3, fade_out=0.8)
-# war and the burning city: night wind, distant fire; the fire fades as "the smoke would pass"
-put(loop(wind, V('rebuild') - V('years') + 0.4, 1.5), V('years') - 0.4, -31, fade_in=1.5, fade_out=2.0)
-put(loop(fire, V('shame_e') - V('burned') + 0.4, 1.5), V('burned') - 0.2, -31, fade_in=1.2, fade_out=2.5)
-# dawn: a few birds
-put(loop(birds, V('rebuild') - V('even') + 1.5, 2.0), V('even'), -36, fade_in=2.0, fade_out=2.0)
-# rebuilding: far-off hammer blows
-for k in range(4):
-    put(hammer, V('rebuild') + 0.2 + 0.9 * k, -38 - 2 * (k % 2), fade_out=0.4)
-# the parade: crowd, frame drums, hooves; all gone in about a second on the glint, and they stay gone
-t_cut = V('sun') + 0.1
-put(loop(np.vstack([applause]), t_cut + 1.0 - V('morning') + 0.4, 1.0), V('morning') - 0.4, -29, fade_in=0.8, fade_out=1.0)
-put(loop(crowd_far, t_cut + 1.0 - V('morning') + 0.4, 1.0), V('morning') - 0.4, -30, fade_in=0.8, fade_out=1.0)
-put(loop(drums, t_cut + 1.0 - V('drums') + 0.1, 0.5), V('drums') - 0.1, -28, fade_in=0.2, fade_out=1.0)
-put(loop(trot, t_cut + 1.0 - V('rode'), 0.5), V('rode'), -33, fade_in=0.5, fade_out=1.0)
-put(loop(trot, V('evening') - V('lowered'), 0.5), V('lowered') - 0.4, -33, fade_in=0.6, fade_out=1.2)
-# evening: the happy city far outside the hall, and on the balcony until the lamps go out
-put(loop(crowd_far, V('lastlamp_e') + 1.0 - V('evening') + 0.4, 1.5), V('evening') - 0.4, -40, fade_in=1.5, fade_out=3.0)
+names = ('birds.ogg', 'gravel.ogg', 'wind.ogg', 'run.mp3', 'thud.ogg', 'stone.ogg', 'crack.ogg', 'door.ogg', 'creak.ogg',
+         'crickets.mp3')
+birds, gravel, wind, run, thud, stone, crack, door, creak, crickets = (load(n) for n in names)
+thud = lowpass(thud, 700)             # iron on earth and grass: a dull thud, no ring
+stone = lowpass(stone, 1600)
+run_fast = run
+
+
+def walk(a, e, db):
+    """THE walk: the same recording at the same tempo for the Buddha and, later, for Angulimala"""
+    if e - a > 0.3:
+        put(loop(gravel, e - a, 0.4), a, db, fade_in=0.3, fade_out=0.6)
+
+
+def running(a, e, db):
+    if e - a > 0.3:
+        put(loop(run_fast, e - a, 0.3), a, db, fade_in=0.15, fade_out=0.25)
+
+
+S = {s.name: s for s in F.SCENES}
+# hook: the even walk against the running feet, both quiet
+walk(V('hook') - 0.1, S['edge'].start, -36)
+running(V('hook') + 0.1, S['edge'].start, -36)
+# the forest edge: open-air birds and a light wind
+put(loop(birds, S['deep'].start - S['edge'].start + 0.3, 2.0), S['edge'].start, -36, fade_in=1.5, fade_out=0.3)
+put(loop(birds, S['sees'].start - S['comes'].start + 0.3, 2.0), S['comes'].start, -37, fade_in=0.8, fade_out=0.3)
+# the deep forest: birdsong stops; low wind in leaves only, from the bandit's road to the dropped sword
+put(loop(wind, S['comes'].start - S['deep'].start + 0.2, 1.5), S['deep'].start, -33, fade_in=1.0, fade_out=0.3)
+put(loop(wind, S['sword'].start - S['sees'].start + 0.2, 1.5), S['sees'].start, -34, fade_in=1.0, fade_out=0.4)
+# the monk comes walking: the walk motif, clearly heard
+walk(V('morning1') - 0.1, S['farmers'].start, -31)
+walk(V('walkedon'), S['sees'].start, -31)
+# he takes his sword and runs: running feet through the chase, dead stop on "stood still"
+t_stop = S['stop'].start + S['stop'].L(F.T('atlast')) + 0.5
+running(V('ran'), S['feet'].start, -31)
+running(S['chase2'].start, t_stop, -30)
+walk(S['chase1'].start, S['face'].start - 0.2, -33)
+walk(S['feet'].start, S['chase2'].start, -29)        # the feet close-up: only the walk motif and a little wind
+# the walk slows and ends on card 2; then near silence
+# the sword falls: one dull thud on earth
+put(thud, S['sword'].start + S['sword'].L(F.T('fell')) + 0.85, -26, fade_out=0.6)
+# out of the forest: birdsong returns, two sets of footsteps in one tempo
+put(loop(birds, S['bowl'].start - S['follow'].start + 0.2, 2.0), S['follow'].start, -36, fade_in=1.2, fade_out=0.5)
+walk(S['follow'].start, S['bowl'].start, -32)
+# the village: he walks in; four door thuds; stones landing, few and light; one clay crack
+walk(S['village'].start, V('knew') - 0.2, -32)
+for j in range(4):
+    put(door, V('doors') + 0.25 * j + 0.15, -30 - 2 * j, fade_out=0.3)
+for i in range(11):
+    put(stone, V('stones') + 0.2 + 0.16 * i, -36 - 3 * (i % 3), fade_out=0.25, length=0.35)
+put(crack, V('stones') + 0.2 + 0.16 * 5 + 0.1, -33, fade_out=0.5)
+# evening under the tree: soft insects, his slow steps
+put(loop(crickets, S['again'].start - S['return'].start + 0.3, 1.5), S['return'].start, -38, fade_in=1.5, fade_out=1.0)
+walk(S['return'].start + 0.2, S['return'].start + S['return'].L(F.T('hurt')) + 3.2, -34)
+# the same village again: the same walk; one small wooden creak when the door opens
+walk(S['again'].start, V('didnot_e'), -31)
+put(creak, V('didnot_e') + 0.7, -34, fade_out=0.4)
+# the road alive: birds among the trees for the first time; the walk far away
+put(loop(birds, S['end'].start - S['alive'].start + 1.0, 2.0), S['alive'].start, -35, fade_in=1.5, fade_out=2.0)
+walk(S['alive'].start + 1.0, S['end'].start, -40)
 
 # ---------- sum, loudness, peaks
 mix = bed + voice[:, None] + fx

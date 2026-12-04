@@ -1,4 +1,4 @@
-"""Vertical teaser (9:16, 1080x1920, under 60 s) for This Too Shall Pass, cut from the film itself: the same frames,
+"""Vertical teaser (9:16, 1080x1920, under 60 s) for Angulimala, cut from the film itself: the same frames,
 drawn without the film's wide text cards, reframed to a tall crop, with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
 usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
@@ -49,37 +49,29 @@ def plan():
         i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
         return F.v(_W[i - back][1])
 
-    if which == '1':        # Fri: the worst night (the comfort)
-        return hook(['He lost everything', 'in one night.'], [
-            (V('hook') - 0.3, V('best_e') + 0.3, 960, 1300, []),
-            (V('make') - 0.25, V('sad_e') + 0.4, 1260, 1240, []),
-            (from_word('army', 2) - 0.25, V('burned_e') + 0.6, 960, 960, []),   # Gemini r2: "king's" was clipped
-            (V('night') - 0.25, V('nothing_e') + 0.8, 830, 780, []),
-            (V('remembered') - 0.25, V('pass1_e') + 1.1, 960, 960,
-             [('This too shall pass.', 74, True, CARD_Y, V('pass1') - V('remembered') + 0.25, 99)]),
-            (V('smoke') - 0.25, V('walked_e') + 0.3, 820, 980, []),
-            (V('sorrow') - 0.3, V('comfort_e') + 0.4, 640, 700, []),
+    if which == '1':        # Mon Dec 14 7:30 PM: the chase (the turn)
+        return hook(['He could outrun a horse.', 'Not this monk.'], [
+            (V('hook') - 0.3, V('never_e') + 0.4, 970, 970, []),
+            (V('ranas') - 0.25, V('lookback_e') + 0.3, 950, 930, []),
+            (V('still') - 0.25, V('still_e') + 0.8, 950, 950, []),
+            (V('atlast') - 0.25, V('stop_e') + 1.0, 900, 760,
+             [('Stop, monk!', 84, True, CARD_Y, V('stop') - V('atlast') + 0.25, 99)]),
+            (V('kept') - 0.25, V('nowyou_e') + 1.1, 1000, 1000,
+             [('I have stopped.', 74, True, CARD_Y, V('ihave') - V('kept') + 0.45, 99),
+              ('Now you stop.', 74, True, CARD_Y + 88, V('nowyou') - V('kept') + 0.25, 99)]),
+            (V('youare') - 0.25, V('running_e') + 0.6, 950, 950, []),
+            (V('fell') - 0.25, V('fell_e') + 0.9, 960, 960, []),    # plan's trim: 'He never picked it up again' goes
+            (V('moment') - 0.3, V('moment_e') + 0.4, 960, 960, []),
         ])
-    if which == '2':        # Sat: the best morning (the humbling)
-        return hook(['The whole city was', 'shouting his name.'], [
-            (V('longago') - 0.25, V('broke_e') + 0.6, 1250, 1130, []),
-            (V('make') - 0.25, V('sad_e') + 0.4, 1260, 1240, []),
-            (V('nojewel') - 0.25, V('only4_e') + 0.6, 960, 960, []),
-            (V('morning') - 0.25, V('city_e') + 0.4, 420, 760, []),
-            (V('lifted') - 0.25, V('pass2_e') + 1.5, 960, 960,
-             [('This too shall pass.', 74, True, CARD_Y, V('pass2') - V('lifted') + 0.25, 99)]),
-            (V('lowered') - 0.25, V('silence_e') + 0.8, 780, 960, []),
-            (V('joy') - 0.3, V('look_e') + 1.2, 1150, 1260, []),
-        ])
-    return hook(['The king called', 'his ring cruel.'], [      # Sun: the answer
-        (V('came') - 0.25, V('only4_e') + 0.5, 960, 960, []),
-        (V('pass1') - 0.3, V('pass1_e') + 0.9, 960, 960, [('This too shall pass.', 74, True, CARD_Y, 0.3, 99)]),
-        (V('cruel') - 0.25, V('today_e') + 0.5, 700, 1220, []),
-        (V('tooknot') - 0.25, V('goback_e') + 0.8, 975, 975,
-         [('This day will not', 70, True, CARD_Y, V('twice') - V('tooknot') + 1.0, 99),
-          ('come twice.', 70, True, CARD_Y + 84, V('twice') - V('tooknot') + 1.0, 99)]),
-        (V('balcony') - 0.25, V('lastlamp_e') + 0.8, 880, 880, []),
-        (V('sorrow') - 0.3, V('look_e') + 1.0, 900, 1250, []),
+    return hook(['The whole village', 'knew his face.'], [      # Tue Dec 15 6:30 PM: the stones (the consequence)
+        (V('followed') - 0.25, V('became_e') + 0.4, 1420, 1380, []),
+        (V('village') - 0.25, V('stones_e') + 1.0, 820, 960, []),
+        (V('hurt') - 0.25, V('forgive_e') + 0.4, 1000, 1000, []),
+        (V('bear') - 0.25, V('nowstop_e') + 1.5, 970, 970,
+         [('Now stop', 74, True, CARD_Y, V('nowstop') - V('bear') + 0.25, 99),
+          ('running away.', 74, True, CARD_Y + 88, V('nowstop') - V('bear') + 0.6, 99)]),
+        (V('next') - 0.25, V('didnot_e') + 1.8, 700, 1140, []),
+        (V('moment') - 0.3, V('stay_e') + 1.0, 960, 960, []),
     ])
 
 

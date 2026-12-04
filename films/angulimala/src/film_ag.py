@@ -1,4 +1,4 @@
-"""Wisdom Tales: This Too Shall Pass (a Sufi tale from Persia). 16:9, 24 fps, pen line + soft wash. Machinery from
+"""Wisdom Tales: Angulimala (a Buddhist story from the Pali Canon). 16:9, 24 fps, pen line + soft wash. Machinery from
 You Are My World and the earlier Wisdom Tales; the king, the dervish and the ring in figs_ag.py."""
 import math
 import numpy as np
@@ -739,987 +739,1059 @@ def petals_items(u, x0, x1, y0, y1, n=40, a=1.0, L=80, seed=3, t0=0.0, speed=60)
     return out
 
 
-# ================================================================== S1 hook: the ring between the worst day and the best
-HR = (960, 420)
 
 
+# ##################################################################################################################
+# Angulimala (Wisdom Tales). Everything above this line is the shared machinery of the earlier Wisdom Tales films.
+# Shot numbers follow /mnt/project-files/wisdom-tales/angulimala/story-plan.md section 5.
+# ##################################################################################################################
+import figs_am as A
+from figs_am import SAFF_ROBE, SAFF_ROBE2, BANDIT, BANDIT2, BOWL
+
+SAFR = SAFF_ROBE
+RUST = (154, 74, 43)
+FGREEN = (30, 74, 61)          # deep forest
+LGREEN = (141, 181, 128)       # leaf green: first trees, fields, the tree, the grass
+OCHRE = (205, 170, 109)        # road, walls
+BOWLC = (122, 86, 50)
+IRONC = (127, 132, 137)        # the sword and the stones, nothing else
+EVEG = (240, 214, 160)         # evening gold
+GROUND_Y = 790                 # the road's top edge in every road shot
+ROAD_B = 880
+
+
+def V(k):
+    return v(T(k))
+
+
+# ------------------------------------------------------------------ small figures (shapes, never people)
+def shape_person(x, y, s=1.0, f=1, bundle=False, hat=False, point=0.0, palms=False, col=(196, 176, 150), L=30, a=1.0):
+    """a villager / traveller / farmer shape: a circle on a soft bell, at most one arm stroke"""
+    out = []
+    hy = y - 132 * s
+    body = smooth((x - 34 * s, y), (x - 30 * s, y - 50 * s), (x - 20 * s, y - 92 * s), (x, y - 108 * s), (x + 20 * s, y - 92 * s),
+                  (x + 30 * s, y - 50 * s), (x + 34 * s, y))
+    bp = np.vstack([body, [(x - 34 * s, y)]])
+    out += [('f', bp, a, L), ('w', bp, col, 0.55 * a, L), ('s', body, 2.4, a, L + 1)]
+    head = ellpoly(x, hy, 20 * s, 21 * s, 32)
+    out += [('f', head, a, L + 1), ('w', head, (214, 176, 136), 0.45 * a, L + 1), ('s', ell(x, hy, 20 * s, 21 * s), 2.2, a, L + 2)]
+    if hat:
+        out.append(('s', np.array([(x - 34 * s, hy - 12 * s), (x + 34 * s, hy - 12 * s)]), 3.0, a, L + 3))
+        out.append(('s', arc(x, hy - 12 * s, 18 * s, 12 * s, 180, 360, 16), 2.2, a, L + 3))
+    if bundle:
+        sx = x - 14 * f * s
+        out.append(('s', np.array([(x + 6 * f * s, y - 92 * s), (sx - 26 * f * s, y - 130 * s)]), 2.2, a, L + 3))
+        bb = ellpoly(sx - 34 * f * s, y - 138 * s, 16 * s, 14 * s, 24)
+        out += [('f', bb, a, L + 3), ('w', bb, (178, 140, 100), 0.6 * a, L + 3), ('s', ell(sx - 34 * f * s, y - 138 * s, 16 * s, 14 * s), 2.0, a, L + 4)]
+    if point > 0:       # one arm nearly straight, pointing back the way they came
+        out.append(('s', smooth((x + 8 * f * s, y - 84 * s), (x + 50 * f * s, y - 92 * s), (x + 92 * f * s, y - 98 * s)), 2.6, a * point, L + 3))
+    if palms:          # an arm held low and forward, palm out, elbow down
+        out.append(('s', smooth((x + 10 * f * s, y - 84 * s), (x + 34 * f * s, y - 64 * s), (x + 58 * f * s, y - 78 * s)), 2.6, a, L + 3))
+        out.append(('s', ell(x + 64 * f * s, y - 80 * s, 7 * s, 8 * s), 1.8, a, L + 3))
+    return out
+
+
+def dust(x, y, s=1.0, k=1.0, L=30, f=1):
+    out = []
+    for j in range(3):
+        a0 = (0.3 + 0.35 * j)
+        if k <= 0:
+            break
+        P = smooth((x - f * (10 + 22 * j) * s, y - 4 * s), (x - f * (24 + 26 * j) * s, y - (10 + 8 * j) * s),
+                   (x - f * (36 + 30 * j) * s, y - (6 + 12 * j) * s))
+        out.append(('s', P, 1.6, 0.6 * min(1, k), L))
+    return out
+
+
+def bowl_dyn(x, y, s=1.0, L=60, a=1.0, crack=0.0, apart=0.0, mend=False):
+    """an alms bowl seen from the side, rim at y. apart > 0: two halves pulled apart by `apart` px"""
+    out = []
+    halves = [(-1, -apart / 2), (1, apart / 2)] if apart > 0.5 else [(0, 0)]
+    for side, dx in halves:
+        if side == 0:
+            P = np.vstack([arc(x, y, 30 * s, 24 * s, 0, 180, 28), [(x + 30 * s, y)]])
+        else:
+            a0, a1 = (90, 180) if side < 0 else (0, 90)
+            P = np.vstack([arc(x + dx, y, 30 * s, 24 * s, a0, a1, 16), [(x + dx, y)]])
+            P = np.vstack([P, [(x + dx + (0 if side < 0 else 30 * s), y)]]) if False else P
+        out += [('f', P, a, L), ('w', P, BOWLC, 0.75 * a, L), ('s', P, 2.4, a, L + 1)]
+        rim = arc(x + dx, y, 30 * s, 6 * s, 180, 360, 20)
+        if side == 0:
+            out.append(('s', rim, 1.8, a, L + 1))
+    if crack > 0 and apart <= 0.5:
+        C = smooth((x + 4 * s, y + 1 * s), (x - 1 * s, y + 8 * s), (x + 5 * s, y + 15 * s), (x + 1 * s, y + 23 * s))
+        out.append(('s', cut(C, min(1, crack)), 1.8 if not mend else 1.4, a, L + 2))
+        if mend:
+            out.append(('w', np.vstack([C - (3, 0), (C + (3, 0))[::-1]]), (214, 176, 96), 0.9 * a, L + 2))
+    return out
+
+
+# ------------------------------------------------------------------ the people, in motion
+B_PERIOD = 1.35          # THE walk: one tempo for the Buddha and, later, for Angulimala the monk
+B_AMP = 0.5
+
+
+def buddha_walk(u, x, y, s, f=1, t_rev=None, layer=60, alpha=1.0, monk_a=False, arm='bowl', settle=None):
+    """the even walk. settle=(t0, t1): the stride eases to stillness between those scene times"""
+    st, lift, bob = gait(u, B_PERIOD, B_AMP)
+    if settle:
+        k = 1 - ss((u - settle[0]) / max(1e-6, settle[1] - settle[0]))
+        st, lift, bob = st * k, (lift[0] * k, lift[1] * k), bob * k
+    if monk_a:
+        fig = A.bandit(stride=st, lift=lift, arm=arm, monk=True, eyes='down', mouth='flat')
+    else:
+        fig = A.buddha(stride=st, lift=lift, arm=arm, eyes='down', mouth='flat')
+    out = dynfig(u, t_rev, fig, x, y + bob * s, layer=layer, seed=71 if not monk_a else 73, s=s, f=f, alpha=alpha)
+    if monk_a and arm == 'bowl':
+        hx, hy = ARM_HANDS['bowl']
+        out += bowl_dyn(x + f * (hx + 8) * s * 1.0, y + bob * s + (hy - 6) * 1.06 * s, s, L=layer + 8)
+    return out
+
+
+def buddha_stand(u, x, y, s, f=1, layer=60, t_rev=None, tilt=0.0, arm='bowl', eyes='down'):
+    return dynfig(u, t_rev, A.buddha(arm=arm, eyes=eyes, mouth='flat'), x, y, layer=layer, seed=71, s=s, f=f, tilt=tilt)
+
+
+RUN_SWAP = 0.19
+
+
+def bandit_run(u, x, y, s, f=1, swap=RUN_SWAP, t_rev=None, layer=60, sword=True):
+    """the two-pose run: the poses snap on a steady beat, the whole figure bobs a little"""
+    ph = int(u / swap) % 2
+    if ph == 0:
+        fig = A.bandit(stride=1.9, lift=(30, 0), arm='side', sword=sword, mouth='open', brow='stern', sword_ang=150,
+                       far_arm='run_f')
+        bob = -8
+    else:
+        fig = A.bandit(stride=-0.35, lift=(6, 22), arm='side', sword=sword, mouth='open', brow='stern', sword_ang=140,
+                       far_arm='chest')
+        bob = 4
+    return dynfig(u, t_rev, fig, x, y + bob * s, layer=layer, seed=81, s=s, f=f, bow=0.3)
+
+
+def bandit_stand(u, x, y, s, f=1, layer=60, t_rev=None, arm='side', bow=0.0, mouth='flat', eyes='open', sword=True,
+                 stride=0.0, lift=(0.0, 0.0), tilt=0.0, brow='stern'):
+    fig = A.bandit(arm=arm, sword=sword, mouth=mouth, eyes=eyes, stride=stride, lift=lift, brow=brow)
+    return dynfig(u, t_rev, fig, x, y, layer=layer, seed=81, s=s, f=f, bow=bow, tilt=tilt)
+
+
+def monk_a_stand(u, x, y, s, f=1, layer=60, arm='bowl', bow=0.0, tilt=0.0, eyes='down', mouth='flat', ragged=False,
+                 bowl=True, crack=0.0, apart=0.0, mend=False, t_rev=None):
+    fig = A.bandit(arm=arm, monk=True, eyes=eyes, mouth=mouth)
+    if ragged:
+        for k in range(6):
+            xx = -40 + k * 15
+            fig.s(seg((xx, -72), (xx + 5, -58 - 7 * (k % 2))), w=1.6, a=0.8, lo=1)
+        fig.s(smooth((-30, -170), (-44, -120), (-40, -80)), w=1.8, a=0.8, lo=1)
+    out = dynfig(u, t_rev, fig, x, y, layer=layer, seed=73, s=s, f=f, bow=bow, tilt=tilt)
+    if bowl and arm == 'bowl':
+        hx, hy = ARM_HANDS['bowl']
+        out += bowl_dyn(x + f * (hx + 8) * s, y + (hy - 6) * 1.06 * s, s, L=layer + 8, crack=crack, apart=apart * s, mend=mend)
+    return out
+
+
+# ------------------------------------------------------------------ the road (location A): edge and deep forest
+def road(sk, x0=-900, x1=3200, col=OCHRE, a=0.32):
+    sk.add(smooth((x0, GROUND_Y), ((x0 + x1) / 2, GROUND_Y - 4), (x1, GROUND_Y)), w=2.2, a=0.7)
+    sk.wash(np.array([(x0, GROUND_Y), (x1, GROUND_Y), (x1, ROAD_B), (x0, ROAD_B)]), col, a)
+    sk.add(smooth((x0, ROAD_B), ((x0 + x1) / 2, ROAD_B + 3), (x1, ROAD_B)), w=1.4, a=0.45, dur=0.6)
+    sk.wash(np.array([(x0, ROAD_B), (x1, ROAD_B), (x1, 1500), (x0, 1500)]), (172, 160, 118), a * 0.6)
+
+
+def thin_tree(sk, x, y, h=360, a=1.0):
+    """one of the first trees: a thin trunk with a light round crown"""
+    s = h / 360
+    t1 = smooth((x - 7 * s, y), (x - 5 * s, y - 150 * s), (x - 9 * s, y - 250 * s))
+    t2 = smooth((x + 7 * s, y), (x + 6 * s, y - 150 * s), (x + 4 * s, y - 250 * s))
+    sk.occ(np.vstack([t1, t2[::-1]]))
+    sk.add(t1, w=2.6, a=a)
+    sk.add(t2, w=2.6, a=a)
+    sk.wash(np.vstack([t1, t2[::-1]]), (150, 120, 90), 0.45)
+    rng = np.random.default_rng(int(x))
+    for (bx, by, rx, ry) in ((0, -300, 92, 70), (-60, -250, 60, 46), (62, -255, 64, 48)):
+        cx, cy = x + bx * s, y + by * s
+        P = []
+        for k in range(13):
+            t = 2 * math.pi * k / 12
+            r = 1 + 0.1 * math.sin(3 * t + rng.uniform(0, 6))
+            P.append((cx + rx * s * r * math.cos(t), cy + ry * s * r * math.sin(t)))
+        P = smooth(*P)
+        sk.occ(P)
+        sk.add(P, w=2.2, a=a)
+        sk.wash(P, LGREEN, 0.55)
+
+
+def b_edge(sk, S):
+    """location A-left: fields, a far hut, the first three trees, and the dark forest closing the right side"""
+    sk.on(0)
+    sk.at(0.0)
+    sky_wash(sk, 600, a=0.12, col=(190, 210, 225))
+    road(sk)
+    sk.on(2)
+    for (x0, x1, y) in ((-700, 700, 700), (-500, 1000, 730), (-800, 1050, 760)):
+        sk.add(smooth((x0, y), ((x0 + x1) / 2, y - 6), (x1, y)), w=1.8, a=0.6, dur=0.7)
+    for k in range(4):        # the field's wash thins out toward the trees
+        xe = 700 + 130 * k
+        sk.wash(np.array([(-900, 690), (xe, 690), (xe, GROUND_Y), (-900, GROUND_Y)]), LGREEN, 0.07)
+    for k in range(26):
+        x = -650 + k * 62
+        sk.add(seg((x, 742 + (k % 3) * 8), (x + 4, 726 + (k % 3) * 8)), w=1.3, a=0.6, dur=0.03, adv=0.4)
+    # a small hut far back
+    hx, hy = 120, 700
+    sk.add(poly((hx - 50, hy), (hx - 50, hy - 46), (hx + 50, hy - 46), (hx + 50, hy)), w=2.0, a=0.8)
+    sk.add(poly((hx - 62, hy - 44), (hx, hy - 84), (hx + 62, hy - 44)), w=2.0, a=0.8)
+    sk.wash(np.array([(hx - 50, hy), (hx - 50, hy - 46), (hx + 50, hy - 46), (hx + 50, hy)]), OCHRE, 0.35)
+    sk.add(poly((hx - 10, hy), (hx - 10, hy - 26), (hx + 10, hy - 26), (hx + 10, hy)), w=1.6, a=0.7)
+    # the first trees
+    sk.on(6)
+    for (x, h) in ((1250, 380), (1420, 430), (1560, 400)):
+        thin_tree(sk, x, GROUND_Y + 2, h)
+    # the forest edge: dark trunks closing the right side
+    sk.on(4)
+    deep_trunks(sk, 1700, 3400, seed=5, light=False)
+
+
+def trunk_geom(xx, w, rng, top=-80, base=GROUND_Y + 6):
+    """one forest trunk: a slightly leaning, tapering pair of edges, and one or two boughs forking into the canopy"""
+    lean = rng.uniform(-18, 18)
+    l = smooth((xx - w, base), (xx - w * 0.92 + lean * 0.3, 520), (xx - w * 0.72 + lean * 0.7, 260), (xx - w * 0.6 + lean, top))
+    r = smooth((xx + w, base), (xx + w * 0.9 + lean * 0.3, 520), (xx + w * 0.7 + lean * 0.7, 260), (xx + w * 0.58 + lean, top))
+    boughs = []
+    for k in range(rng.integers(1, 3)):
+        side = rng.choice([-1, 1])
+        y0 = rng.uniform(170, 250)
+        x0 = xx + lean * (1 - (y0 - top) / (base - top)) + side * w * 0.5
+        boughs.append(smooth((x0, y0), (x0 + side * rng.uniform(40, 70), y0 - rng.uniform(60, 90)),
+                             (x0 + side * rng.uniform(80, 130), y0 - rng.uniform(120, 160))))
+    roots = [smooth((xx - w, base), (xx - w - 24, base + 10)), smooth((xx + w, base), (xx + w + 28, base + 8))]
+    return l, r, boughs, roots
+
+
+def canopy_geom(x0, x1, rng, y=170):
+    """the leaf mass along the top of the frame: one shape with a scalloped underside, and a few inner leaf lines"""
+    pts = []
+    x = x0
+    inner = []
+    while x < x1:
+        r = rng.uniform(55, 95)
+        yy = y + rng.uniform(-30, 40)
+        pts += arc(x + r, yy, r, r * 0.75, 180, 0, 14).tolist()
+        if rng.uniform() < 0.6:
+            inner.append(arc(x + r * 1.1, yy - r * 0.9, r * 0.6, r * 0.4, 200, 330, 10))
+        x += 2 * r * 0.92
+    under = np.array(pts)
+    P = np.vstack([under, [(under[-1][0], -500), (under[0][0], -500)]])
+    return under, P, inner
+
+
+def deep_trunks(sk, x0, x1, seed=3, light=False, canopy=True):
+    rng = np.random.default_rng(seed)
+    col = FGREEN if not light else (92, 138, 104)
+    L0 = sk.layer
+    if canopy:              # the leaf mass first, a layer above the trunks, so the boughs vanish into it
+        sk.on(L0 + 2)
+        under, P, inner = canopy_geom(x0 - 120, x1 + 120, np.random.default_rng(seed + 100))
+        sk.occ(P)
+        sk.add(under, w=2.4, a=0.9, dur=1.2)
+        sk.wash(P, col if not light else LGREEN, 0.62 if not light else 0.5, dur=0.8)
+        for q in inner:
+            sk.add(q, w=1.4, a=0.5, dur=0.05, adv=0.3)
+        sk.on(L0)
+    x = x0
+    while x < x1:            # the far row: thin, pale
+        bx = x + rng.uniform(-20, 20)
+        w = rng.uniform(9, 15)
+        l, r, _, _ = trunk_geom(bx, w, rng, base=GROUND_Y - 26)
+        sk.add(l[::-1], w=1.4, a=0.4, dur=0.12, adv=0.2)
+        sk.wash(np.vstack([l, r[::-1]]), col, 0.2 if not light else 0.12, dur=0.4)
+        x += rng.uniform(80, 130)
+    x = x0
+    while x < x1:            # the near row
+        w = rng.uniform(18, 40)
+        xx = x + rng.uniform(-30, 30)
+        l, r, boughs, roots = trunk_geom(xx, w, rng)
+        P = np.vstack([l, r[::-1]])
+        sk.occ(P)
+        sk.add(l[::-1], w=2.8, dur=0.22, adv=0.3)
+        sk.add(r[::-1], w=2.8, dur=0.22, adv=0.3)
+        for q in boughs:
+            sk.add(q, w=2.2, dur=0.12, adv=0.3)
+        for q in roots:
+            sk.add(q, w=2.2, dur=0.06, adv=0.3)
+        sk.wash(P, col, 0.6 if not light else 0.34, dur=0.5)
+        if rng.uniform() < 0.6:
+            sk.add(smooth((xx - w * 0.3, 480), (xx - w * 0.2, 620)), w=1.2, a=0.5, dur=0.05, adv=0.2)
+        x += rng.uniform(170, 280)
+
+
+def b_deep(light=False, objects=False, pre=False, sword=False):
+    def b(sk, S):
+        i0 = len(sk.items)
+        sk.on(0)
+        sk.at(0.0)
+        road(sk, col=OCHRE, a=0.4 if not light else 0.32)
+        sk.wash(np.array([(-900, -400), (3200, -400), (3200, GROUND_Y), (-900, GROUND_Y)]), FGREEN if not light else LGREEN,
+                0.16 if not light else 0.12)
+        sk.on(50)        # the wide trunk he waits behind: drawn first, in front of him
+        bigtrunk(sk, 470, light=light)
+        sk.on(4)
+        deep_trunks(sk, -700, 2900, seed=11, light=light)
+        if objects:
+            sk.at(S.L(T('noone')) if not pre else 0.0)
+            road_objects(sk)
+        if sword:
+            lying_sword(sk, 960, 905, 1.6)
+        if pre:
+            sk.items[i0:] = [it[:-2] + (-50.0, it[-1]) for it in sk.items[i0:]]
+    return b
+
+
+def bigtrunk(sk, x, w=74, light=False):
+    l = smooth((x - w, GROUND_Y + 12), (x - w * 0.9, 420), (x - w * 0.8, -200))
+    r = smooth((x + w, GROUND_Y + 12), (x + w * 0.92, 420), (x + w * 0.82, -200))
+    P = np.vstack([l, r[::-1]])
+    sk.occ(P)
+    sk.add(l[::-1], w=3.2, dur=0.4)
+    sk.add(r[::-1], w=3.2, dur=0.4)
+    sk.wash(P, FGREEN if not light else (92, 138, 104), 0.7 if not light else 0.4)
+    for k in range(4):
+        sk.add(smooth((x - 30 + 18 * k, 300 + 60 * k), (x - 28 + 18 * k, 420 + 60 * k)), w=1.3, a=0.5, dur=0.05, adv=0.3)
+    sk.add(smooth((x - w, GROUND_Y + 12), (x - w - 40, GROUND_Y + 22)), w=2.4)
+    sk.add(smooth((x + w, GROUND_Y + 12), (x + w + 46, GROUND_Y + 20)), w=2.4)
+
+
+def road_objects(sk):
+    """what the road keeps: a dropped bundle, one sandal, a cart wheel on its side. No people."""
+    bx, by = 860, 846
+    P = ellpoly(bx, by - 18, 34, 22, 30)
+    sk.occ(P)
+    sk.add(ell(bx, by - 18, 34, 22), w=2.4, dur=0.4)
+    sk.add(smooth((bx - 12, by - 38), (bx, by - 30), (bx + 14, by - 40)), w=1.8, dur=0.15)
+    sk.wash(P, (178, 140, 100), 0.55)
+    sk.at(sk.t + 0.5)
+    sx, sy = 1150, 852
+    sk.add(smooth((sx - 30, sy), (sx + 28, sy - 2), (sx + 34, sy - 8), (sx - 28, sy - 8), (sx - 30, sy)), w=2.2, dur=0.3)
+    sk.add(smooth((sx - 10, sy - 8), (sx, sy - 18), (sx + 12, sy - 8)), w=1.6, dur=0.15)
+    sk.wash(np.array([(sx - 30, sy), (sx + 34, sy - 2), (sx + 34, sy - 8), (sx - 28, sy - 8)]), (150, 110, 80), 0.6)
+    sk.at(sk.t + 0.5)
+    wx, wy = 1420, 838
+    sk.add(ell(wx, wy, 70, 20), w=2.6, dur=0.5)
+    sk.add(ell(wx, wy, 14, 5), w=2.0, dur=0.1)
+    for k in range(6):
+        an = math.radians(k * 60)
+        sk.add(seg((wx + 14 * math.cos(an), wy + 5 * math.sin(an)), (wx + 66 * math.cos(an), wy + 19 * math.sin(an))), w=1.6, dur=0.05, adv=0.5)
+    sk.wash(ellpoly(wx, wy, 70, 20), (160, 124, 88), 0.35)
+
+
+def lying_sword(sk, x, y, s=1.0, grass=True):
+    """the sword where it fell, grass grown over it and a small green shoot through the hilt"""
+    P = smooth((x - 150 * s, y), (x, y - 8 * s), (x + 120 * s, y - 4 * s), (x + 170 * s, y - 14 * s))
+    Q = smooth((x + 170 * s, y - 14 * s), (x + 120 * s, y + 4 * s), (x, y + 6 * s), (x - 150 * s, y + 8 * s))
+    B = np.vstack([P, Q])
+    sk.occ(B)
+    sk.add(B, w=2.2)
+    sk.wash(B, IRONC, 0.7)
+    sk.add(seg((x - 152 * s, y - 18 * s), (x - 152 * s, y + 24 * s)), w=3.0)
+    sk.add(seg((x - 156 * s, y + 4 * s), (x - 196 * s, y + 4 * s)), w=4.0)
+    if grass:
+        rng = np.random.default_rng(4)
+        for k in range(22):
+            gx = x - 220 * s + k * 20 * s + rng.uniform(-5, 5)
+            hgt = rng.uniform(20, 46) * s
+            lean = rng.uniform(-10, 10) * s
+            sk.add(smooth((gx, y + 22 * s), (gx + lean * 0.4, y + 22 * s - hgt * 0.6), (gx + lean, y + 22 * s - hgt)), w=1.6, a=0.8,
+                   dur=0.05, adv=0.4)
+        for k in range(3):
+            e = (80 - 30 * k) * s
+            sk.wash(np.array([(x - 240 * s - e, y + 26 * s), (x + 240 * s + e, y + 26 * s), (x + 200 * s + e * 0.5, y - 10 * s + 8 * k * s),
+                              (x - 200 * s - e * 0.5, y - 10 * s + 8 * k * s)]), LGREEN, 0.12)
+        sh = smooth((x - 176 * s, y + 4 * s), (x - 180 * s, y - 30 * s), (x - 170 * s, y - 56 * s))
+        sk.add(sh, w=2.0)
+        sk.add(arc(x - 160 * s, y - 50 * s, 12 * s, 6 * s, 160, 360), w=1.6)
+        sk.wash(ellpoly(x - 160 * s, y - 52 * s, 12 * s, 6 * s), LGREEN, 0.8)
+
+
+# ------------------------------------------------------------------ the chase: the forest slides, the two stay put
+_TD = {}
+
+
+def trunks_dyn(off_front, off_back, seed=21, L=10, light=False):
+    """trunks repeating every 1600 px, shifted left by the offsets (pixels); the canopy slides with the near row"""
+    if (seed, light) not in _TD:
+        rng = np.random.default_rng(seed)
+        backs, fronts = [], []
+        x = 0.0
+        while x < 1600:
+            backs.append(trunk_geom(x, rng.uniform(9, 15), rng, base=GROUND_Y - 24))
+            x += rng.uniform(80, 130)
+        x = 0.0
+        while x < 1600:
+            fronts.append(trunk_geom(x, rng.uniform(20, 40), rng))
+            x += rng.uniform(190, 290)
+        under, P, inner = canopy_geom(0, 1600 + 200, rng)
+        can = (under, P, inner)
+        _TD[(seed, light)] = (backs, fronts, can)
+    backs, fronts, can = _TD[(seed, light)]
+    col = FGREEN if not light else (92, 138, 104)
+    out = []
+    period = 1600.0
+    for geoms, off, front in ((backs, off_back, False), (fronts, off_front, True)):
+        sh = -(off % period)
+        for rep in (-period, 0.0, period, 2 * period):
+            dx = sh + rep
+            if dx > 2100 or dx < -1800:
+                continue
+            for (l, r, boughs, roots) in geoms:
+                if not (-200 < l[0][0] + dx < 2120):
+                    continue
+                P = np.vstack([l, r[::-1]]) + (dx, 0)
+                if front:
+                    out += [('f', P, 1.0, L + 2), ('w', P, col, 0.6, L + 2), ('s', l + (dx, 0), 2.6, 1.0, L + 3),
+                            ('s', r + (dx, 0), 2.6, 1.0, L + 3)]
+                    out += [('s', q + (dx, 0), 2.0, 1.0, L + 3) for q in boughs + roots]
+                else:
+                    out += [('w', P, col, 0.2, L), ('s', l + (dx, 0), 1.3, 0.4, L)]
+            if front:
+                under, P, inner = can
+                Q = P + (dx, 0)
+                if not (Q[:, 0].max() < -50 or Q[:, 0].min() > 1970):
+                    out += [('f', Q, 1.0, L + 4), ('w', Q, col, 0.62, L + 4), ('s', under + (dx, 0), 2.4, 0.9, L + 5)]
+                    out += [('s', q + (dx, 0), 1.4, 0.5, L + 5) for q in inner]
+    for k in range(14):
+        tx = (k * 150 - off_front) % 2100 - 100
+        out.append(('s', np.array([(tx, ROAD_B - 30), (tx + 26, ROAD_B - 30)]), 1.4, 0.5, L + 4))
+    return out
+
+
+def b_chasebg(sk, S):
+    sk.on(0)
+    sk.at(-50)
+    sk.wash(np.array([(-900, -400), (3200, -400), (3200, GROUND_Y), (-900, GROUND_Y)]), FGREEN, 0.16, dur=0.01)
+    road(sk, col=OCHRE, a=0.4)
+    sk.items[:] = [it[:-2] + (-50.0, 0.01) for it in sk.items]
+
+
+CH_B, CH_A, CH_Y, CH_S = 1300, 600, 880, 1.15       # chase: Buddha x, Angulimala x, feet y, scale
+
+
+def gapline(k=1.0, fade_k=0.0, L=90):
+    """the dotted line across the gap: drawn by k, erased dot by dot by fade_k"""
+    x0, x1, y = CH_A + 90, CH_B - 70, 560
+    P = np.array([(x0, y), (x1, y)])
+    out = dotted(P, k, col=(90, 90, 96), a=0.8, L=L, r=4.0, gap=30.0)
+    if fade_k > 0:
+        n = len(out) // 2
+        keep = int(round(n * (1 - fade_k)))
+        out = out[:2 * keep]
+    return out
+
+
+# ================================================================== S1 hook: one road, a walker and a runner
 def d_hook(u, S):
     out = []
-    k = ss(u / 1.3)
-    if k > 0:
-        out += K.ring_items(HR[0], HR[1], 5.0, k=k, ticks=0.0 if u < S.L(T('four1')) else (u - S.L(T('four1'))) / 0.8, L=60)
-    out += posed(u, [(-100, dict(eyes='open', mouth='flat', arm='side'))], K.king, 960, 960, 0.95, 1, layer=40, seed=21,
-                 t_rev=S.L(T('hook')) - 0.1, tilt=-0.18)
-    kw = (u - S.L(T('worst'))) / 0.9
-    if kw > 0:
-        out += smoke_cloud(330, 430, 1.4, k=min(1, kw), L=20)
-    kb = (u - S.L(T('best'))) / 0.9
-    if kb > 0:
-        out += sun_items(1590, 430, 76, k=min(1, kb), L=20)
+    kr = ss(u / 1.4)
+    P = np.array([(140, 700), (1780, 700)])
+    out.append(('s', cut(seg(*P, n=80), max(0.02, kr)), 2.6, 1.0, 20))
+    out.append(('w', np.array([(140, 700), (1780, 700), (1780, 740), (140, 740)]), OCHRE, 0.3 * kr, 18))
+    off = 360 * max(0.0, u - 0.4)
+    for k in range(16):
+        tx = 140 + (k * 110 - off) % 1640
+        out.append(('s', np.array([(tx, 724), (tx + 20, 724)]), 1.4, 0.55 * kr, 21))
+    out += buddha_walk(u, 1300, 698, 0.78, 1, t_rev=0.35, layer=40)
+    out += bandit_run(u, 640, 698, 0.78, 1, t_rev=0.5, layer=50)
+    if u > 1.0 and int(u / RUN_SWAP) % 2 == 0:
+        out += dust(600, 694, 0.8, L=52)
+    tn = S.L(T('never'))
+    if u > tn:
+        x0, x1 = 700, 1250
+        out += dotted(np.array([(x0, 470), (x1, 470)]), min(1, (u - tn) / 1.0), col=(90, 90, 96), a=0.8, L=60, r=4.0, gap=30.0)
     return out
 
 
 def b_paper(sk, S):
     sk.on(0)
     sk.at(-50)
-    ground(sk, 960, col=(214, 200, 170), a=0.14)
 
 
 S1 = scene('hook', start_v=V('hook') - 0.5, build=b_paper, dyn=d_hook, seed=2, speed=2600)
-_tt = S1.L(T('best_e')) + 0.5
-S1.dim = lambda u, t=_tt: 1 - 0.72 * ss((u - t) / 0.8)
-S1._cam = camk([(0.0, (1.0, 960, 540)), (_tt, (1.08, 960, 500))])
+_tt = S1.L(T('never_e')) + 0.35
+S1.dim = lambda u, t=_tt: 1.0
+S1._cam = camk([(0.0, (1.0, 960, 540)), (_tt + 1.6, (1.04, 960, 560))])
 S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=110, t0=_tt + 0.1, dur=0.7, knock=True),
-            dict(txt='This Too Shall Pass', size=118, bold=True, x=960, y=215, t0=_tt + 0.4, dur=1.3, knock=True)]
+            dict(txt='Angulimala', size=124, bold=True, x=960, y=222, t0=_tt + 0.35, dur=1.1, knock=True)]
 
 
-# ================================================================== the palace hall (shots 2, 3, 5, 14, 15)
-FLOOR = 820
-ARCH = [(470, 300), (870, 300)]      # (centre x, width)
-THRONE_X = 1360
-LAMP = (670, 330)
+# ================================================================== S2 the edge of the forest: nobody uses the road
+def d_travellers(u, S):
+    out = []
+    ta, tt = S.L(T('travellers')), S.L(T('turned'))
+    if u < ta - 0.2:
+        return out
+    for j, (xs, stop) in enumerate(((560, 1110), (420, 1000))):
+        if u < tt:
+            (x,), _ = path(u, ta - 0.2, ta + 2.2, (xs,), (stop,), ease=True)
+            f = 1
+        else:
+            (x,), _ = path(u, tt + 0.2, tt + 4.0, (stop,), (stop - 700,))
+            f = -1
+        bob = -4 * abs(math.sin(u * 5 + j))
+        out += shape_person(x, GROUND_Y + 40 + bob - 10 * j, 0.9, f, bundle=True, col=(186, 160, 130) if j else (170, 150, 168),
+                            L=40 + 6 * j)
+    return out
 
 
-def arch_pts(cx, w, top=170, foot=FLOOR):
-    hw = w / 2
-    spring = top + w * 0.62
-    L = smooth((cx - hw, foot), (cx - hw, spring + 80), (cx - hw, spring), (cx - hw * 0.8, spring - w * 0.3),
-               (cx - hw * 0.4, top + w * 0.08), (cx, top))
-    R = smooth((cx, top), (cx + hw * 0.4, top + w * 0.08), (cx + hw * 0.8, spring - w * 0.3), (cx + hw, spring),
-               (cx + hw, spring + 80), (cx + hw, foot))
-    return np.vstack([L, R[1:]])
+S2 = scene('edge', start_v=V('longago') - 0.4, build=b_edge, dyn=d_travellers, seed=5, speed=4200)
+S2._cam = camk([(0.0, (1.0, 760, 540)), (S2.L(T('nobody')), (1.0, 1180, 540)), (S2.L(T('turned_e')) + 0.5, (1.0, 1220, 540))])
 
 
-def build_hall(evening=False, pre=False):
+# ================================================================== S3 the deep forest: a bandit, and what the road keeps
+AX_TRUNK = 548
+
+
+def d_lurk(u, S):
+    tn = S.L(T('named'))
+    if u < tn - 0.2:
+        return []
+    return bandit_stand(u, AX_TRUNK, GROUND_Y + 50, 0.95, 1, layer=40, t_rev=tn - 0.2, arm='side')
+
+
+S3 = scene('deep', start_v=V('forest') - 0.4, build=b_deep(objects=True), dyn=d_lurk, seed=7, speed=5200)
+S3._cam = camk([(0.0, (1.18, 1120, 560)), (S3.L(T('noone')), (1.1, 1080, 550)), (S3.L(T('noone_e')) + 1.0, (1.0, 960, 540))])
+
+
+# ================================================================== S4 the monk comes walking toward the trees
+def d_comes(u, S):
+    t0 = S.L(T('morning1'))
+    x = 520 + 62 * max(0.0, u - t0 + 0.3)
+    out = buddha_walk(u, x, GROUND_Y + 48, 0.9, 1, layer=60)
+    tr = S.L(T('robe_e'))
+    if u > tr:      # two small footprints stay behind him
+        for j in range(2):
+            fx = 520 + 62 * (tr - t0 + 0.3) - 60 - 46 * j
+            out.append(('w', ellpoly(fx, GROUND_Y + 50 + 10 * j, 10, 4, 12), (150, 120, 80), 0.6 * min(1, (u - tr) / 0.6), 30))
+    return out
+
+
+S4 = scene('comes', start_v=V('morning1') - 0.4, build=None, dyn=d_comes, seed=5, speed=4200)
+
+
+def _pre(builder):
     def b(sk, S):
         i0 = len(sk.items)
-        _hall(sk, S, evening)
-        if pre:      # a shot back in a room we have already seen: the room is there at once, nothing redraws
+        builder(sk, S)
+        sk.items[i0:] = [it[:-2] + (-50.0, it[-1]) for it in sk.items[i0:]]
+    return b
+
+
+S4._build = _pre(b_edge)
+_x4 = lambda n: 520 + 62 * (S4.L(T(n)) - S4.L(T('morning1')) + 0.3)
+S4._cam = camk([(0.0, (1.0, 1220, 540)), (S4.L(T('alone')), (1.0, 1100, 540)),
+                (S4.L(T('buddha1_e')) + 0.3, (1.55, _x4('buddha1_e') + 40, 610))])
+
+
+# ================================================================== S5 the farmers: "Not that way, sir. Turn back."
+B5X = 1000
+
+
+def d_farmers(u, S):
+    out = []
+    tf, tl, tw = S.L(T('farmers')), S.L(T('listened')), S.L(T('walkedon'))
+    for j, (sx, ex, kind) in enumerate(((700, 1170, 'point'), (640, 1250, 'palms'), (760, 1330, 'palms'))):
+        (x,), k = path(u, tf - 0.1 + 0.2 * j, tf + 1.6 + 0.2 * j, (sx,), (ex,), ease=True)
+        y = GROUND_Y + 30 - 60 * (1 - k)
+        f = -1 if u < tw + 0.6 + 0.3 * j else 1
+        out += shape_person(x, y, 0.85, f, hat=True, point=1.0 if (kind == 'point' and u > tf + 1.8 and f < 0) else 0.0,
+                            palms=(kind == 'palms' and f < 0 and u > tf + 1.8), col=(196, 182, 140), L=30 + 4 * j)
+    if u < tw:
+        tilt = 0.12 * ss((u - tl) / 0.6)
+        out += buddha_stand(u, B5X, GROUND_Y + 48, 0.9, 1, layer=60, tilt=tilt)
+    else:
+        x = B5X + 62 * (u - tw)
+        out += buddha_walk(u - tw, x, GROUND_Y + 48, 0.9, 1, layer=60)
+    return out
+
+
+S5 = scene('farmers', start_v=V('farmers') - 0.4, build=_pre(b_edge), dyn=d_farmers, seed=5, speed=4200)
+S5._cam = camk([(0.0, (1.0, 1120, 540)), (S5.L(T('walkedon')), (1.0, 1120, 540)), (S5.L(T('walkedon_e')) + 1.0, (1.0, 1180, 540))])
+
+
+# ================================================================== S6 he sees him from the trees; he takes his sword, and runs
+def d_sees(u, S):
+    out = []
+    ts, to, tk, tr = S.L(T('saw')), S.L(T('oneman')), S.L(T('took')), S.L(T('ran'))
+    # the small saffron figure far down the road, walking on left to right
+    out += buddha_walk(u, 1450 + 40 * u, GROUND_Y + 30, 0.5, 1, layer=30)
+    if u < tk:
+        f = -1 if u < to else 1
+        out += bandit_stand(u, AX_TRUNK, GROUND_Y + 50, 0.95, f, layer=40)
+    elif u < tr:
+        (x,), _ = path(u, tk, tk + 1.0, (AX_TRUNK,), (AX_TRUNK + 180,), ease=True)
+        st, lift, bob = gait(u, 1.0, 0.7)
+        out += dynfig(u, None, A.bandit(stride=st, lift=lift, arm='side'), x, GROUND_Y + 52 + bob, layer=60, seed=81, s=0.95)
+    else:
+        x = AX_TRUNK + 180 + 300 * (u - tr)
+        out += bandit_run(u - tr, x, GROUND_Y + 52, 0.95, 1, layer=60)
+        if int((u - tr) / RUN_SWAP) % 2 == 0:
+            out += dust(x - 40, GROUND_Y + 50, 1.0, L=62)
+    return out
+
+
+S6 = scene('sees', start_v=V('saw') - 0.4, build=b_deep(objects=True, pre=True), dyn=d_sees, seed=7, speed=5200)
+S6._cam = camk([(0.0, (1.0, 960, 540)), (S6.L(T('ran')), (1.0, 960, 540)), (S6.L(T('ran')) + 2.5, (1.0, 1260, 540))])
+
+
+# ================================================================== S7, S9, S10 the chase
+def chase(u, S, speed, swap, stop_at=None, run_from=0.0, gap=None, shout=None):
+    out = []
+    if stop_at is None or u < stop_at:
+        off = speed * u
+        running = True
+    else:
+        off = speed * stop_at + speed * 0.12 * (1 - math.exp(-(u - stop_at) / 0.12))
+        running = False
+    out += trunks_dyn(off, off * 0.5, L=10)
+    if running:
+        out += bandit_run(u + run_from, CH_A, CH_Y, CH_S, 1, swap=swap, layer=60)
+        if int((u + run_from) / swap) % 2 == 0:
+            out += dust(CH_A - 40, CH_Y - 2, 1.2 * speed / 520, L=62)
+        out += buddha_walk(u, CH_B, CH_Y, CH_S, 1, layer=60)
+    else:
+        ds = u - stop_at
+        # he bends, hands to his knees, sword tip in the dirt; on the shout he straightens
+        bow = 0.55 if (shout is None or u < shout) else 0.55 - 0.6 * ss((u - shout) / 0.45)
+        arm = 'down' if (shout is None or u < shout) else 'side'
+        mouth = 'open' if (shout is not None and shout <= u < shout + 1.0) else 'flat'
+        out += bandit_stand(u, CH_A, CH_Y, CH_S, 1, layer=60, arm=arm, bow=bow, mouth=mouth, sword=True)
+        out += buddha_walk(u, CH_B + 70 * ds, CH_Y, CH_S, 1, layer=60)
+    if gap is not None and gap > 0:
+        out += gapline(gap)
+    return out
+
+
+S7 = scene('chase1', start_v=V('ranas') - 0.4, build=b_chasebg, dyn=lambda u, S: chase(u, S, 520, RUN_SWAP), seed=9)
+
+
+# ================================================================== S8 the monk's feet: he did not hurry, he did not look back
+def d_feet(u, S):
+    out = []
+    for k in range(5):
+        tx = (k * 520 - 60 * u) % 2400 - 300
+        P = np.array([(tx - 26, 1080), (tx - 22, -50), (tx + 22, -50), (tx + 26, 1080)])
+        out += [('w', P, LGREEN, 0.28, 5), ('s', P[:2], 1.6, 0.4, 5), ('s', P[2:], 1.6, 0.4, 5)]
+    out += buddha_walk(u, 900, 1010, 2.6, 1, layer=40)
+    # (camera frames the hem and the feet only)
+    return out
+
+
+def b_feetbg(sk, S):
+    sk.on(0)
+    sk.at(-50)
+    sk.wash(np.array([(-900, -400), (3200, -400), (3200, 1500), (-900, 1500)]), LGREEN, 0.14, dur=0.01)
+    sk.add(seg((-400, 1014), (2400, 1014)), w=2.4, dur=0.01)
+    sk.wash(np.array([(-400, 1014), (2400, 1014), (2400, 1500), (-400, 1500)]), OCHRE, 0.4, dur=0.01)
+
+
+S8 = scene('feet', start_v=V('hurry') - 0.4, build=b_feetbg, dyn=d_feet, seed=10, cam=(2.0, 960, 800))
+
+
+# S9: faster, and the dotted gap line returns
+def d_chase2(u, S):
+    ts = S.L(T('still'))
+    g = min(1.0, max(0.0, (u - ts - 0.4) / 1.4)) if u > ts else 0.0
+    return chase(u, S, 780, 0.15, run_from=7.0, gap=g)
+
+
+S9 = scene('chase2', start_v=V('still') - 0.4, build=b_chasebg, dyn=d_chase2, seed=9)
+
+
+# S10: he stops; the camera stops with him; "Stop, monk!"
+def d_stop(u, S):
+    tst = S.L(T('atlast')) + 0.5
+    return chase(u, S, 780, 0.15, run_from=13.0, stop_at=tst, gap=1.0 if u < tst + 0.6 else 0.0, shout=S.L(T('stop')) - 0.15)
+
+
+S10 = scene('stop', start_v=V('atlast') - 0.4, build=b_chasebg, dyn=d_stop, seed=9)
+S10.texts = [card('Stop, monk!', S10.L(T('stop')), size=104, x=560, y=330, dur=0.8)]
+
+
+# ================================================================== S11 "I have stopped, Angulimala. Now you stop."
+def d_stopped(u, S):
+    out = []
+    tn, te = S.L(T('nowyou')), S.L(T('nowyou_e'))
+    slow = ss((u - (te - 0.6)) / 1.0)
+    # the trunks drift slowly, and stop when he stops
+    off = 70 * u if slow <= 0 else 70 * (te - 0.6) + 70 * 0.5 * (1 - (1 - slow) ** 2)
+    out += [it for it in trunks_dyn(off * 1.6, off * 0.8, seed=31, L=10)]
+    out += buddha_walk(u, 1000, 1010, 1.75, 1, layer=60, settle=(te - 0.6, te + 0.4))
+    return out
+
+
+def b_road_close(sk, S):
+    sk.on(0)
+    sk.at(-50)
+    sk.wash(np.array([(-900, -400), (3200, -400), (3200, GROUND_Y), (-900, GROUND_Y)]), FGREEN, 0.16, dur=0.01)
+    road(sk, col=OCHRE, a=0.4)
+    sk.items[:] = [it[:-2] + (-50.0, 0.01) for it in sk.items]
+
+
+S11 = scene('istopped', start_v=V('kept') - 0.4, build=b_road_close, dyn=d_stopped, seed=11, cam=(1.0, 960, 540))
+S11.texts = [card('I have stopped.', S11.L(T('ihave')) + 0.2, size=88, x=960, y=150, dur=1.0),
+             card('Now you stop.', S11.L(T('nowyou')), size=88, x=960, y=258, dur=0.9)]
+
+
+# ================================================================== S12 face to face; the gap line goes
+def d_face(u, S):
+    out = []
+    ty, tr = S.L(T('youare')), S.L(T('running'))
+    out += trunks_dyn(9000.0, 4500.0, L=10)
+    talk_a = [(ty, S.L(T('how_e')))]
+    talk_b = [(S.L(T('istopped')), S.L(T('running_e')))]
+    if u < ty:
+        out += bandit_stand(u, CH_A, CH_Y, CH_S, 1, layer=60, arm='side')
+    else:
+        (x,), k = path(u, ty, ty + 1.4, (CH_A,), (CH_A + 80,), ease=True)
+        st = 0.6 * math.sin(math.pi * k)
+        out += bandit_stand(u, x, CH_Y, CH_S, 1, layer=60, arm='side', stride=st,
+                            mouth=mouth_at(u, 'flat', talk_a))
+    out += dynfig(u, None, A.buddha(arm='bowl', eyes='down', mouth=mouth_at(u, 'flat', talk_b)), CH_B, CH_Y, layer=60,
+                  seed=71, s=CH_S, f=-1)
+    fk = min(1.0, max(0.0, (u - S.L(T('running')) - 0.2) / 1.6))
+    out += gapline(1.0, fade_k=fk)
+    return out
+
+
+S12 = scene('face', start_v=V('youare') - 0.4, build=b_chasebg, dyn=d_face, seed=9)
+
+
+def p_lift(out, u, cam, S=None):
+    return out
+
+
+# ================================================================== S13 the sword falls into the grass
+def d_sword(u, S):
+    out = []
+    tf, tn = S.L(T('fell')), S.L(T('never2'))
+    gy = 720
+    land = tf + 0.9
+    if u > tf:
+        k = ss((u - tf) / 0.9)
+        y = -120 + (gy - 30 + 120) * k
+        ang = -1.3 * (1 - k)
+        P = smooth((-220, 0), (0, -10), (180, -6), (250, -20))
+        Q = smooth((250, -20), (180, 6), (0, 9), (-220, 12))
+        B = np.vstack([P, Q])
+        B = rot(B, (0, 0), ang) + (960, y)
+        G1 = rot(np.array([(-222, -26), (-222, 34)]), (0, 0), ang) + (960, y)
+        G2 = rot(np.array([(-226, 4), (-290, 4)]), (0, 0), ang) + (960, y)
+        out += [('f', B, 1.0, 40), ('w', B, IRONC, 0.75, 40), ('s', B, 2.6, 1.0, 41), ('s', G1, 3.4, 1.0, 41), ('s', G2, 5.0, 1.0, 41)]
+        if u > land:
+            d = min(1, (u - land) / 0.4)
+            for sx in (-1, 1):
+                out.append(('s', smooth((960 + sx * 200, gy - 6), (960 + sx * 240, gy - 22 * d), (960 + sx * 270, gy - 14 * d)), 1.6, 0.7 * (1.2 - d), 42))
+    if u > tn:
+        k = ss((u - tn - 0.2) / 1.6)
+        bl = smooth((900, gy + 20), (898, gy - 40), (920, gy - 80), (960, gy - 84), (990, gy - 64))
+        out.append(('s', cut(bl, max(0.02, k)), 2.2, 1.0, 50))
+    return out
+
+
+def b_grass(sk, S):
+    sk.on(0)
+    sk.at(0.0)
+    sk.add(seg((200, 740), (1720, 740)), w=2.2, dur=0.5)
+    rng = np.random.default_rng(13)
+    sk.on(60)
+    for k in range(60):
+        gx = 220 + k * 25 + rng.uniform(-6, 6)
+        hgt = rng.uniform(26, 64)
+        lean = rng.uniform(-14, 14)
+        sk.add(smooth((gx, 744), (gx + lean * 0.4, 744 - hgt * 0.6), (gx + lean, 744 - hgt)), w=1.6, a=0.85, dur=0.02, adv=0.3)
+    sk.on(0)
+    for k in range(3):
+        e = 90 - 35 * k
+        sk.wash(np.array([(200 - e, 746), (1720 + e, 746), (1680 + e * 0.5, 700 + 10 * k), (240 - e * 0.5, 700 + 10 * k)]), LGREEN, 0.12)
+
+
+S13 = scene('sword', start_v=V('fell') - 0.4, build=b_grass, dyn=d_sword, seed=13, speed=6000)
+S13._cam = camk([(0.0, (1.0, 960, 560)), (S13.L(T('fell')) + 1.0, (1.0, 960, 560)), (S13.L(T('never2_e')) + 1.6, (1.22, 960, 640))])
+
+
+# ================================================================== S14 out of the forest; he becomes a monk
+def d_follow(u, S):
+    out = []
+    tb = S.L(T('became'))
+    t0 = 0.0
+    xb = 1640 - 56 * u
+    xa = xb + 270
+    out += buddha_walk(u, xb, GROUND_Y + 48, 0.9, -1, layer=60)
+    st, lift, bob = gait(u + 0.4, B_PERIOD, 0.55)
+    if u < tb:
+        out += dynfig(u, None, A.bandit(stride=st, lift=lift, arm='side', sword=False, eyes='down'), xa, GROUND_Y + 52 + bob,
+                      layer=64, seed=81, s=0.95, f=-1)
+    else:
+        out += buddha_walk(u + 0.4, xa, GROUND_Y + 52, 0.95, -1, layer=64, monk_a=True)
+    return out
+
+
+S14 = scene('follow', start_v=V('followed') - 0.4, build=_pre(b_edge), dyn=d_follow, seed=5, speed=4200)
+S14._cam = camk([(0.0, (1.0, 1220, 540)), (S14.L(T('became')), (1.0, 1180, 540)), (S14.L(T('became_e')) + 0.8, (1.25, 1300, 620))])
+
+
+# ================================================================== S15 the bowl: most tellings end here
+def d_bowl(u, S):
+    k = ss(u / 1.2)
+    out = []
+    P = np.vstack([arc(960, 520, 230, 180, 0, 180, 60), [(1190, 520)]])
+    m = max(2, int(len(P) * k))
+    out += [('f', P, 1.0, 30), ('w', P, BOWLC, 0.85 * k, 30), ('s', P[:m], 3.0, 1.0, 31)]
+    if k > 0.7:
+        out.append(('s', cut(arc(960, 520, 230, 44, 180, 360, 50), (k - 0.7) / 0.3), 2.6, 1.0, 31))
+    th = S.L(T('hisdid'))
+    if u > th:
+        out.insert(0, ('w', ellpoly(960, 716, 260, 30, 30), (120, 110, 100), 0.3 * ss((u - th) / 0.8), 20))
+    return out
+
+
+S15 = scene('bowl', start_v=V('most') - 0.4, build=b_paper, dyn=d_bowl, seed=15)
+S15._cam = camk([(0.0, (1.0, 960, 560)), (S15.L(T('hisdid')), (1.0, 960, 560)), (S15.L(T('hisdid_e')) + 1.2, (1.15, 960, 580))])
+
+
+# ================================================================== the village street (shots 16, 19)
+HOUSES = [(380, 'pot'), (760, None), (1160, None), (1540, None)]
+STREET_Y = 820
+DOOR_W, DOOR_H = 64, 136
+
+
+def door_poly(hx):
+    return np.array([(hx - DOOR_W / 2, STREET_Y), (hx - DOOR_W / 2, STREET_Y - DOOR_H), (hx + DOOR_W / 2, STREET_Y - DOOR_H),
+                     (hx + DOOR_W / 2, STREET_Y)])
+
+
+def b_street_v(pre=False, dark=False):
+    def b(sk, S):
+        i0 = len(sk.items)
+        sk.on(0)
+        sk.at(0.0)
+        sky_wash(sk, 600, a=0.14, col=(196, 214, 228))
+        sk.add(smooth((-600, STREET_Y), (960, STREET_Y - 4), (2500, STREET_Y)), w=2.2, dur=0.6)
+        sk.wash(np.array([(-600, STREET_Y), (2500, STREET_Y), (2500, 1500), (-600, 1500)]), OCHRE, 0.3)
+        sk.add(smooth((-600, 930), (960, 934), (2500, 930)), w=1.3, a=0.4, dur=0.4)
+        sk.on(4)
+        for (hx, extra) in HOUSES:
+            w, h = 300, 250
+            P = np.array([(hx - w / 2, STREET_Y), (hx - w / 2, STREET_Y - h), (hx + w / 2, STREET_Y - h), (hx + w / 2, STREET_Y)])
+            sk.occ(P)
+            sk.add(np.vstack([P, P[:1]]), w=2.6, dur=0.5)
+            sk.add(seg((hx - w / 2 - 12, STREET_Y - h), (hx + w / 2 + 12, STREET_Y - h)), w=3.0, dur=0.2)
+            sk.wash(P, (226, 204, 164), 0.55)
+            D = door_poly(hx)
+            sk.add(np.vstack([D, D[:1]])[:4], w=2.2, dur=0.3)
+            sk.wash(D, (250, 238, 206), 0.9)
+            wx = hx + 90
+            Wn = np.array([(wx - 24, STREET_Y - 190), (wx + 24, STREET_Y - 190), (wx + 24, STREET_Y - 150), (wx - 24, STREET_Y - 150)])
+            sk.add(np.vstack([Wn, Wn[:1]]), w=1.8, dur=0.2)
+            sk.wash(Wn, (90, 80, 76), 0.5)
+            if extra == 'pot':
+                px = hx + 108
+                Pp = smooth((px - 26, STREET_Y), (px - 34, STREET_Y - 30), (px - 22, STREET_Y - 58), (px - 12, STREET_Y - 62),
+                            (px + 12, STREET_Y - 62), (px + 22, STREET_Y - 58), (px + 34, STREET_Y - 30), (px + 26, STREET_Y))
+                sk.occ(np.vstack([Pp, Pp[:1]]))
+                sk.add(Pp, w=2.2, dur=0.3)
+                sk.wash(Pp, (176, 110, 72), 0.6)
+        if dark:
+            for (hx, _) in HOUSES:
+                sk.wash(door_poly(hx), (70, 58, 54), 0.85, dur=0.01)
+        if pre:
             sk.items[i0:] = [it[:-2] + (-50.0, it[-1]) for it in sk.items[i0:]]
     return b
 
 
-def _throne(sk):
-    """the throne: a low wide seat, one big cushion, a short back (drawn first, so the seated king never floats)"""
-    tx = THRONE_X
-    seat = np.array([(tx - 210, FLOOR - 60), (tx + 210, FLOOR - 60), (tx + 210, FLOOR), (tx - 210, FLOOR)], float)
-    back = smooth((tx + 150, FLOOR - 60), (tx + 160, FLOOR - 200), (tx + 200, FLOOR - 240), (tx + 240, FLOOR - 200),
-                  (tx + 236, FLOOR - 60))
-    sk.on(4)
-    sk.occ(np.vstack([back, [(tx + 150, FLOOR - 60)]]))
-    sk.add(back, w=2.8, dur=0.5)
-    sk.wash(np.vstack([back, [(tx + 150, FLOOR - 60)]]), (176, 120, 80), 0.45)
-    sk.occ(seat)
-    sk.add(np.vstack([seat, seat[:1]]), w=2.8, dur=0.6)
-    sk.wash(seat, (176, 120, 80), 0.5)
-    for j in range(5):
-        x = tx - 170 + j * 85
-        sk.add(ell(x, FLOOR - 30, 10, 10), w=1.4, a=0.7, dur=0.05, adv=0.4)
-    cush = smooth((tx - 200, FLOOR - 60), (tx - 190, FLOOR - 96), (tx, FLOOR - 108), (tx + 180, FLOOR - 96),
-                  (tx + 196, FLOOR - 60))
-    sk.add(cush, w=2.4, dur=0.4)
-    sk.wash(np.vstack([cush, [(tx - 200, FLOOR - 60)]]), TILE, 0.55)
+STONES = [(-120, 40), (-60, 18), (50, 30), (120, 52), (-160, 70), (170, 24), (-30, 64), (90, 76), (210, 60), (-200, 34),
+          (20, 92)]
 
 
-def _hall(sk, S, evening):
-    if True:
+def stones_items(cx, t, t0, rate=0.16, L=70):
+    out = []
+    for i, (dx, dy) in enumerate(STONES):
+        ti = t0 + i * rate
+        if t < ti:
+            continue
+        k = min(1, (t - ti) / 0.12)
+        x, y = cx + dx, STREET_Y + 30 + dy * 0.6
+        P = ellpoly(x, y, 8 * k, 6 * k, 12)
+        out += [('w', P, IRONC, 0.85, L), ('s', ell(x, y, 8 * k, 6 * k), 1.6, 0.9, L + 1)]
+        if t - ti < 0.5:
+            d = (t - ti) / 0.5
+            out.append(('s', np.array([(x - 10 - 8 * d, y - 2 - 6 * d), (x - 16 - 8 * d, y - 6 - 8 * d)]), 1.2, 0.6 * (1 - d), L + 1))
+            out.append(('s', np.array([(x + 10 + 8 * d, y - 2 - 6 * d), (x + 16 + 8 * d, y - 6 - 8 * d)]), 1.2, 0.6 * (1 - d), L + 1))
+    return out
+
+
+M16X = 960
+
+
+def d_village(u, S):
+    out = []
+    tk, td, ts = S.L(T('knew')), S.L(T('doors')), S.L(T('stones'))
+    # villagers in the doorways, until the doors shut one after another
+    for j, (hx, _) in enumerate(HOUSES):
+        tj = td + 0.25 * j
+        if u < tj:
+            f = 1 if u < tk else (1 if hx < M16X else -1)
+            out += shape_person(hx, STREET_Y - 4, 0.86, f, col=(186, 172, 160) if j % 2 else (170, 160, 176), L=20)
+        else:
+            k = ss((u - tj) / 0.25)
+            out.append(('w', door_poly(hx), (70, 58, 54), 0.85 * k, 26))
+            out.append(('s', door_poly(hx)[:4], 2.2, 1.0, 27))
+    tstop = tk - 0.2
+    if u < tstop:
+        x = -120 + (M16X + 120) * min(1, u / max(0.1, tstop))
+        out += buddha_walk(u, x, STREET_Y + 120, 0.9, 1, layer=60, monk_a=True)
+    else:
+        bow = 0.1 * ss((u - tstop) / 0.6)
+        crack = 0.0
+        hit = ts + 0.16 * 5 + 0.1
+        if u > hit:
+            crack = min(1, (u - hit) / 0.4)
+        out += monk_a_stand(u, M16X, STREET_Y + 120, 0.9, 1, layer=60, bow=bow, crack=crack)
+    if u > ts:
+        out += stones_items(M16X, u, ts + 0.2)
+    return out
+
+
+S16 = scene('village', start_v=V('village') - 0.4, build=b_street_v(), dyn=d_village, seed=16, speed=4200, cam=(1.22, 960, 740))
+
+
+# ================================================================== the tree (shots 17, 18)
+SEAT_X, SEAT_Y = 1340, 812
+
+
+def b_tree(pre=False):
+    def b(sk, S):
+        i0 = len(sk.items)
         sk.on(0)
-        sk.at(-50)
-        wall = np.array([(-300, -200), (2200, -200), (2200, FLOOR), (-300, FLOOR)], float)
-        sk.wash(wall, SANDW, 0.18 if not evening else 0.22)
         sk.at(0.0)
-        _throne(sk)
-        sk.at(0.4)
-        for (cx, w) in ARCH:
-            P = arch_pts(cx, w)
-            sk.on(2)
-            sk.occ(P)
-            sk.add(P, w=3.0, dur=0.9)
-            Q = arch_pts(cx, w + 34, top=150)
-            sk.add(Q, w=2.0, a=0.7, dur=0.7)
-            sk.on(1)
-            if evening:
-                sk.wash(P, EVE, 0.62, delay=0.2)
-                for j in range(4):
-                    sk.add(seg((cx - w * 0.3 + j * w * 0.2, 260 + 40 * (j % 2)), (cx - w * 0.3 + j * w * 0.2 + 6, 266 + 40 * (j % 2))),
-                           w=2.0, a=0.7, dur=0.03, adv=0.4)
-            else:
-                sk.wash(P, (180, 210, 232), 0.35, delay=0.2)
-                # far hills seen through the arch
-                sk.add(smooth((cx - w / 2, 600), (cx - w / 6, 560), (cx + w / 4, 590), (cx + w / 2, 570)), w=1.4, a=0.5)
-        sk.on(3)
-        # floor and one row of tiles
-        sk.add(smooth((-100, FLOOR), (960, FLOOR - 2), (2020, FLOOR)), w=3.0, dur=0.8)
-        for j in range(26):
-            x = -40 + j * 80
-            P = np.array([(x, FLOOR + 14), (x + 62, FLOOR + 14), (x + 62, FLOOR + 62), (x, FLOOR + 62)], float)
-            sk.add(np.vstack([P, P[:1]]), w=1.5, a=0.8, dur=0.05, adv=0.35)
-            sk.wash(P, TILE, 0.5 if j % 2 == 0 else 0.3, dur=0.4)
-        sk.wash(np.array([(-300, FLOOR), (2200, FLOOR), (2200, 1300), (-300, 1300)], float), SANDW, 0.22)
-        # the hanging lamp on its chain
-        lx, ly = LAMP
-        sk.add(seg((lx, -40), (lx, ly - 54)), w=1.6, dur=0.3)
-        lampP = smooth((lx - 34, ly - 40), (lx - 46, ly - 6), (lx - 22, ly + 30), (lx, ly + 40), (lx + 22, ly + 30), (lx + 46, ly - 6),
-                       (lx + 34, ly - 40), (lx, ly - 54), (lx - 34, ly - 40))
-        sk.occ(lampP)
-        sk.add(lampP, w=2.4, dur=0.4)
-        for j in range(3):
-            sk.add(smooth((lx - 30 + 30 * j, ly - 36), (lx - 34 + 34 * j, ly), (lx - 16 + 16 * j, ly + 34)), w=1.2, a=0.6, dur=0.06)
-        sk.wash(lampP, (226, 170, 90) if not evening else SAFF, 0.4 if not evening else 0.9)
-        if evening:
-            sk.wash(ellpoly(lx, FLOOR + 30, 620, 90), SAFF, 0.1, delay=0.5)
+        for k in range(5):     # the evening light, low on the paper, fading upward
+            yt = 380 + 90 * k
+            sk.wash(np.array([(-600, yt), (2500, yt), (2500, 1500), (-600, 1500)]), EVEG, 0.07)
+        sk.add(smooth((-600, 860), (960, 856), (2500, 860)), w=2.2, dur=0.5)
+        sk.wash(np.array([(-600, 860), (2500, 860), (2500, 1500), (-600, 1500)]), (196, 176, 120), 0.25)
+        tufts(sk, -200, 2200, 862, 40)
+        sk.on(10)
+        S_ = np.array([(SEAT_X - 110, 860), (SEAT_X - 100, SEAT_Y), (SEAT_X + 100, SEAT_Y - 6), (SEAT_X + 116, 860)])
+        sk.occ(S_)
+        sk.add(np.vstack([S_, S_[:1]]), w=2.6, dur=0.5)
+        sk.wash(S_, (168, 160, 150), 0.5)
+        sk.on(4)
+        big_tree(sk, SEAT_X + 260, 862, h=640, col=LGREEN)
+        if pre:
+            sk.items[i0:] = [it[:-2] + (-50.0, it[-1]) for it in sk.items[i0:]]
+    return b
 
 
-SEAT_Y = FLOOR - 104
-KX_SEAT = THRONE_X - 40
+def buddha_seated(u, x, y, s, f=-1, layer=60, t_rev=None):
+    fig = seated(col=SAFR, col2=(214, 120, 48), skin=A.SKIN_B, head=None, beard=None, eyes='down', mouth='flat', arm='lap',
+                 who='tanzan')
+    return dynfig(u, t_rev, fig, x, y, layer=layer, seed=71, s=s, f=f)
 
 
-def p_hall(col=None, s=0.0):
-    return None
-
-
-# ------------------------------------------------------------------ S2 the king: proud, then broken
-def d_king_moods(u, S):
-    tp, tb = S.L(T('proud')), S.L(T('broke'))
-    keys = [(-100, dict(eyes='open', mouth='flat', arm='knee')), (tp, dict(eyes='open', mouth='smile', arm='knee', _tilt=-0.16, _bow=-0.06)),
-            (tb, dict(eyes='closed', mouth='flat', arm='knee', _tilt=0.3, _bow=0.32))]
-    out = posed(u, keys, K.king_seated, KX_SEAT, SEAT_Y, 1.0, -1, layer=40, seed=21, xf=0.0,  # the pose snaps: any blend read as a double king (Gemini r2)
-                t_rev=S.L(T('everything')) - 0.6, waist=-90, pivot=(8, -90), neck=(10, -205))
-    return out
-
-
-def p_moods(out, u, cam, S=None):
-    tp, tb = S2.L(T('proud')), S2.L(T('broke'))
-    s_g = 0.32 * ss((u - tp) / 0.9) * (1 - ss((u - tb) / 0.9))
-    s_b = 0.26 * ss((u - tb) / 0.9)
-    if s_g > 0.002:
-        out = tint(out, s_g, SAFF, cam=cam)
-    if s_b > 0.002:
-        out = tint(out, s_b, (150, 160, 190), cam=cam)
-    return out
-
-
-S2 = scene('hall', start_v=V('longago') - 0.5, build=build_hall(), dyn=d_king_moods, seed=3, speed=3000)
-S2.post = lambda out, u, cam: p_moods(out, u, cam, S2)
-S2._cam = camk([(0.0, (1.0, 960, 540)), (S2.L(T('steady')), (1.12, 1060, 540)), (S2.L(T('broke_e')) + 0.6, (1.32, 1200, 560))])
-
-
-# ------------------------------------------------------------------ S3 the dervish comes; the king asks for a ring
-DV_X = 470
-DV_Y = FLOOR + 40
-
-
-def d_ask(u, S):
+def d_return(u, S):
     out = []
-    talk = [(S.L(T('make')), S.L(T('sad_e')))]
-    out += posed(u, [(-100, dict(eyes='open', mouth='flat', arm='knee')), (S.L(T('make')) - 0.3, dict(eyes='open', mouth='flat', arm='point'))],
-                 K.king_seated, KX_SEAT, SEAT_Y, 1.0, -1, layer=40, seed=21, xf=0.35, waist=-90, pivot=(8, -90),
-                 neck=(10, -205), extra=lambda u: dict(mouth=mouth_at(u, 'flat', talk)))
-    ta, tb = S.L(T('sent')) - 0.2, S.L(T('holy_e')) + 0.4
+    out += buddha_seated(u, SEAT_X - 10, SEAT_Y + 2, 0.92, -1, layer=40, t_rev=0.6)
+    out += bowl_dyn(SEAT_X - 150, 862 - 2, 0.9, L=36)
+    th, tf = S.L(T('hurt')), S.L(T('forgive'))
+    tstop = th + 3.2
+    if u < tstop:
+        x = 160 + (840 - 160) * (u / tstop)
+        st, lift, bob = gait(u, B_PERIOD * 1.2, 0.4)
+        fig = A.bandit(stride=st, lift=lift, arm='bowl', monk=True, eyes='down')
+        for k in range(6):
+            xx = -40 + k * 15
+            fig.s(seg((xx, -72), (xx + 5, -58 - 7 * (k % 2))), w=1.6, a=0.8, lo=1)
+        out += dynfig(u, None, fig, x, 866 + bob, layer=60, seed=73, s=0.92, f=1, bow=0.1)
+        hx, hy = ARM_HANDS['bowl']
+        out += bowl_dyn(x + (hx + 8) * 0.92, 866 + bob + (hy - 6) * 1.06 * 0.92, 0.92, L=68, apart=26 * 0.92)
+    else:
+        out += monk_a_stand(u, 840, 866, 0.92, 1, layer=60, bow=0.12, ragged=True, apart=26.0,
+                            mouth=mouth_at(u, 'flat', [(tf, S.L(T('forgive_e')))]))
+    return out
+
+
+S17 = scene('return', start_v=V('hurt') - 0.4, build=b_tree(), dyn=d_return, seed=17, speed=4200)
+S17._cam = camk([(0.0, (1.0, 1060, 540)), (S17.L(T('forgive_e')) + 0.6, (1.12, 1060, 580))])
+
+
+def d_bear(u, S):
+    out = []
+    tb, ti, tn = S.L(T('bear')), S.L(T('inforest')), S.L(T('nowstop'))
+    ax, bx = 880, 1090
+    join = ss((u - tb - 0.4) / 1.4)
     if u < tb:
-        (x,), _ = path(u, ta, tb, (-180,), (DV_X,))
-        out += walkfig(u, lambda **k: K.dervish(arm='stick', **k), x, DV_Y, 0.86, f=1, period=1.5, layer=60, seed=41, bow=0.1)
+        out += buddha_seated(u, SEAT_X - 10, SEAT_Y + 2, 0.92, -1, layer=40)
     else:
-        out += posed(u, [(-100, dict(arm='stick', eyes='open', mouth='flat'))], K.dervish, DV_X, DV_Y, 0.86, 1, layer=60, seed=41,
-                     bow=0.1)
+        out += dynfig(u, None, A.buddha(arm='bowl', bowl=False, eyes='down',
+                                        mouth=mouth_at(u, 'flat', [(tb, S.L(T('nowstop_e')))])), bx, 866, layer=50, seed=71, s=0.92, f=-1)
+    lift = 0.12 - 0.2 * ss((u - ti) / 0.8)
+    out += monk_a_stand(u, ax, 866, 0.95, 1, layer=60, bow=0.12 * (1 - ss((u - ti) / 0.8)), tilt=0.0, ragged=True, bowl=False)
+    hx, hy = ARM_HANDS['bowl']
+    bxp = ax + (hx + 8) * 0.95
+    out += bowl_dyn(bxp + 20 * join, 866 + (hy - 6) * 1.06 * 0.95, 0.95, L=68, apart=26 * 0.95 * (1 - join),
+                    crack=1.0 if join > 0.99 else 0.0)
     return out
 
 
-S3 = scene('ask', start_v=V('sent') - 0.4, build=build_hall(pre=True), dyn=d_ask, seed=3, speed=99999)
-S3._cam = camk([(0.0, (1.0, 960, 540)), (S3.L(T('sad_e')) + 0.4, (1.04, 940, 540))])
+S18 = scene('bear', start_v=V('bear') - 0.4, build=b_tree(pre=True), dyn=d_bear, seed=17, speed=99999)
+S18._cam = camk([(0.0, (1.5, 1000, 640)), (S18.L(T('nowstop_e')) + 2.0, (1.56, 1000, 650))])
+S18.texts = [card('Now stop running away.', S18.L(T('nowstop')), size=88, x=960, y=258, dur=1.2)]
 
 
-# ------------------------------------------------------------------ S4 the ring on the dervish's palm
-def palm_items(cx, cy, s=1.0, L=20, a=1.0, skin=None, sleeve=None):
-    """an open palm from the left, sand sleeve at the wrist"""
-    P = smooth((cx - 420 * s, cy + 40 * s), (cx - 250 * s, cy + 70 * s), (cx - 100 * s, cy + 110 * s), (cx + 80 * s, cy + 120 * s),
-               (cx + 230 * s, cy + 80 * s), (cx + 330 * s, cy + 20 * s), (cx + 350 * s, cy - 10 * s), (cx + 300 * s, cy - 14 * s),
-               (cx + 200 * s, cy + 18 * s), (cx + 120 * s, cy + 6 * s), (cx + 20 * s, cy - 30 * s), (cx - 120 * s, cy - 50 * s),
-               (cx - 200 * s, cy - 120 * s), (cx - 230 * s, cy - 150 * s), (cx - 270 * s, cy - 130 * s), (cx - 250 * s, cy - 70 * s),
-               (cx - 300 * s, cy - 40 * s), (cx - 420 * s, cy - 40 * s))
-    out = [('f', P, a, L), ('w', P, skin or K.SKIN_D, 0.42 * a, L), ('s', P, 2.8, a, L + 1)]
-    # finger lines across the palm and the palm's crease
-    for j in range(3):
-        out.append(('s', smooth((cx + (330 - 40 * j) * s, cy + (8 + 22 * j) * s), (cx + (230 - 30 * j) * s, cy + (40 + 18 * j) * s),
-                                (cx + (120 - 20 * j) * s, cy + (62 + 14 * j) * s)), 2.0, 0.75 * a, L + 1))
-    out.append(('s', smooth((cx - 200 * s, cy - 40 * s), (cx - 80 * s, cy + 40 * s), (cx + 40 * s, cy + 70 * s)), 1.3, 0.5 * a, L + 1))
-    sl = np.array([(cx - 640 * s, cy - 100 * s), (cx - 400 * s, cy - 70 * s), (cx - 380 * s, cy + 80 * s), (cx - 640 * s, cy + 120 * s)])
-    out += [('f', sl, a, L + 2), ('w', sl, sleeve or K.DUN, 0.6 * a, L + 2), ('s', sl[1:3], 3.0, a, L + 3)]
-    return out
-
-
-def d_palm(u, S):
-    out = palm_items(980, 640, 1.2, L=20)
-    k = ss((u - S.L(T('came')) - 0.3) / 1.0)
-    if k > 0:
-        tk = S.L(T('only4'))
-        out += K.ring_items(1000, 600, 3.2, k=k, ticks=0 if u < tk else (u - tk) / 0.9, L=40)
-    return out
-
-
-S4 = scene('palm', start_v=V('came') - 0.4, build=b_paper, dyn=d_palm, seed=4)
-S4._cam = camk([(0.0, (1.0, 960, 540)), (S4.L(T('nojewel')), (1.0, 960, 540)), (S4.L(T('only4_e')) + 1.0, (1.6, 1000, 590))])
-
-
-# ------------------------------------------------------------------ S5 "Do not read them..." the hand closed over the ring
-K2X, K2Y, K2S = 1180, 930, 1.2
-D2X, D2Y, D2S = 860, 930, 1.06
-
-
-def two_shot(u, S, tturn, keys_k, keys_d, ring_until=None, ktalk=(), dtalk=()):
-    out = []
-    out += posed(u, keys_k, K.king, K2X, K2Y, K2S, -1, layer=40, seed=21, xf=0.35,
-                 extra=lambda u: dict(mouth=mouth_at(u, 'flat', ktalk)))
-    if ring_until is None or u < ring_until:
-        hx, hy = K2X - ARM_HANDS['reach'][0] * K2S, K2Y + ARM_HANDS['reach'][1] * K2S
-        out += K.ring_items(hx + 4, hy - 12, 0.5, L=48, ticks=0)
-    if u < tturn:
-        out += posed(u, keys_d, K.dervish, D2X, D2Y, D2S, 1, layer=60, seed=41, xf=0.35, bow=0.1,
-                     extra=lambda u: dict(mouth=mouth_at(u, 'flat', dtalk)))
+# ================================================================== S19 back to the same village; a door opens a hand's width
+def d_again(u, S):
+    out = stones_items(M16X, 99.0, 0.0)
+    tn, td = S.L(T('next')), S.L(T('didnot'))
+    hx3 = HOUSES[2][0]
+    tstop = S.L(T('didnot_e'))
+    x_end = hx3 - 70
+    if u < tstop:
+        x = -120 + (x_end + 120) * min(1, u / tstop)
+        out += buddha_walk(u, x, STREET_Y + 120, 0.9, 1, layer=60, monk_a=True)
     else:
-        (x,), _ = path(u, tturn, tturn + 3.2, (D2X,), (D2X - 900,))
-        out += walkfig(u, lambda **k: K.dervish(arm='stick', **k), x, D2Y, D2S, f=-1, period=1.5, layer=60, seed=41, bow=0.1)
+        out += monk_a_stand(u, x_end, STREET_Y + 120, 0.9, 1, layer=60, crack=1.0, mend=True)
+    to = tstop + 0.7
+    if u > to:
+        k = ss((u - to) / 1.2)
+        w = 16 * k
+        D = np.array([(hx3 + DOOR_W / 2 - w, STREET_Y), (hx3 + DOOR_W / 2 - w, STREET_Y - DOOR_H), (hx3 + DOOR_W / 2, STREET_Y - DOOR_H),
+                      (hx3 + DOOR_W / 2, STREET_Y)])
+        out += [('f', D, 1.0, 30), ('w', D, (250, 200, 110), 0.95, 30)]
+        out.append(('w', np.array([(hx3 + DOOR_W / 2 - w, STREET_Y), (hx3 + DOOR_W / 2, STREET_Y), (hx3 + DOOR_W / 2 + 60, STREET_Y + 90),
+                                   (hx3 + DOOR_W / 2 - w - 30, STREET_Y + 90)]), (250, 210, 130), 0.35 * k, 29))
     return out
 
 
-def d_warn(u, S):
-    td, tu = S.L(T('donot')), S.L(T('until_e'))
-    talk = [(td, tu)]
-    kk = [(-100, dict(arm='reach', eyes='open', mouth='flat', _tilt=-0.22)), (tu + 1.0, dict(arm='chest', eyes='open', mouth='flat', _tilt=-0.22))]
-    kd = [(-100, dict(arm='reach', eyes='open', mouth='flat', stick=False))]
-    return two_shot(u, S, tu + 0.6, kk, kd, ring_until=td + 0.6, dtalk=talk)
+S19 = scene('again', start_v=V('next') - 0.4, build=b_street_v(pre=True, dark=True), dyn=d_again, seed=16, speed=99999)
+S19._cam = camk([(0.0, (1.22, 960, 740)), (S19.L(T('didnot_e')) + 0.6, (1.22, 960, 740)), (S19.L(T('didnot_e')) + 2.4, (1.34, 1060, 740))])
 
 
-S5 = scene('warn', start_v=V('donot') - 0.4, build=build_hall(pre=True), dyn=d_warn, seed=3, speed=99999)
-S5._cam = camk([(0.0, (1.5, 1010, 600)), (S5.L(T('until_e')), (1.55, 1030, 600)), (S5.L(T('until_e')) + 1.2, (1.45, 1060, 600))])
-
-
-# ================================================================== the city (shots 6, 7, 9, 10, 16): one skyline, three states
-CITY_X = 960
-
-
-def city(sk, cx, wy, s=1.0, state='day', t0=0.0, gaps=False, a=1.0):
-    """the walled city: a long low wall with notches, one gate arch in the middle, a great onion dome behind it,
-    two thin towers, flat-roofed houses. wy = top of the wall. Returns the gap rectangles (for the broken state)."""
-    sk.at(t0)
-    W_ = 1500 * s
-    x0, x1 = cx - W_ / 2, cx + W_ / 2
-    wh = 120 * s
-    # dome and towers first (they stand behind the wall)
-    sk.on(2)
-    dx, dy = cx, wy - 40 * s
-    dome = smooth((dx - 150 * s, dy), (dx - 170 * s, dy - 90 * s), (dx - 120 * s, dy - 190 * s), (dx - 30 * s, dy - 250 * s),
-                  (dx, dy - 300 * s), (dx + 30 * s, dy - 250 * s), (dx + 120 * s, dy - 190 * s), (dx + 170 * s, dy - 90 * s),
-                  (dx + 150 * s, dy))
-    drum = np.array([(dx - 150 * s, dy), (dx + 150 * s, dy), (dx + 150 * s, dy + 60 * s), (dx - 150 * s, dy + 60 * s)])
-    sk.occ(np.vstack([dome, drum[[1, 2, 3, 0]]]))
-    sk.add(dome, w=3.0 * s ** 0.5, a=a, dur=0.8)
-    sk.add(np.vstack([drum, drum[:1]]), w=2.4 * s ** 0.5, a=a, dur=0.4)
-    sk.add(seg((dx, dy - 300 * s), (dx, dy - 340 * s)), w=2.0, a=a)
-    sk.wash(dome, DOMEC, 0.55 * a)
-    sk.wash(drum, WALLC, 0.4 * a)
-    for j in range(5):
-        xx = dx - 110 * s + j * 55 * s
-        sk.add(arc(xx, dy + 40 * s, 12 * s, 18 * s, 180, 360, 10), w=1.6, a=0.8 * a, dur=0.05, adv=0.4)
-    for tx in (cx - 330 * s, cx + 330 * s):
-        T_ = np.array([(tx - 18 * s, wy), (tx - 14 * s, wy - 330 * s), (tx + 14 * s, wy - 330 * s), (tx + 18 * s, wy)])
-        sk.occ(T_)
-        sk.add(T_, w=2.4 * s ** 0.5, a=a, dur=0.4)
-        cap = smooth((tx - 24 * s, wy - 330 * s), (tx - 18 * s, wy - 360 * s), (tx, wy - 400 * s), (tx + 18 * s, wy - 360 * s), (tx + 24 * s, wy - 330 * s))
-        sk.add(np.vstack([cap, cap[:1]]), w=2.2 * s ** 0.5, a=a, dur=0.2)
-        sk.wash(T_, WALLC, 0.45 * a)
-        sk.wash(cap, DOMEC, 0.6 * a)
-        sk.add(seg((tx - 22 * s, wy - 250 * s), (tx + 22 * s, wy - 250 * s)), w=1.8, a=a, dur=0.1)
-    # houses peeking over the wall
-    rng = np.random.default_rng(7)
-    sk.on(3)
-    for j in range(14):
-        hx = x0 + 60 * s + j * (W_ - 120 * s) / 13 + rng.uniform(-20, 20) * s
-        if abs(hx - cx) < 210 * s:
-            continue
-        hw_, hh = rng.uniform(70, 120) * s, rng.uniform(40, 110) * s
-        P = np.array([(hx - hw_ / 2, wy + 4), (hx - hw_ / 2, wy - hh), (hx + hw_ / 2, wy - hh), (hx + hw_ / 2, wy + 4)])
-        sk.occ(P)
-        sk.add(P, w=2.0 * s ** 0.5, a=a, dur=0.12, adv=0.5)
-        sk.wash(P, WALLC, 0.35 * a)
-        sk.add(seg((hx - 8 * s, wy - hh * 0.6), (hx - 8 * s, wy - hh * 0.4)), w=2.4, a=0.8 * a, dur=0.03, adv=0.3)
-    # the wall, with notches along the top, and the gate
-    sk.on(5)
-    top = [(x0, wy)]
-    n = int(W_ / (46 * s))
-    for j in range(n):
-        xa = x0 + j * W_ / n
-        xb = xa + W_ / n
-        if abs((xa + xb) / 2 - cx) < 120 * s:
-            top += [(xa, wy), (xb, wy)]
-            continue
-        top += [(xa, wy), (xa, wy - 22 * s), (xa + (xb - xa) * 0.55, wy - 22 * s), (xa + (xb - xa) * 0.55, wy), (xb, wy)]
-    top = np.array(top)
-    body = np.vstack([top, [(x1, wy + wh), (x0, wy + wh)]])
-    sk.occ(body)
-    sk.add(top, w=2.8 * s ** 0.5, a=a, dur=1.0)
-    sk.add(seg((x0, wy + wh), (x1, wy + wh)), w=2.4 * s ** 0.5, a=a, dur=0.6)
-    sk.wash(body, WALLC, 0.5 * a)
-    for j in range(int(W_ / (90 * s))):
-        xx = x0 + j * 90 * s + 30 * s
-        if abs(xx - cx) < 140 * s:
-            continue
-        sk.add(seg((xx, wy + 40 * s), (xx + 50 * s, wy + 40 * s)), w=1.2, a=0.45 * a, dur=0.03, adv=0.3)
-        sk.add(seg((xx + 25 * s, wy + 80 * s), (xx + 75 * s, wy + 80 * s)), w=1.2, a=0.45 * a, dur=0.03, adv=0.3)
-    G = arch_pts(cx, 150 * s, top=wy - 10 * s, foot=wy + wh)
-    sk.on(6)
-    sk.add(G, w=2.8 * s ** 0.5, a=a, dur=0.4)
-    sk.wash(G, (120, 96, 80), 0.45 * a)
-    return [(cx - 520 * s, cx - 430 * s), (cx + 400 * s, cx + 500 * s)]
-
-
-def gap_items(cx, wy, s, gaps, k=1.0, L=8):
-    """cut the wall: paper-coloured breaks with ragged edges"""
+# ================================================================== S20 the road alive again; the sword under the grass
+def d_alive(u, S):
     out = []
-    for (xa, xb) in gaps:
-        w_ = (xb - xa) * k
-        m = (xa + xb) / 2
-        P = np.array([(m - w_ / 2, wy - 40 * s), (m - w_ / 2 + 8 * s, wy + 30 * s), (m - w_ / 2 - 6 * s, wy + 70 * s),
-                      (m - w_ / 2 + 4 * s, wy + 121 * s), (m + w_ / 2 - 4 * s, wy + 121 * s), (m + w_ / 2 + 6 * s, wy + 60 * s),
-                      (m + w_ / 2 - 8 * s, wy + 20 * s), (m + w_ / 2, wy - 40 * s)])
-        out.append(('f', P, 1.0, L))
-        out.append(('s', P[:4], 2.2, 0.9, L + 1))
-        out.append(('s', P[4:], 2.2, 0.9, L + 1))
-        for j in range(4):
-            bx = m - w_ / 2 + j * w_ / 3
-            out.append(('s', np.array([(bx, wy + 121 * s), (bx + 14 * s, wy + 108 * s), (bx + 26 * s, wy + 121 * s)]), 1.8, 0.8, L + 1))
+    ts = S.L(T('stay'))
+    if u > ts - 0.5:
+        for j in range(2):
+            x = 300 + 70 * (u - ts + 0.5) - 140 * j
+            out += shape_person(x, GROUND_Y + 40 - 6 * j, 0.85, 1, bundle=True, col=(186, 160, 130) if j else (170, 150, 168), L=40 + 4 * j)
+    out += buddha_walk(u, 1570 + 22 * u, GROUND_Y + 18, 0.42, 1, layer=30, monk_a=True)
     return out
 
 
-def smoke_items(u, t0, base, s=1.0, n=7, L=4, a=1.0, gone=None, seed=5):
-    """long wavering smoke strokes rising from behind the wall; gone(i) -> 0..1 un-draws stroke i"""
-    rng = np.random.default_rng(seed)
-    out = []
-    for i in range(n):
-        x = base[0] + rng.uniform(-700, 700) * s
-        h = rng.uniform(260, 460) * s
-        ph = rng.uniform(0, 6.28)
-        k = min(1, max(0, (u - t0 - i * 0.18) / 1.6))
-        if gone is not None:
-            k *= 1 - gone(i)
-        if k <= 0.01:
-            continue
-        yy = np.linspace(0, -h * k, 30)
-        xx = x + 26 * s * np.sin(yy / (60 * s) + ph + u * 1.2) + yy * 0.25
-        P = np.stack([xx, base[1] + yy], 1)
-        band = np.vstack([P + (-30 * s, 0), (P + (30 * s, 0))[::-1]])
-        out.append(('w', band, SMOKEC, 0.35 * a, L))
-        out.append(('s', P, 2.0, 0.65 * a, L + 1))
-        out.append(('s', P + (16 * s, 6 * s), 1.4, 0.4 * a, L + 1))
-    return out
+S20 = scene('alive', start_v=V('moment') - 0.4, build=b_deep(light=True, sword=True, pre=True), dyn=d_alive, seed=20, speed=99999)
+S20._cam = camk([(0.0, (1.7, 960, 880)), (S20.L(T('stay')) - 0.3, (1.6, 960, 860)), (S20.L(T('stay_e')) + 1.5, (1.0, 960, 540))])
 
 
-def battle_debris(sk, gy):
-    """broken spears and one fallen banner in the foreground (objects only)"""
-    for (x, ang, l) in ((260, -0.6, 190), (420, -1.1, 140), (1640, -2.3, 170), (1500, -0.4, 120)):
-        p0 = np.array([x, gy])
-        d = np.array([math.cos(ang), math.sin(ang)])
-        sk.add(np.array([p0, p0 + d * l]), w=3.0, dur=0.2)
-        sk.add(np.array([p0 + d * (l + 14), p0 + d * (l + 50)]), w=3.0, dur=0.1)
-    pole = smooth((700, gy + 10), (820, gy - 30), (980, gy - 60))
-    sk.add(pole, w=3.0, dur=0.3)
-    flag = smooth((980, gy - 60), (1040, gy - 20), (1010, gy + 30), (1090, gy + 40), (1060, gy - 4), (980, gy - 60))
-    sk.occ(flag)
-    sk.add(flag, w=2.4, dur=0.3)
-    sk.wash(flag, (150, 70, 80), 0.55)
+# ================================================================== S21 end card
+S21 = scene('end', start_v=V('subscribe') - 0.6, build=b_end, seed=24)
+S21.texts = [dict(txt='Wisdom Tales', size=94, bold=True, x=960, y=432, t0=1.4, dur=1.1),
+             dict(txt='Subscribe for more', size=60, x=960, y=918, t0=S21.L(T('subscribe')) + 0.55, dur=1.0)]
 
-
-CITY_WY = 640          # the full-size city (shot 6)
-
-
-def b_burn(sk, S):
-    sk.on(0)
-    sk.at(-50)
-    ground(sk, CITY_WY + 120, col=(200, 184, 150), a=0.25)
-    city(sk, CITY_X, CITY_WY, 1.0, t0=0.0)
-    sk.squeeze(0, 0.0, S.L(T('years_e')) + 0.6)
-    sk.on(30)
-    sk.at(S.L(T('war')))
-    battle_debris(sk, 1000)
-
-
-def d_burn(u, S):
-    out = []
-    ta = S.L(T('army'))
-    if u > ta:
-        out += gap_items(CITY_X, CITY_WY, 1.0, [(CITY_X - 520, CITY_X - 430), (CITY_X + 400, CITY_X + 500)], k=ss((u - ta) / 0.5))
-    tb = S.L(T('burned'))
-    if u > tb - 0.2:
-        out += smoke_items(u, tb - 0.2, (CITY_X, CITY_WY + 30), 1.0, n=8)
-    return out
-
-
-def p_burn(out, u, cam, S=None):
-    tb = S6.L(T('burned'))
-    k = ss((u - tb) / 1.4)
-    if k > 0.002:
-        out = tint(out, 0.5 * k, NIGHTC, cam=cam)
-        out = ember(out, 0.55 * k, cam, CITY_WY + 60)
-    return out
-
-
-def ember(out, s, cam, y_world):
-    """an orange glow along the horizon line"""
-    yy, xx = grid()
-    sy = to_screen((0, y_world), cam)[1]
-    g = np.exp(-((yy - sy) / (180 * cam[0])) ** 2) * s
-    col = np.array(EMBER, np.float32) / 255.0
-    return out * (1 - g[..., None]) + (out * col[None, None, :] * 1.25) * g[..., None]
-
-
-S6 = scene('burn', start_v=V('years') - 0.4, build=b_burn, dyn=d_burn, seed=6, speed=3200)
-S6.post = p_burn
-S6._cam = camk([(0.0, (1.12, 820, 540)), (S6.L(T('burned_e')) + 0.6, (1.12, 1110, 540))])
-
-
-# ------------------------------------------------------------------ the hill above the city (shots 7 and 9), the balcony (16)
-FAR_S = 0.62
-FAR_WY = 520
-HILL_KX, HILL_KY = 760, 880
-
-
-def hill_line():
-    return smooth((-120, 1100), (300, 930), (700, 872), (1000, 880), (1400, 960), (2050, 1100))
-
-
-def b_hill_night(sk, S, smoke=True):
-    sk.on(0)
-    sk.at(-50)
-    ground(sk, FAR_WY + 120 * FAR_S, col=(170, 160, 150), a=0.2)
-    city(sk, CITY_X, FAR_WY, FAR_S, t0=-50)
-    sk.on(40)
-    sk.at(0.0)
-    P = hill_line()
-    sk.occ(np.vstack([P, [(2050, 1300), (-120, 1300)]]))
-    sk.add(P, w=3.0, dur=0.9)
-    sk.wash(np.vstack([P, [(2050, 1300), (-120, 1300)]]), (120, 116, 110), 0.4)
-    tufts(sk, 100, 1800, 960, 9, a=0.6)
-
-
-FAR_GAPS = [(CITY_X - 520 * FAR_S, CITY_X - 430 * FAR_S), (CITY_X + 400 * FAR_S, CITY_X + 500 * FAR_S)]
-
-
-def p_night(s=0.55, ember_s=0.4, dawn=None):
-    def p(out, u, cam, S=None):
-        sn = s
-        if dawn is not None:
-            sn = s * (1 - 0.65 * dawn(u))
-        out = tint(out, sn, NIGHTC, cam=cam)
-        if ember_s > 0:
-            e = ember_s if dawn is None else ember_s * (1 - dawn(u))
-            if e > 0.002:
-                out = ember(out, e, cam, FAR_WY + 60)
-        return out
-    return p
-
-
-def d_alone(u, S):
-    out = gap_items(CITY_X, FAR_WY, FAR_S, FAR_GAPS, L=8)
-    out += smoke_items(u, -10, (CITY_X, FAR_WY + 20), FAR_S, n=8)
-    out += posed(u, [(-100, dict(eyes='half', mouth='flat', arm='knee', crown=False))], K.king_seated, HILL_KX, HILL_KY, 0.62, 1,
-                 layer=50, seed=21, bow=0.28, tilt=0.25, waist=-90, pivot=(8, -90), neck=(10, -205), t_rev=0.4)
-    return out
-
-
-S7 = scene('hill', start_v=V('night') - 0.4, build=b_hill_night, dyn=d_alone, seed=7, speed=3000, post=p_night())
-S7._cam = camk([(0.0, (1.3, 860, 640)), (S7.L(T('nothing_e')) + 0.8, (1.0, 960, 560))])
-
-
-# ------------------------------------------------------------------ S8 his hands, the ring, the firelight: card 1
-def pinch(x, y, f=1, s=1.0, L=50, a=1.0, col=None):
-    """a thumb and a forefinger from one side, holding something at (x, y)"""
-    col = col or K.SKIN_K
-    th = smooth((x - f * 300 * s, y + 140 * s), (x - f * 140 * s, y + 80 * s), (x - f * 40 * s, y + 30 * s), (x - f * 6 * s, y + 10 * s),
-                (x - f * 10 * s, y - 14 * s), (x - f * 60 * s, y - 20 * s), (x - f * 140 * s, y - 10 * s), (x - f * 320 * s, y + 20 * s))
-    fi = smooth((x - f * 320 * s, y - 40 * s), (x - f * 160 * s, y - 70 * s), (x - f * 40 * s, y - 60 * s), (x - f * 4 * s, y - 40 * s),
-                (x - f * 14 * s, y - 20 * s), (x - f * 90 * s, y - 26 * s), (x - f * 330 * s, y - 6 * s))
-    out = []
-    for P in (fi, th):
-        out += [('f', P, a, L), ('w', P, col, 0.45 * a, L), ('s', P, 2.6, a, L + 1)]
-    sl = np.array([(x - f * 560 * s, y - 120 * s), (x - f * 330 * s, y - 60 * s), (x - f * 320 * s, y + 160 * s), (x - f * 560 * s, y + 220 * s)])
-    out += [('f', sl, a, L + 2), ('w', sl, K.LAPIS, 0.6 * a, L + 2), ('s', sl[1:3], 3.0, a, L + 3)]
-    return out
-
-
-RC = (960, 600)
-
-
-def d_read(u, S):
-    out = []
-    out += palm_items(RC[0] - 20, RC[1] + 40, 1.2, L=20, skin=K.SKIN_K, sleeve=K.LAPIS)
-    tt = S.L(T('turned'))
-    tl = 0.42 + 0.12 * ss((u - tt) / 1.2)
-    out += K.ring_items(RC[0], RC[1], 3.4, L=40, ticks=1.0, tilt=tl)
-    tt = S.L(T('turned'))
-    g = ss((u - tt) / 1.0)
-    if g > 0:
-        out.insert(0, ('w', ellpoly(RC[0] - 30, RC[1] - 20, 150 * g, 60 * g, 40), EMBER, 0.5 * g, 29))
-    return out
-
-
-def p_read(out, u, cam, S=None):
-    return tint(out, 0.5, NIGHTC, glows=[(RC[0], RC[1] - 20, 260)], cam=cam)
-
-
-S8 = scene('read', start_v=V('remembered') - 0.4, build=b_paper, dyn=d_read, seed=8, post=p_read)
-S8._cam = camk([(0.0, (1.0, 960, 540)), (S8.L(T('pass1')) + 1.6, (1.18, 960, 520))])
-S8.texts = [card('This too shall pass.', S8.L(T('pass1')) - 0.05, dur=1.7)]
-
-
-# ------------------------------------------------------------------ S9 the smoke would pass; he stands and walks down
-def d_rise(u, S):
-    out = gap_items(CITY_X, FAR_WY, FAR_S, FAR_GAPS, L=8)
-    t1, t2 = S.L(T('smoke')), S.L(T('shame'))
-    out += smoke_items(u, -10, (CITY_X, FAR_WY + 20), FAR_S, n=8,
-                       gone=lambda i: ss((u - t1 - 0.35 * i) / 0.6) if i < 4 else ss((u - t2 - 0.35 * (i - 4)) / 0.6))
-    ts, tw = S.L(T('stood')), S.L(T('walked'))
-    if u < ts:
-        out += posed(u, [(-100, dict(eyes='open', mouth='flat', arm='knee', crown=False))], K.king_seated, HILL_KX, HILL_KY, 0.62, 1,
-                     layer=50, seed=21, bow=0.1, tilt=0.0, waist=-90, pivot=(8, -90), neck=(10, -205))
-    elif u < tw:
-        out += posed(u, [(-100, dict(eyes='open', mouth='flat', arm='side', crown=False, ragged=True))], K.king, HILL_KX + 20,
-                     HILL_KY + 8, 0.62, 1, layer=50, seed=21)
-    else:
-        q = u - tw
-        x = HILL_KX + 20 + 120 * q
-        y = HILL_KY + 8 + 18 * q
-        sc = 0.62 * (1 - 0.06 * q)
-        out += walkfig(u, lambda **k: K.king(arm='side', crown=False, ragged=True, **k), x, y, sc, f=1, period=1.3, layer=50, seed=21)
-    return out
-
-
-def _dawn9(u):
-    return ss((u - S9.L(T('even'))) / 2.5)
-
-
-def d_dawnline(u, S):
-    return []
-
-
-S9 = scene('rise', start_v=V('smoke') - 0.4, build=b_hill_night, dyn=d_rise, seed=7, speed=99999)
-S9.post = p_night(dawn=_dawn9)
-S9._cam = camk([(0.0, (1.0, 960, 560)), (S9.L(T('stood')), (1.0, 960, 560)), (S9.L(T('walked_e')) + 1.2, (1.08, 980, 600))])
-
-
-# ------------------------------------------------------------------ S10 the walls raised again (daylight, state 2)
-def b_rebuild(sk, S):
-    sk.on(0)
-    sk.at(-50)
-    sky_wash(sk, FAR_WY + 60, a=0.25, col=(176, 206, 230))
-    ground(sk, FAR_WY + 120 * FAR_S, col=(214, 196, 156), a=0.22)
-    city(sk, CITY_X, FAR_WY, FAR_S, t0=-50)
-    sk.on(40)
-    sk.at(-50)
-    P = hill_line()
-    sk.occ(np.vstack([P, [(2050, 1300), (-120, 1300)]]))
-    sk.add(P, w=3.0)
-    sk.wash(np.vstack([P, [(2050, 1300), (-120, 1300)]]), (190, 176, 140), 0.35)
-
-
-def d_rebuild(u, S):
-    out = []
-    # the two gaps, filling back in: ghost lines first, then the whole wall again
-    k = ss((u - 0.3) / 2.6)
-    if k < 0.999:
-        out += gap_items(CITY_X, FAR_WY, FAR_S, FAR_GAPS, k=1 - k, L=8)
-    for (xa, xb) in FAR_GAPS:
-        # scaffold poles and small workers passing blocks
-        for j in range(3):
-            x = xa - 10 + j * (xb - xa + 20) / 2
-            out.append(('s', np.array([(x, FAR_WY - 40), (x, FAR_WY + 75)]), 1.6, 0.8, 12))
-        out.append(('s', np.array([(xa - 14, FAR_WY + 10), (xb + 14, FAR_WY + 10)]), 1.6, 0.8, 12))
-        for j in range(3):
-            wx = xa + 8 + j * (xb - xa) / 3 + 6 * math.sin(u * 3 + j)
-            wy = FAR_WY + 74
-            out.append(('w', ellpoly(wx, wy - 22, 5, 5, 10), (90, 80, 80), 0.9, 13))
-            out.append(('s', np.array([(wx, wy - 16), (wx, wy)]), 2.0, 0.9, 13))
-            lift = 8 * math.sin(u * 4 + j * 2)
-            out.append(('s', np.array([(wx, wy - 12), (wx + 8, wy - 22 - lift)]), 1.6, 0.9, 13))
-    # one saffron banner over the gate
-    bx, by = CITY_X, FAR_WY - 20
-    out.append(('s', np.array([(bx, by), (bx, by - 70)]), 1.8, 1.0, 14))
-    fl = np.array([(bx, by - 70), (bx + 46 + 4 * math.sin(u * 3), by - 62), (bx, by - 48)])
-    out += [('w', fl, SAFF, 0.85, 14), ('s', np.vstack([fl, fl[:1]]), 1.6, 1.0, 14)]
-    return out
-
-
-S10 = scene('rebuild', start_v=V('rebuild') - 0.4, build=b_rebuild, dyn=d_rebuild, seed=10, speed=3000)
-S10._cam = camk([(0.0, (1.25, 1160, 560)), (S10.L(T('rebuild_e')) + 0.8, (1.25, 780, 560))])
-
-
-# ================================================================== the parade (shots 11, 12, 13)
-ROAD_Y = 830
-GATE_PX = 300
-
-
-def horse_items(x, y, s=1.0, f=1, L=60, a=1.0, nod=0.0):
-    """head, neck and back of a pale sand horse in profile, facing f; (x, y) = the middle of its back"""
-    def X(px):
-        return x + f * px * s
-
-    back = smooth((X(-200), y + 6 * s), (X(-120), y), (X(-20), y + 4 * s), (X(60), y - 6 * s))
-    neck = smooth((X(60), y - 6 * s), (X(120), y - 70 * s), (X(150), y - 120 * s + nod * s))
-    head = smooth((X(150), y - 120 * s + nod * s), (X(190), y - 112 * s + nod * s), (X(232), y - 70 * s + nod * s),
-                  (X(240), y - 54 * s + nod * s), (X(220), y - 48 * s + nod * s), (X(176), y - 70 * s + nod * s),
-                  (X(140), y - 50 * s + nod * s), (X(110), y + 10 * s))
-    chest = smooth((X(110), y + 10 * s), (X(132), y + 70 * s), (X(120), y + 150 * s), (X(96), y + 180 * s))
-    rump = smooth((X(-200), y + 6 * s), (X(-228), y + 50 * s), (X(-226), y + 120 * s), (X(-206), y + 180 * s))
-    body = np.vstack([back, neck[1:], head[1:], chest, [(X(-206), y + 180 * s)], rump[::-1]])
-    out = [('f', body, a, L), ('w', body, SANDW, 0.6 * a, L)]
-    for P in (back, neck, head):
-        out.append(('s', P, 2.8 * s ** 0.5, a, L + 1))
-    out.append(('s', chest, 2.8 * s ** 0.5, a, L + 1))
-    out.append(('s', rump, 2.8 * s ** 0.5, a, L + 1))
-    out.append(('s', smooth((X(-214), y + 30 * s), (X(-250), y + 90 * s), (X(-244), y + 170 * s)), 2.0 * s ** 0.5, 0.8 * a, L + 1))
-    # ear, eye, mane, bridle
-    out.append(('s', np.array([(X(160), y - 118 * s + nod * s), (X(150), y - 150 * s + nod * s), (X(172), y - 124 * s + nod * s)]), 2.2, a, L + 1))
-    out.append(('s', ell(X(184), y - 98 * s + nod * s, 4 * s, 4 * s), 2.0, a, L + 1))
-    for j in range(5):
-        px = 70 + j * 16
-        out.append(('s', smooth((X(px), y - 14 * s - j * 22 * s), (X(px - 20), y - 4 * s - j * 22 * s), (X(px - 34), y + 8 * s - j * 20 * s)),
-                    1.8, 0.8 * a, L + 1))
-    out.append(('s', smooth((X(214), y - 60 * s + nod * s), (X(180), y - 84 * s + nod * s), (X(150), y - 100 * s + nod * s)), 2.4, a, L + 2))
-    out.append(('w', np.vstack([smooth((X(214), y - 56 * s + nod * s), (X(180), y - 80 * s + nod * s), (X(150), y - 96 * s + nod * s)),
-                                smooth((X(150), y - 104 * s + nod * s), (X(180), y - 88 * s + nod * s), (X(214), y - 64 * s + nod * s))]),
-                SAFF, 0.9 * a, L + 2))
-    # saddle cloth
-    sc = np.array([(X(-90), y - 2 * s), (X(20), y - 2 * s), (X(30), y + 56 * s), (X(-100), y + 56 * s)])
-    out += [('f', sc, a, L + 2), ('w', sc, TURQ, 0.6 * a, L + 2), ('s', np.vstack([sc, sc[:1]]), 2.2, a, L + 3)]
-    return out
-
-
-def crowd_row(u, x0, x1, y, r, n, t0, seed=1, L=70, a=1.0, cheer=1.0, stamp=0.05, cols=None):
-    """a row of plain head circles with raised-arm strokes, stamped in quickly from t0"""
-    rng = np.random.default_rng(seed)
-    cols = cols or [(226, 190, 150), (210, 170, 130), (232, 200, 160), (200, 160, 120)]
-    out = []
-    for i in range(n):
-        x = x0 + (x1 - x0) * (i + 0.5) / n + rng.uniform(-r * 0.4, r * 0.4)
-        yy = y + rng.uniform(-r * 0.25, r * 0.25)
-        ph = rng.uniform(0, 6.3)
-        cc = cols[rng.integers(0, len(cols))]
-        hat = rng.uniform() < 0.5
-        hc = [(240, 236, 222), (230, 190, 110), (90, 150, 150), (170, 80, 90)][rng.integers(0, 4)]
-        ti = t0 + i * stamp
-        if u < ti:
-            continue
-        k = min(1, (u - ti) / 0.15)
-        bob = 3 * math.sin(u * 7 + ph) * cheer
-        out.append(('f', ellpoly(x, yy + bob, r, r, 20), a * k, L))
-        out.append(('w', ellpoly(x, yy + bob, r, r, 20), cc, 0.5 * a * k, L))
-        out.append(('s', ell(x, yy + bob, r, r), 2.0, a * k, L + 1))
-        if hat:
-            out.append(('w', np.vstack([arc(x, yy + bob - r * 0.2, r * 1.02, r * 0.9, 180, 360, 12)]), hc, 0.7 * a * k, L + 1))
-            out.append(('s', arc(x, yy + bob - r * 0.2, r * 1.02, r * 0.9, 180, 360, 12), 1.6, a * k, L + 1))
-        if cheer > 0 and rng.uniform() < 0.7:
-            side = 1 if rng.uniform() < 0.5 else -1
-            sw = math.sin(u * 6 + ph) * 0.25 * cheer
-            p0 = np.array([x + side * r * 0.9, yy + r * 0.6 + bob])
-            d = np.array([side * math.sin(0.35 + sw), -math.cos(0.35 + sw)])
-            out.append(('s', np.array([p0, p0 + d * r * 2.0]), 2.2, a * k, L + 1))
-            out.append(('s', ell(*(p0 + d * r * 2.1), r * 0.22, r * 0.22), 1.6, a * k, L + 1))
-    return out
-
-
-def b_street(sk, S):
-    sk.on(0)
-    sk.at(-50)
-    sky_wash(sk, 600, a=0.3, col=(176, 206, 230))
-    soft_wash(sk, -300, 2700, -300, 1400, SAFF, 0.3, n=4, ramp=600)
-    # the far side: the city wall continuing, house tops
-    sk.add(smooth((-200, 600), (900, 596), (2600, 600)), w=2.4)
-    sk.wash(np.array([(-200, 600), (2600, 600), (2600, 700), (-200, 700)], float), WALLC, 0.35)
-    for j in range(16):
-        x = 520 + j * 140
-        sk.add(np.array([(x, 600), (x, 540 - 30 * (j % 3)), (x + 90, 540 - 30 * (j % 3)), (x + 90, 600)]), w=2.0, a=0.8, dur=0.05)
-        sk.wash(np.array([(x, 600), (x, 540 - 30 * (j % 3)), (x + 90, 540 - 30 * (j % 3)), (x + 90, 600)]), WALLC, 0.3)
-    # the road
-    sk.add(smooth((-200, ROAD_Y + 60), (1200, ROAD_Y + 56), (2600, ROAD_Y + 60)), w=2.0, a=0.6)
-    sk.wash(np.array([(-200, 700), (2600, 700), (2600, 1300), (-200, 1300)], float), SANDW, 0.3)
-    # the gate, large, at frame left
-    gx = GATE_PX
-    Wl = np.array([(-300, 200), (gx + 200, 200), (gx + 200, ROAD_Y + 40), (-300, ROAD_Y + 40)], float)
-    G = arch_pts(gx, 260, top=300, foot=ROAD_Y + 40)
-    sk.on(4)
-    sk.occ(Wl)
-    sk.add(seg((gx + 200, 200), (gx + 200, ROAD_Y + 40)), w=3.0)
-    sk.add(seg((-300, 200), (gx + 200, 200)), w=3.0)
-    for j in range(6):
-        x = -260 + j * 80
-        sk.add(np.array([(x, 200), (x, 170), (x + 44, 170), (x + 44, 200)]), w=2.4, dur=0.05)
-    sk.wash(Wl, WALLC, 0.55)
-    sk.add(G, w=3.2)
-    sk.wash(G, (196, 176, 140), 0.55)
-    sk.add(arch_pts(gx, 300, top=270, foot=ROAD_Y + 40), w=2.2, a=0.8)
-    for j in range(9):
-        a_ = math.radians(200 + j * 17)
-        sk.add(seg((gx + 150 * math.cos(a_), 420 + 150 * math.sin(a_)), (gx + 170 * math.cos(a_), 420 + 170 * math.sin(a_))), w=1.6,
-               a=0.7, dur=0.03, adv=0.3)
-    # banners on the wall
-    for bx in (gx - 160, gx + 140):
-        fl = np.array([(bx, 200), (bx + 50, 200), (bx + 50, 330), (bx + 25, 300), (bx, 330)], float)
-        sk.add(np.vstack([fl, fl[:1]]), w=2.0)
-        sk.wash(fl, SAFF, 0.8)
-
-
-HS = 1.45      # horse scale
-RS = 1.08      # rider scale
-
-
-def rider(u, x, y, s=1.0, arm='side', eyes='open', mouth='smile', bow=-0.04, tilt=-0.08, L=80):
-    """the king in the saddle: his figure stands behind the horse's body so only the torso shows above its back;
-    (x, y) = the middle of the horse's back"""
-    out = horse_items(x, y, HS * s, 1, L=L, nod=4 * math.sin(u * 5))
-    kx, ky = x - 50 * HS * s, y + 150 * RS * s
-    out += dynfig(u, None, K.king(arm=arm, eyes=eyes, mouth=mouth, ring=True), kx, ky, layer=L - 20, seed=21,
-                  s=RS * s, f=1, bow=bow, tilt=tilt)
-    # his robe's skirt and leg draped over the horse's side, in front of the horse
-    sk_ = smooth((kx - 40 * s, y - 6 * s), (kx + 36 * s, y - 8 * s), (kx + 52 * s, y + 70 * s), (kx + 30 * s, y + 120 * s),
-                 (kx - 10 * s, y + 124 * s), (kx - 46 * s, y + 60 * s), (kx - 40 * s, y - 6 * s))
-    out += [('f', sk_, 1.0, L + 12), ('w', sk_, K.LAPIS, 0.5, L + 12), ('s', sk_, 2.6, 1.0, L + 13)]
-    boot = ellpoly(kx + 26 * s, y + 132 * s, 22 * s, 11 * s, 16)
-    out += [('f', boot, 1.0, L + 13), ('w', boot, (120, 80, 60), 0.6, L + 13), ('s', boot, 2.2, 1.0, L + 14)]
-    return out
-
-
-def street_crowd(u, S, t0, cheer=1.0, far=True):
-    out = []
-    if far:
-        out += crowd_row(u, 480, 2400, 690, 20, 36, t0, seed=3, L=30, cheer=cheer, stamp=0.025)
-    out += crowd_row(u, 300, 2600, 990, 52, 22, t0 + 0.3, seed=5, L=120, cheer=cheer, stamp=0.03)
-    return out
-
-
-def d_parade(u, S):
-    tr = S.L(T('rode'))
-    out = street_crowd(u, S, S.L(T('morning')) - 0.2)
-    x = GATE_PX - 120 + 160 * max(0, u - tr + 0.6)
-    out += rider(u, x, 700, 1.0)
-    td = S.L(T('drums'))
-    if u > td - 0.1:
-        for j, dx in enumerate((900, 1080)):
-            dxx = dx
-            P = ellpoly(dxx, 950, 46, 30, 30)
-            out += [('f', P, 1.0, 130), ('w', P, (196, 120, 80), 0.6, 130), ('s', ell(dxx, 950, 46, 30), 2.4, 1.0, 131),
-                    ('s', arc(dxx, 962, 46, 26, 0, 180, 20), 2.0, 0.8, 131)]
-            hit = abs(math.sin(u * 7 + j * 1.6))
-            out.append(('s', np.array([(dxx - 10, 930 - 20 * hit), (dxx - 40, 870 - 50 * hit)]), 2.6, 1.0, 132))
-    out += petals_items(u, 0, 2400, 0, 1080, n=60, t0=S.L(T('flowers')), seed=11)
-    return out
-
-
-def p_warm(s=0.22):
-    def p(out, u, cam, S=None):
-        return tint(out, s, SAFF, cam=cam)
-    return p
-
-
-S11 = scene('parade', start_v=V('morning') - 0.4, build=b_street, dyn=d_parade, seed=11, speed=4000, post=p_warm(0.12))
-_x0 = GATE_PX - 120
-S11._cam = lambda u, S=None: (1.0, 960 + max(0, 160 * (u - S11.L(T('rode')) + 0.6) - 500) * 0.9, 540)
-
-
-# ------------------------------------------------------------------ S12 the hand, the glint: card 2
-CK = (820, 1300)        # where the close-up king's feet would be (off screen)
-CKS = 2.5
-
-
-def d_glint(u, S):
-    out = []
-    # the cheering crowd, big and soft, along the bottom
-    out += fade(crowd_row(u, -200, 2200, 1090, 70, 14, -10, seed=7, L=120, cheer=1.0 - ss((u - S.L(T('sun'))) / 1.0) * 0.9), 0.55)
-    tl = S.L(T('lifted'))
-    keys = [(-100, dict(arm='side', eyes='open', mouth='smile', ring=True)), (tl + 0.2, dict(arm='raise', eyes='open', mouth='smile', ring=True)),
-            (S.L(T('sun')) + 0.4, dict(arm='raise', eyes='open', mouth='flat', ring=True, _tilt=0.12))]
-    out += posed(u, keys, K.king, CK[0], CK[1], CKS, 1, layer=60, seed=21, xf=0.4)
-    ts = S.L(T('sun'))
-    g = ss((u - ts) / 0.5) * (1 - 0.6 * ss((u - ts - 1.4) / 1.0))
-    if g > 0:
-        hx, hy = CK[0] + (70 + 4) * CKS, CK[1] + (-290 + 2) * CKS
-        r = 34 * g
-        out.append(('w', ellpoly(hx, hy, r * 2.2, r * 2.2, 24), (252, 240, 200), 0.6 * g, 90))
-        out += [('s', np.array([(hx - r, hy), (hx + r, hy)]), 2.2, g, 91), ('s', np.array([(hx, hy - r), (hx, hy + r)]), 2.2, g, 91)]
-    out += petals_items(u, 0, 2000, 0, 1080, n=36, t0=-20, seed=12, speed=40)
-    return out
-
-
-def b_glintbg(sk, S):
-    sk.on(0)
-    sk.at(-50)
-    soft_wash(sk, -300, 2300, -300, 1400, SAFF, 0.5, n=5, ramp=900)
-
-
-S12 = scene('glint', start_v=V('lifted') - 0.4, build=b_glintbg, dyn=d_glint, seed=12, post=p_warm(0.08))
-S12._cam = camk([(0.0, (1.0, 960, 540)), (S12.L(T('pass2')) + 1.6, (1.12, 1000, 500))])
-S12.texts = [card('This too shall pass.', S12.L(T('pass2')) - 0.05, dur=1.7)]
-
-
-# ------------------------------------------------------------------ S13 he lowers his hand and rides on; the day goes on
-def d_quiet(u, S):
-    out = street_crowd(u, S, -20, cheer=1.0)
-    x = 1000 + 70 * u
-    out += rider(u, x, 700, 1.0, arm='side', mouth='flat', eyes='open', bow=0.06, tilt=0.1)
-    out += petals_items(u, 0, 2400, 0, 1080, n=60, t0=-20, seed=11)
-    return out
-
-
-S13 = scene('quiet', start_v=V('lowered') - 0.4, build=b_street, dyn=d_quiet, seed=11, speed=99999, post=p_warm(0.12))
-S13._cam = (1.0, 1240, 540)
-
-
-# ================================================================== S14 evening: "Your ring is cruel"
-KE_X, KE_Y = 1280, FLOOR + 40
-
-
-def d_cruel(u, S):
-    out = []
-    talk = [(S.L(T('cruel')), S.L(T('today_e')))]
-    out += posed(u, [(-100, dict(arm='reach', eyes='open', mouth='flat'))], K.king, KE_X, KE_Y, 1.0, -1, layer=40, seed=21,
-                 extra=lambda u: dict(mouth=mouth_at(u, 'flat', talk)))
-    hx, hy = KE_X - ARM_HANDS['reach'][0], KE_Y + ARM_HANDS['reach'][1]
-    out += K.ring_items(hx - 6, hy - 10, 0.55, L=48, ticks=0)
-    ta, tb = S.L(T('evening')) + 0.1, S.L(T('evening_e')) + 0.6
-    if u < tb:
-        (x,), _ = path(u, ta, tb, (-180,), (DV_X,))
-        out += walkfig(u, lambda **k: K.dervish(arm='stick', **k), x, DV_Y, 0.86, f=1, period=1.5, layer=60, seed=41, bow=0.1)
-    else:
-        out += posed(u, [(-100, dict(arm='stick', eyes='open', mouth='flat'))], K.dervish, DV_X, DV_Y, 0.86, 1, layer=60, seed=41,
-                     bow=0.1)
-    return out
-
-
-def p_eve(out, u, cam, S=None):
-    return tint(out, 0.32, EVE, glows=[(LAMP[0], LAMP[1], 300)], cam=cam)
-
-
-S14 = scene('cruel', start_v=V('evening') - 0.4, build=build_hall(evening=True), dyn=d_cruel, seed=3, speed=3000, post=p_eve)
-S14._cam = camk([(0.0, (1.0, 960, 540)), (S14.L(T('cruel')), (1.0, 960, 540)), (S14.L(T('today_e')) + 0.6, (1.14, 900, 560))])
-
-
-# ================================================================== S15 "It took nothing": card 3
-def d_answer(u, S):
-    tn, tg = S.L(T('tooknot')), S.L(T('goback'))
-    dt = [(tn, S.L(T('goback_e')))]
-    kk = [(-100, dict(arm='reach', eyes='open', mouth='flat', _tilt=0.2)), (S.L(T('twice')), dict(arm='chest', eyes='open', mouth='flat', _tilt=0.2))]
-    kd = [(-100, dict(arm='reach', eyes='open', mouth='flat', stick=False)), (tg - 0.1, dict(arm='raise', eyes='open', mouth='flat', stick=True))]
-    return two_shot(u, S, 1e9, kk, kd, ring_until=S.L(T('twice')), dtalk=dt)
-
-
-S15 = scene('answer', start_v=V('tooknot') - 0.4, build=build_hall(evening=True, pre=True), dyn=d_answer, seed=3, speed=99999, post=p_eve)
-S15._cam = camk([(0.0, (1.5, 1010, 600)), (S15.L(T('goback')), (1.5, 1000, 600)), (S15.L(T('goback_e')) + 1.6, (1.4, 900, 580))])
-S15.texts = [card('This day will not come twice.', S15.L(T('twice')) + 0.8, size=72, x=1180, y=230, dur=1.8)]
-
-
-# ================================================================== S16 the balcony: the lamps go out one by one
-def b_balcony(sk, S):
-    sk.on(0)
-    sk.at(-50)
-    ground(sk, FAR_WY + 120 * FAR_S, col=(170, 160, 150), a=0.2)
-    city(sk, CITY_X, FAR_WY, FAR_S, t0=-50)
-    sk.on(40)
-    sk.at(0.0)
-    ry = 880
-    sk.occ(np.array([(-200, ry), (2200, ry), (2200, 1300), (-200, 1300)], float))
-    sk.add(seg((-200, ry), (2200, ry)), w=3.4, dur=0.6)
-    sk.add(seg((-200, ry + 22), (2200, ry + 22)), w=2.4, dur=0.5)
-    for j in range(5):
-        x = 180 + j * 390
-        sk.add(np.array([(x, ry + 22), (x, 1100)]), w=3.0, dur=0.1)
-        sk.add(np.array([(x + 30, ry + 22), (x + 30, 1100)]), w=2.0, a=0.7, dur=0.1)
-    sk.wash(np.array([(-200, ry), (2200, ry), (2200, 1300), (-200, 1300)], float), (150, 120, 100), 0.4)
-
-
-def lamps(seed=9, n=70):
-    rng = np.random.default_rng(seed)
-    pts = []
-    for i in range(n):
-        x = CITY_X + rng.uniform(-470, 470)
-        y = FAR_WY + rng.uniform(-70, 66)
-        pts.append((x, y, rng.uniform()))
-    for i in range(14):
-        a_ = 2 * math.pi * i / 14
-        pts.append((CITY_X + 210 * math.cos(a_) * 0.5, FAR_WY + 96 + 14 * math.sin(a_), rng.uniform()))
-    return pts
-
-
-LAMPS = lamps()
-
-
-def d_balcony(u, S):
-    out = []
-    tl, te = S.L(T('lastlamp')), S.L(T('lastlamp_e')) + 1.8
-    for (x, y, r) in LAMPS:
-        # each lamp goes out at its own moment between tl and te; the very last (largest r) at te
-        toff = tl + (te - tl) * r ** 0.7
-        on = 1.0 - ss((u - toff) / 0.3)
-        if on > 0.01:
-            out.append(('w', ellpoly(x, y, 9, 9, 12), (255, 214, 110), 0.3 * on, 20))
-            out.append(('w', ellpoly(x, y, 3.5, 3.5, 8), HIC, 1.0 * on, 21))
-            out.append(('w', ellpoly(x, y, 3.5, 3.5, 8), (255, 236, 150), 0.8 * on, 22))
-    # a small ring of dancers in front of the gate
-    td = S.L(T('dance'))
-    k = ss((u - td) / 1.0) * (1 - ss((u - te + 1.0) / 1.2))
-    if k > 0.01:
-        for i in range(10):
-            a_ = 2 * math.pi * i / 10 + u * 0.8
-            x = CITY_X + 70 * math.cos(a_)
-            y = FAR_WY + 112 + 10 * math.sin(a_)
-            out.append(('w', ellpoly(x, y - 14, 4, 4, 8), (60, 50, 50), 0.9 * k, 22))
-            out.append(('s', np.array([(x, y - 10), (x, y + 4)]), 1.6, 0.9 * k, 22))
-            out.append(('s', np.array([(x - 6, y - 16 - 3 * math.sin(u * 5 + i)), (x + 6, y - 16 + 3 * math.sin(u * 5 + i))]), 1.4, 0.9 * k, 22))
-    out += posed(u, [(-100, dict(arm='side', eyes='open', mouth='flat'))], K.king, 760, 900, 0.7, 1, layer=60, seed=21, t_rev=0.3)
-    return out
-
-
-def p_balcony(out, u, cam, S=None):
-    te = S16.L(T('lastlamp_e')) + 1.8
-    d = ss((u - te) / 2.0)
-    out = tint(out, 0.5 * (1 - 0.4 * d), NIGHTC, cam=cam)
-    return out
-
-
-S16 = scene('balcony', start_v=V('balcony') - 0.4, build=b_balcony, dyn=d_balcony, seed=16, speed=3000, post=p_balcony)
-S16._cam = camk([(0.0, (1.0, 960, 560)), (S16.L(T('lastlamp_e')) + 2.0, (1.16, 900, 560))])
-
-
-# ================================================================== S17 the hook image again: sorrow passes; joy passes too
-def d_close(u, S):
-    out = K.ring_items(HR[0], HR[1], 5.0, ticks=1.0, L=60)
-    tsr, tj, tlk = S.L(T('sorrow')), S.L(T('joy')), S.L(T('look'))
-    gs = ss((u - tsr) / 1.4)
-    if gs < 0.99:
-        out += fade(smoke_cloud(330, 430, 1.4), 1 - gs)
-    dy = 300 * ss((u - tj) / 2.4)
-    out += sun_items(1590, 430 + dy, 76, clip=760, rays=dy < 150)
-    out += posed(u, [(-100, dict(eyes='open', mouth='flat', arm='side', _f=-1, _tilt=-0.1)),
-                     (tlk, dict(eyes='open', mouth='smile', arm='side', _f=1, _tilt=0.0))],
-                 K.king, 960, 960, 0.95, 1, layer=40, seed=21, xf=0.3)
-    w = ss((u - tlk - 0.3) / 1.6)
-    if w > 0:
-        for j in range(6):
-            q = j / 5
-            x = 1590 + (980 - 1590) * q * w
-            out.insert(0, ('w', ellpoly(x, 790 + 60 * q, 220 - 60 * q, 120, 30), SAFF, 0.12 * w, 10))
-    return out
-
-
-def b_close(sk, S):
-    sk.on(0)
-    sk.at(-50)
-    ground(sk, 960, col=(214, 200, 170), a=0.14)
-    sk.add(smooth((1300, 760), (1600, 758), (2000, 760)), w=1.6, a=0.5)
-
-
-S17 = scene('close', start_v=V('sorrow') - 0.4, build=b_close, dyn=d_close, seed=17)
-S17._cam = camk([(0.0, (1.1, 960, 520)), (S17.L(T('look_e')) + 2.4, (1.0, 960, 540))])
-
-
-# ================================================================== S18 end card
-S18 = scene('end', start_v=V('subscribe') - 0.6, build=b_end, seed=24)
-S18.texts = [dict(txt='Wisdom Tales', size=94, bold=True, x=960, y=432, t0=1.4, dur=1.1),
-             dict(txt='Subscribe for more', size=60, x=960, y=918, t0=S18.L(T('subscribe')) + 0.55, dur=1.0)]
+SCENES.sort(key=lambda s: s.start)
