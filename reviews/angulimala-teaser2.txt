@@ -1,8 +1,7 @@
 Model: gemini-3.6-flash
 
-VERDICT: FIX
+VERDICT: PASS
 
-NOTES:
-1. 0:26 - 0:29: The persistent header text at the top of the frame changes to "The whole village know his face. Now stop running away." introducing a grammatical typo ("know" instead of "knew") and placing spoken dialogue inside the header area. Fix the header text so it remains consistently "The whole village knew his face." throughout this scene.
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

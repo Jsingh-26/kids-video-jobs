@@ -30,3 +30,5 @@
 {"sha256": "f2ffbd1605a39bf701eec9b4953b9b4555eff8ec10dc95a0d60e334f4d79fea7", "out": "reviews/angulimala-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 09:08 UTC"}
 {"sha256": "48068ce7ff9e9641dadd27f65c8ae4c2e8bcd3f34efc50cc66ff04f0bff28c8b", "out": "reviews/angulimala-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 09:10 UTC"}
 {"sha256": "971d0bf02b266ecd9ade6a05b60bb3b35e5ab4c47576bfcdb5fe40e667f8d770", "out": "reviews/angulimala-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 09:12 UTC"}
+{"sha256": "f7cc0e50a85c0bcffc4693d5d28921374e9c621a3ed40044e3634cfb29c48d0b", "out": "reviews/angulimala-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 10:07 UTC"}
+{"sha256": "55270a2c5d3e112b855c0a92b109dbd88deaabfe4440fbc85107ed353ba08686", "out": "reviews/angulimala-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 10:09 UTC"}
