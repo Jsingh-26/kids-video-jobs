@@ -1,0 +1,11 @@
+{
+ "mode": "discover",
+ "spaces": [
+  "Lightricks/LTX-2.5",
+  "Lightricks/LTX-2-3",
+  "multimodalart/Hunyuan-Video-1-5",
+  "zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+  "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+  "linoyts/LTX-2-3-First-Last-Frame"
+ ]
+}
