@@ -752,8 +752,9 @@ def send():
                                'made_for_kids': kids, 'comments': comments}
         result['steps']['read back'] = (f'privacy {s.get("privacyStatus")}, publish time {s.get("publishAt") or "none"}, '
                                         f'made for kids {"yes" if kids else "no"}, comments {comments}')
-        if s.get('privacyStatus') != 'private':
-            failed.append(f'privacy: YouTube has it as {s.get("privacyStatus")}, not private')
+        meant = (body.get('status') or {}).get('privacyStatus') or 'private'
+        if s.get('privacyStatus') != meant:   # an unlisted Reel copy is meant to be unlisted
+            failed.append(f'privacy: YouTube has it as {s.get("privacyStatus")}, not {meant}')
         try:
             same = (not when) or (datetime.datetime.fromisoformat(str(s.get('publishAt')).replace('Z', '+00:00')) ==
                                   datetime.datetime.fromisoformat(str(when).replace('Z', '+00:00')))
