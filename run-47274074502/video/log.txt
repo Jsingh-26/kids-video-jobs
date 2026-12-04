@@ -1,0 +1,11 @@
+===== flux2dev-main-s11 black-forest-labs/FLUX.2-dev /infer
+FAILED AppError('Value 1360 is greater than maximum value 1024.') secs 1
+===== flux2dev-main-s23 black-forest-labs/FLUX.2-dev /infer
+FAILED AppError('Value 1360 is greater than maximum value 1024.') secs 1
+===== zimage-main Tongyi-MAI/Z-Image-Turbo /generate
+result ([{'image': '/tmp/gradio/0cfdb6e801a7668e6dc8fc6d153d535e2a4bb79b5e14318763dcf5f29db76394/image.png', 'caption': None}], '11', 11) secs 10
+saved zimage-main 0 .png 1090965
+===== flux2dev-b-s5 black-forest-labs/FLUX.2-dev /infer
+FAILED AppError('Value 1360 is greater than maximum value 1024.') secs 1
+===== flux2dev-a-s5 black-forest-labs/FLUX.2-dev /infer
+FAILED AppError('Value 1360 is greater than maximum value 1024.') secs 1
