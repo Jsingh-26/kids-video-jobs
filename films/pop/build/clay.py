@@ -547,6 +547,22 @@ def build_meadow(seed=3):
     me2.materials.append(mat_emit('skycap', '#3E9BE0', 1.25))
     for attr in ('visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
         setattr(cap, attr, False)
+    # camera-only sky behind the camera side, for reverse shots (same gradient, adds no light)
+    me3 = bpy.data.meshes.new('skyback'); bm = bmesh.new(); vs = []
+    for j in range(H + 1):
+        row = []
+        for i in range(W + 1):
+            a = math.radians(95 + 170 * i / W)
+            row.append(bm.verts.new((6.0 * math.sin(a), -0.5 + 6.0 * math.cos(a), -0.5 + 15.0 * j / H)))
+        vs.append(row)
+    for j in range(H):
+        for i in range(W):
+            bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+    bm.to_mesh(me3); bm.free()
+    back = bpy.data.objects.new('skyback', me3); link(back)
+    me3.materials.append(m)
+    for attr in ('visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
+        setattr(back, attr, False)
     cloud = mat_clay('cloud', '#FFFFFF', rough=0.85, dent=0.15, sss=0.3)
     for ci, (cx, cz, s) in enumerate(((-0.9, 1.75, 0.7), (1.0, 2.25, 0.6), (0.1, 2.9, 0.5), (-1.9, 2.6, 0.6), (2.1, 1.6, 0.6))):
         ce = empty('cloud%d' % ci, (cx, 4.6, cz))
