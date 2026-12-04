@@ -19,7 +19,7 @@ TW, TH = 1080, 1920
 SC = 1.38                    # tall pixels per film pixel
 CW = int(round(TW / SC))     # crop width in the 1920x1080 film frame (783)
 PH = int(round(1080 * SC))   # picture height in the tall frame (1490)
-TOP = (TH - PH) // 2         # 215
+TOP = (TH - PH) // 2 - 60    # 155: lifted so feet and floors keep well clear of the bottom 22% (Gemini, Too Shall Pass round 1)
 EDGE = 90                    # soft edge, tall pixels
 XFD = 0.3                    # dissolve between the teaser's pieces (Gemini round 1: the hard cut at 0:07 jarred)
 SR = 48000
@@ -36,7 +36,7 @@ def plan():
     def hook(lines, segs):
         out = []
         for (a, e, c0, c1, ov) in segs:
-            hk = [(txt, 58, True, 300 + 80 * i, 0.0, 99) for i, txt in enumerate(lines)]
+            hk = [(txt, 58, True, 340 + 80 * i, 0.0, 99) for i, txt in enumerate(lines)]
             out.append((a, e, c0, c1, hk + ov))
         return out
 
@@ -174,10 +174,10 @@ def seg_frames(args):
 
 
 END_LINES = {
-    'short': [('Watch the full film', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
-              ('Subscribe for more', 66, True, 1160)],
-    'reel': [('Full film on YouTube', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
-             ('Follow for more', 66, True, 1160)],
+    'short': [('Watch the full film', 68, False, 640), ('Glow Films', 132, True, 780), ('Wisdom Tales', 60, False, 930),
+              ('Subscribe for more', 66, True, 1060)],
+    'reel': [('Full film on YouTube', 68, False, 640), ('Glow Films', 132, True, 780), ('Wisdom Tales', 60, False, 930),
+             ('Follow for more', 66, True, 1060)],
 }
 
 

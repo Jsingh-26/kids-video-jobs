@@ -16,7 +16,8 @@ import figs_ts as K
 import json, os
 
 FPS = 24
-XF = 0.7
+XF = 0.7          # camera hold at a shot's start
+XC = 0.0          # shots meet on a clean cut (Gemini, round 1: the 0.7 s dissolve read as a double exposure)
 NOFF = 3.6
 # ---- narration timing (filled from mix/narration.timings.jsonl)
 TIMES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'times.json')))
@@ -789,13 +790,46 @@ def arch_pts(cx, w, top=170, foot=FLOOR):
     return np.vstack([L, R[1:]])
 
 
-def build_hall(evening=False):
+def build_hall(evening=False, pre=False):
     def b(sk, S):
+        i0 = len(sk.items)
+        _hall(sk, S, evening)
+        if pre:      # a shot back in a room we have already seen: the room is there at once, nothing redraws
+            sk.items[i0:] = [it[:-2] + (-50.0, it[-1]) for it in sk.items[i0:]]
+    return b
+
+
+def _throne(sk):
+    """the throne: a low wide seat, one big cushion, a short back (drawn first, so the seated king never floats)"""
+    tx = THRONE_X
+    seat = np.array([(tx - 210, FLOOR - 60), (tx + 210, FLOOR - 60), (tx + 210, FLOOR), (tx - 210, FLOOR)], float)
+    back = smooth((tx + 150, FLOOR - 60), (tx + 160, FLOOR - 200), (tx + 200, FLOOR - 240), (tx + 240, FLOOR - 200),
+                  (tx + 236, FLOOR - 60))
+    sk.on(4)
+    sk.occ(np.vstack([back, [(tx + 150, FLOOR - 60)]]))
+    sk.add(back, w=2.8, dur=0.5)
+    sk.wash(np.vstack([back, [(tx + 150, FLOOR - 60)]]), (176, 120, 80), 0.45)
+    sk.occ(seat)
+    sk.add(np.vstack([seat, seat[:1]]), w=2.8, dur=0.6)
+    sk.wash(seat, (176, 120, 80), 0.5)
+    for j in range(5):
+        x = tx - 170 + j * 85
+        sk.add(ell(x, FLOOR - 30, 10, 10), w=1.4, a=0.7, dur=0.05, adv=0.4)
+    cush = smooth((tx - 200, FLOOR - 60), (tx - 190, FLOOR - 96), (tx, FLOOR - 108), (tx + 180, FLOOR - 96),
+                  (tx + 196, FLOOR - 60))
+    sk.add(cush, w=2.4, dur=0.4)
+    sk.wash(np.vstack([cush, [(tx - 200, FLOOR - 60)]]), TILE, 0.55)
+
+
+def _hall(sk, S, evening):
+    if True:
         sk.on(0)
         sk.at(-50)
         wall = np.array([(-300, -200), (2200, -200), (2200, FLOOR), (-300, FLOOR)], float)
         sk.wash(wall, SANDW, 0.18 if not evening else 0.22)
         sk.at(0.0)
+        _throne(sk)
+        sk.at(0.4)
         for (cx, w) in ARCH:
             P = arch_pts(cx, w)
             sk.on(2)
@@ -832,28 +866,8 @@ def build_hall(evening=False):
         for j in range(3):
             sk.add(smooth((lx - 30 + 30 * j, ly - 36), (lx - 34 + 34 * j, ly), (lx - 16 + 16 * j, ly + 34)), w=1.2, a=0.6, dur=0.06)
         sk.wash(lampP, (226, 170, 90) if not evening else SAFF, 0.4 if not evening else 0.9)
-        # the throne: a low wide seat, one big cushion, a short back
-        tx = THRONE_X
-        seat = np.array([(tx - 210, FLOOR - 60), (tx + 210, FLOOR - 60), (tx + 210, FLOOR), (tx - 210, FLOOR)], float)
-        back = smooth((tx + 150, FLOOR - 60), (tx + 160, FLOOR - 200), (tx + 200, FLOOR - 240), (tx + 240, FLOOR - 200),
-                      (tx + 236, FLOOR - 60))
-        sk.on(4)
-        sk.occ(np.vstack([back, [(tx + 150, FLOOR - 60)]]))
-        sk.add(back, w=2.8, dur=0.5)
-        sk.wash(np.vstack([back, [(tx + 150, FLOOR - 60)]]), (176, 120, 80), 0.45)
-        sk.occ(seat)
-        sk.add(np.vstack([seat, seat[:1]]), w=2.8, dur=0.6)
-        sk.wash(seat, (176, 120, 80), 0.5)
-        for j in range(5):
-            x = tx - 170 + j * 85
-            sk.add(ell(x, FLOOR - 30, 10, 10), w=1.4, a=0.7, dur=0.05, adv=0.4)
-        cush = smooth((tx - 200, FLOOR - 60), (tx - 190, FLOOR - 96), (tx, FLOOR - 108), (tx + 180, FLOOR - 96),
-                      (tx + 196, FLOOR - 60))
-        sk.add(cush, w=2.4, dur=0.4)
-        sk.wash(np.vstack([cush, [(tx - 200, FLOOR - 60)]]), TILE, 0.55)
         if evening:
             sk.wash(ellpoly(lx, FLOOR + 30, 620, 90), SAFF, 0.1, delay=0.5)
-    return b
 
 
 SEAT_Y = FLOOR - 104
@@ -871,11 +885,6 @@ def d_king_moods(u, S):
             (tb, dict(eyes='closed', mouth='flat', arm='knee', _tilt=0.3, _bow=0.32))]
     out = posed(u, keys, K.king_seated, KX_SEAT, SEAT_Y, 1.0, -1, layer=40, seed=21, xf=0.45,
                 t_rev=S.L(T('everything')) - 0.6, waist=-90, pivot=(8, -90), neck=(10, -205))
-    if u > tb + 0.3:
-        # a faint ghost of the proud pose behind the slumped one
-        g = 0.18 * ss((u - tb - 0.3) / 0.8)
-        out = fade(dynfig(u, None, K.king_seated(eyes='open', mouth='smile'), KX_SEAT, SEAT_Y, layer=36, seed=21, s=1.0, f=-1,
-                          tilt=-0.16, bow=-0.06, waist=-90, pivot=(8, -90), neck=(10, -205)), g) + out
     return out
 
 
@@ -916,7 +925,7 @@ def d_ask(u, S):
     return out
 
 
-S3 = scene('ask', start_v=V('sent') - 0.4, build=build_hall(), dyn=d_ask, seed=3, speed=99999)
+S3 = scene('ask', start_v=V('sent') - 0.4, build=build_hall(pre=True), dyn=d_ask, seed=3, speed=99999)
 S3._cam = camk([(0.0, (1.0, 960, 540)), (S3.L(T('sad_e')) + 0.4, (1.04, 940, 540))])
 
 
@@ -981,7 +990,7 @@ def d_warn(u, S):
     return two_shot(u, S, tu + 0.6, kk, kd, ring_until=td + 0.6, dtalk=talk)
 
 
-S5 = scene('warn', start_v=V('donot') - 0.4, build=build_hall(), dyn=d_warn, seed=3, speed=99999)
+S5 = scene('warn', start_v=V('donot') - 0.4, build=build_hall(pre=True), dyn=d_warn, seed=3, speed=99999)
 S5._cam = camk([(0.0, (1.5, 1010, 600)), (S5.L(T('until_e')), (1.55, 1030, 600)), (S5.L(T('until_e')) + 1.2, (1.45, 1060, 600))])
 
 
@@ -1601,7 +1610,7 @@ def d_answer(u, S):
     return two_shot(u, S, 1e9, kk, kd, ring_until=S.L(T('twice')), dtalk=dt)
 
 
-S15 = scene('answer', start_v=V('tooknot') - 0.4, build=build_hall(evening=True), dyn=d_answer, seed=3, speed=99999, post=p_eve)
+S15 = scene('answer', start_v=V('tooknot') - 0.4, build=build_hall(evening=True, pre=True), dyn=d_answer, seed=3, speed=99999, post=p_eve)
 S15._cam = camk([(0.0, (1.5, 1010, 600)), (S15.L(T('goback')), (1.5, 1000, 600)), (S15.L(T('goback_e')) + 1.6, (1.4, 900, 580))])
 S15.texts = [card('This day will not come twice.', S15.L(T('twice')) + 0.8, size=72, x=1180, y=230, dur=1.8)]
 
