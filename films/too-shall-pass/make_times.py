@@ -70,10 +70,21 @@ for k, ph, after in KEYS:
     T[k + '_e'] = W[b][2]
 T['_end'] = round(W[-1][2] + 0.3, 2)
 # silent holds the picture adds: (narration time, seconds)
-T['_gaps'] = [[T['best_e'] + 0.2, 1.0], [T['broke_e'] + 0.2, 0.4], [T['only4_e'] + 0.2, 0.6],
+
+
+def sent_end(t):
+    """end of the sentence that the word ending at t belongs to: a hold never lands inside a sentence
+    (Gemini, round 2: holds after "Only four words," and "go back out," read as a pause mid-sentence)"""
+    b = min(range(len(W)), key=lambda i: abs(W[i][2] - t))
+    while b < len(W) - 1 and not re.search(r'[.?!]["\']?$', W[b][0]):
+        b += 1
+    return W[b][2]
+
+
+T['_gaps'] = [[T['best_e'] + 0.2, 1.0], [T['broke_e'] + 0.2, 0.4], [sent_end(T['only4_e']) + 0.2, 0.6],
               [T['until_e'] + 0.2, 0.5], [T['nothing_e'] + 0.2, 1.4], [T['pass1_e'] + 0.2, 2.6],
               [T['walked_e'] + 0.2, 0.6], [T['city_e'] + 0.2, 0.4], [T['pass2_e'] + 0.2, 2.6],
-              [T['silence_e'] + 0.2, 1.2], [T['today_e'] + 0.2, 0.4], [T['goback_e'] + 0.2, 2.0],
+              [T['silence_e'] + 0.2, 1.2], [T['today_e'] + 0.2, 0.4], [sent_end(T['goback_e']) + 0.2, 2.0],
               [T['lastlamp_e'] + 0.2, 2.0], [T['look_e'] + 0.2, 2.2]]
 json.dump(T, open('src/times.json', 'w'), indent=1)
 g = sum(x[1] for x in T['_gaps'])

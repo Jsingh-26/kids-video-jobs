@@ -883,7 +883,7 @@ def d_king_moods(u, S):
     tp, tb = S.L(T('proud')), S.L(T('broke'))
     keys = [(-100, dict(eyes='open', mouth='flat', arm='knee')), (tp, dict(eyes='open', mouth='smile', arm='knee', _tilt=-0.16, _bow=-0.06)),
             (tb, dict(eyes='closed', mouth='flat', arm='knee', _tilt=0.3, _bow=0.32))]
-    out = posed(u, keys, K.king_seated, KX_SEAT, SEAT_Y, 1.0, -1, layer=40, seed=21, xf=0.45,
+    out = posed(u, keys, K.king_seated, KX_SEAT, SEAT_Y, 1.0, -1, layer=40, seed=21, xf=0.0,  # the pose snaps: any blend read as a double king (Gemini r2)
                 t_rev=S.L(T('everything')) - 0.6, waist=-90, pivot=(8, -90), neck=(10, -205))
     return out
 

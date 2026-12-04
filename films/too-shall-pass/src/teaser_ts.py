@@ -41,11 +41,19 @@ def plan():
         return out
 
     CARD_Y = 470
+    import json as _j
+    _W = _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narration.words.json')))
+
+    def from_word(key, back):
+        """film time of the word `back` words before the key word (so a piece starts on "The king's army", not "army")"""
+        i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
+        return F.v(_W[i - back][1])
+
     if which == '1':        # Fri: the worst night (the comfort)
         return hook(['He lost everything', 'in one night.'], [
             (V('hook') - 0.3, V('best_e') + 0.3, 960, 1300, []),
             (V('make') - 0.25, V('sad_e') + 0.4, 1260, 1240, []),
-            (V('army') - 0.25, V('burned_e') + 0.6, 960, 960, []),
+            (from_word('army', 2) - 0.25, V('burned_e') + 0.6, 960, 960, []),   # Gemini r2: "king's" was clipped
             (V('night') - 0.25, V('nothing_e') + 0.8, 830, 780, []),
             (V('remembered') - 0.25, V('pass1_e') + 1.1, 960, 960,
              [('This too shall pass.', 74, True, CARD_Y, V('pass1') - V('remembered') + 0.25, 99)]),

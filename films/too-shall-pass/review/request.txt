@@ -1,2 +1,3 @@
 round 1 2026-12-04T01:35:55Z
 round 2 2026-12-04T02:47:09Z: clean cuts, throne first, hall held on repeat shots, no ghost king, Shorts lifted
+round 3 2026-12-04T03:41:04Z: holds only at sentence ends, pose snaps, Short 1 starts on 'The king's army', layout facts in Short prompts
