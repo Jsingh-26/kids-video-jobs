@@ -1,11 +1,5 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.8-flash
 
-VERDICT: FIX
-
-NOTES:
-1. 0:00, 0:26, 0:41: Text ("Wisdom Tales", "This is the gate of...") is placed in the top 12% of the frame. Move these elements lower to ensure they aren't obscured by platform UI (like the "Following/For You" tabs).
-2. 0:21: The tip of the raised sword enters the top 12% safe zone. Shift the framing down so the action is fully visible.
-3. 0:47: The close-up of the sandals is located in the bottom 22% of the frame. Shift the vertical crop upward so the feet are visible above the caption and UI area.
-4. 0:56: The "Subscribe for more" text on the end card is in the bottom 22% safe zone. Move the entire text block higher.
-
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
+VERDICT: PASS

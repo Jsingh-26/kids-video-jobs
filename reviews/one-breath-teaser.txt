@@ -1,9 +1,8 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.6-flash
 
 VERDICT: FIX
 NOTES:
-1. 0:00: The text "Wisdom Tales" is located within the top 12% safe area; move it lower to avoid being obscured by app UI.
-2. 0:54: The text "Full film on YouTube" is located within the top 12% safe area; move it lower.
-3. 0:54: The text "Subscribe for more" is located within the bottom 22% safe area; move it higher to ensure it is not covered by the caption or platform buttons.
+1. 00:45 - The text "And this is the gate of heaven." is positioned within the top 12% unsafe zone, where user interface overlays on Shorts and Reels will obscure it. Shift the text down into the safe area.
+2. 00:49 - The text "One breath apart." is positioned within the top 12% unsafe zone. Shift the text down into the safe area.
 
 VERDICT: FIX
