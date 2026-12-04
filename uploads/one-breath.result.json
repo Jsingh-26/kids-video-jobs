@@ -1,0 +1,24 @@
+{
+ "video_id": "KSvaYhcxeew",
+ "url": "https://youtu.be/KSvaYhcxeew",
+ "title": "One Breath Apart | Wisdom Tales | A Zen Story",
+ "privacy": "private",
+ "publish_at": "2026-12-09T18:30:00+05:30",
+ "uploaded_at": "2026-12-04T06:53:51+00:00",
+ "sha256": "1ed8ac97b274db2505c23c2ff1021538054d3c3c3bd9bcbfd7104b9c5554abc4",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/one-breath.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-09T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-09T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
