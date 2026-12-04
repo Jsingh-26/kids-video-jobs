@@ -34,3 +34,7 @@
 {"sha256": "a2dc90114b9ce81ccd8a381d6c6b84c4507f392509b6feda59188c2687e0c1c3", "out": "reviews/too-shall-pass-teaser.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 03:35 UTC"}
 {"sha256": "47d07097dd4f4b3a4da1a7531019905caf6b366709bcc40c0595a35547b98ed4", "out": "reviews/too-shall-pass-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-04 03:36 UTC"}
 {"sha256": "7e1a37c2d5ea8f737b2dce86accea5e5cb212299a296c5506b389cd184eaca55", "out": "reviews/too-shall-pass-teaser3.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-04 03:37 UTC"}
+{"sha256": "297296efd657e1b39b9e7e10c5092524906271622919b3758886baa3a8f6f11a", "out": "reviews/too-shall-pass-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 04:26 UTC"}
+{"sha256": "1f1c1ff1fd0a7daef3610984d2ad86cce87acbb75845d2470b12791f7c2aecd4", "out": "reviews/too-shall-pass-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-04 04:27 UTC"}
+{"sha256": "abcaf7f2bfd89e034422c9fac1b85a9d48ef37bd922d5b52b1fe0317e06505f7", "out": "reviews/too-shall-pass-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-04 04:28 UTC"}
+{"sha256": "b7f58d9e3d0a2da027e44b3840f2f62f33feaaf22c9c14f5364746fce3a4920a", "out": "reviews/too-shall-pass-teaser3.txt", "model": "gemini-3.5-flash-lite", "verdict": "PASS", "at": "2026-12-04 04:28 UTC"}

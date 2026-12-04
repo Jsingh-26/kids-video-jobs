@@ -1,16 +1,8 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.8-flash
 
-VERDICT: FIX
+VERDICT: PASS
 
 NOTES:
-1. 0:24 - Ghosting/double image of the king during the transition from proud to broken.
-2. 0:34 - Silent pause inside the sentence "Make me a ring," said the king.
-3. 0:55 - Silent pauses inside the sentence "Do not read them," he said, "until you have nowhere else to look."
-4. 1:01 - Silent pause inside the sentence "Years later, war came."
-5. 1:09 - Silent pause inside the sentence "That night he sat alone on a hill above the smoke, a king of nothing."
-6. 1:21 - Silent pause inside the sentence "He turned it to the firelight, and read."
-7. 2:18 - Silent pause inside the sentence "Your ring is cruel," he said.
-8. 2:30 - Silent pause inside the sentence "It took nothing," said the old man.
-9. 2:43 - Silent pause inside the sentence "The king went out onto his balcony."
+none
 
-VERDICT: FIX
+VERDICT: PASS
