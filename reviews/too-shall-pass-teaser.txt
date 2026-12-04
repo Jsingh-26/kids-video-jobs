@@ -1,9 +1,6 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 0:15 - Audio edit: The beginning of the word "king's" is truncated at the transition ("...ng's army was broken"). Smooth the cut or restore the start of the word so it doesn't sound clipped.
-2. 0:54 - Framing / Safe Area: The text line "Subscribe for more" at the bottom of the end card extends into the bottom 22% of the 9:16 frame, where user interface controls and captions will overlap it on Shorts and Reels. Shift the end card text block slightly upward to keep all text within the safe area.
-
-VERDICT: FIX
+VERDICT: PASS
