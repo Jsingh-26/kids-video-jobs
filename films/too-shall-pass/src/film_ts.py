@@ -971,7 +971,7 @@ def two_shot(u, S, tturn, keys_k, keys_d, ring_until=None, ktalk=(), dtalk=()):
     out += posed(u, keys_k, K.king, K2X, K2Y, K2S, -1, layer=40, seed=21, xf=0.35,
                  extra=lambda u: dict(mouth=mouth_at(u, 'flat', ktalk)))
     if ring_until is None or u < ring_until:
-        hx, hy = K2X - 92 * K2S, K2Y - 190 * K2S
+        hx, hy = K2X - ARM_HANDS['reach'][0] * K2S, K2Y + ARM_HANDS['reach'][1] * K2S
         out += K.ring_items(hx + 4, hy - 12, 0.5, L=48, ticks=0)
     if u < tturn:
         out += posed(u, keys_d, K.dervish, D2X, D2Y, D2S, 1, layer=60, seed=41, xf=0.35, bow=0.1,
@@ -1581,7 +1581,7 @@ def d_cruel(u, S):
     talk = [(S.L(T('cruel')), S.L(T('today_e')))]
     out += posed(u, [(-100, dict(arm='reach', eyes='open', mouth='flat'))], K.king, KE_X, KE_Y, 1.0, -1, layer=40, seed=21,
                  extra=lambda u: dict(mouth=mouth_at(u, 'flat', talk)))
-    hx, hy = KE_X - 92, KE_Y - 190
+    hx, hy = KE_X - ARM_HANDS['reach'][0], KE_Y + ARM_HANDS['reach'][1]
     out += K.ring_items(hx - 6, hy - 10, 0.55, L=48, ticks=0)
     ta, tb = S.L(T('evening')) + 0.1, S.L(T('evening_e')) + 0.6
     if u < tb:

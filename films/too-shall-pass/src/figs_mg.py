@@ -47,7 +47,7 @@ def _hand(F, x, y, col, sc=1.0, grip=False, g='body', lo=0):
     F.wash(ellpoly(x + 6 * sc, y, 10 * sc, 8 * sc), col, 0.45, g=g, lo=lo)
 
 
-ARM_HANDS = {'side': (34, -130), 'chest': (34, -214), 'reach': (92, -190), 'stick': (66, -176), 'sheet': (44, -158),
+ARM_HANDS = {'side': (34, -130), 'chest': (34, -214), 'reach': (120, -172), 'stick': (66, -176), 'sheet': (44, -158),
              'raise': (70, -290), 'cup': (66, -170), 'namaste': (52, -210), 'lift': (84, -160), 'hold': (60, -150),
              'down': (80, -110)}
 
@@ -68,8 +68,9 @@ def _arm(F, pose, col, skin, lo=3, sleeve_w=17, bare=False):
     b = math.acos(max(-1, min(1, c)))
     bend = b if pose not in ('raise',) else -b
     ex, ey = sx + L1 * math.cos(a + bend), sy + L1 * math.sin(a + bend)
-    if pose in ('raise', 'reach', 'lift', 'down'):
-        ex, ey = sx + L1 * math.cos(a - b), sy + L1 * math.sin(a - b)
+    # every arm bends with the elbow BELOW the shoulder-hand line, as a real arm hangs: an elbow lifted to shoulder
+    # height with the forearm dropping square from it reads as a robot (Jaspreet, Dec 4: "right angle is not good").
+    # 'reach' is a soft offering arm, hand at chest height, elbow open (about 120 degrees).
     if pose == 'raise':
         ex, ey = sx + L1 * math.cos(a + b), sy + L1 * math.sin(a + b)
     w = sleeve_w
