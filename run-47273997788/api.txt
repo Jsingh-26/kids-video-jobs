@@ -1,0 +1,53 @@
+===== black-forest-labs/FLUX.2-dev
+  /update_dimensions_from_image: image_list=[]
+  /infer: prompt=REQ, input_images=[], seed=0, randomize_seed=true, width=1024, height=1024, num_inference_steps=30, guidance_scale=4, prompt_upsampling=true
+===== Qwen/Qwen-Image-2.1
+  /lambda: 
+  /update_resolution: preset_name="2K - 2688x1536 (16:9)"
+  /load_example: 
+  /load_example_1: 
+  /load_example_2: 
+  /load_example_3: 
+  /load_example_4: 
+  /load_example_5: 
+  /load_example_6: 
+  /load_example_7: 
+  /load_example_8: 
+  /load_example_9: 
+  /load_example_10: 
+  /load_example_11: 
+  /load_example_12: 
+  /load_example_13: 
+  /load_example_14: 
+  /load_example_15: 
+  /load_example_16: 
+  /load_example_17: 
+  /load_example_18: 
+  /load_example_19: 
+  /load_example_20: 
+  /load_example_21: 
+  /load_example_22: 
+  /load_example_23: 
+  /load_example_24: 
+  /load_example_25: 
+  /load_example_26: 
+  /load_example_27: 
+  /load_example_28: 
+  /load_example_29: 
+  /load_example_30: 
+  /load_example_31: 
+  /load_example_32: 
+  /load_example_33: 
+  /load_example_34: 
+  /load_example_35: 
+  /load_example_36: 
+  /switch_language: language="en"
+  /validate_image_count: images=[]
+  /prepare_request: input_images=[], original_prompt=REQ, enable_extend=true, custom_size=false, quality="speed", seed=0, randomize_seed=true
+  /generate_request: original_prompt=REQ, enable_extend=true, custom_size=false, log_dir="./generation_logs_paper_case", seed=0, height=1536, width=2688, negative_prompt=" "
+===== Tongyi-MAI/Z-Image-Turbo
+  /generate: prompt=REQ, resolution="1024x1024 ( 1:1 )", seed=42, steps=8, shift=3.0, random_seed=true, gallery_images=[]
+===== black-forest-labs/FLUX.2-klein-9B
+  /update_dimensions_from_image: image_list=[]
+  /update_steps_from_mode: mode_choice="Distilled (4 steps)"
+  /generate: prompt=REQ, input_images=[], mode_choice="Distilled (4 steps)", seed=0, randomize_seed=true, width=1024, height=1024, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=false
