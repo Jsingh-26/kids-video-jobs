@@ -1,7 +1,7 @@
 # Angulimala (Wisdom Tales): credits and licences
 
 - Story: the story of Angulimala, from the Pali Canon (the Angulimala Sutta, Majjhima Nikaya 86), told in many versions. Retold in our own words for Glow Films (his line "They will never forgive me", the Buddha's "In the forest, you stopped chasing. Now stop running away.", the mended bowl and the walk back are this retelling's own; the sword falls into grass rather than a chasm). No book or translator is quoted.
-- Narration: Gemini TTS (gemini-2.5-flash-preview-tts, voice Sulafat), read in five parts and joined, audio/wisdom-angulimala.wav.
+- Narration: Gemini TTS (gemini-2.5-flash-preview-tts, voice Sulafat), read in six parts and joined (pauses inside a part capped at 1.4 s), audio/wisdom-angulimala.wav.
 - Drawing: code in src/ (ink engine and figure code shared with the earlier Wisdom Tales films; the Buddha and Angulimala in figs_am.py). Font: Kalam (SIL Open Font License), fetched from google/fonts and checked by sha256.
 - Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ (music/km-meditation-impromptu-02.mp3.part*). Credit line goes in the YouTube description and every Reel caption.
 - Sound effects (CC0, no credit required):

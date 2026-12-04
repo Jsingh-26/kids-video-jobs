@@ -40,7 +40,7 @@ def plan():
             out.append((a, e, c0, c1, hk + ov))
         return out
 
-    CARD_Y = 470
+    CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
     import json as _j
     _W = _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narration.words.json')))
 
@@ -77,8 +77,7 @@ def plan():
         (V('village') - 0.25, V('stones_e') + 0.7, 820, 960, []),
         # "He came back hurt ... They will never forgive me" is cut: the stones go straight to "Bear it"
         (V('bear') - 0.25, V('nowstop_e') + 0.9, 970, 970,
-         [('Now stop', 74, True, CARD_Y, V('nowstop') - V('bear') + 0.25, 99),
-          ('running away.', 74, True, CARD_Y + 88, V('nowstop') - V('bear') + 0.6, 99)]),
+         [('Now stop running away.', 70, True, CARD_Y, V('nowstop') - V('bear') + 0.25, 99)]),   # one line: stays above the monk's head
         (V('next') - 0.25, V('didnot_e') + 0.9, 700, 1140, []),
         (V('moment') - 0.3, sent_e('moment', 2) + 0.7, 960, 960, []),
     ])
