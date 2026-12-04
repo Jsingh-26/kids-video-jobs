@@ -1,9 +1,8 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.8-flash
 
-VERDICT: FIX
-
-NOTES:
-1. 0:00, 0:15, 0:22, 0:38: The text overlays are positioned too high, falling within the top 12% safe zone. They should be moved lower to avoid being obscured by platform UI elements like the "Following/For You" tabs.
-2. 0:26: The crown is a key narrative element, but it is placed too low in the frame (within the bottom 22% safe zone). It will likely be hidden behind the video description or UI buttons on mobile apps.
+VERDICT: FIX  
+NOTES:  
+1. 0:00 – The narration cuts in mid-word ("...keya was on his peacock..."). Restore the beginning of the audio clip so "Kartikeya" is fully audible.  
+2. 0:32 – The dialogue is clipped at the cut ("...vati left their mountain"). Restore the beginning of the phrase ("Shiva and Parvati") so the sentence does not start mid-word.  
 
 VERDICT: FIX

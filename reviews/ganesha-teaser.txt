@@ -1,3 +1,5 @@
+Model: none, skipped. This exact file already passed in reviews/ganesha-teaser.txt (gemini-3.5-flash, 2026-12-04 03:06 UTC). Run with force to check it again.
+
 Model: gemini-3.5-flash
 
 **VERDICT: PASS**
