@@ -1,0 +1,13 @@
+===== ltx25 Lightricks/LTX-2.5 /run
+result ('/tmp/gradio/1392e8b8cd8041c525a18a73b23e3997eb9a308dec9ff619afc6287b61256b55/tmpsi9izywr.mp4', "Single continuous shot, 3D animated feature film, Pixar quality. The camera glides smoothly backwards downhill at a low angle, keeping both characters in frame. In the first second the tiny fluffy yellow chick sprints toward the camera, little orange feet whirring, the red strawberry wobbling on its head, while the big purple hippo calf charges after it down the grassy hill, mouth wide open, grass and daisy petals spraying. Then the hippo gains; the chick glances back over its shoulder, eyes growing huge, beak stretching open. Then the chick hops straight up, the hippo skids underneath, and the chick lands sitting on top of the hippo's nose. Finally the chick rides the sliding hippo like a sled and takes a happy bite of the strawberry, while the hippo's eyes look up at it and its jaw drops in surprise. Squash and stretch, bouncy weight, fast energetic cartoon motion, consistent characters, steady golden-hour lighting, no cuts.", 7, '121 frames (5.04s)') secs 31
+saved ltx25 0 .mp4 2157886
+===== hunyuan15 multimodalart/Hunyuan-Video-1-5 /generate
+FAILED AppError('Inference Failed: NVML_SUCCESS == r INTERNAL ASSERT FAILED at "/pytorch/c10/cuda/CUDACachingAllocator.cpp":1154, please report a bug to PyTorch. ') secs 97
+===== wan22 Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom /generate_video
+result ('/tmp/gradio/dcae5bcd66f9e6a92d9e59426a416f60fa833ce7636baefd5a323a3692c8c217/tmpb1xcijy0.mp4', '/tmp/gradio/dcae5bcd66f9e6a92d9e59426a416f60fa833ce7636baefd5a323a3692c8c217/tmpb1xcijy0.mp4', 7) secs 43
+saved wan22 0 .mp4 594416
+saved wan22 1 .mp4 594416
+===== ltx23 Lightricks/LTX-2-3 /generate_video
+FAILED AppError('You have exceeded your free ZeroGPU quota (112s requested vs. 63s left). Try again in 23:55:57. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 1
+===== flux2dev-main black-forest-labs/FLUX.2-dev /infer
+FAILED AppError('You have exceeded your free ZeroGPU quota (150s requested vs. -16s left). Try again in 23:55:50. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU') secs 7
