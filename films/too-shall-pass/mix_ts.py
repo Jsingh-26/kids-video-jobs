@@ -1,11 +1,11 @@
-"""usage: mix_gk.py narr.wav music.mp3|wav sfx_dir out.wav
-You Are My World: voice on the film timeline (with its silent holds) + "Ishikari Lore" (Kevin MacLeod, CC BY 4.0)
-in two runs + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
+"""usage: mix_ts.py narr.wav music.mp3|wav sfx_dir out.wav
+This Too Shall Pass: voice on the film timeline (with its silent holds) + "Dhaka" (Kevin MacLeod, CC BY 4.0) in one
+run + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
 import os, sys, subprocess
 import numpy as np, soundfile as sf, pyloudnorm as pl
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
-import film_gk as F
+import film_ts as F
 
 NARR, MUSIC, SFX, OUTWAV = sys.argv[1:5]
 SR = 48000
@@ -54,13 +54,10 @@ for a, e in zip(bounds[:-1], bounds[1:]):
     voice[i:i + n] += seg[:n]
 VL = loud(voice)
 
-# ---------- music: run 1 for the first traveller; it starts again from the top for the second (the story repeats);
-# it gives way to the market in the town, and comes back for the dusk and the end.
+# ---------- music: one run from the hook to the end card
 m = read48(MUSIC, 2)
 ML = loud(m)
-R1 = (0.6, V('heard_e') + 1.8)
-R2 = (V('true') - 0.6, DUR)
-runs = [(R1[0], R1[1], 0, 1.5, 3.0), (R2[0], R2[1], sec(R1[1] - R1[0]) - sec(2.0), 2.5, 0.0)]
+runs = [(0.6, DUR, 0, 2.0, 0.0)]
 bed = np.zeros((N, 2))
 for a, e, pos, fi, fo in runs:
     n = sec(e) - sec(a)
@@ -81,8 +78,11 @@ def H(k, nxt, up=3):
     return [(V(k + '_e') + 0.1, 0), (V(k + '_e') + 0.6, up), (V(nxt) - 0.6, up), (V(nxt) - 0.1, 0)]
 
 
-pts = [(0.0, -60), (1.2, 0)] + H('ways', 'high', 3) + H('satdown', 'notleft', 2) + H('myworld', 'placed', 3) + \
-      H('real', 'crown', 2) + H('hill', 'true', 2) + H('fruitis', 'tamil', 3) + [(V('who_e') + 0.1, 0), (V('who_e') + 0.6, 3), (DUR, 3)]
+pts = [(0.0, -60), (1.2, 0)] + H('best', 'longago', 3) + H('nothing', 'remembered', 1) + H('pass1', 'smoke', 2) + \
+      H('silence', 'evening', 2) + H('goback', 'balcony', 2) + H('lastlamp', 'sorrow', 2) + \
+      [(V('look_e') + 0.1, 0), (V('look_e') + 0.6, 3), (DUR, 3)]
+# the fire and the hill: the music thins to almost nothing
+pts = sorted(pts + [(V('burned') - 0.5, 0), (V('burned') + 0.5, -5), (V('walked_e'), -5), (V('rebuild'), 0)])
 px, py = zip(*pts)
 curve = np.interp(t, px, py) + BASE
 win = sec(0.05)
@@ -144,24 +144,36 @@ def put(x, at, rel_db, fade_in=0.0, fade_out=0.0, length=None, start=0.0):
     fx[i:i + k] += x[:k]
 
 
-birds, gravel, wind, bell, bowl = (load(n) for n in ('birds.ogg', 'gravel.ogg', 'wind.ogg', 'bell.flac', 'bowl.ogg'))
-# the mountain wind, low, whenever we are on Kailash
-for (a, e) in ((V('high') - 0.5, V('forests') - 0.4), (V('glook') - 0.5, V('placed_e') + 1.6), (V('sunset') - 0.6, V('south') - 0.6)):
-    put(loop(wind, e - a, 1.5), a, -30, fade_in=1.2, fade_out=1.2)
-# the mango's bell: when it appears, when the sage holds it out, when it is placed in his hands
-for at, db in ((0.0 + V('hook') - 0.3, -24), (V('mango') - 0.1, -25), (V('placed') + 1.2, -24)):
-    put(bell, at, db, fade_out=1.5)
-# take-off, the flight, and the landing: the wind rushing
-put(wind[:sec(2.5)], V('kpea') - 0.1, -21, fade_in=0.1, fade_out=1.4)
-put(loop(wind, V('glook') - V('forests') - 0.2, 1.0), V('forests') - 0.4, -27, fade_in=0.6, fade_out=1.2)
-put(wind[:sec(2.5)], V('landed') - 1.6, -22, fade_in=0.6, fade_out=1.0)
-# footsteps: round his parents; away to the south; the parents' long walk
-for (a, e, db) in ((V('walked') - 0.2, V('once_e') + 0.2, -26), (V('walkaway'), V('hill') - 0.2, -25),
-                   (V('left') - 0.2, V('nobring') - 0.6, -26)):
+names = ('birds.ogg', 'gravel.ogg', 'wind.ogg', 'tink.ogg', 'fire.wav', 'drums.flac', 'applause.wav', 'crowd.ogg',
+         'trot.ogg', 'hammer.wav')
+birds, gravel, wind, tink, fire, drums, applause, crowd, trot, hammer = (load(n) for n in names)
+crowd_far = lowpass(crowd, 900)
+# the ring speaks: one small clean ding, the same each time
+put(tink, V('hook') + 0.8, -26, fade_out=1.6)
+put(tink, V('only4') + 0.4, -31, fade_out=1.6)
+put(tink, V('pass1') + 1.6, -24, fade_out=1.8)
+put(tink, V('pass2') + 1.6, -24, fade_out=1.8)
+# the dervish's steps: coming in, going out; coming in again in the evening
+for (a, e, db) in ((V('sent') - 0.2, V('holy_e') + 0.4, -32), (V('until_e') + 0.6, V('until_e') + 3.4, -33),
+                   (V('evening') + 0.1, V('evening_e') + 0.6, -32), (V('walked'), V('walked_e') + 2.6, -31)):
     put(loop(gravel, e - a, 0.4), a, db, fade_in=0.3, fade_out=0.8)
-# the hill at dawn: one bird, then a few; a soft bowl when he is called the fruit
-put(loop(birds, V('twoways') - V('saidonly') + 1.0, 2.0), V('saidonly'), -31, fade_in=2.0, fade_out=2.0)
-put(bowl, V('fruitis_e') + 0.3, -27, fade_out=3.0)
+# war and the burning city: night wind, distant fire; the fire fades as "the smoke would pass"
+put(loop(wind, V('rebuild') - V('years') + 0.4, 1.5), V('years') - 0.4, -31, fade_in=1.5, fade_out=2.0)
+put(loop(fire, V('shame_e') - V('burned') + 0.4, 1.5), V('burned') - 0.2, -31, fade_in=1.2, fade_out=2.5)
+# dawn: a few birds
+put(loop(birds, V('rebuild') - V('even') + 1.5, 2.0), V('even'), -36, fade_in=2.0, fade_out=2.0)
+# rebuilding: far-off hammer blows
+for k in range(4):
+    put(hammer, V('rebuild') + 0.2 + 0.9 * k, -38 - 2 * (k % 2), fade_out=0.4)
+# the parade: crowd, frame drums, hooves; all gone in about a second on the glint, and they stay gone
+t_cut = V('sun') + 0.1
+put(loop(np.vstack([applause]), t_cut + 1.0 - V('morning') + 0.4, 1.0), V('morning') - 0.4, -29, fade_in=0.8, fade_out=1.0)
+put(loop(crowd_far, t_cut + 1.0 - V('morning') + 0.4, 1.0), V('morning') - 0.4, -30, fade_in=0.8, fade_out=1.0)
+put(loop(drums, t_cut + 1.0 - V('drums') + 0.1, 0.5), V('drums') - 0.1, -28, fade_in=0.2, fade_out=1.0)
+put(loop(trot, t_cut + 1.0 - V('rode'), 0.5), V('rode'), -33, fade_in=0.5, fade_out=1.0)
+put(loop(trot, V('evening') - V('lowered'), 0.5), V('lowered') - 0.4, -33, fade_in=0.6, fade_out=1.2)
+# evening: the happy city far outside the hall, and on the balcony until the lamps go out
+put(loop(crowd_far, V('lastlamp_e') + 1.0 - V('evening') + 0.4, 1.5), V('evening') - 0.4, -40, fade_in=1.5, fade_out=3.0)
 
 # ---------- sum, loudness, peaks
 mix = bed + voice[:, None] + fx

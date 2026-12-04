@@ -43,7 +43,7 @@ def plan():
     CARD_Y = 470
     if which == '1':        # Fri: the worst night (the comfort)
         return hook(['He lost everything', 'in one night.'], [
-            (V('hook') - 0.3, V('best_e') + 0.3, 780, 1160, []),
+            (V('hook') - 0.3, V('best_e') + 0.3, 960, 1300, []),
             (V('make') - 0.25, V('sad_e') + 0.4, 1260, 1240, []),
             (V('army') - 0.25, V('burned_e') + 0.6, 960, 960, []),
             (V('night') - 0.25, V('nothing_e') + 0.8, 830, 780, []),
@@ -135,7 +135,7 @@ def nframes(a, e):
 
 def seg_frames(args):
     idx, (a, e, c0, c1, overlays) = args
-    import ink2, film_gk as F
+    import ink2, film_ts as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []
