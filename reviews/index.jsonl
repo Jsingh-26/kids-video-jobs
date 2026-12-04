@@ -26,3 +26,7 @@
 {"sha256": "036b28327ac3709498b6bed8d5c125c931a14410848bf6cd14e753ad752853a1", "out": "reviews/rife-giffy-preview.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-03 08:18 UTC"}
 {"sha256": "866c4ac5d19f2b2c39f34e50498dfd481df33669595b46a06a408726b35d2dbd", "out": "reviews/giffy-hic-kaggle.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 13:55 UTC"}
 {"sha256": "6107c3ca1ae3557e0a53617c755397e434b1b3ad60fb7780b1e139793704539e", "out": "reviews/ganesha-narration.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 21:59 UTC"}
+{"sha256": "82b9793203ae5ff73c4672fb4187bb53232912474f4dc2d9a90a911215eca027", "out": "reviews/too-shall-pass-film.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-04 02:33 UTC"}
+{"sha256": "f93c0b65a2595e689df175886ce6801afa02067f117674efad09c99b6aa202d2", "out": "reviews/too-shall-pass-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-04 02:34 UTC"}
+{"sha256": "59da98727b71ae9f0b4a18610260b4145e10bb2f6b232cad548b94eb82ff4dfe", "out": "reviews/too-shall-pass-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 02:37 UTC"}
+{"sha256": "cd93c73305d67a8ad4ed8f9fe90fee0c5f46fe8c76e7771a4a9344b0a25f31ed", "out": "reviews/too-shall-pass-teaser3.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 02:42 UTC"}
