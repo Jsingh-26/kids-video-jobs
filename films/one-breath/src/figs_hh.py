@@ -30,36 +30,39 @@ SDIR = np.array([-0.93, 0.36]) / math.hypot(0.93, 0.36)        # from the mouth 
 BLADE, HILT, SAYA_L = 150.0, 50.0, 150.0
 
 
-def _limb(F, sx, sy, hx, hy, col, skin, w=16, lo=3, L1=80.0, L2=76.0, up=None, grip=True, hand=True, sc=1.0):
-    """an arm in a kimono sleeve from the shoulder (sx, sy) to the hand (hx, hy); up=True bends the elbow upward"""
+def _limb(F, sx, sy, hx, hy, col, skin, w=16, lo=3, L1=76.0, L2=62.0, up=None, grip=True, hand=True, sc=1.0,
+          elbow=None):
+    """an arm in a kimono sleeve from the shoulder (sx, sy) to the hand (hx, hy).
+    The elbow comes from a two-bone fit; up=True bends it upward, elbow='back' puts it behind the body (a relaxed hand
+    on the hilt). The sleeve is drawn as one soft curve through the elbow, never two straight pieces with a corner:
+    stiff right-angle arms read as a robot (Jaspreet, Dec 4)."""
     dx, dy = hx - sx, hy - sy
     d = max(1.0, math.hypot(dx, dy))
     d2 = min(d, L1 + L2 - 1)
     a = math.atan2(dy, dx)
     c = (L1 * L1 + d2 * d2 - L2 * L2) / (2 * L1 * d2)
     b = math.acos(max(-1, min(1, c)))
-    if up is None:          # the natural elbow: whichever bend hangs lower
+    if elbow == 'back':     # the elbow behind the body (smaller x)
+        b = b if math.cos(a + b) <= math.cos(a - b) else -b
+    elif up is None:        # the natural elbow: whichever bend hangs lower
         b = b if math.sin(a + b) >= math.sin(a - b) else -b
     else:
         b = -b if up else b
     ex, ey = sx + L1 * math.cos(a + b), sy + L1 * math.sin(a + b)
-
-    def offs(p, q, k):
-        v_ = np.array(q, float) - np.array(p, float)
-        n = np.array([-v_[1], v_[0]]) / max(1e-6, np.linalg.norm(v_))
-        return np.array(p) + n * k, np.array(q) + n * k
-
-    a1, e1 = offs((sx, sy), (ex, ey), w)
-    a2, e2 = offs((sx, sy), (ex, ey), -w)
-    e3, h3 = offs((ex, ey), (hx, hy), w * 0.8)
-    e4, h4 = offs((ex, ey), (hx, hy), -w * 0.8)
-    upl = smooth(tuple(a1), tuple((e1 + e3) / 2), tuple(h3))
-    lol = smooth(tuple(h4), tuple((e2 + e4) / 2), tuple(a2))
+    S, E, H = np.array([sx, sy], float), np.array([ex, ey], float), np.array([hx, hy], float)
+    C = 2 * E - (S + H) / 2                        # a quadratic through the elbow at its middle: one soft arc
+    t = np.linspace(0, 1, 26)[:, None]
+    P = (1 - t) ** 2 * S + 2 * (1 - t) * t * C + t ** 2 * H
+    D = 2 * (1 - t) * (C - S) + 2 * t * (H - C)
+    N = np.stack([-D[:, 1], D[:, 0]], 1) / np.maximum(1e-6, np.linalg.norm(D, axis=1))[:, None]
+    wd = (w * (1.0 - 0.22 * t[:, 0]) * (1.0 + 0.08 * np.sin(np.pi * t[:, 0])))[:, None]   # a soft sleeve, narrower at the cuff
+    upl = P + N * wd
+    lol = (P - N * wd)[::-1]
     sl = np.vstack([upl, lol])
     F.occ(sl, lo=lo)
     F.s(upl, w=2.6, lo=lo)
     F.s(lol, w=2.6, lo=lo)
-    F.s(seg(h3, h4), w=1.8, lo=lo)
+    F.s(seg(upl[-1], lol[0]), w=1.8, lo=lo)
     F.wash(sl, col, 0.5, lo=lo)
     if hand:
         _fist(F, hx, hy, skin, lo=lo, grip=grip, sc=sc)
@@ -233,37 +236,37 @@ def samurai(stride=0.0, lift=(0.0, 0.0), eyes='open', mouth='flat', brow='stern'
             vis = BLADE * k if k <= 0.85 else BLADE
             _blade(F, guard, dirv, vis if k <= 0.85 else BLADE, lo=4, glint=glint)
         e = _hilt(F, guard, dirv, 5)
-    # ---- near arm
-    if arms == 'rest':
-        hand = MOUTH - SDIR * (HILT * 0.55) + np.array([2.0, -6.0])
-        _limb(F, 12, -244, hand[0], hand[1], acol, skin, w=16, lo=6, grip=False)
-    elif arms in ('side', 'none'):
-        _limb(F, 12, -244, 22, -126, acol, skin, w=16, lo=6, grip=False)
-    elif arms == 'chest':
-        _limb(F, 12, -244, 30, -212, acol, skin, w=16, lo=6, grip=False)
+    # ---- near arm (soft curves; the hand sits ON the hilt, the hilt running through the fist)
+    hilt_at = lambda f: MOUTH - SDIR * (HILT * f) + np.array([-4.0, 0.0])
+    if arms in ('rest', 'chest'):          # relaxed: hand resting on the hilt, elbow easy and a little back
+        hand = hilt_at(0.62 if arms == 'rest' else 0.8)
+        _limb(F, 12, -244, hand[0], hand[1], acol, skin, w=16, lo=6, grip=True, elbow='back')
+    elif arms in ('side', 'none'):         # hanging, a slight natural bend
+        _limb(F, 12, -244, 20, -110, acol, skin, w=16, lo=6, grip=False)
     elif arms == 'fist':
-        _limb(F, 12, -244, 30, -128, acol, skin, w=16, lo=6, grip=True)
-    elif arms == 'grip':
-        hand = MOUTH - SDIR * (HILT * 0.7)
-        _limb(F, 12, -244, hand[0] + 4, hand[1] - 2, acol, skin, w=16, lo=6, grip=True)
+        _limb(F, 12, -244, 26, -112, acol, skin, w=16, lo=6, grip=True)
+    elif arms == 'grip':                   # tight on the hilt near the guard, about to draw
+        hand = hilt_at(0.38)
+        _limb(F, 12, -244, hand[0], hand[1], acol, skin, w=16, lo=6, grip=True, elbow='back')
     elif arms in ('draw', 'sheathe'):
         k = max(0.0, min(1.0, out))
         guard = m - SDIR * (2 + BLADE * k)
         dirv = SDIR if k <= 0.85 else rot(np.array([SDIR]), (0, 0), (k - 0.85) / 0.15 * math.radians(150))[0]
-        hand = guard - dirv / np.linalg.norm(dirv) * (HILT * 0.45)
+        hand = guard - dirv / np.linalg.norm(dirv) * (HILT * 0.45) + np.array([-4.0, 0.0])
         _limb(F, 12, -244, hand[0], hand[1], acol, skin, w=16, lo=6, grip=True)
     elif arms == 'raise':
         g = np.array([34.0 + 3.0 * tremor, -372.0 + 1.5 * tremor])
         dirv = np.array([-0.42 + 0.02 * tremor, -1.0])
         _blade(F, g, dirv, BLADE, lo=-2, glint=glint)
         _hilt(F, g, dirv, 5)
-        _limb(F, 12, -244, 40 + 3.0 * tremor, -350 + 1.5 * tremor, acol, skin, w=16, lo=6, up=False)
+        _limb(F, 12, -244, 36 + 3.0 * tremor, -350 + 1.5 * tremor, acol, skin, w=16, lo=6, up=False)
     elif arms == 'low':        # held at his side, the point down and a little back, toward the ground behind him
         g = np.array([30.0, -118.0])
         dirv = np.array([-0.22, 1.0])
         _blade(F, g, dirv, BLADE * 0.72, lo=4, glint=glint)
         _hilt(F, g, dirv, 5)
-        _limb(F, 12, -244, 26, -150, acol, skin, w=16, lo=6)
+        hand = g - dirv / np.linalg.norm(dirv) * (HILT * 0.45) + np.array([-4.0, 0.0])
+        _limb(F, 12, -244, hand[0], hand[1], acol, skin, w=16, lo=6)
     # ---- neck and head: shaved crown, topknot, dark hair at the back and sides
     n0 = len(F.parts)
     F.s(seg((2, -268), (2, -254)), w=2.4, g='head')
@@ -464,26 +467,26 @@ def master(pose='sweep', sweep=0.0, eyes='open', mouth='flat', brow='soft', stri
     if pose == 'sweep':
         fx = 140 + 60 * sweep
         top, foot = (fx - 150, -262), (fx, -22)
-        hands = [(0.22, -3), (0.52, 6)]
+        hands = [(0.36, -3), (0.58, 6)]
     elif pose == 'point':
         top, foot = (60, -300), (92, -24)
-        hands = [(0.45, -3)]
+        hands = [(0.56, -3)]
     elif pose == 'still':
         top, foot = (80, -300), (94, -24)
-        hands = [(0.36, -3), (0.5, 6)]
+        hands = [(0.48, -3), (0.62, 6)]
     else:                                   # hold: both hands up the handle, leaning a little on it
         top, foot = (74, -300), (96, -24)
-        hands = [(0.3, -3), (0.42, 6)]
+        hands = [(0.48, -3), (0.6, 6)]
     top, foot = np.array(top, float), np.array(foot, float)
     _broom(F, top, foot, lo=3)
     for j, (t, lo) in enumerate(hands):
         h = top + (foot - top) * t
         sh = (2, -246) if lo < 0 else (14, -244)
-        _limb(F, sh[0], sh[1], h[0] - 6, h[1], STRAW, skin, w=19 if lo > 0 else 17, lo=lo, grip=True, L1=74, L2=70)
+        _limb(F, sh[0], sh[1], h[0] - 6, h[1], STRAW, skin, w=19 if lo > 0 else 17, lo=lo, grip=True, L1=72, L2=60)
     if pose == 'point':
-        hx, hy = 96, -232
-        _limb(F, 14, -244, hx, hy, STRAW, skin, w=19, lo=6, grip=True, L1=74, L2=70)
-        F.s(seg((hx + 14, hy - 4), (hx + 34, hy - 14)), w=2.6, lo=6)
+        hx, hy = 122, -258                 # the near hand lifted easily in front, one finger up
+        _limb(F, 14, -244, hx, hy, STRAW, skin, w=19, lo=6, grip=True, L1=72, L2=60)
+        F.s(seg((hx + 12, hy - 8), (hx + 18, hy - 30)), w=2.6, lo=6)
     _master_marks(F, 12, -298, 31, 32, brow)
     for p in F.parts[-14:]:
         p['lo'] = max(p['lo'], 2)
