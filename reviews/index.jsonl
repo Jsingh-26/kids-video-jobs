@@ -27,3 +27,6 @@
 {"sha256": "866c4ac5d19f2b2c39f34e50498dfd481df33669595b46a06a408726b35d2dbd", "out": "reviews/giffy-hic-kaggle.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 13:55 UTC"}
 {"sha256": "6107c3ca1ae3557e0a53617c755397e434b1b3ad60fb7780b1e139793704539e", "out": "reviews/ganesha-narration.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 21:59 UTC"}
 {"sha256": "84d394f74b8ca277ad39233a809257aee5b569b79de54b3ca4ff1881bcd36e4a", "out": "reviews/too-shall-pass-narration.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 22:41 UTC"}
+{"sha256": "f2ffbd1605a39bf701eec9b4953b9b4555eff8ec10dc95a0d60e334f4d79fea7", "out": "reviews/angulimala-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 09:08 UTC"}
+{"sha256": "48068ce7ff9e9641dadd27f65c8ae4c2e8bcd3f34efc50cc66ff04f0bff28c8b", "out": "reviews/angulimala-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 09:10 UTC"}
+{"sha256": "971d0bf02b266ecd9ade6a05b60bb3b35e5ab4c47576bfcdb5fe40e667f8d770", "out": "reviews/angulimala-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 09:12 UTC"}
