@@ -55,10 +55,10 @@ def plan():
         (F.v(62.74) - 0.25, V('glook_e') + 0.35, 1000, 1000, []),
         (V('stood') - 0.25, V('satdown_e') + 0.5, 1300, 900, []),
         (V('notleft') - 0.25, V('myworld_e') + 1.4, 700, 1290,
-         [('You are my world.', 74, True, 350, V('myworld') - V('notleft') + 0.25, 99)]),
+         [('You are my world.', 74, True, 540, V('myworld') - V('notleft') + 0.25, 99)]),
         (V('twoways') - 0.3, V('who_e') + 1.2, 960, 960,
-         [('How far it goes.', 64, True, 350, V('howfar') - V('twoways') + 0.3, 99),
-          ('And who is in it.', 64, True, 440, V('who') - V('twoways') + 0.3, 99)]),
+         [('How far it goes.', 64, True, 540, V('howfar') - V('twoways') + 0.3, 99),
+          ('And who is in it.', 64, True, 630, V('who') - V('twoways') + 0.3, 99)]),
     ]
     return S
 
