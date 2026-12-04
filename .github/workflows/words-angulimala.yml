@@ -1,0 +1,41 @@
+name: Word timings - Angulimala
+run-name: "Word timings: angulimala (${{ github.sha }})"
+# Runs when films/angulimala/review/words-request.txt changes on this film's work branch: Whisper (free, on the runner)
+# times every word of audio/wisdom-angulimala.wav and commits films/angulimala/src/narration.whisper.json.
+on:
+  push:
+    branches: [claude/project-thread-ke7to5]
+    paths: [films/angulimala/review/words-request.txt]
+permissions:
+  contents: write
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small.en
+      - name: Whisper
+        run: |
+          command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+          pip install -q faster-whisper
+          mkdir -p films/angulimala/src && cd tools && python - <<'PY'
+          import json
+          from whisper_stt import words
+          ws = words('../audio/wisdom-angulimala.wav')
+          json.dump(ws, open('../films/angulimala/src/narration.whisper.json', 'w'))
+          print(' '.join(w[0] for w in ws))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add films/angulimala/src/narration.whisper.json
+          git commit -m "Word timings: wisdom-angulimala" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
