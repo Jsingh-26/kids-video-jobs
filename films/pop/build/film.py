@@ -774,17 +774,24 @@ NP(49.6, armL=150, armR=150, z=0.02, feet=(0.02, 0.02), eo=1.0, wide=1.1, pu=1.1
 
 # ================================================================ SHOT 19 (50.0-54.0) end card
 cut(50.0, dict(loc=(0.0, -2.0, 1.75), tgt=(0.0, 1.0, 1.95), lens=35, fstop=11))
-ttl = clay.text3d('series', 'Nib and Toot', 0.2, '#FFB347', font='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', extrude=0.05, bevel=0.02)
-sub = clay.text3d('subscribe', 'Subscribe for more', 0.14, '#FFFFFF', font='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', extrude=0.04, bevel=0.015)
+FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
+ttl = clay.text3d('series', 'Nib and Toot', 0.18, '#E2611B', font=FONT, extrude=0.03, bevel=0.007)
+sub = clay.text3d('subscribe', 'Subscribe for more', 0.112, '#FFFFFF', font=FONT, extrude=0.025, bevel=0.005)
 for ob in (ttl, sub):
-    ob.location = (0.0, 1.0, 1.95)
+    ob.data.space_character = 1.06
+# clay plaques behind the words so they read on any phone (children of the text: local z = world -y)
+clay.blob('series_plaque', (0.56, 0.15, 0.035), (0, 0.0, -0.06), clay.mat_clay('plaque_cream', '#FFF1D6', dent=0.3), ttl, lumpy=0.02)
+clay.blob('sub_plaque', (0.52, 0.1, 0.035), (0, 0.0, -0.06), clay.mat_clay('plaque_red', '#E8453C', dent=0.3), sub, lumpy=0.02)
+ttl.location = (0.0, 1.0, 2.2); sub.location = (0.0, 1.0, 1.72)
+for ob in (ttl, sub):
     vis(ob, 0.0, False)
-vis(ttl, 50.0, True); vis(ttl, 52.0, False); vis(sub, 52.0, True)
+vis(ttl, 50.0, True); vis(sub, 51.6, True)
 k(ttl, 'scale', 50.0, (0.5, 0.5, 0.5)); k(ttl, 'scale', 50.35, (1.08, 1.08, 1.08)); k(ttl, 'scale', 50.6, (1.0, 1.0, 1.0))
-k(sub, 'scale', 52.0, (0.5, 0.5, 0.5)); k(sub, 'scale', 52.35, (1.06, 1.06, 1.06)); k(sub, 'scale', 52.6, (1.0, 1.0, 1.0))
+k(sub, 'scale', 51.6, (0.5, 0.5, 0.5)); k(sub, 'scale', 51.95, (1.06, 1.06, 1.06)); k(sub, 'scale', 52.2, (1.0, 1.0, 1.0))
 for ob in (N['root'], T['root']):
     pass
 snd(50.0, 'theme')
+snd(51.6, 'ding_bright')
 
 # ================================================================ finish
 for job in DEFER:
