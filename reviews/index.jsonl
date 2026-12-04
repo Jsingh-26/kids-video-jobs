@@ -29,3 +29,6 @@
 {"sha256": "96a6d028fb506fe3b62f42d5483f7f3bbffbd0b881699c39b644afae86b027ab", "out": "reviews/one-breath-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 02:20 UTC"}
 {"sha256": "058d6e22e571258e5a5ca7bac7e577c4285627f38f71bbaa54c2b86f7a2e64d7", "out": "reviews/one-breath-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 02:21 UTC"}
 {"sha256": "e012db22881125af63f41b44e79ec552c62ef97524d253094e8faa328e2938b5", "out": "reviews/one-breath-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 02:22 UTC"}
+{"sha256": "95b228c4f37473749656d538daefa00755d3457f66609905244f3e2bfcebf644", "out": "reviews/one-breath-film.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 03:21 UTC"}
+{"sha256": "547fb57f1c70d2ff0e0496601de3ebdb01f4dca96c09becbeb5779475a39d11e", "out": "reviews/one-breath-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 03:24 UTC"}
+{"sha256": "075189819385157bd0d8c2139740c025fa213ce0aa09b08cf9b97b889608feb6", "out": "reviews/one-breath-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 03:24 UTC"}
