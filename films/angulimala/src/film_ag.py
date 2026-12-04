@@ -1032,8 +1032,10 @@ def b_deep(light=False, objects=False, pre=False, sword=False):
         road(sk, col=OCHRE, a=0.4 if not light else 0.32)
         sk.wash(np.array([(-900, -400), (3200, -400), (3200, GROUND_Y), (-900, GROUND_Y)]), FGREEN if not light else LGREEN,
                 0.16 if not light else 0.12)
-        sk.on(50)        # the wide trunk he waits behind: drawn first, in front of him
+        sk.on(50)        # the wide trunk he waits behind: already there, filled, in front of him
+        j0 = len(sk.items)
         bigtrunk(sk, 470, light=light)
+        sk.items[j0:] = [it[:-2] + (-50.0, it[-1]) for it in sk.items[j0:]]
         sk.on(4)
         deep_trunks(sk, -700, 2900, seed=11, light=light)
         if objects:

@@ -4,7 +4,7 @@ drawn without the film's wide text cards, reframed to a tall crop, with the stor
 usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
 Two endings from the same pieces: the YouTube Short ends "Subscribe for more", the Instagram Reel "Follow for more"
 (Jaspreet, Dec 2 2026: you subscribe on YouTube, you follow on Instagram)."""
-import os, sys, math, subprocess, time
+import os, re, sys, math, subprocess, time
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -49,29 +49,38 @@ def plan():
         i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
         return F.v(_W[i - back][1])
 
+    def sent_e(key, n=1):
+        """film time of the end of the n-th sentence starting at the key word (so a piece never stops mid-line)"""
+        i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
+        while True:
+            if re.search(r'[.?!]["\u201d]?$', _W[i][0]):
+                n -= 1
+                if n == 0 or i == len(_W) - 1:
+                    return F.v(_W[i][2])
+            i += 1
+
     if which == '1':        # Mon Dec 14 7:30 PM: the chase (the turn)
         return hook(['He could outrun a horse.', 'Not this monk.'], [
             (V('hook') - 0.3, V('never_e') + 0.4, 970, 970, []),
-            (V('ranas') - 0.25, V('lookback_e') + 0.3, 950, 930, []),
-            (V('still') - 0.25, V('still_e') + 0.8, 950, 950, []),
-            (V('atlast') - 0.25, V('stop_e') + 1.0, 900, 760,
+            (V('ranas') - 0.25, sent_e('hurry') + 0.3, 950, 930, []),
+            (V('still') - 0.25, V('still_e') + 0.6, 950, 950, []),
+            (V('atlast') - 0.25, V('stop_e') + 0.8, 900, 760,
              [('Stop, monk!', 84, True, CARD_Y, V('stop') - V('atlast') + 0.25, 99)]),
-            (V('kept') - 0.25, V('nowyou_e') + 1.1, 1000, 1000,
+            (V('kept') - 0.25, V('nowyou_e') + 0.8, 1000, 1000,
              [('I have stopped.', 74, True, CARD_Y, V('ihave') - V('kept') + 0.45, 99),
               ('Now you stop.', 74, True, CARD_Y + 88, V('nowyou') - V('kept') + 0.25, 99)]),
-            (V('youare') - 0.25, V('running_e') + 0.6, 950, 950, []),
-            (V('fell') - 0.25, V('fell_e') + 0.9, 960, 960, []),    # plan's trim: 'He never picked it up again' goes
-            (V('moment') - 0.3, V('moment_e') + 0.4, 960, 960, []),
+            (V('istopped') - 0.25, V('running_e') + 0.6, 950, 950, []),   # the answer alone; the question is cut
+            (V('fell') - 0.25, min(sent_e('fell') + 1.2, V('never2') - 0.4), 960, 960, []),   # ends on the sword in the grass; the moral is Short 2's
         ])
     return hook(['The whole village', 'knew his face.'], [      # Tue Dec 15 6:30 PM: the stones (the consequence)
         (V('followed') - 0.25, V('became_e') + 0.4, 1420, 1380, []),
-        (V('village') - 0.25, V('stones_e') + 1.0, 820, 960, []),
-        (V('hurt') - 0.25, V('forgive_e') + 0.4, 1000, 1000, []),
-        (V('bear') - 0.25, V('nowstop_e') + 1.5, 970, 970,
+        (V('village') - 0.25, V('stones_e') + 0.7, 820, 960, []),
+        # "He came back hurt ... They will never forgive me" is cut: the stones go straight to "Bear it"
+        (V('bear') - 0.25, V('nowstop_e') + 0.9, 970, 970,
          [('Now stop', 74, True, CARD_Y, V('nowstop') - V('bear') + 0.25, 99),
           ('running away.', 74, True, CARD_Y + 88, V('nowstop') - V('bear') + 0.6, 99)]),
-        (V('next') - 0.25, V('didnot_e') + 1.8, 700, 1140, []),
-        (V('moment') - 0.3, V('stay_e') + 1.0, 960, 960, []),
+        (V('next') - 0.25, V('didnot_e') + 0.9, 700, 1140, []),
+        (V('moment') - 0.3, sent_e('moment', 2) + 0.7, 960, 960, []),
     ])
 
 
