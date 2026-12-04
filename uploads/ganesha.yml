@@ -1,0 +1,34 @@
+# You Are My World (Wisdom Tales). Read by the Upload to YouTube button (video: ganesha).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: ganesha" (films/ganesha on branch
+# claude/project-thread-croncf), run 47270922665; Gemini passed the film. The Upload ships that exact build
+# (uploads/ganesha.built.json, every sha256 checked). Okayed by Jaspreet Dec 4, 2026 ("Schedule all") for Mon Dec 7, 6:30 PM IST.
+# All ages, not made for kids, comments on.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Are My World | Wisdom Tales | A Story of Ganesha and Kartikeya"
+description: |
+  Two brothers, one golden fruit, and one test from their father Shiva: whoever goes once around the whole world and comes back first may have it. Kartikeya flies off on his peacock at once. Ganesha looks at his little mouse, and thinks.
+
+  A hand-drawn retelling of the old Puranic story of Ganesha and Kartikeya, with the ending told at Palani in Tamil Nadu, whose name is said to come from "Pazham nee": you are the fruit.
+
+  Wisdom Tales from Glow Films: wisdom stories from the Jatakas, the Mahabharata and beyond.
+
+  Music: "Ishikari Lore" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, ganesha, kartikeya, murugan, ganesha and kartikeya, mango story, palani, shiva and parvati, you are my world, indian mythology, stories with meaning, animated short film, hand drawn animation, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-07T18:30:00+05:30"    # Mon 7 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids, so comments can be on
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/ganesha.jpg          # from the reviewed build
+captions:
+  - {file: uploads/ganesha.en.srt, language: en, name: English}
+video:
+  build_once: uploads/ganesha.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 179.38
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 4747966af3d40aca59fe1b5add191824ba71b53ef15d77052d2a5eb032ab3433

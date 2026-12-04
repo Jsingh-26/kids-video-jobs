@@ -1,0 +1,21 @@
+# You Are My World, Instagram Reel copy of ganesha-short2: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Tue 8 Dec 2026, 6:30 PM IST.
+# Okayed by Jaspreet Dec 4, 2026 ("Schedule all"). Same build as uploads/ganesha-short2.yml (run 47270922665).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Are the Fruit | Wisdom Tales (Instagram Reel)"
+description: |
+  He flew around the whole world and never rested once. At sunset he came home to find his brother already holding the prize. His parents followed him to a bare hill in the south, and said only: "You are the fruit."
+
+  Music: "Ishikari Lore" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/ganesha-reel2.built.json
+expect:
+  duration_s: 46.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 94b9b968fd6f04ce8e8a1134e720ec5b16692f93f774bff186e04e7bbc66f799

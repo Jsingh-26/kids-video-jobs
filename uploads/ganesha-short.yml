@@ -1,0 +1,26 @@
+# You Are My World, YouTube Short (teaser.mp4, ending "Subscribe for more"). Same reviewed build as the film (run 47270922665).
+# Okayed by Jaspreet Dec 4, 2026 ("Schedule all"); slot Mon 7 Dec 2026, 7:30 PM IST, an hour after the film. The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Are My World | Wisdom Tales #shorts"
+description: |
+  Their father's test: go once around the world, and the golden fruit is yours. One brother flew around the whole world. The other walked once around his mother and father. "You are my world."
+
+  An old Puranic story of Ganesha and Kartikeya, retold in ink and watercolour. The full film is on the Glow Films channel.
+
+  Music: "Ishikari Lore" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, ganesha, kartikeya, murugan, palani, shiva and parvati, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-07T19:30:00+05:30"    # Mon 7 Dec 2026, 7:30 PM IST, an hour after the film
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/ganesha-short.built.json
+expect:
+  duration_s: 51.79
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: c8254e9904b0eed48c9b2bf8c4bc1bb8e7b7ae1cadb4d1a81a7a5b8eaf5e94c5

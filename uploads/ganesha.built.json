@@ -1,0 +1,12 @@
+{
+ "video": "ganesha",
+ "run_id": 47270922665,
+ "artifact": "ganesha-for-review",
+ "built_at": "2026-12-04 05:47 UTC",
+ "source": "Build + Gemini review: ganesha (film, Short 1 and Short 2 passed; okayed by Jaspreet Dec 4: \"Schedule all\")",
+ "files": {
+  "out/final.mp4": "4747966af3d40aca59fe1b5add191824ba71b53ef15d77052d2a5eb032ab3433",
+  "uploads/ganesha.jpg": "49ecccfc5c30210b6effaaff62a4149609bc3757b9c1173b15eba018e21eaecf",
+  "uploads/ganesha.en.srt": "e6772c2359ebb47fe15839deacc1a877e4593293f84c7a4f9029bff1246cbb2c"
+ }
+}

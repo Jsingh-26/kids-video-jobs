@@ -1,0 +1,26 @@
+# You Are My World, YouTube Short (teaser2.mp4, ending "Subscribe for more"). Same reviewed build as the film (run 47270922665).
+# Okayed by Jaspreet Dec 4, 2026 ("Schedule all"); slot Tue 8 Dec 2026, 6:30 PM IST (the daily Short on a non-film day). The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Are the Fruit | Wisdom Tales #shorts"
+description: |
+  He flew around the whole world and never rested once. At sunset he came home to find his brother already holding the prize. His parents followed him to a bare hill in the south, and said only: "You are the fruit."
+
+  An old Puranic story of Ganesha and Kartikeya, retold in ink and watercolour. The full film is on the Glow Films channel.
+
+  Music: "Ishikari Lore" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, ganesha, kartikeya, murugan, palani, shiva and parvati, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-08T18:30:00+05:30"    # Tue 8 Dec 2026, 6:30 PM IST (the daily Short on a non-film day)
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/ganesha-short2.built.json
+expect:
+  duration_s: 46.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 94b9b968fd6f04ce8e8a1134e720ec5b16692f93f774bff186e04e7bbc66f799
