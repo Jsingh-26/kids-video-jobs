@@ -1490,9 +1490,9 @@ def d_world(u, S):
 
 
 S7 = scene('myworld', start_v=V('notleft') - 0.4, build=build_ledge(), dyn=d_world, seed=3)
-S7._cam = camk([(0.0, (1.12, 1150, 560)), (S7.L(T('myworld')), (1.3, 1330, 600)), (S7.L(T('myworld_e')) + 2.2, (1.36, 1360, 600))])
+S7._cam = camk([(0.0, (1.04, 960, 560)), (S7.L(T('notleft_e')), (1.12, 1150, 560)), (S7.L(T('myworld')), (1.3, 1330, 600)), (S7.L(T('myworld_e')) + 2.2, (1.36, 1360, 600))])
 S7.texts = [dict(knock=True, txt='You are my world.', size=86, x=1500, y=250, t0=S7.L(T('myworld')),
-                 dur=max(1.0, T('myworld_e') - T('myworld')))]
+                 dur=max(1.0, T('myworld_e') - T('myworld')), t_out=None)]
 
 
 # ================================================================== S8 Parvati places the mango in his hands (shot 9)
@@ -1509,7 +1509,7 @@ def d_hands(u, S):
     out += feather_rest()
     out += ring_items(1.0, glow=0.5)
     # Parvati turns to Ganesha and lifts her palm; the mango goes from her hand into his
-    turn = u > tp - 0.9
+    turn = u > tp - 0.1
     if not turn:
         out += parv_at(u, [(-100, dict(eyes='open', mouth='smile'))])
     else:
@@ -1528,8 +1528,8 @@ def d_hands(u, S):
     return out
 
 
-S8 = scene('hands', start_v=V('placed') - 0.6, build=build_ledge(), dyn=d_hands, seed=3)
-S8._cam = camk([(0.0, (1.5, 1380, 600)), (S8.L(T('placed_e')) + 1.2, (1.62, 1420, 610))])
+S8 = scene('hands', start_v=V('placed') - 0.9, build=build_ledge(), dyn=d_hands, seed=3)
+S8._cam = camk([(0.0, (1.36, 1360, 600)), (S8.L(T('placed')), (1.5, 1380, 600)), (S8.L(T('placed_e')) + 1.2, (1.62, 1420, 610))])
 
 
 # ================================================================== S9 sunset: Kartikeya comes back (shot 10)
@@ -1587,7 +1587,7 @@ def d_crown(u, S):
 
 
 S10 = scene('crown', start_v=V('shout') - 0.5, build=build_ledge(), dyn=d_crown, seed=3, post=p_sunset)
-S10._cam = camk([(0.0, (1.7, 440, 560)), (S10.L(T('crown')), (1.7, 400, 560)), (S10.L(T('walkaway')) + 0.4, (1.3, 400, 600))])
+S10._cam = camk([(0.0, (1.6, 520, 600)), (S10.L(T('shout_e')), (1.7, 440, 560)), (S10.L(T('crown')), (1.7, 400, 560)), (S10.L(T('walkaway')) + 0.4, (1.3, 400, 600))])
 S10.texts = [dict(knock=True, txt='Every mile of it was real.', size=80, x=760, y=240, t0=S10.L(T('real')),
                   dur=max(1.0, T('real_e') - T('real')), t_out=S10.L(T('crown')) - 0.2)]
 
@@ -1804,7 +1804,7 @@ def d_palani(u, S):
 
 
 S16 = scene('palani', start_v=V('tamil') - 0.4, build=b_palani, dyn=d_palani, seed=12)
-S16._cam = camk([(0.0, (1.15, 900, 520)), (S16.L(T('palani_e')) + 1.0, (1.0, 960, 540))])
+S16._cam = camk([(0.0, (1.2, 900, 500)), (1.2, (1.2, 900, 500)), (S16.L(T('name')), (1.15, 900, 520)), (S16.L(T('palani_e')) + 1.0, (1.0, 960, 540))])
 
 
 # ================================================================== S17 two ways to measure a world (shot 16)
@@ -1856,3 +1856,11 @@ S17._cam = camk([(0.0, (1.18, 960, 640)), (S17.L(T('who_e')) + 2.4, (1.0, 960, 5
 S18 = scene('end', start_v=V('subscribe') - 0.6, build=b_end, seed=24)
 S18.texts = [dict(txt='Wisdom Tales', size=94, bold=True, x=960, y=432, t0=1.4, dur=1.1),
              dict(txt='Subscribe for more', size=60, x=960, y=918, t0=S18.L(T('subscribe')) + 0.55, dur=1.0)]
+
+
+# same set, new framing: a straight cut reads cleanly where a dissolve would double every figure (Gemini round 1)
+for _sc in (S3, S4, S8, S9, S10):
+    _sc.xf_in = 0.0
+
+# captions fade before a hard cut
+S7.texts[0]['t_out'] = (S8.start - S7.start) - 0.9

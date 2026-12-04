@@ -9,9 +9,10 @@ from ink2 import to_image
 def frame_at(t):
     k = max(i for i, s in enumerate(F.SCENES) if s.start <= t)
     cur = F.SCENES[k].frame(t - F.SCENES[k].start)
-    if k > 0 and t < F.SCENES[k].start + F.XF:
+    xf = getattr(F.SCENES[k], 'xf_in', F.XF)
+    if k > 0 and xf > 0 and t < F.SCENES[k].start + xf:
         prev = F.SCENES[k - 1].frame(t - F.SCENES[k - 1].start)
-        w = F.ss((t - F.SCENES[k].start) / F.XF)
+        w = F.ss((t - F.SCENES[k].start) / xf)
         cur = prev * (1 - w) + cur * w
     return cur
 
