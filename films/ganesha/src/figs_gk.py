@@ -6,6 +6,9 @@ import numpy as np
 import figs
 from figs import Fig, place, _face
 from figs_mg import person, _arm, _hand, _headwear, ARM_HANDS
+# Jaspreet, Dec 4 2026: no stiff right-angle arms. 'reach' lifts the elbow level with the shoulder and drops the forearm;
+# 'offer' keeps the elbow low and relaxed, the forearm rising gently to an open hand held forward.
+ARM_HANDS.setdefault('offer', (112, -204))
 from figs_tp import seated
 from ink2 import (seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot)
 
@@ -710,14 +713,14 @@ def mouse(eyes='open'):
     return F
 
 
-def sage(stride=0.0, lift=(0.0, 0.0), arm='reach', mango=True, eyes='open', mouth='smile'):
+def sage(stride=0.0, lift=(0.0, 0.0), arm='offer', mango=True, eyes='open', mouth='smile'):
     F = person(dress='wrap', col=SAGE, head='hair', hcol=(70, 66, 64), beard='white', skin=(206, 160, 120),
                stride=stride, lift=lift, arm=arm, eyes=eyes, mouth=mouth, brow='soft', girth=0.9)
     # topknot
     F.s(ell(0, -340, 12, 10), w=2.2, g='head', lo=3)
     F.ink(ellpoly(0, -340, 11, 9), g='head', lo=3, a=0.6)
-    if mango and arm == 'reach':
-        hx, hy = ARM_HANDS['reach']
+    if mango and arm in ('reach', 'offer'):
+        hx, hy = ARM_HANDS[arm]
         mango_fig(F, hx + 14, hy - 30, 0.9, lo=6)
     return F
 

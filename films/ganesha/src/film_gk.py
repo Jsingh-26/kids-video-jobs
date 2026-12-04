@@ -1259,7 +1259,7 @@ def d_sage(u, S):
         out += walkfig(u, lambda **k: G.sage(arm='side', mango=False, **k), x, SAGE_Y, 0.92, f=1, layer=70, seed=41)
     else:
         talk = [(S.L(T('wisdom')), S.L(T('only_e')))]
-        out += posed(u, [(-100, dict(arm='side', mango=False)), (S.L(T('mango')) - 0.2, dict(arm='reach', mango=True))],
+        out += posed(u, [(-100, dict(arm='side', mango=False)), (S.L(T('mango')) - 0.2, dict(arm='offer', mango=True))],
                      G.sage, SAGE_X, SAGE_Y, 0.92, 1, layer=70, seed=41, extra=lambda u: dict(mouth=mouth_at(u, 'smile', talk)))
     return out
 
@@ -1748,8 +1748,8 @@ def d_fruit(u, S):
     tf = S.L(T('fruitis'))
     out = []
     talk = [(tf, S.L(T('fruitis_e')))]
-    for j, (who, x) in enumerate((('shiva', 520), ('parvati', 610))):
-        out += posed(u, [(-100, dict(arm='side')), (S.L(T('saidonly')), dict(arm='reach'))],
+    for j, (who, x) in enumerate((('shiva', 490), ('parvati', 615))):
+        out += posed(u, [(-100, dict(arm='side')), (S.L(T('saidonly')), dict(arm='offer'))],
                      lambda **k: G.walker(who, **k), x, HYG + 10, 0.62, 1, layer=60 + j, seed=51 + j,
                      extra=lambda u: dict(mouth=mouth_at(u, 'flat', talk)))
     turn = u > S.L(T('saidonly')) + 0.3
@@ -1795,8 +1795,8 @@ def d_palani(u, S):
     k = 1 - ss((u - 0.2) / 1.6)
     out = []
     if k > 0.01:
-        for j, (who, x) in enumerate((('shiva', 520), ('parvati', 610))):
-            out += dynfig(u, None, G.walker(who, arm='reach'), x, HYG + 10, layer=60 + j, seed=51 + j, s=0.62, f=1, alpha=k)
+        for j, (who, x) in enumerate((('shiva', 490), ('parvati', 615))):
+            out += dynfig(u, None, G.walker(who, arm='offer'), x, HYG + 10, layer=60 + j, seed=51 + j, s=0.62, f=1, alpha=k)
         out += dynfig(u, None, G.kartikeya_sit(eyes='open', crown=False), KTOP[0] - 20, KTOP[1] + 6, layer=40, seed=23,
                       s=0.62, f=-1, alpha=k)
     out.insert(0, ('w', ellpoly(KTOP[0], KTOP[1] - 40, 240, 180), (250, 222, 140), 0.28, 3))
