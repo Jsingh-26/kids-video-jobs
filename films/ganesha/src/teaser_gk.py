@@ -33,18 +33,18 @@ def plan():
     if os.environ.get('TEASER_PLAN') == '2':
         # Short 2 (Tuesday): the brother who lost, and what his parents told him
         return [
-            (V('kpea') - 0.25, V('kpea_e') + 0.35, 600, 420, [('One brother raced', 64, True, 420, 0.2, 99),
-                                                              ('around the whole world.', 64, True, 505, 0.2, 99)]),
+            (V('kpea') - 0.25, V('kpea_e') + 0.35, 600, 420, [('One brother raced', 64, True, 540, 0.2, 99),
+                                                              ('around the whole world.', 64, True, 625, 0.2, 99)]),
             (V('oceans') - 0.2, V('rest_e') + 0.4, 760, 760, []),
             # Gemini round 2: the brother and the fruit must be in frame when he sees them, so the crop pans to them and back
             (V('sunset') - 0.3, V('heard_e') + 0.6,
              [(0.0, 360), (V('saw') - 0.7 - (V('sunset') - 0.3), 360), (V('saw') + 0.4 - (V('sunset') - 0.3), 1400),
               (V('saw_e') - (V('sunset') - 0.3), 1400), (V('heard') + 0.5 - (V('sunset') - 0.3), 540)], None,
-             [('His brother had already won.', 60, True, 420, V('heard') - (V('sunset') - 0.3), 99)]),
-            (V('shout') - 0.25, V('real_e') + 1.2, 720, 720, [('Every mile of it was real.', 64, True, 420, V('real') - V('shout') + 0.25, 99)]),
+             [('His brother had already won.', 60, True, 540, V('heard') - (V('sunset') - 0.3), 99)]),
+            (V('shout') - 0.25, V('real_e') + 1.2, 720, 720, [('Every mile of it was real.', 64, True, 540, V('real') - V('shout') + 0.25, 99)]),
             (V('crown') - 0.25, V('hill_e') + 1.0, 780, 960, []),
             (V('left') - 0.25, V('left_e') + 0.35, 960, 960, []),
-            (V('nobring') - 0.3, V('fruitis_e') + 2.0, 840, 860, [('You are the fruit.', 74, True, 420, V('fruitis') - V('nobring') + 0.3, 99)]),
+            (V('nobring') - 0.3, V('fruitis_e') + 2.0, 840, 860, [('You are the fruit.', 74, True, 540, V('fruitis') - V('nobring') + 0.3, 99)]),
         ]
     S = [
         (V('hook') - 0.3, V('ways_e') + 0.6, 960, 960, [('Wisdom Tales', 56, False, 340, 0.0, 3.2)]),
