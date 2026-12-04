@@ -1,0 +1,28 @@
+name: Studio-quality cartoon test (thread branch only)
+# Test only: free Cloudflare images and free public Hugging Face Spaces; saves to branch renders/studio-test.
+on:
+  push:
+    branches: [claude/project-thread-k3dtac]
+    paths: [tests/studio-test/run.json]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q gradio_client
+      - env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: bash tests/studio-test/run.sh
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r /tmp/out /tmp/keep
+          git fetch -q origin renders/studio-test && git checkout -q -B renders/studio-test FETCH_HEAD || { git checkout -q --orphan renders/studio-test; git rm -rq --cached . ; git clean -fdq -e .git; }
+          mkdir -p "run-${{ github.run_id }}" && cp -r /tmp/keep/* "run-${{ github.run_id }}/"
+          git add "run-${{ github.run_id }}" && git commit -qm "Studio test ${{ github.run_id }}" && git push -q origin renders/studio-test
