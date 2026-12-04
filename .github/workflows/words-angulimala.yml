@@ -27,7 +27,7 @@ jobs:
           pip install -q faster-whisper
           mkdir -p films/angulimala/src && cd tools && python - <<'PY'
           import json
-          from whisper_stt import words
+          from whisper_stt import words_chunked as words
           ws = words('../audio/wisdom-angulimala.wav')
           json.dump(ws, open('../films/angulimala/src/narration.whisper.json', 'w'))
           print(' '.join(w[0] for w in ws))
