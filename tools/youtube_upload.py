@@ -445,8 +445,13 @@ class ApiError(Exception):
 
 def quota_or_die(e):
     if e.reason in QUOTA:
-        print('::warning::YouTube\'s daily quota is used up. This film stays queued; quota resets 1:30 PM IST.')
-        summary('**Left queued:** YouTube\'s daily quota is used up (resets 1:30 PM IST). Nothing was uploaded.')
+        if e.reason == 'uploadLimitExceeded':   # the channel's own limit: a rolling 24 hours, not the 1:30 PM reset
+            why = ('YouTube\'s upload limit for this channel is reached (it counts the last 24 hours, so it frees up '
+                   'about a day after the earliest of the last batch of uploads, not at 1:30 PM IST)')
+        else:
+            why = f'YouTube\'s daily API quota is used up ({e.reason}; resets 1:30 PM IST)'
+        print(f'::warning::{why}. This film stays queued.')
+        summary(f'**Left queued:** {why}. Nothing was uploaded.')
         sys.exit(QUOTA_EXIT)
     die(e.plain())
 
