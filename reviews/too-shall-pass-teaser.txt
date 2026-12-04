@@ -1,11 +1,9 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.6-flash
 
 VERDICT: FIX
 
 NOTES:
-1. 0:00-0:57: The hook text "He lost everything in one night." is placed within the top 12% of the frame, where it will be obscured by UI elements like the search icon or progress bar. Move it lower.
-2. 0:20-0:26: The king is sitting too low in the frame and will be covered by the caption and username overlay on Shorts and Reels. Shift the illustration upwards.
-3. 0:44-0:47: The king is standing too low, with his lower half inside the bottom 22% "unsafe" area. Shift the illustration upwards.
-4. 0:54-0:57: The "Subscribe for more" text is in the bottom 22% safe zone and will be obscured by the UI. Move all end card text higher.
+1. 0:15 - Audio edit: The beginning of the word "king's" is truncated at the transition ("...ng's army was broken"). Smooth the cut or restore the start of the word so it doesn't sound clipped.
+2. 0:54 - Framing / Safe Area: The text line "Subscribe for more" at the bottom of the end card extends into the bottom 22% of the 9:16 frame, where user interface controls and captions will overlap it on Shorts and Reels. Shift the end card text block slightly upward to keep all text within the safe area.
 
 VERDICT: FIX
