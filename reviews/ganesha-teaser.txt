@@ -1,10 +1,8 @@
-Model: none, skipped. This exact file already passed in reviews/ganesha-teaser.txt (gemini-3.5-flash, 2026-12-04 03:06 UTC). Run with force to check it again.
+Model: gemini-3-flash-preview
 
-Model: gemini-3.5-flash
+VERDICT: FIX
+NOTES:
+1. 0:47: The text "And who is in it." is positioned too low in the frame, falling within the bottom 22% safe zone. On platforms like Instagram Reels and YouTube Shorts, this area is covered by the account name and caption, making the text unreadable. Move this line higher.
+2. 0:50: The text "Subscribe for more" on the end card is positioned too low, falling within the bottom 22% safe zone where it will be obscured by the platform's UI elements (like the music track info or comment box). Move the entire text block on the end card slightly higher.
 
-**VERDICT: PASS**
-
-**NOTES:**
-none
-
-VERDICT: PASS
+VERDICT: FIX

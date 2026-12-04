@@ -1,8 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
 
-VERDICT: FIX  
-NOTES:  
-1. 0:00 – The narration cuts in mid-word ("...keya was on his peacock..."). Restore the beginning of the audio clip so "Kartikeya" is fully audible.  
-2. 0:32 – The dialogue is clipped at the cut ("...vati left their mountain"). Restore the beginning of the phrase ("Shiva and Parvati") so the sentence does not start mid-word.  
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
