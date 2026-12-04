@@ -33,14 +33,18 @@ def plan():
     if os.environ.get('TEASER_PLAN') == '2':
         # Short 2 (Tuesday): the brother who lost, and what his parents told him
         return [
-            (V('kpea') - 0.25, V('kpea_e') + 0.35, 600, 420, [('One brother raced', 64, True, 350, 0.2, 99),
-                                                              ('around the whole world.', 64, True, 435, 0.2, 99)]),
+            (V('kpea') - 0.25, V('kpea_e') + 0.35, 600, 420, [('One brother raced', 64, True, 420, 0.2, 99),
+                                                              ('around the whole world.', 64, True, 505, 0.2, 99)]),
             (V('oceans') - 0.2, V('rest_e') + 0.4, 760, 760, []),
-            (V('sunset') - 0.3, V('heard_e') + 0.6, 360, 600, [('His brother had already won.', 60, True, 350, 2.0, 99)]),
-            (V('shout') - 0.25, V('real_e') + 1.2, 720, 720, [('Every mile of it was real.', 64, True, 350, V('real') - V('shout') + 0.25, 99)]),
+            # Gemini round 2: the brother and the fruit must be in frame when he sees them, so the crop pans to them and back
+            (V('sunset') - 0.3, V('heard_e') + 0.6,
+             [(0.0, 360), (V('saw') - 0.7 - (V('sunset') - 0.3), 360), (V('saw') + 0.4 - (V('sunset') - 0.3), 1400),
+              (V('saw_e') - (V('sunset') - 0.3), 1400), (V('heard') + 0.5 - (V('sunset') - 0.3), 540)], None,
+             [('His brother had already won.', 60, True, 420, V('heard') - (V('sunset') - 0.3), 99)]),
+            (V('shout') - 0.25, V('real_e') + 1.2, 720, 720, [('Every mile of it was real.', 64, True, 420, V('real') - V('shout') + 0.25, 99)]),
             (V('crown') - 0.25, V('hill_e') + 1.0, 780, 960, []),
             (V('left') - 0.25, V('left_e') + 0.35, 960, 960, []),
-            (V('nobring') - 0.3, V('fruitis_e') + 2.0, 840, 860, [('You are the fruit.', 74, True, 350, V('fruitis') - V('nobring') + 0.3, 99)]),
+            (V('nobring') - 0.3, V('fruitis_e') + 2.0, 840, 860, [('You are the fruit.', 74, True, 420, V('fruitis') - V('nobring') + 0.3, 99)]),
         ]
     S = [
         (V('hook') - 0.3, V('ways_e') + 0.6, 960, 960, [('Wisdom Tales', 56, False, 340, 0.0, 3.2)]),
@@ -131,7 +135,16 @@ def seg_frames(args):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
         fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
-        cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
+        if isinstance(c0, list):     # keyed crop: [(segment time, centre x)], eased between keys
+            u_ = k / FPS
+            cx = c0[-1][1]
+            for (ua, xa), (ub, xb) in zip(c0, c0[1:]):
+                if u_ <= ub:
+                    q = 0.0 if u_ <= ua else (u_ - ua) / max(1e-6, ub - ua)
+                    cx = xa + (xb - xa) * (0.5 - 0.5 * math.cos(math.pi * q))
+                    break
+        else:
+            cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
