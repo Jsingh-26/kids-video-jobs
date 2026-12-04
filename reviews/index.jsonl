@@ -36,3 +36,6 @@
 {"sha256": "544d56200e6e28bbe524b3e4b15dca3e9cee05c051874c60d6dafc5bab976abf", "out": "reviews/ganesha-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-04 04:00 UTC"}
 {"sha256": "2146924cd395a83e43637523f3abb0815d4bd9e289a904724bfc59629da91733", "out": "reviews/ganesha-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-04 04:43 UTC"}
 {"sha256": "10a0890aad8466b25aa6b0437ae57f5463acbb79abd96116236371f0f91025ba", "out": "reviews/ganesha-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-04 04:44 UTC"}
+{"sha256": "aea17a7f1699b1f401e42719d22b9ceca00f445e9a92a887703f82fcec1e5fa2", "out": "reviews/ganesha-film.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-04 05:47 UTC"}
+{"sha256": "5f53425fba9fa6af231bea9fabff295bceaa2bfa40619d80ba2cbd0a5a4442a0", "out": "reviews/ganesha-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 05:47 UTC"}
+{"sha256": "ab00e6718452ef4b700f540648155c728d171e11cf2f7cd6659eadb69ea9fcff", "out": "reviews/ganesha-teaser2.txt", "model": "gemini-3.5-flash-lite", "verdict": "PASS", "at": "2026-12-04 05:47 UTC"}

@@ -1,4 +1,4 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.5-flash-lite
 
 VERDICT: PASS
 NOTES: none
