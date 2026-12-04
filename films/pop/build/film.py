@@ -287,7 +287,7 @@ NP(0.0); TP(0.0)
 k(N['ball_eye']['lid'], 'rotation_euler', 0.0, (math.radians(90), 0, 0))   # ball eye closed
 
 # Glow Films open text
-title = clay.text3d('title', 'Glow Films', 0.2, '#FFD76A', font='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf')
+title = clay.text3d('title', 'Glow Films', 0.34, '#FFB02E', extrude=0.06, bevel=0.018, font='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf')
 title.location = (-0.05, 0.4, 1.05)
 vis(title, 0.0, True); vis(title, 2.0, False)
 k(title, 'scale', 0.2, (0.6, 0.6, 0.6)); k(title, 'scale', 1.0, (1.0, 1.0, 1.0)); k(title, 'scale', 2.0, (1.04, 1.04, 1.04))
