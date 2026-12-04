@@ -1,10 +1,10 @@
-"""times.json for You Are My World: key moments (narration seconds) from the narration's word timings,
-plus the silent holds the film adds (gaps). Run from films/ganesha/: python3 make_times.py"""
+"""times.json for This Too Shall Pass: key moments (narration seconds) from the narration's word timings,
+plus the silent holds the film adds (gaps). Run from films/too-shall-pass/: python3 make_times.py"""
 import difflib, json, re
 # captions and timing use the script's own words, timed from Whisper's word timestamps (Whisper mishears a few:
 # "greet" as "breed", "traveller" as "traveler"; Gemini confirmed the take says the script's words)
 WH = json.load(open('src/narration.whisper.json'))
-SCRIPT = open('../../scripts/wisdom-ganesha.txt').read().split()
+SCRIPT = open('../../scripts/wisdom-too-shall-pass.txt').read().split()
 norm = lambda w: re.sub(r"[^a-z0-9']", '', w.lower())
 sm = difflib.SequenceMatcher(None, [norm(w) for w in SCRIPT], [norm(w[0]) for w in WH], autojunk=False)
 W = [None] * len(SCRIPT)
@@ -33,27 +33,30 @@ def find(seq, after=0.0):
 
 
 KEYS = [  # key, phrase, after
-    ('hook', 'two brothers', 0), ('fruit1', 'one fruit', 0), ('ways', 'and two ways around', 0),
-    ('high', 'high on mount kailash', 0), ('lived', 'lived shiva and parvati', 0), ('sons', 'and their two sons', 0),
-    ('kart1', 'kartikeya was swift', 0), ('peacock1', 'he rode a peacock', 0), ('gan1', 'ganesha with his elephant', 0),
-    ('slow', 'was slow and thoughtful', 0), ('mouse1', 'he rode a mouse', 0), ('morning', 'one morning', 0),
-    ('sage', 'a wandering sage', 0), ('gift', 'brought them a gift', 0), ('mango', 'a single golden mango', 0),
-    ('wisdom', 'this is the fruit', 0), ('cut', 'it cannot be cut', 0), ('only', 'only one may eat', 0),
-    ('wanted', 'both sons wanted it', 0), ('test', 'so shiva set a test', 0), ('whoever', 'whoever goes once', 0),
-    ('first', 'and returns first', 0), ('kpea', 'was on his peacock', 0), ('forests', 'he flew over forests', 0),
-    ('oceans', 'he flew over oceans', 0), ('rest', 'he did not rest once', 0), ('glook', 'looked at his mouse', 0),
-    ('mlook', 'the mouse looked at him', 0), ('stood', 'then he stood up', 0), ('walked', 'and walked slowly', 0),
-    ('once', 'once', 'walked'), ('satdown', 'and he sat down again', 0), ('notleft', 'you have not even left', 0),
-    ('asked', 'you asked me to go', 0), ('myworld', 'you are my world', 0), ('placed', 'placed the mango', 0),
-    ('sunset', 'at sunset', 0), ('landed', 'landed dusty', 0), ('saw', 'he saw the fruit', 0),
-    ('heard', 'and he heard how', 0), ('shout', 'he did not shout', 0), ('exactly', 'he had done exactly', 0),
-    ('real', 'every mile of it', 0), ('crown', 'he took off his crown', 0), ('walkaway', 'and walked away', 0),
-    ('south', 'far to the south', 0), ('hill', 'and sat down alone', 0), ('true', 'answer was true', 0),
-    ('miles', 'but so were the miles', 0), ('clever', 'a clever answer', 0), ('tell', 'it cannot tell', 0),
-    ('left', 'left their mountain', 0), ('crossed', 'they crossed the forests', 0), ('foot', 'came to the foot', 0),
-    ('nobring', 'they did not bring', 0), ('saidonly', 'they said only this', 0), ('fruitis', 'you are the fruit', 0),
-    ('tamil', 'in tamil nadu', 0), ('name', 'keeps those words', 0), ('palani', 'palani', 0),
-    ('twoways', 'there are two ways', 0), ('howfar', 'how far it goes', 0), ('who', 'and who is in it', 0),
+    ('hook', 'one king', 0), ('ring1', 'one plain ring', 0), ('four1', 'and four words', 0), ('worst', 'his worst day', 0),
+    ('best', 'and on his best', 0),
+    ('longago', 'long ago in persia', 0), ('everything', 'who had everything', 0), ('steady', 'except a steady heart', 0),
+    ('proud', 'a good day made', 0), ('broke', 'a bad day broke', 0),
+    ('sent', 'so he sent for', 0), ('holy', 'a wandering holy man', 0), ('make', 'make me a ring', 0),
+    ('sad', 'one that will make', 0),
+    ('came', 'the dervish came back', 0), ('nojewel', 'no jewel', 0), ('only4', 'only four words', 0),
+    ('donot', 'do not read them', 0), ('until', 'until you have nowhere', 0),
+    ('years', 'years later', 0), ('war', 'war came', 0), ('army', 'army was broken', 0), ('burned', 'his city burned', 0),
+    ('night', 'that night he sat', 0), ('nothing', 'a king of nothing', 0),
+    ('remembered', 'then he remembered', 0), ('turned', 'he turned it', 0), ('pass1', 'this too shall pass', 0),
+    ('smoke', 'the smoke would pass', 0), ('shame', 'the shame would pass', 0), ('even', 'even this night', 0),
+    ('stood', 'he stood up', 0), ('walked', 'and walked down', 0),
+    ('rebuild', 'it took years', 0), ('morning', 'then one bright', 0), ('rode', 'he rode home', 0),
+    ('drums', 'drums', 0), ('flowers', 'flowers falling', 0), ('city', 'a whole city', 0),
+    ('lifted', 'he lifted his hand', 0), ('sun', 'the sun caught', 0), ('pass2', 'this too shall pass', 'sun'),
+    ('lowered', 'the king lowered', 0), ('silence', 'and rode on in silence', 0),
+    ('evening', 'that evening he sent', 0), ('cruel', 'your ring is cruel', 0), ('onhill', 'on the hill', 0),
+    ('today', 'today it took', 0),
+    ('tooknot', 'it took nothing', 0), ('oldman', 'said the old man', 0), ('twice', 'it only told you', 0),
+    ('goback', 'so go back out', 0),
+    ('balcony', 'the king went out', 0), ('dance', 'he watched his people', 0), ('lastlamp', 'until the last lamp', 0),
+    ('sorrow', 'sorrow passes', 0), ('comfort', 'that is a comfort', 0), ('joy', 'joy passes too', 0),
+    ('look', 'that is why we look', 0),
     ('subscribe', 'for more wisdom', 0),
 ]
 T = {}
@@ -67,10 +70,11 @@ for k, ph, after in KEYS:
     T[k + '_e'] = W[b][2]
 T['_end'] = round(W[-1][2] + 0.3, 2)
 # silent holds the picture adds: (narration time, seconds)
-T['_gaps'] = [[T['ways_e'] + 0.2, 3.2], [T['mouse1_e'] + 0.2, 0.8], [T['satdown_e'] + 0.2, 1.5],
-              [T['myworld_e'] + 0.2, 2.4], [T['placed_e'] + 0.2, 1.0], [T['heard_e'] + 0.2, 1.4],
-              [T['real_e'] + 0.2, 1.6], [T['hill_e'] + 0.2, 1.6], [T['tell_e'] + 0.2, 1.0],
-              [T['fruitis_e'] + 0.2, 3.0], [T['palani_e'] + 0.2, 1.0], [T['who_e'] + 0.2, 2.4]]
+T['_gaps'] = [[T['best_e'] + 0.2, 1.0], [T['broke_e'] + 0.2, 0.4], [T['only4_e'] + 0.2, 0.6],
+              [T['until_e'] + 0.2, 0.5], [T['nothing_e'] + 0.2, 1.4], [T['pass1_e'] + 0.2, 2.6],
+              [T['walked_e'] + 0.2, 0.6], [T['city_e'] + 0.2, 0.4], [T['pass2_e'] + 0.2, 2.6],
+              [T['silence_e'] + 0.2, 1.2], [T['today_e'] + 0.2, 0.4], [T['goback_e'] + 0.2, 2.0],
+              [T['lastlamp_e'] + 0.2, 2.0], [T['look_e'] + 0.2, 2.2]]
 json.dump(T, open('src/times.json', 'w'), indent=1)
 g = sum(x[1] for x in T['_gaps'])
 print(len(KEYS), 'keys; narration end', T['_end'], '; holds', g, '; film about', round(T['_end'] + 3.6 + g + 4.0, 1), 's')

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Draw You Are My World on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
-# Env: RENDER_OUT (folder for ganesha.mp4 (picture only), cover.jpg, cover.png, ganesha.en.srt); WORK (scratch);
+# Draw This Too Shall Pass on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
+# Env: RENDER_OUT (folder for too-shall-pass.mp4 (picture only), cover.jpg, cover.png, too-shall-pass.en.srt); WORK (scratch);
 # SAMPLE_FRAMES (optional: only the first N frames, to time a sample).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-S="${WORK:?}/gk-render"
+S="${WORK:?}/ts-render"
 rm -rf "$S"
 mkdir -p "$S/fonts" "${RENDER_OUT:?}"
 cp "$HERE"/src/*.py "$HERE"/src/*.json "$S"/
