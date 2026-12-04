@@ -1,16 +1,16 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
 
 VERDICT: FIX
 
 NOTES:
-1. 0:18–0:21: The king is floating in mid-air before the throne/bench is drawn beneath him. Draw the seat first or have the king appear seated once the bench is in place.
-2. 0:25: A transparent duplicate/ghosted figure of the king appears behind him during "A bad day broke him." Remove the ghosted double image.
-3. 0:27–0:32: After the cut back to the hall, the king is again floating in mid-air until the throne appears behind him. The throne should already be present under him.
-4. 1:18: Unintended cross-dissolve/double exposure causes a giant transparent hand to superimpose over the king sitting on the hill. Use a clean cut to the close-up of the hand.
-5. 1:42–1:44: A duplicate turquoise dome and minarets are ghosted/misaligned to the right behind the main dome. Remove the stray duplicate dome layer.
-6. 2:09: Double exposure at the transition where the close-up of the king waving is superimposed over the wide shot of him riding the horse. Cut cleanly between the two shots.
-7. 2:30: A duplicate ghosted figure of the king appears overlapping behind him in the two-shot with the dervish. Remove the double figure.
-8. 2:43: The previous interior scene with the king and dervish lingers transparently over the exterior balcony scene. Cut directly to the balcony shot without ghosting.
-9. 2:50: Two overlapping kings and the elements of the next shot (the giant ring, cloud, and sun) bleed over the balcony scene before the cut. Clean up the transition to avoid double images and premature asset pop-in.
+1. 0:24 - Ghosting/double image of the king during the transition from proud to broken.
+2. 0:34 - Silent pause inside the sentence "Make me a ring," said the king.
+3. 0:55 - Silent pauses inside the sentence "Do not read them," he said, "until you have nowhere else to look."
+4. 1:01 - Silent pause inside the sentence "Years later, war came."
+5. 1:09 - Silent pause inside the sentence "That night he sat alone on a hill above the smoke, a king of nothing."
+6. 1:21 - Silent pause inside the sentence "He turned it to the firelight, and read."
+7. 2:18 - Silent pause inside the sentence "Your ring is cruel," he said.
+8. 2:30 - Silent pause inside the sentence "It took nothing," said the old man.
+9. 2:43 - Silent pause inside the sentence "The king went out onto his balcony."
 
 VERDICT: FIX
