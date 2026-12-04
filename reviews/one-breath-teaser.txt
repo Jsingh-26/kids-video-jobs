@@ -1,6 +1,9 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 0:00: The text "Wisdom Tales" is located within the top 12% safe area; move it lower to avoid being obscured by app UI.
+2. 0:54: The text "Full film on YouTube" is located within the top 12% safe area; move it lower.
+3. 0:54: The text "Subscribe for more" is located within the bottom 22% safe area; move it higher to ensure it is not covered by the caption or platform buttons.
 
-VERDICT: PASS
+VERDICT: FIX

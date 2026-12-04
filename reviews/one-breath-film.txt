@@ -1,8 +1,6 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: FIX
-NOTES:
-1. 0:40 - Unfinished line art for the temple building pops into view on the left frame edge during the pan.
-2. 1:41 - The background wall line shows through Hakuin's head and torso because his character fill is transparent (this visual defect persists across shots from 1:41–1:43, 1:44–1:59, 2:00–2:03, and 2:13–2:17).
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
