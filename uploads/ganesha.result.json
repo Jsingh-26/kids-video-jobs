@@ -1,0 +1,24 @@
+{
+ "video_id": "JGHUxQZ8v2M",
+ "url": "https://youtu.be/JGHUxQZ8v2M",
+ "title": "You Are My World | Wisdom Tales | A Story of Ganesha and Kartikeya",
+ "privacy": "private",
+ "publish_at": "2026-12-07T18:30:00+05:30",
+ "uploaded_at": "2026-12-04T06:35:29+00:00",
+ "sha256": "4747966af3d40aca59fe1b5add191824ba71b53ef15d77052d2a5eb032ab3433",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/ganesha.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-07T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-07T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
