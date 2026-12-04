@@ -48,9 +48,12 @@ def plan(kind=1):
         ]
     else:
         S = [
-            (V('night') - 0.3, V('waiting_e') + 0.8, 1080, 640, [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
+            # opens on the night scene itself, after its dissolve from the path (Gemini, Short 2 round 1)
+            (V('night') - 0.25, V('waiting_e') + 0.8, 800, 840,
+             [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
             (V('bowed') - 0.25, V('hell1_e') + 0.35, G, G, []),
-            (V('burned') - 0.2, V('hard_e') + 0.3, 830, 830, []),
+            # the master's insult, so a first-time viewer knows why the sword comes out (Gemini, Short 2 round 1)
+            (V('you') - 0.25, V('beggar_e') + 0.35, G, G, []),
             (V('flew') - 0.3, V('rose_e') + 0.4, 900, 960, []),
             (V('gatehell') - 0.25, V('gatehell_e') + 1.2, 1150, 1150, [HELL[:4] + (0.25, 99)]),
             (V('understood') - 0.25, V('risked_e') + 0.4, G, G, []),
@@ -134,7 +137,10 @@ def seg_frames(args):
     for k in range(n):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
-        fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
+        td = t
+        if tag == 2 and idx == 0:  # Short 2 opens on the night scene alone: hold it until its dissolve from the path is done
+            td = max(t, F.SCENES[3].start + F.XF)
+        fr = np.clip(frame_at(td), 0, 255).astype(np.uint8)
         cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx)
         u = k / FPS
@@ -161,8 +167,8 @@ def seg_frames(args):
 
 
 END_LINES = {
-    'short': [('Full film on YouTube', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
-              ('Subscribe for more', 66, True, 1160)],
+    'short': [('Full film on YouTube', 68, False, 640), ('Glow Films', 132, True, 780), ('Wisdom Tales', 60, False, 930),
+              ('Subscribe for more', 66, True, 1060)],
 }
 
 
