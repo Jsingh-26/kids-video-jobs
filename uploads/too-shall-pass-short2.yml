@@ -1,0 +1,28 @@
+# This Too Shall Pass, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"). Same reviewed build as the film (run 47270502060).
+# okayed by Jaspreet Dec 4, 2026 ("Schedule all"); slot Sat 12 Dec 2026, 6:30 PM IST. The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "A whole city cheered the king. Four words stopped him. #Shorts"
+description: |
+  On the best morning of his life, with drums and flowers and a whole city shouting his name, a king lifted his hand to wave. The sun caught his ring. "This too shall pass." He lowered his hand, and rode on in silence.
+
+  Joy passes too. That is why we look.
+
+  A traditional Sufi tale from Persia, told in many versions, retold in ink and watercolour. The full film is on the Glow Films channel.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, this too shall pass, sufi story, sufi wisdom, persian story, the king and the ring, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-12T18:30:00+05:30"    # Sat 12 Dec 2026, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/too-shall-pass-short2.built.json
+expect:
+  duration_s: 56.4
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 1b5f40e0486353a975e3cb66010a6a0c9a2c8dd5e184131521c0d6a64c9cbcfd

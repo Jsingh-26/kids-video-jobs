@@ -1,0 +1,23 @@
+# This Too Shall Pass, Instagram Reel copy of too-shall-pass-short2: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Sat 12 Dec 2026, 6:30 PM IST.
+# okayed by Jaspreet Dec 4, 2026 ("Schedule all"). Same build as uploads/too-shall-pass-short2.yml (run 47270502060).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "This Too Shall Pass | Wisdom Tales (Instagram Reel 2)"
+description: |
+  On the best morning of his life, with drums and flowers and a whole city shouting his name, a king lifted his hand to wave. The sun caught his ring. "This too shall pass." He lowered his hand, and rode on in silence.
+
+  Joy passes too. That is why we look.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/too-shall-pass-reel2.built.json
+expect:
+  duration_s: 56.4
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 1b5f40e0486353a975e3cb66010a6a0c9a2c8dd5e184131521c0d6a64c9cbcfd

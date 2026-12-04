@@ -1,0 +1,11 @@
+{
+ "video": "too-shall-pass-reel2",
+ "run_id": 47270502060,
+ "artifact": "too-shall-pass-for-review",
+ "built_at": "2026-12-04 05:47 UTC",
+ "source": "Build + Gemini review: too-shall-pass (film and all three Shorts passed; okayed by Jaspreet Dec 4, 2026 (\"Schedule all\"))",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "1b5f40e0486353a975e3cb66010a6a0c9a2c8dd5e184131521c0d6a64c9cbcfd"
+ }
+}
