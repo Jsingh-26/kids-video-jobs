@@ -2,78 +2,82 @@
  "mode": "run",
  "runs": [
   {
-   "name": "flux2dev-main-s11",
-   "space": "black-forest-labs/FLUX.2-dev",
-   "api_name": "/infer",
+   "name": "ltx25",
+   "space": "Lightricks/LTX-2.5",
+   "api_name": "/run",
+   "image_arg": "image_path",
+   "image": "tests/studio-test/key-zimage.png",
    "args": {
-    "prompt": "Vertical 9:16 still from a top-studio 3D CG animated feature film. Low-angle shot on a steep sunny green grass hillside at golden hour. Foreground: a tiny round lemon-yellow chick, ball-shaped fluffy body, one curly head feather, oversized orange feet mid-sprint, big round dark eyes wide with glee, holding a glossy red strawberry larger than itself above its head with stubby wings. Right behind and above it: a big plum-purple hippo calf sliding downhill on its pale lilac belly, huge rounded muzzle wide open, two small square teeth, tiny round ears, small wide-set eyes fixed on the strawberry. Grass blades and white daisy petals flying. Soft fluffy feathers with subsurface glow, velvety skin, soft global illumination, warm rim light, shallow depth of field, blurred distant trees and blue sky, motion blur on feet, cinematic colour, ultra-detailed, appealing character design.",
-    "input_images": [],
-    "seed": 11,
+    "prompt": "Single continuous shot, 3D animated feature film, Pixar quality. The camera glides smoothly backwards downhill at a low angle, keeping both characters in frame. In the first second the tiny fluffy yellow chick sprints toward the camera, little orange feet whirring, the red strawberry wobbling on its head, while the big purple hippo calf charges after it down the grassy hill, mouth wide open, grass and daisy petals spraying. Then the hippo gains; the chick glances back over its shoulder, eyes growing huge, beak stretching open. Then the chick hops straight up, the hippo skids underneath, and the chick lands sitting on top of the hippo's nose. Finally the chick rides the sliding hippo like a sled and takes a happy bite of the strawberry, while the hippo's eyes look up at it and its jaw drops in surprise. Squash and stretch, bouncy weight, fast energetic cartoon motion, consistent characters, steady golden-hour lighting, no cuts.",
+    "height": 1472,
+    "width": 832,
+    "duration_s": 5.0,
+    "seed": 7,
+    "decoder": "conv",
+    "auto_len": false,
     "randomize_seed": false,
-    "width": 768,
-    "height": 1360,
-    "num_inference_steps": 28,
-    "guidance_scale": 4,
-    "prompt_upsampling": false
+    "do_enhance": false
    }
   },
   {
-   "name": "flux2dev-main-s23",
-   "space": "black-forest-labs/FLUX.2-dev",
-   "api_name": "/infer",
-   "args": {
-    "prompt": "Vertical 9:16 still from a top-studio 3D CG animated feature film. Low-angle shot on a steep sunny green grass hillside at golden hour. Foreground: a tiny round lemon-yellow chick, ball-shaped fluffy body, one curly head feather, oversized orange feet mid-sprint, big round dark eyes wide with glee, holding a glossy red strawberry larger than itself above its head with stubby wings. Right behind and above it: a big plum-purple hippo calf sliding downhill on its pale lilac belly, huge rounded muzzle wide open, two small square teeth, tiny round ears, small wide-set eyes fixed on the strawberry. Grass blades and white daisy petals flying. Soft fluffy feathers with subsurface glow, velvety skin, soft global illumination, warm rim light, shallow depth of field, blurred distant trees and blue sky, motion blur on feet, cinematic colour, ultra-detailed, appealing character design.",
-    "input_images": [],
-    "seed": 23,
-    "randomize_seed": false,
-    "width": 768,
-    "height": 1360,
-    "num_inference_steps": 28,
-    "guidance_scale": 4,
-    "prompt_upsampling": false
-   }
-  },
-  {
-   "name": "zimage-main",
-   "space": "Tongyi-MAI/Z-Image-Turbo",
+   "name": "hunyuan15",
+   "space": "multimodalart/Hunyuan-Video-1-5",
    "api_name": "/generate",
+   "image_arg": "input_image",
+   "image": "tests/studio-test/key-zimage.png",
+   "args": {
+    "prompt": "Single continuous shot, 3D animated feature film, Pixar quality. The camera glides smoothly backwards downhill at a low angle, keeping both characters in frame. In the first second the tiny fluffy yellow chick sprints toward the camera, little orange feet whirring, the red strawberry wobbling on its head, while the big purple hippo calf charges after it down the grassy hill, mouth wide open, grass and daisy petals spraying. Then the hippo gains; the chick glances back over its shoulder, eyes growing huge, beak stretching open. Then the chick hops straight up, the hippo skids underneath, and the chick lands sitting on top of the hippo's nose. Finally the chick rides the sliding hippo like a sled and takes a happy bite of the strawberry, while the hippo's eyes look up at it and its jaw drops in surprise. Squash and stretch, bouncy weight, fast energetic cartoon motion, consistent characters, steady golden-hour lighting, no cuts.",
+    "length": 121,
+    "steps": 8,
+    "shift": 5.0,
+    "seed": 7,
+    "guidance": 1.0,
+    "do_rewrite": false
+   }
+  },
+  {
+   "name": "wan22",
+   "space": "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+   "api_name": "/generate_video",
+   "image_arg": "input_image",
+   "image": "tests/studio-test/key-zimage.png",
+   "args": {
+    "last_image": null,
+    "prompt": "Single continuous shot, 3D animated feature film, Pixar quality. The camera glides smoothly backwards downhill at a low angle, keeping both characters in frame. In the first second the tiny fluffy yellow chick sprints toward the camera, little orange feet whirring, the red strawberry wobbling on its head, while the big purple hippo calf charges after it down the grassy hill, mouth wide open, grass and daisy petals spraying. Then the hippo gains; the chick glances back over its shoulder, eyes growing huge, beak stretching open. Then the chick hops straight up, the hippo skids underneath, and the chick lands sitting on top of the hippo's nose. Finally the chick rides the sliding hippo like a sled and takes a happy bite of the strawberry, while the hippo's eyes look up at it and its jaw drops in surprise. Squash and stretch, bouncy weight, fast energetic cartoon motion, consistent characters, steady golden-hour lighting, no cuts.",
+    "steps": 6,
+    "negative_prompt": "clay, stop motion, puppet, 2D, flat, anime, live action, extra characters, extra limbs, deformed, morphing, melting, spiral eyes, text, watermark, subtitles, scene cut, flicker, blurry faces, stiff motion, static camera",
+    "duration_seconds": 5.0,
+    "seed": 7,
+    "randomize_seed": false
+   }
+  },
+  {
+   "name": "ltx23",
+   "space": "Lightricks/LTX-2-3",
+   "api_name": "/generate_video",
+   "image_arg": "input_image",
+   "image": "tests/studio-test/key-zimage.png",
+   "args": {
+    "prompt": "Single continuous shot, 3D animated feature film, Pixar quality. The camera glides smoothly backwards downhill at a low angle, keeping both characters in frame. In the first second the tiny fluffy yellow chick sprints toward the camera, little orange feet whirring, the red strawberry wobbling on its head, while the big purple hippo calf charges after it down the grassy hill, mouth wide open, grass and daisy petals spraying. Then the hippo gains; the chick glances back over its shoulder, eyes growing huge, beak stretching open. Then the chick hops straight up, the hippo skids underneath, and the chick lands sitting on top of the hippo's nose. Finally the chick rides the sliding hippo like a sled and takes a happy bite of the strawberry, while the hippo's eyes look up at it and its jaw drops in surprise. Squash and stretch, bouncy weight, fast energetic cartoon motion, consistent characters, steady golden-hour lighting, no cuts.",
+    "duration": 5.0,
+    "enhance_prompt": false,
+    "seed": 7,
+    "randomize_seed": false,
+    "height": 1536,
+    "width": 864
+   }
+  },
+  {
+   "name": "flux2dev-main",
+   "space": "black-forest-labs/FLUX.2-dev",
+   "api_name": "/infer",
    "args": {
     "prompt": "Vertical 9:16 still from a top-studio 3D CG animated feature film. Low-angle shot on a steep sunny green grass hillside at golden hour. Foreground: a tiny round lemon-yellow chick, ball-shaped fluffy body, one curly head feather, oversized orange feet mid-sprint, big round dark eyes wide with glee, holding a glossy red strawberry larger than itself above its head with stubby wings. Right behind and above it: a big plum-purple hippo calf sliding downhill on its pale lilac belly, huge rounded muzzle wide open, two small square teeth, tiny round ears, small wide-set eyes fixed on the strawberry. Grass blades and white daisy petals flying. Soft fluffy feathers with subsurface glow, velvety skin, soft global illumination, warm rim light, shallow depth of field, blurred distant trees and blue sky, motion blur on feet, cinematic colour, ultra-detailed, appealing character design.",
-    "resolution": "720x1280 ( 9:16 )",
+    "input_images": [],
     "seed": 11,
-    "steps": 8,
-    "shift": 3.0,
-    "random_seed": false,
-    "gallery_images": []
-   }
-  },
-  {
-   "name": "flux2dev-b-s5",
-   "space": "black-forest-labs/FLUX.2-dev",
-   "api_name": "/infer",
-   "args": {
-    "prompt": "Vertical 9:16 frame from a top-studio 3D CG animated feature film. High three-quarter view looking down a steep sunny green hillside. Lower third: a tiny round lemon-yellow chick, curly head feather, oversized orange feet, sprinting and looking back over its shoulder with huge round eyes, hugging a glossy red strawberry bigger than itself. Upper two-thirds: a big plum-purple hippo calf belly-sliding after it, lilac muzzle wide open, two square teeth, a trail of flattened grass behind. Golden-hour global illumination, soft subsurface glow, shallow depth of field.",
-    "input_images": [],
-    "seed": 5,
     "randomize_seed": false,
-    "width": 768,
-    "height": 1360,
-    "num_inference_steps": 28,
-    "guidance_scale": 4,
-    "prompt_upsampling": false
-   }
-  },
-  {
-   "name": "flux2dev-a-s5",
-   "space": "black-forest-labs/FLUX.2-dev",
-   "api_name": "/infer",
-   "args": {
-    "prompt": "Vertical 9:16 frame from a top-studio 3D CG animated feature film. Side view on a steep green grass hill at golden hour, slope running top-left to bottom-right. A tiny ball-shaped lemon-yellow chick with one curly head feather and big orange feet runs downhill holding a huge glossy red strawberry overhead, eyes wide. Just behind, a big plum-purple hippo calf with a lilac belly slides on its tummy, mouth wide open, tiny ears back. Flying grass and daisy petals, soft fluffy feather and velvety skin shading, warm rim light, shallow depth of field, blue sky.",
-    "input_images": [],
-    "seed": 5,
-    "randomize_seed": false,
-    "width": 768,
-    "height": 1360,
+    "width": 576,
+    "height": 1024,
     "num_inference_steps": 28,
     "guidance_scale": 4,
     "prompt_upsampling": false
