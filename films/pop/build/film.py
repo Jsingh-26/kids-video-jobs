@@ -23,7 +23,7 @@ args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv els
 END = 54.0
 sc = clay.new_scene(res=tuple(args.res), samples=args.samples, fps=12)
 sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.05
-sc.render.use_persistent_data = True
+sc.render.use_persistent_data = False   # True leaves shape-keyed spikes black after a few frames
 sc.frame_start = 1; sc.frame_end = F(END) - 1
 SET = clay.build_meadow()
 SET['stump'].location = (0.8, 0.5, clay.ground_z(0.8, 0.5))
@@ -246,7 +246,7 @@ D = dict(loc=(-0.05, -3.3, 0.12), tgt=(-0.05, 0.0, 0.78), lens=32, fstop=8.0)
 H = dict(loc=(-0.05, -2.0, 0.3), tgt=(-0.05, 0.0, 0.33), lens=35, fstop=5.6)
 
 
-def B(t, dist=1.05, h=0.2, side=-0.35, lens=35, z=0.0, fstop=4.0):
+def B(t, dist=1.35, h=0.2, side=-0.3, lens=35, z=0.0, fstop=4.0):
     c = Vector((NX, NY, clay.ground_z(NX, NY) + 0.17 + z))
     rig.shot(cam, t, c + Vector((side, -dist, h)), c, lens, fstop)
 
@@ -369,7 +369,7 @@ vis(nose_scrap_r, 6.5, False)
 TP(7.4, trunk='blow', ears=0.3, wide=1.0)
 vis(BAL['blue']['root'], 7.4, True)
 snd(7.4, 'toot_puff'); snd(7.75, 'toot_puff')
-attach_string('blue', trunk_tip, 7.4, 8.5, lambda t: Vector((0.0, 0.0, 0.2 + 0.25 * min(1, (t - 7.4) / 0.6))))
+attach_string('blue', trunk_tip, 7.4, 8.5, lambda t: Vector((0.0, 0.0, 0.2 + 0.08 * min(1, (t - 7.4) / 0.6))))
 for tt, s in ((7.4, 0.4), (7.6, 0.7), (7.8, 0.85), (8.0, 1.0)):
     k(BAL['blue']['body'], 'scale', tt, (s, s, s))
 TP(8.1, trunk='reach', side=0.08, head=(-5, -10, 0))
@@ -494,7 +494,7 @@ NYc = Vector((NX2 - 0.27, NY + 0.02, clay.ground_z(NX2, NY) + 0.24))   # balloon
 bal_at('yel', 17.0, trunk_tip_pos2 := (TBX + 0.02, TY - 0.3, 0.6))
 TP(17.0, trunk='reach', side=0.1, wide=1.0, head=(10, -10, 0))
 bal_at('yel', 17.4, NYc)
-NP(17.4, armL=110, armR=110, rz=-80, eo=0.0, cheek=0.7, head=(-5, 0))      # hug, nose pressed in
+NP(17.4, armL=110, armR=110, rz=-52, eo=0.0, cheek=0.7, head=(-5, -15))      # hug, nose pressed in
 snd(17.4, 'nose_squee'); snd(17.3, 'swell')
 TP(17.6, ears=-0.2, trunk='down', head=(0, -15, 0), eo=0.8)
 bal_at('yel', 18.0, NYc + Vector((0, 0, 0.005)))
@@ -502,7 +502,7 @@ bal_at('yel', 18.0, NYc + Vector((0, 0, 0.005)))
 # ================================================================ SHOT 7 (18.0-22.3) WAIT FOR IT, cam B with balloon and Toot behind
 def B7(t):
     c = Vector((NX2 - 0.12, NY, clay.ground_z(NX2, NY) + 0.22))
-    rig.shot(cam, t, c + Vector((0.55, -1.3, 0.06)), c, 35, 5.0)
+    rig.shot(cam, t, c + Vector((0.12, -1.55, 0.08)), c + Vector((0, 0, 0.04)), 35, 5.0)
 B7(18.0)
 snd(18.0, 'music_out')
 NP(18.0, cheek=0.7, eo=0.0)
@@ -559,7 +559,7 @@ snd(22.9, 'music_back')
 TX2 = TBX - 0.16
 def C2(t):
     c = Vector((TX2, TY, clay.ground_z(TX2, TY) + 0.33))
-    rig.shot(cam, t, c + Vector((0.45, -1.25, -0.08)), c, 35, 4.0)
+    rig.shot(cam, t, c + Vector((0.5, -1.65, -0.06)), c + Vector((0, 0, 0.04)), 35, 4.0)
 C2(23.5)
 TP(23.5, x=TX2, rz=40, look=(35, -15), ears=-0.6, head=(10, -25, 0), trunk='down', sq=1.0, wide=1.0)
 TP(23.9, ears=-0.7)

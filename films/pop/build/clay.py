@@ -652,7 +652,7 @@ def dress_set(seed=5):
     leaf = mat_clay('leaf', '#4FAE4A', rough=0.8, dent=0.45, scale=7, var=0.1)
     leaf2 = mat_clay('leaf2', '#6CC35A', rough=0.8, dent=0.45, scale=7, var=0.1)
     bark = mat_clay('bark', '#8A5A3B', dent=0.5, scale=6)
-    for i, (x, y, h, s, lm) in enumerate(((-1.35, 1.9, 0.9, 0.45, leaf), (1.25, 2.2, 1.1, 0.55, leaf2), (-0.55, 2.9, 0.8, 0.4, leaf2),
+    for i, (x, y, h, s, lm) in enumerate(((-1.35, 1.9, 0.9, 0.45, leaf), (1.95, 2.4, 1.1, 0.55, leaf2), (-0.55, 2.9, 0.8, 0.4, leaf2),
                                           (0.6, 3.1, 0.75, 0.38, leaf), (2.0, 1.4, 0.7, 0.35, leaf), (-2.1, 1.3, 0.8, 0.42, leaf2))):
         z = ground_z(x, y)
         tr = empty('tree%d' % i, (x, y, z))
