@@ -1,0 +1,9 @@
+Model: gemini-3.6-flash
+
+VERDICT: FIX
+NOTES:
+1. 00:00 - The opening frame cuts abruptly into an awkward crop of the samurai's lower body moving off-screen before transitioning to him lying down; adjust the cut or framing at the start.
+2. 00:13 - The story cuts straight from the samurai asking his question to him becoming enraged ("His face burned"), omitting the master's provocation. Include the master's response so a first-time viewer understands why the samurai draws his sword.
+3. 00:53 - The text "Subscribe for more" on the end card sits within the bottom 22% of the screen frame, where Reels and Shorts UI controls and captions will cover it. Move this text higher into the safe area.
+
+VERDICT: FIX
