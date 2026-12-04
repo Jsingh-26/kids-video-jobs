@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Draw You Get How You See on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
-# Env: RENDER_OUT (folder for same-people.mp4 (picture only), cover.jpg, cover.png, same-people.en.srt); WORK (scratch);
+# Draw One Breath Apart on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
+# Env: RENDER_OUT (folder for one-breath.mp4 (picture only), cover.jpg, cover.png, one-breath.en.srt); WORK (scratch);
 # SAMPLE_FRAMES (optional: only the first N frames, to time a sample).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-S="${WORK:?}/tp-render"
+S="${WORK:?}/hh-render"
 rm -rf "$S"
 mkdir -p "$S/fonts" "${RENDER_OUT:?}"
 cp "$HERE"/src/*.py "$HERE"/src/*.json "$S"/

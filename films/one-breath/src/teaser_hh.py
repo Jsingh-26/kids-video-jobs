@@ -1,15 +1,16 @@
-"""Vertical teaser (9:16, 1080x1920, under 60 s) for You Get How You See, cut from the film itself: the same frames,
+"""Vertical teasers (9:16, 1080x1920, under 60 s) for One Breath Apart, cut from the film itself: the same frames,
 drawn without the film's wide text cards, reframed to a tall crop, with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
-usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
-Two endings from the same pieces: the YouTube Short ends "Subscribe for more", the Instagram Reel "Follow for more"
-(Jaspreet, Dec 2 2026: you subscribe on YouTube, you follow on Instagram)."""
+usage: python3 teaser_hh.py mix.wav bed.wav short1.mp4 [short2.mp4]   (env FFMPEG)
+Two Shorts, each a tiny complete story with its moral: Short 1 follows the sword (the question, the insult, hell, the
+sheathing, heaven); Short 2 follows the man (his fear, his question, the sword, both gates, his feet). One file per Short
+goes to YouTube and Instagram alike, ending on "Subscribe for more" (Jaspreet, Dec 2 2026)."""
 import os, sys, math, subprocess, time
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-MIX, BED, OUT, OUT_REEL = (sys.argv[1:5] + [None] * 4)[:4]
+MIX, BED, OUT, OUT2 = (sys.argv[1:5] + [None] * 4)[:4]
 FF = os.environ.get('FFMPEG', 'ffmpeg')
 FPS = 24
 TW, TH = 1080, 1920
@@ -25,28 +26,39 @@ XFD = 0.3                    # dissolve between the teaser's pieces (Gemini roun
 SR = 48000
 
 
-def plan():
-    import film_tp as F
+def plan(kind=1):
+    import film_hh as F
     V = lambda k: F.v(F.T(k))
+    G = 990                    # crop centre for the garden two-shot (both men in the slice)
+    HELL = ('This is the gate of hell.', 66, True, 330)
+    HEAV = ('And this is the gate of heaven.', 60, True, 330)
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
     # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word
-    S = [
-        (V('hook') - 0.3, V('notsame_e') + 0.6, 560, 960, [('Wisdom Tales', 56, False, 340, 0.0, 3.2)]),
-        (V('q1') - 0.2, V('q1_e') + 0.3, 1240, 1240, []),
-        (V('q2') - 0.25, V('q2_e') + 0.35, 700, 700, []),
-        (V('cheats') - 0.2, V('glad1_e') + 0.35, 1380, 1380, []),
-        (V('sorry') - 0.25, V('grunted') - 0.45, 640, 640, []),
-        (V('good') - 0.25, V('hurt') - 0.45, 1290, 1290, []),
-        (V('beglad') - 0.2, V('same2_e') + 0.5, 600, 600, []),
-        (V('grandf') - 0.25, V('why_e') + 0.4, 960, 960, []),
-        (V('gave') - 0.25, V('told') - 0.45, 1000, 1000, []),
-        (V('notplace') - 0.25, V('lookat_e') + 1.2, 1000, 1000,
-         [('It is not the place.', 70, True, 350, 0.5, 99),
-          ('It is the way you look at it.', 70, True, 450, V('lookat') - V('notplace') + 0.25, 99)]),
-        (V('newtown') - 0.3, V('neweyes_e') + 1.0, 560, 560,
-         [('A road can take you to a new town.', 58, True, 350, 0.3, 99),
-          ('It cannot give you new eyes.', 58, True, 435, V('neweyes') - V('newtown') + 0.3, 99)]),
-    ]
+    if kind == 1:
+        S = [
+            (V('hook') - 0.3, V('breath_e') + 0.8, 900, 960, [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
+            (V('master') - 0.25, V('hell1_e') + 0.35, G, G, []),
+            (V('you') - 0.25, V('beggar_e') + 0.35, G, G, []),
+            (V('flew') - 0.3, V('rose_e') + 0.4, 900, 960, []),
+            (V('lookedup') - 0.25, V('gatehell_e') + 1.2, 1150, 1150, [HELL[:4] + (V('gatehell') - V('lookedup') + 0.25, 99)]),
+            (V('stopped') - 0.25, V('stopped_e') + 1.0, G, G, []),
+            (V('lowered') - 0.25, V('bowdeep_e') + 0.8, G, G, []),
+            (V('smiled') - 0.25, V('gateheaven_e') + 1.0, 1150, 1150, [HEAV[:4] + (V('gateheaven') - V('smiled') + 0.25, 99)]),
+            (V('die') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 330, V('apart') - V('die') + 0.4, 99)]),
+        ]
+    else:
+        S = [
+            (V('seen') - 0.3, V('waiting_e') + 0.8, 1080, 640, [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
+            (V('bowed') - 0.25, V('hell1_e') + 0.35, G, G, []),
+            (V('burned') - 0.2, V('hard_e') + 0.3, 830, 830, []),
+            (V('flew') - 0.3, V('rose_e') + 0.4, 900, 960, []),
+            (V('gatehell') - 0.25, V('gatehell_e') + 1.2, 1150, 1150, [HELL[:4] + (0.25, 99)]),
+            (V('understood') - 0.25, V('risked_e') + 0.4, G, G, []),
+            (V('slid') - 0.25, V('bowdeep_e') + 0.8, G, G, []),
+            (V('gateheaven') - 0.25, V('gateheaven_e') + 1.0, 1150, 1150, [HEAV[:4] + (0.25, 99)]),
+            (V('found') - 0.25, V('feet_e') + 1.0, 960, 820, []),
+            (V('apart') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 330, 0.7, 99)]),
+        ]
     return S
 
 
@@ -54,7 +66,7 @@ END = 3.2                    # the end card
 
 
 def font(size, bold):
-    import film_tp as F
+    import film_hh as F
     return F.font(size, bold)
 
 
@@ -109,12 +121,12 @@ def nframes(a, e):
 
 
 def seg_frames(args):
-    idx, (a, e, c0, c1, overlays) = args
-    import ink2, film_tp as F
+    idx, (a, e, c0, c1, overlays), tag = args
+    import ink2, film_hh as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []
-    path = f'teaser_seg_{idx:02d}.mp4'
+    path = f'teaser{tag}_seg_{idx:02d}.mp4'
     n = nframes(a, e)
     p = subprocess.Popen([FF, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{TW}x{TH}', '-r', str(FPS),
                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', path],
@@ -149,10 +161,8 @@ def seg_frames(args):
 
 
 END_LINES = {
-    'short': [('Watch the full film', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
+    'short': [('Full film on YouTube', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
               ('Subscribe for more', 66, True, 1160)],
-    'reel': [('Full film on YouTube', 68, False, 740), ('Glow Films', 132, True, 880), ('Wisdom Tales', 60, False, 1030),
-             ('Follow for more', 66, True, 1160)],
 }
 
 
@@ -176,7 +186,7 @@ def end_card(kind='short'):
     return path
 
 
-def audio(S):
+def audio(S, WAV='teaser.wav'):
     """the same pieces of the film's mix, laid end to end with equal-power dissolves (XFD), then the end card's music"""
     import soundfile as sf
     mix, _ = sf.read(MIX)
@@ -212,25 +222,24 @@ def audio(S):
             seg[-ov:] *= np.cos(th)
         x[pos:pos + len(seg)] += seg
         pos += len(seg) - ov
-    sf.write('teaser.wav', x.astype(np.float32), SR, subtype='FLOAT')
+    sf.write(WAV, x.astype(np.float32), SR, subtype='FLOAT')
     return len(x) / SR
 
 
 if __name__ == '__main__':
     t0 = time.time()
-    S = plan()
-    if os.environ.get('TEASER_TEST'):          # quick check: a fraction of a second of each piece
-        S = [(a, a + 0.25, c0, c1, ov) for (a, e, c0, c1, ov) in S]
-    with Pool(os.cpu_count() or 2) as pool:
-        parts = pool.map(seg_frames, list(enumerate(S)))
-    dur = audio(S)
-    durs = [nframes(a, e) / FPS for (a, e, *_r) in S] + [int(round(END * FPS)) / FPS]
-    made = []
-    for kind, out in (('short', OUT), ('reel', OUT_REEL)):
+    for tag, out in ((1, OUT), (2, OUT2)):
         if not out:
             continue
-        allp = parts + [end_card(kind)]
-        # dissolve each piece into the next (every piece carries XFD extra at its end)
+        S = plan(tag)
+        if os.environ.get('TEASER_TEST'):          # quick check: a fraction of a second of each piece
+            S = [(a, a + 0.25, c0, c1, ov) for (a, e, c0, c1, ov) in S]
+        with Pool(os.cpu_count() or 2) as pool:
+            parts = pool.map(seg_frames, [(i, x, tag) for i, x in enumerate(S)])
+        wav = f'teaser{tag}.wav'
+        dur = audio(S, wav)
+        durs = [nframes(a, e) / FPS for (a, e, *_r) in S] + [int(round(END * FPS)) / FPS]
+        allp = parts + [end_card('short')]
         cmd = [FF, '-y', '-loglevel', 'error']
         for pth in allp:
             cmd += ['-i', pth]
@@ -243,10 +252,9 @@ if __name__ == '__main__':
         cmd += ['-filter_complex', ';'.join(chain), '-map', prev, '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium',
                 '-crf', '14', '-pix_fmt', 'yuv420p', 'teaser_pic.mp4']
         subprocess.run(cmd, check=True)
-        subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'teaser_pic.mp4', '-i', 'teaser.wav', '-map', '0:v', '-map', '1:a',
+        subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'teaser_pic.mp4', '-i', wav, '-map', '0:v', '-map', '1:a',
                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], check=True)
         os.remove('teaser_pic.mp4'); os.remove(allp[-1])
-        made.append(out)
-    for pth in parts + ['teaser.wav']:
-        os.remove(pth)
-    print('teaser', made, round(dur, 1), 's in', round(time.time() - t0), 's', flush=True)
+        for pth in parts + [wav]:
+            os.remove(pth)
+        print('teaser', tag, out, round(dur, 1), 's in', round(time.time() - t0), 's', flush=True)

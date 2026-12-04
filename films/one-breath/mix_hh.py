@@ -1,11 +1,12 @@
-"""usage: mix_tp.py narr.wav music.mp3|wav sfx_dir out.wav
-You Get How You See: voice on the film timeline (with its silent holds) + "Nu Flute" (Kevin MacLeod, CC BY 4.0)
-in three runs + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
+"""usage: mix_hh.py narr.wav music.mp3|wav sfx_dir out.wav
+One Breath Apart: voice on the film timeline (with its silent holds) + "Ishikari Lore" (Kevin MacLeod, CC BY 4.0)
+in two runs (it stops dead when the sword is drawn and comes back only after heaven's bell) + real CC0 / public-domain
+effects -> out.wav (48 kHz stereo float, -16 LUFS). The sheathing plays alone, with nothing under it."""
 import os, sys, subprocess
 import numpy as np, soundfile as sf, pyloudnorm as pl
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
-import film_tp as F
+import film_hh as F
 
 NARR, MUSIC, SFX, OUTWAV = sys.argv[1:5]
 SR = 48000
@@ -54,14 +55,14 @@ for a, e in zip(bounds[:-1], bounds[1:]):
     voice[i:i + n] += seg[:n]
 VL = loud(voice)
 
-# ---------- music: run 1 for the first traveller; it starts again from the top for the second (the story repeats);
-# it gives way to the market in the town, and comes back for the dusk and the end.
+# ---------- music: run 1 from after the hook until the sword is drawn (thinning under the insults);
+# silence from the draw to heaven's bell; run 2 from after the bell to the end, carrying on where run 1 stopped.
 m = read48(MUSIC, 2)
 ML = loud(m)
-R1 = (0.6, V('wentin_e') + 1.6)
-R2 = (V('hour') - 0.6, V('soitwas') + 0.6)
-R3 = (V('newtown') - 1.0, DUR)
-runs = [(R1[0], R1[1], 0, 1.5, 2.5), (R2[0], R2[1], 0, 1.5, 2.0), (R3[0], R3[1], sec(R2[1] - R2[0]), 2.0, 0.0)]
+R1 = (V('breath_e') + 0.4, V('flew') + 0.05)
+R2 = (V('gateheaven_e') + 1.4, DUR)
+p2 = sec(min(R1[1] - R1[0], len(m) / SR - (R2[1] - R2[0]) - 1.0))
+runs = [(R1[0], R1[1], 0, 2.5, 0.25), (R2[0], R2[1], max(0, p2), 3.0, 0.0)]
 bed = np.zeros((N, 2))
 for a, e, pos, fi, fo in runs:
     n = sec(e) - sec(a)
@@ -78,10 +79,9 @@ for a, e, pos, fi, fo in runs:
 print('music runs', [(round(a, 1), round(e, 1), round(p / SR, 1)) for a, e, p, _, _ in runs], 'track', round(len(m) / SR, 1))
 
 BASE = (VL - 14.0) - ML            # bed about 14 dB under the voice where nobody speaks
-pts = [(0.0, -60), (1.2, 0), (V('notsame_e'), 0), (V('notsame_e') + 0.6, 3), (V('outside') - 0.6, 3), (V('outside') + 0.6, 0),
-       (V('same2_e') + 0.1, 0), (V('same2_e') + 0.5, 2), (V('gone') - 0.3, 2), (V('gone') + 0.3, 0),
-       (V('lookat_e') + 0.2, 0), (V('lookat_e') + 0.6, 2), (V('soitwas') - 0.3, 2), (V('soitwas') + 0.3, 0),
-       (V('neweyes_e') + 0.1, 0), (V('neweyes_e') + 0.6, 3), (DUR, 3)]
+pts = [(0.0, 0), (V('waiting_e'), 0), (V('waiting_e') + 0.5, 2), (V('garden') - 0.4, 2), (V('garden') + 0.6, 0),
+       (V('looked'), 0), (V('looked') + 1.5, -3), (V('flew'), -4),
+       (V('apart_e') + 0.1, 0), (V('apart_e') + 0.8, 3), (DUR, 3)]
 px, py = zip(*pts)
 curve = np.interp(t, px, py) + BASE
 win = sec(0.05)
@@ -143,22 +143,52 @@ def put(x, at, rel_db, fade_in=0.0, fade_out=0.0, length=None, start=0.0):
     fx[i:i + k] += x[:k]
 
 
-birds, gravel, market, crickets = load('birds.ogg'), load('gravel.ogg'), load('market.ogg'), load('crickets.mp3')
-# gravel footsteps: the two men in the hook, each arrival, each walk to the gate
-for (a, e, db) in ((V('hook') + 0.6, V('notsame') + 0.4, -22), (V('first') - 0.3, V('slap') + 0.4, -21),
-                   (V('grunted') + 0.4, V('wentin_e') + 1.0, -24), (V('second') - 0.7, V('shade') + 0.5, -21),
-                   (V('same2_e') + 0.3, V('same2_e') + 4.0, -25)):
-    put(loop(gravel, e - a, 0.4), a, db, fade_in=0.3, fade_out=0.8)
-# garden birds under the tree, the whole time we are there
-b0, b1 = V('outside') - 0.4, V('soitwas') - 0.3
-put(loop(birds, b1 - b0, 2.0), b0, -27, fade_in=2.0, fade_out=1.2)
-# the town: a distant market murmur (filtered so no words stand out)
-m0, m1 = V('soitwas') - 0.4, V('newtown') - 0.5
-put(lowpass(loop(market, m1 - m0, 2.0), 900.0), m0, -26, fade_in=1.2, fade_out=1.5)
-# dusk: the birds again, very faint, and crickets starting
-d0 = V('newtown') - 0.6
-put(loop(birds, DUR - d0, 2.0), d0, -32, fade_in=2.0, fade_out=3.0)
-put(loop(crickets, DUR - d0 - 1.5, 1.0), d0 + 1.5, -31, fade_in=3.0, fade_out=3.0)
+def first(stem):
+    for f in sorted(os.listdir(SFX)):
+        if f.startswith(stem + '.'):
+            return load(f)
+    print('missing effect', stem)
+    return None
+
+
+bell, pines, steps, garden, broom, draw, sheath = (first(k) for k in ('bell', 'pines', 'steps', 'garden', 'broom', 'draw', 'sheath'))
+# the temple bell: once on the first stroke of the hook, once far off after "the gate of heaven"
+if bell is not None:
+    put(bell, V('hook') - 0.05, -18, fade_out=1.5, length=min(7.0, len(bell) / SR))
+    put(bell, V('gateheaven_e') + 0.4, -24, fade_out=2.0, length=min(7.0, len(bell) / SR))
+# wind in the pines: the path, a breath of it in the garden, alone under "the gate of hell"
+if pines is not None:
+    a0, a1 = V('longago') - 0.5, V('night') + 0.4
+    put(loop(pines, a1 - a0, 1.5), a0, -27, fade_in=1.5, fade_out=1.2)
+    a0, a1 = V('garden') - 0.4, V('notstep') - 0.4
+    put(loop(pines, a1 - a0, 1.5), a0, -36, fade_in=2.0, fade_out=1.0)
+    a0, a1 = V('notstep') - 0.4, V('gateheaven_e') + 1.0
+    put(loop(pines, a1 - a0, 1.5), a0, -31, fade_in=1.0, fade_out=2.0)
+    a0 = V('climbedmt') - 0.4
+    put(loop(pines, DUR - a0, 1.5), a0, -35, fade_in=2.0, fade_out=3.0)
+# footsteps: up the stone path, and into the garden
+if steps is not None:
+    for a0, a1, db in ((V('climbed'), V('afraid_e') + 0.5, -26), (V('people') - 0.6, V('bowed') - 0.3, -24)):
+        put(loop(steps, a1 - a0, 0.3), a0, db, fade_in=0.3, fade_out=0.6)
+# the garden: distant birds and a trickle of water, until the insults start; back after heaven
+if garden is not None:
+    a0, a1 = V('garden') - 0.4, V('looked') + 1.0
+    put(loop(garden, a1 - a0, 2.0), a0, -30, fade_in=2.0, fade_out=2.0)
+    a0 = V('gateheaven_e') + 1.0
+    put(loop(garden, DUR - a0, 2.0), a0, -32, fade_in=3.0, fade_out=3.0)
+# the broom: the film's pulse. It stops when Hakuin first speaks, and comes back only at the end
+if broom is not None:
+    a0, a1 = V('sweeping') - 0.2, V('who') - 0.2
+    put(loop(broom, a1 - a0, 0.2), a0, -27, fade_in=0.5, fade_out=0.4)
+    a0 = V('found') - 0.2
+    put(loop(broom, DUR - a0, 0.2), a0, -30, fade_in=1.5, fade_out=3.0)
+# the draw: one short bright ring, kept comfortable
+if draw is not None:
+    put(draw, V('flew') + 0.02, -17, fade_out=0.4, length=min(1.6, len(draw) / SR))
+# THE sound of the film: the blade slid home, alone
+if sheath is not None:
+    sl = min(2.2, len(sheath) / SR)
+    put(sheath, V('slid') + 0.15, -18, fade_in=0.05, fade_out=0.3, length=sl)
 
 # ---------- sum, loudness, peaks
 mix = bed + voice[:, None] + fx

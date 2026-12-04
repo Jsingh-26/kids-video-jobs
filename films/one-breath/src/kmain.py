@@ -1,10 +1,10 @@
-"""Draw every frame of You Get How You See (1920x1080, 24 fps), encode the picture (no sound), then the
+"""Draw every frame of One Breath Apart (1920x1080, 24 fps), encode the picture (no sound), then the
 cover and the captions. Env: TP_OUT (folder for you-get-how-you-see.mp4, cover.jpg, cover.png, .en.srt),
 TP_TEST (optional: draw only the first N frames), FFMPEG."""
 import os, sys, math, time, shutil, subprocess
 from multiprocessing import Pool
 OUT = os.environ['TP_OUT']; FPS = 24; R = os.path.join(os.getcwd(), 'render'); FF = os.environ.get('FFMPEG', 'ffmpeg')
-NAME = 'same-people'
+NAME = 'one-breath'
 
 
 def work(args):
@@ -31,7 +31,7 @@ def work(args):
 
 
 if __name__ == '__main__':
-    import film_tp as film
+    import film_hh as film
     os.makedirs(R, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     N = math.ceil(film.DUR * FPS)
     if os.environ.get('TP_TEST'):
@@ -49,7 +49,7 @@ if __name__ == '__main__':
                     '-movflags', '+faststart', f'{OUT}/{NAME}.mp4'], check=True)
     print('picture done in', round(time.time() - t0), 's', flush=True)
     env = dict(os.environ, COVER_PNG=f'{OUT}/cover.png', COVER_JPG=f'{OUT}/cover.jpg', SRT_OUT=f'{OUT}/{NAME}.en.srt')
-    for step in ('cover_tp.py', 'srt_tp.py'):
+    for step in ('cover_hh.py', 'srt_tp.py'):
         subprocess.run([sys.executable, step], check=True, env=env)
     shutil.rmtree(R, ignore_errors=True)
     print('WROTE', NAME + '.mp4, cover.jpg, ' + NAME + '.en.srt', flush=True)

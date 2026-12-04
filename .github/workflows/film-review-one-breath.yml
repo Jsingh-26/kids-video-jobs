@@ -1,0 +1,111 @@
+name: Build and Gemini review - One Breath Apart
+run-name: "Build + Gemini review: one-breath (${{ github.sha }})"
+
+# Runs when films/one-breath/review/request.txt changes on this film's work branch. Draws the whole film on this
+# runner (films/one-breath/render.sh), makes the sound and the vertical teaser (build.sh), has Gemini watch both,
+# commits the answers to reviews/ on this branch, and keeps the exact files with the run (artifact
+# "one-breath-for-review", 14 days) so the person reviews the very files Gemini watched. Uploads nothing anywhere.
+on:
+  push:
+    branches: [claude/project-thread-9s6rgv]
+    paths: [films/one-breath/review/request.txt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-review-one-breath
+  cancel-in-progress: true
+
+jobs:
+  build-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      FILM: one-breath
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy pillow scipy soundfile pyloudnorm
+      - name: Draw the film
+        env:
+          RENDER_OUT: ${{ runner.temp }}/render-out
+          WORK: ${{ runner.temp }}
+        run: |
+          start=$(date +%s)
+          bash films/$FILM/render.sh
+          echo "Drawn in $(( ($(date +%s) - start) / 60 )) min on $(nproc) CPUs" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sound, finish and teaser
+        env:
+          PARTS: ${{ runner.temp }}/render-out
+          WORK: ${{ runner.temp }}
+        run: |
+          mkdir -p out
+          OUT="$PWD/out/final.mp4" TEASER_OUT="$PWD/out/teaser.mp4" TEASER2_OUT="$PWD/out/teaser2.mp4" bash films/$FILM/build.sh
+          ffprobe -v error -show_entries format=duration:stream=width,height -of compact out/final.mp4 out/teaser.mp4 out/teaser2.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in out/final.mp4 out/teaser.mp4 out/teaser2.mp4; do echo "$f: $(ffmpeg -nostats -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E 'I:|LRA:|Peak:' | tr -s ' ' | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"; done
+          sha256sum out/final.mp4 out/teaser.mp4 out/teaser2.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Gemini watches the film and the teaser
+        id: review
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          set +e
+          python3 tools/review_video.py out/final.mp4 films/$FILM/review/prompt.txt reviews/$FILM-film.txt films/$FILM/review/script.txt uploads/$FILM.en.srt
+          r1=$?
+          python3 tools/review_video.py out/teaser.mp4 films/$FILM/review/teaser-prompt.txt reviews/$FILM-teaser.txt
+          r2=$?
+          python3 tools/review_video.py out/teaser2.mp4 films/$FILM/review/teaser-prompt.txt reviews/$FILM-teaser2.txt
+          r3=$?
+          echo "film rc=$r1 teaser rc=$r2 short2 rc=$r3" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in reviews/$FILM-film.txt reviews/$FILM-teaser.txt reviews/$FILM-teaser2.txt; do
+            [ -f "$f" ] && { echo; echo "### $f"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit 0
+      - name: Keep the files with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: one-breath-for-review
+          path: |
+            out/final.mp4
+            out/teaser.mp4
+            out/teaser2.mp4
+            uploads/one-breath.jpg
+            uploads/one-breath.en.srt
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Hand the same files back for the person's review
+        # the artifact store can't be reached from the workspace, so the exact files (checked by SHA-256) go to a
+        # private review branch of this repo in pieces under 50 MB; each round replaces the branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f out/final.mp4 ] && [ -f out/teaser.mp4 ] && [ -f out/teaser2.mp4 ] || exit 0
+          d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d
+          cp out/final.mp4 out/teaser.mp4 out/teaser2.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt $d/
+          cd $d
+          sha256sum final.mp4 teaser.mp4 teaser2.mp4 $FILM.jpg $FILM.en.srt > SHA256SUMS
+          echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
+          for f in final.mp4 teaser.mp4 teaser2.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done
+          git init -q -b review/$FILM-files
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Files for review: $FILM (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/$FILM-files
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the reviews to this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews || true
+          git commit -m "Review: one-breath (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 7))
+          done
+          exit 1

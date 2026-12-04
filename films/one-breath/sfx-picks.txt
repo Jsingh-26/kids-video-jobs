@@ -1,0 +1,8 @@
+# stem branch path [effect]   (licences in CREDITS.md)
+bell sfx/heaven-hell bell/commons-Bell-ring.flac
+pines sfx/heaven-hell pines/commons-Daniel-Birch---03---Trees-In-The-Wind.ogg
+garden sfx/heaven-hell garden/commons-Gentle-breeze-and-birds-singing.ogg
+steps sfx/heaven-hell steps/oga-random-sounds-samples--full-steps-stereo.ogg
+draw sfx/heaven-hell-2 draw/oga-rpg-sound-pack--sword-unsheathe.wav
+sheath sfx/heaven-hell sheath/oga-fantasy-weapons-and-apparel-sfx-library--knife-sheathe-04.wav slow
+broom sfx/heaven-hell-2 broom/commons-Brushing-teeth.ogg broom

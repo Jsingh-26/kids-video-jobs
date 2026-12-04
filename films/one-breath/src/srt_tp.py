@@ -1,6 +1,6 @@
-"""English captions from the aligned words -> same-people.en.srt (video timeline)"""
+"""English captions from the aligned words -> one-breath.en.srt (video timeline)"""
 import json, os, re
-import film_tp as F
+import film_hh as F
 
 W = json.load(open('narration.words.json'))
 
@@ -46,6 +46,6 @@ for i, c in enumerate(cues):
     e = max(e, a + 1.0)
     txt = ' '.join(x[0] for x in c).replace('...', '…')
     out.append(f'{i + 1}\n{ts(a)} --> {ts(e)}\n{wrap(txt)}\n')
-open(os.environ.get('SRT_OUT', 'same-people.en.srt'), 'w').write('\n'.join(out))
+open(os.environ.get('SRT_OUT', 'one-breath.en.srt'), 'w').write('\n'.join(out))
 print(len(cues), 'cues')
 print('\n'.join(out[:6])); print('...'); print('\n'.join(out[-4:]))

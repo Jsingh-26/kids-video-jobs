@@ -1281,8 +1281,10 @@ def d_hilt(u, S):
 
 
 S7 = scene('hilt', start_v=V('closed') - 0.4, build=build_garden(), dyn=d_hilt, seed=6)
+S7.xf = 0.2
 S7._cam = camk([(0.0, (4.6, SX + 62, GY - 175)), (S7.L(T('closed_e')) + 0.6, (4.9, SX + 62, GY - 172))])
 S7b = scene('hilt2', start_v=V('ah') - 0.5, build=build_garden(), dyn=d_hilt, seed=6)
+S7b.xf = 0.15
 S7b._cam = camk([(0.0, (1.5, 990, 640)), (S7b.L(T('dull_e')) + 1.0, (1.56, 990, 630))])
 
 
@@ -1291,10 +1293,8 @@ def d_rise(u, S):
     tf = S.L(T('flew'))
     hard = lambda u: 0.03 * math.sin(2 * math.pi * (u - S.L(T('hard'))) / 0.9) if S.L(T('hard')) < u < tf else 0.0
     keys = [(-100, dict(arms='grip', brow='angry', mouth='frown')),
-            (tf, dict(arms='draw', out=0.5, brow='angry', mouth='frown')),
-            (tf + 0.12, dict(arms='draw', out=0.95, brow='angry', mouth='frown', glint=1.0)),
-            (tf + 0.28, dict(arms='raise', brow='angry', mouth='frown', glint=0.6))]
-    out = sam(u, S, keys, xf=0.1, bow=hard)
+            (tf + 0.05, dict(arms='raise', brow='angry', mouth='frown', glint=1.0))]
+    out = sam(u, S, keys, xf=0.14, bow=hard)
     out += mas(u, S, [(-100, dict(pose='point', eyes='happy', brow='raised', mouth='smile')),
                       (tf + 0.2, dict(pose='still', eyes='open', brow='soft', mouth='flat'))], tilt=-0.1)
     out += leaves_dyn(u, S)
@@ -1302,9 +1302,11 @@ def d_rise(u, S):
 
 
 S8 = scene('rise', start_v=V('burned') - 0.4, build=build_garden(), dyn=d_rise, seed=6)
+S8.xf = 0.2
 S8.post = p_wash(S8)
 S8._cam = camk([(0.0, (3.0, SX + 30, GY - 300)), (S8.L(T('hard_e')) + 0.3, (3.3, SX + 30, GY - 300))])
-S8b = scene('rise2', start_v=V('flew') - 0.45, build=build_garden(), dyn=d_rise, seed=6)
+S8b = scene('rise2', start_v=V('flew') - 0.25, build=build_garden(), dyn=d_rise, seed=6)
+S8b.xf = 0.12
 S8b.post = p_wash(S8b)
 S8b._cam = camk([(0.0, (1.0, 960, 520)), (S8b.L(T('rose_e')) + 0.5, (1.06, 980, 520))])
 
@@ -1322,6 +1324,7 @@ def d_hell(u, S):
 
 
 S9 = scene('hell', start_v=V('notstep') - 0.4, build=build_garden(), dyn=d_hell, seed=6)
+S9.xf = 0.2
 S9.post = p_wash(S9)
 S9._cam = camk([(0.0, (1.9, 1060, 600)), (S9.L(T('gatehell_e')) + 2.5, (2.15, 1090, 620))])
 S9.texts = [dict(knock=True, txt='This is the gate of hell.', t0=S9.L(T('gatehell')),
@@ -1354,12 +1357,15 @@ def d_stop(u, S):
 
 
 S10 = scene('stopped', start_v=V('stopped') - 0.4, build=build_garden(), dyn=d_stop, seed=6)
+S10.xf = 0.2
 S10.post = p_wash(S10)
 S10._cam = camk([(0.0, (1.0, 960, 520)), (S10.L(T('stopped_e')) + 2.0, (1.03, 960, 520))])
 S10b = scene('stopped2', start_v=V('saw') - 0.45, build=build_garden(), dyn=d_stop, seed=6)
+S10b.xf = 0.15
 S10b.post = p_wash(S10b)
 S10b._cam = camk([(0.0, (2.3, SX + 40, GY - 380)), (S10b.L(T('understood_e')) + 0.3, (2.5, SX + 50, GY - 360))])
 S10c = scene('stopped3', start_v=V('notmock') - 0.45, build=build_garden(), dyn=d_stop, seed=6)
+S10c.xf = 0.15
 S10c.post = p_wash(S10c)
 S10c._cam = camk([(0.0, (2.3, MX - 30, GY - 170)), (S10c.L(T('risked_e')) + 0.3, (2.45, MX - 30, GY - 170))])
 
@@ -1387,6 +1393,7 @@ def d_sheath(u, S):
 
 
 S11 = scene('sheath', start_v=V('lowered') - 0.4, build=build_garden(), dyn=d_sheath, seed=6)
+S11.xf = 0.2
 S11.post = p_wash(S11)
 S11._cam = camk([(0.0, (1.06, 960, 540)), (S11.L(T('bowdeep_e')) + 1.5, (1.14, 980, 560))])
 
@@ -1402,6 +1409,7 @@ def d_heaven(u, S):
 
 
 S12 = scene('heaven', start_v=V('smiled') - 0.4, build=build_garden(), dyn=d_heaven, seed=6)
+S12.xf = 0.2
 S12.post = p_wash(S12)
 S12._cam = camk([(0.0, (1.9, 1060, 600)), (S12.L(T('gateheaven_e')) + 3.0, (2.15, 1090, 620))])
 S12.texts = [dict(knock=True, txt='And this is the gate of heaven.', t0=S12.L(T('gateheaven')),
@@ -1438,6 +1446,7 @@ def p_split(out, u, cam, S=None):
 
 
 S13b = scene('split', start_v=V('found') - 0.3, build=build_garden(), dyn=d_split, seed=6, post=p_split)
+S13b.xf = 0.2
 S13b._cam = (1.0, 960, 540)
 
 
@@ -1459,6 +1468,7 @@ def b_prints(sk, S):
 
 
 S13c = scene('prints', start_v=V('feet') - 0.3, build=b_prints, seed=6)
+S13c.xf = 0.2
 S13c._cam = camk([(0.0, (5.0, SX + 20, GY - 10)), (S13c.L(T('feet_e')) + 1.0, (5.4, SX + 20, GY - 8))])
 
 
