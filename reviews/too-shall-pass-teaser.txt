@@ -1,0 +1,11 @@
+Model: gemini-3-flash-preview
+
+VERDICT: FIX
+
+NOTES:
+1. 0:00-0:57: The hook text "He lost everything in one night." is placed within the top 12% of the frame, where it will be obscured by UI elements like the search icon or progress bar. Move it lower.
+2. 0:20-0:26: The king is sitting too low in the frame and will be covered by the caption and username overlay on Shorts and Reels. Shift the illustration upwards.
+3. 0:44-0:47: The king is standing too low, with his lower half inside the bottom 22% "unsafe" area. Shift the illustration upwards.
+4. 0:54-0:57: The "Subscribe for more" text is in the bottom 22% safe zone and will be obscured by the UI. Move all end card text higher.
+
+VERDICT: FIX
