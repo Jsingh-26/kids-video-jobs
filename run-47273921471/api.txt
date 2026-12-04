@@ -1,0 +1,19 @@
+===== Lightricks/LTX-2.5
+  /set_dims_from_image: path=REQ
+  /lambda: 
+  /run: prompt=REQ, image_path=REQ, height=1472, width=832, duration_s=2.0, seed=42, decoder="conv", auto_len=false, randomize_seed=true, do_enhance=true
+===== Lightricks/LTX-2-3
+  /on_image_upload: image=REQ, high_res=true
+  /on_highres_toggle: image=REQ, high_res=true
+  /generate_video: input_image=REQ, prompt="Make this image come alive with cinematic motion, smooth an, duration=3.0, enhance_prompt=false, seed=10, randomize_seed=true, height=1024, width=1536
+===== linoyts/LTX-2-3-First-Last-Frame
+  /on_image_upload: first_image=REQ, last_image=REQ, high_res=true
+  /on_image_upload_1: first_image=REQ, last_image=REQ, high_res=true
+  /on_highres_toggle: first_image=REQ, last_image=REQ, high_res=true
+  /generate_video: first_image=REQ, last_image=REQ, input_audio=REQ, prompt="Make this image come alive with cinematic motion, smooth an, duration=3.0, enhance_prompt=false, seed=10, randomize_seed=true, height=1024, width=1536
+===== Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom
+  /generate_video: input_image=REQ, last_image=REQ, prompt="high quality, high resolution, cinematic motion, smooth ani, steps=4, negative_prompt="blurry, low quality, chaotic, deformed, watermark, bad anat, duration_seconds=3.5, guidance_scale=1, guidance_scale_2=1, seed=42, randomize_seed=true, quality=5, scheduler="UniPCMultistep", flow_shift=3.0, frame_multiplier=16, safe_mode=false, video_component=true
+  /extract_frame: video_path=REQ, timestamp=0
+===== alexnasa/ltx-2-TURBO
+  /generate_video: first_frame=REQ, end_frame=REQ, prompt="Make this image come alive with cinematic motion, smooth an, input_video=null, generation_mode="Image-to-Video", enhance_prompt=false, seed=10, randomize_seed=true, height=512, width=768, camera_lora="No LoRA", audio_path=null
+  /generate_video_with_motion_type: first_frame=REQ, end_frame=REQ, prompt="Make this image come alive with cinematic motion, smooth an, input_video=null, generation_mode="Image-to-Video", motion_control_type="Pose", enhance_prompt=false, seed=10, randomize_seed=true, height=512, width=768, camera_lora="No LoRA", audio_path=null
