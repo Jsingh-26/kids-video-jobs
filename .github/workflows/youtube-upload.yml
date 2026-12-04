@@ -3,8 +3,8 @@ run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 
 
 # Started only by a person pressing Run workflow, after the video and its details were approved
 # in chat. Nothing needs typing: with the video box empty it uploads the next film in
-# queue/youtube-upload.txt (at most 4 a press, to stay inside YouTube's daily quota; the rest stay
-# queued) and, once each upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
+# queue/youtube-upload.txt (up to 20 a press, so one press can cover a whole week of okayed films,
+# Shorts and Reel copies; if YouTube's daily quota runs out first, the rest stay queued) and, once each upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
 # builds the final cut if the details say how, and uploads it to Glow Films with the details in
 # uploads/<video>.yml.
 # The run checks the film and its details before uploading anything, so no separate check-only
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: "Leave empty to upload every film in queue/youtube-upload.txt (4 at most); or type one film"
+        description: "Leave empty to upload every film in queue/youtube-upload.txt (20 at most); or type one film"
         type: string
         required: false
         default: ""   # stays empty; tools/sync_upload_default.py keeps it so
@@ -65,8 +65,12 @@ jobs:
           if video:
               films = [video]
           else:
-              films = queue if check else queue[:4]   # YouTube's daily quota: 4 uploads a press
-              left = [] if check else queue[4:]
+              # Uploads have their own YouTube bucket (100 a day, 1 unit each); the thumbnail, playlist and
+              # caption calls share 10,000 units a day (about 110-510 a film), so 20 a press fits. Quota running
+              # out mid-press is still handled: the films not reached stay queued.
+              MAX = 20
+              films = queue if check else queue[:MAX]
+              left = [] if check else queue[MAX:]
           if not films:
               print('::error::No film is queued for upload (queue/youtube-upload.txt is empty).')
               raise SystemExit(1)
@@ -76,7 +80,7 @@ jobs:
               o.write('left=' + ' '.join(left) + '\n')
           msg = ('Check only: ' if check else 'Upload: ') + ', '.join(films)
           if left:
-              msg += '\n\nLeft queued for the next press (4 films a press keeps inside YouTube\'s daily quota): ' + ', '.join(left)
+              msg += '\n\nLeft queued for the next press (20 films a press at most): ' + ', '.join(left)
           open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(msg + '\n')
           PY
     env:
@@ -303,7 +307,7 @@ jobs:
                   more = f" (the video may be up: {r['url']})" if step == 'Check and upload' and r.get('url') and verb == 'Upload' else ''
                   rows.append(f'| {f} | Failed | step: {step}{more} |')
           for f in os.environ['LEFT'].split():
-              rows.append(f'| {f} | Left queued | 4 films a press keeps inside the YouTube daily quota; press again for the rest |')
+              rows.append(f'| {f} | Left queued | 20 films a press at most; press again for the rest |')
           # Comments off on a not-made-for-kids film goes first, never only in the table.
           flagged = []
           for x in films:
