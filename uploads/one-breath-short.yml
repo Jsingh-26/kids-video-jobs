@@ -1,0 +1,27 @@
+# One Breath Apart, YouTube Short (teaser.mp4, ending "Subscribe for more"). Same reviewed build as the film (run 47270867237).
+# Okayed by Jaspreet Dec 4, 2026 ("Looks good, schedule it"; "After the fix"); slot Wed 9 Dec 2026, 7:30 PM IST, an hour after the film. The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "One Breath Apart | Wisdom Tales #shorts"
+description: |
+  A sword. A question. And one breath between hell and heaven. A samurai asks an old Zen master whether heaven and hell are real, and the master laughs at him until the sword comes out.
+
+  A traditional Zen story told about Master Hakuin, retold in ink and watercolour. The full film is on the Glow Films channel.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+  Wind in the trees: "03 - Trees In The Wind" by Daniel Birch (Wikimedia Commons), CC BY 4.0
+tags: [wisdom tales, shorts, zen story, hakuin, samurai, heaven and hell, mindfulness, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-09T19:30:00+05:30"    # Wed 9 Dec 2026, 7:30 PM IST, an hour after the film
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/one-breath-short.built.json
+expect:
+  duration_s: 56.5
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 64a599a12dd2116c3663f979459cad6091c41b41a01cd7b7680c1ee4dfa890b2

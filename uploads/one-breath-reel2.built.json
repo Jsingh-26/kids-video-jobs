@@ -1,0 +1,11 @@
+{
+ "video": "one-breath-reel2",
+ "run_id": 47270867237,
+ "artifact": "one-breath-for-review",
+ "built_at": "2026-12-04 05:48 UTC",
+ "source": "Build + Gemini review: one-breath (film passed; okayed by Jaspreet Dec 4: \"Looks good, schedule it\", \"After the fix\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "0af4a348a414dc10dae40d9b20dd372151b9cda12c661c73d410d31d21a830fd"
+ }
+}
