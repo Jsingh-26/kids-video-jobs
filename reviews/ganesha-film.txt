@@ -1,9 +1,6 @@
-Model: gemini-3.5-flash
+Model: gemini-3.6-flash
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 01:25 - Ghosting/double-image glitch occurs during the cross-dissolve transition after Ganesha walks around his parents. Remove the overlapping semi-transparent character duplicates.
-2. 01:51 - Multiple ghosted duplicate figures of Kartikeya appear during the scene transition after he lands and learns how the fruit was won. Clean up the transition to eliminate duplicate character frames.
-
-VERDICT: FIX
+VERDICT: PASS

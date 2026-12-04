@@ -1,0 +1,10 @@
+Model: gemini-3-flash-preview
+
+VERDICT: FIX
+
+NOTES:
+1. 0:00: The opening text "One brother raced around the whole world." is placed too high, within the top 12% safe area, where it will likely be obscured by platform UI (e.g., search or camera icons).
+2. 0:08: The framing is cropped too tightly on the right side. The narration mentions Kartikeya seeing the fruit in his brother's hands, but the brother and the fruit are entirely cropped out of the frame, leaving only a partial view of Shiva. This makes the scene confusing for a standalone viewer.
+3. 0:41: On the end card, the text "Watch the full film" is in the top 12% safe area and "Subscribe for more" is in the bottom 22% safe area. Both are likely to be covered by UI elements like the header or the caption and music info.
+
+VERDICT: FIX
