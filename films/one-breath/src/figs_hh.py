@@ -427,7 +427,7 @@ def master_standing(stride=0.0, lift=(0.0, 0.0), eyes='open', mouth='flat', brow
     return F
 
 
-STRAW = (214, 200, 166)         # the master's undyed straw-grey robe: never changes
+STRAW = (178, 172, 160)         # the master's plain grey robe: never changes (round 2: pale straw on pale sand read as see-through)
 BROOM = (176, 150, 96)
 
 

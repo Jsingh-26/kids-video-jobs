@@ -30,13 +30,13 @@ def plan(kind=1):
     import film_hh as F
     V = lambda k: F.v(F.T(k))
     G = 990                    # crop centre for the garden two-shot (both men in the slice)
-    HELL = ('This is the gate of hell.', 66, True, 330)
-    HEAV = ('And this is the gate of heaven.', 60, True, 330)
+    HELL = ('This is the gate of hell.', 66, True, 400)
+    HEAV = ('And this is the gate of heaven.', 60, True, 400)
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
     # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word
     if kind == 1:
         S = [
-            (V('hook') - 0.3, V('breath_e') + 0.8, 900, 960, [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
+            (V('hook') - 0.3, V('breath_e') + 0.8, 900, 960, [('Wisdom Tales', 56, False, 400, 0.0, 3.4)]),
             (V('master') - 0.25, V('hell1_e') + 0.35, G, G, []),
             (V('you') - 0.25, V('beggar_e') + 0.35, G, G, []),
             (V('flew') - 0.3, V('rose_e') + 0.4, 900, 960, []),
@@ -44,13 +44,13 @@ def plan(kind=1):
             (V('stopped') - 0.25, V('stopped_e') + 1.0, G, G, []),
             (V('lowered') - 0.25, V('bowdeep_e') + 0.8, G, G, []),
             (V('smiled') - 0.25, V('gateheaven_e') + 1.0, 1150, 1150, [HEAV[:4] + (V('gateheaven') - V('smiled') + 0.25, 99)]),
-            (V('apart') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 330, 0.7, 99)]),
+            (V('apart') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 400, 0.7, 99)]),
         ]
     else:
         S = [
             # opens on the night scene itself, after its dissolve from the path (Gemini, Short 2 round 1)
             (V('night') - 0.25, V('waiting_e') + 0.8, 800, 840,
-             [('Wisdom Tales', 56, False, 330, 0.0, 3.4)]),
+             [('Wisdom Tales', 56, False, 400, 0.0, 3.4)]),
             (V('bowed') - 0.25, V('hell1_e') + 0.35, G, G, []),
             # the master's insult, so a first-time viewer knows why the sword comes out (Gemini, Short 2 round 1)
             (V('you') - 0.25, V('beggar_e') + 0.35, G, G, []),
@@ -60,7 +60,7 @@ def plan(kind=1):
             (V('slid') - 0.25, V('bowdeep_e') + 0.8, G, G, []),
             (V('gateheaven') - 0.25, V('gateheaven_e') + 1.0, 1150, 1150, [HEAV[:4] + (0.25, 99)]),
             (V('found') - 0.25, V('feet_e') + 1.0, 960, 820, []),
-            (V('apart') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 330, 0.7, 99)]),
+            (V('apart') - 0.3, V('apart_e') + 1.2, 980, 980, [('One breath apart.', 80, True, 400, 0.7, 99)]),
         ]
     return S
 

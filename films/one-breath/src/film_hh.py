@@ -1233,7 +1233,10 @@ def d_garden_in(u, S):
 
 S4 = scene('garden', start_v=V('garden') - 0.6, build=b_garden_in, dyn=d_garden_in, seed=6, speed=3600,
            post=None)
-S4._cam = camk([(0.0, (1.3, 520, 560)), (S4.L(T('sweeping')), (1.15, 1050, 600)), (S4.L(T('people_e')), (1.0, 960, 560)),
+# the camera waits on the hall until it has finished drawing itself, then finds the monk (Gemini round 2: the hall's
+# half-drawn lines popped in at the frame edge during the pan)
+S4._cam = camk([(0.0, (1.3, 520, 560)), (3.0, (1.3, 540, 560)), (S4.L(T('name')), (1.15, 1050, 600)),
+                (S4.L(T('people_e')), (1.0, 960, 560)),
                 (S4.L(T('hell1_e')), (1.08, 980, 580))])
 
 
