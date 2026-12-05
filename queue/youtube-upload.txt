@@ -1,6 +1,5 @@
 # Films waiting for "Upload to YouTube", next first: <name of uploads/<name>.yml>
 # Only films that passed Gemini and were okayed. A press with the video box empty uploads the first line; it comes off once uploaded.
-too-shall-pass-reel2
 too-shall-pass-short3
 too-shall-pass-reel3
 angulimala
