@@ -1,7 +1,10 @@
-You are an Indian listener checking how a narrator says one Sanskrit name from the Mahabharata, "Nakula" (the fourth Pandava brother). Said correctly it is NUH-koo-luh: three short, light beats with the stress on the FIRST syllable (the way Hindi speakers say it; "Nakul" is the everyday modern form). The recording reads six numbered lines; each line is a different spelling given to the voice engine (see script.txt), but each is meant to be the same name.
+You are an Indian listener checking two re-recorded narration parts (joined one after the other) for a short animated film telling a story from the Mahabharata. Compare with the attached script (script.txt).
 
-For each numbered line (One to Six), give its timestamp, write how the name actually sounds (syllables, which one is stressed, how long each vowel is), and score it from 1 to 10 for how natural and correct it sounds to an Indian listener as the name Nakula. Then say which line is best, and whether that best one is fully acceptable for a film (would an Indian viewer notice anything wrong?).
+1. The name "Nakula" is spoken four times (once in the first part, three times in the second). Said correctly it is NUH-koo-luh: three short, light beats with the stress on the FIRST syllable. For each time it is spoken give the timestamp and how it sounds (which syllable is stressed, vowel lengths), and say whether it is acceptable to an Indian listener.
+2. "Yudhishthira" (once, in the second part): yoo-DHISH-tir-uh. Acceptable or not.
+3. Every word of the script is spoken in order; no glitches or cut-offs; calm, natural delivery; "Let Nakula live," he said. quiet and plain.
 
 Reply in this form:
-LINES: one line per numbered line: number, timestamp, how it sounds, score
-BEST: the number of the best line, and ACCEPTABLE yes or no
+VERDICT: PASS or FIX
+NAMES: one line per occurrence with timestamp and how it sounds
+NOTES: numbered concrete problems with timestamps, or "none".
