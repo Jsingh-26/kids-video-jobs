@@ -1,0 +1,24 @@
+{
+ "video_id": "_Ace-R7JZTQ",
+ "url": "https://youtu.be/_Ace-R7JZTQ",
+ "title": "This Too Shall Pass | Wisdom Tales | A Sufi Story",
+ "privacy": "private",
+ "publish_at": "2026-12-11T18:30:00+05:30",
+ "uploaded_at": "2026-12-05T08:12:36+00:00",
+ "sha256": "b6c880cc84261f77e9aa33de25771dca3de56aa4a7cfc76140d013e14088b42e",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/too-shall-pass.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-11T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-11T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
