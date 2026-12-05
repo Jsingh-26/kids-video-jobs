@@ -21,7 +21,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: Sulafat
           TTS_MODEL: gemini-3.1-flash-tts-preview
-          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting:"
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale from India to listeners of every age. Say Indian names the way an Indian speaker does: the name Nakula has three light beats with the stress on the first syllable, NUH-koo-luh. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting:"
         run: |
           redo="$(grep -o 'redo:.*' films/yaksha/review/voice-request.txt | cut -d: -f2 || true)"
           for f in scripts/wisdom-yaksha-p*.txt; do

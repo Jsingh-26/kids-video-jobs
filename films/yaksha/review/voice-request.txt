@@ -1,1 +1,1 @@
-voice take 2 2026-12-05T17:53:31Z (Gemini listen: Nakula stressed na-KOO-la; voice-only respelling Nuckoola) redo: 3 8
+voice take 3 2026-12-05T18:11:51Z (spelling Nakula restored; the style now tells the voice NUH-koo-luh, which a Gemini listen test scored 9-9.5/10) redo: 3 8
