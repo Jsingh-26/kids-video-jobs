@@ -1,0 +1,40 @@
+# The Empty Boat (Wisdom Tales). Read by the Upload to YouTube button (video: empty-boat).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: empty-boat" (films/empty-boat on branch
+# claude/project-thread-ke7to5), run 47502142651; Gemini passed the film and both Shorts (round 2). The Upload ships that exact
+# build (uploads/empty-boat.built.json, every sha256 checked). Made for the week of Dec 14 on Jaspreet's go-ahead Dec 5, 2026
+# ("Once all is done give me the upload link. I'll click on upload"), for Wed Dec 16, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Empty Boat | Wisdom Tales | A Taoist Story"
+description: |
+  An old boatman is crossing a wide river in the morning mist with his jars of oil. Another boat comes out of the white and strikes his. He jumps to his feet and shouts at the fool who is steering it.
+
+  No one answers. When the mist thins, he sees why. The boat is empty.
+
+  Most tellings stop there, with the old man laughing at himself. This one follows him to the evening of the same day, when he feels the same hard knock again, and this time a boy is sitting in the other boat. The shout is already in his throat. What he does with it is where the story really ends.
+
+  A Wisdom Tale for all ages about anger, blame, and how little of what strikes us was ever aimed at us.
+
+  About the story: this is the parable of the empty boat from the Zhuangzi, a Taoist book from China more than two thousand years old (chapter 20, "The Mountain Tree"). This film is a retelling in our own words. The two boats that strike, one empty and one with a person in it, and the closing question come from the old text. The boatman, his jars of oil, the mist and the boy are our own way of telling it.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Mahabharata and beyond.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, the empty boat, empty boat story, zhuangzi, chuang tzu, taoist story, tao story, taoism, chinese wisdom story, anger story, how to deal with anger, zen story, animated short story, stories with meaning, moral stories for adults, letting go of anger]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-16T18:30:00+05:30"    # Wed 16 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/empty-boat.jpg          # from the reviewed build
+captions:
+  - {file: uploads/empty-boat.en.srt, language: en, name: English}
+video:
+  build_once: uploads/empty-boat.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 214.5
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: daea1225cc9278fac81d8878c9b28364a556f63a0b8aa4ac6f7b861d53690491

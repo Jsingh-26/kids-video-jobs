@@ -1,0 +1,11 @@
+{
+ "video": "empty-boat-short2",
+ "run_id": 47502142651,
+ "artifact": "empty-boat-for-review",
+ "built_at": "2026-12-05 09:22 UTC",
+ "source": "Build + Gemini review: empty-boat (film, Short 1 and Short 2 passed, round 2; made for the week of Dec 14 on Jaspreet's go-ahead Dec 5, 2026: \"Once all is done give me the upload link. I'll click on upload\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "86f4c53601c1dd9eb09a5a40f33f396d7136352d877f0fc28fe185d5417c0c71"
+ }
+}
