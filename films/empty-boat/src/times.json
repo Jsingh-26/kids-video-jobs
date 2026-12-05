@@ -1,0 +1,159 @@
+{
+ "hook": 0.0,
+ "hook_e": 5.62,
+ "saw": 6.7,
+ "saw_e": 9.58,
+ "longago": 10.38,
+ "longago_e": 12.3,
+ "jar": 18.6,
+ "jar_e": 21.48,
+ "morning": 22.66,
+ "morning_e": 26.14,
+ "rowed": 26.7,
+ "rowed_e": 28.28,
+ "listened": 28.28,
+ "listened_e": 29.44,
+ "outof": 29.44,
+ "outof_e": 33.78,
+ "struck": 34.35,
+ "struck_e": 35.83,
+ "jars": 38.09,
+ "jars_e": 39.91,
+ "tipped": 40.87,
+ "tipped_e": 42.03,
+ "jumped": 47.28,
+ "jumped_e": 49.46,
+ "fool": 50.05,
+ "fool_e": 52.33,
+ "noone": 55.15,
+ "noone_e": 56.59,
+ "again": 57.3,
+ "again_e": 58.88,
+ "thinned": 61.7,
+ "thinned_e": 63.54,
+ "turned": 64.05,
+ "turned_e": 67.67,
+ "nooars": 69.03,
+ "nooars_e": 69.83,
+ "norower": 70.67,
+ "norower_e": 71.57,
+ "rope": 72.2,
+ "rope_e": 74.4,
+ "empty": 77.8,
+ "empty_e": 79.08,
+ "mouth": 79.85,
+ "mouth_e": 82.67,
+ "anger": 83.73,
+ "anger_e": 86.25,
+ "laughed": 86.9,
+ "laughed_e": 90.02,
+ "tied": 92.96,
+ "tied_e": 96.18,
+ "most": 99.6,
+ "most_e": 101.46,
+ "hisday": 102.22,
+ "hisday_e": 103.48,
+ "evening": 104.1,
+ "evening_e": 106.22,
+ "knock": 106.86,
+ "knock_e": 108.8,
+ "rang": 109.66,
+ "rang_e": 110.54,
+ "boy": 111.25,
+ "boy_e": 114.11,
+ "sunset": 114.85,
+ "sunset_e": 116.27,
+ "rose": 118.15,
+ "rose_e": 121.33,
+ "same": 122.03,
+ "same_e": 123.61,
+ "stopped": 124.83,
+ "stopped_e": 125.93,
+ "river": 127.89,
+ "river_e": 128.89,
+ "sameknock": 129.61,
+ "sameknock_e": 130.57,
+ "blame": 131.49,
+ "blame_e": 133.99,
+ "still": 134.85,
+ "still_e": 137.57,
+ "morning2": 140.55,
+ "morning2_e": 142.95,
+ "laughed2": 145.94,
+ "laughed2_e": 146.56,
+ "aim": 147.62,
+ "aim_e": 149.16,
+ "steadied": 151.45,
+ "steadied_e": 154.43,
+ "current": 155.25,
+ "current_e": 156.27,
+ "pulls": 156.81,
+ "pulls_e": 157.61,
+ "home": 158.4,
+ "home_e": 162.14,
+ "strikes": 163.2,
+ "strikes_e": 168.58,
+ "teacher": 170.4,
+ "teacher_e": 174.22,
+ "ifyou": 177.75,
+ "ifyou_e": 181.29,
+ "harm": 181.85,
+ "harm_e": 183.39,
+ "subscribe": 184.71,
+ "subscribe_e": 186.17,
+ "_end": 187.39,
+ "_gaps": [
+  [
+   9.78,
+   1.0
+  ],
+  [
+   29.64,
+   1.0
+  ],
+  [
+   60.2,
+   1.0
+  ],
+  [
+   76.58,
+   1.0
+  ],
+  [
+   79.28,
+   3.0
+  ],
+  [
+   91.5,
+   1.0
+  ],
+  [
+   98.72,
+   0.5
+  ],
+  [
+   103.68,
+   1.0
+  ],
+  [
+   134.19,
+   1.0
+  ],
+  [
+   150.85999999999999,
+   2.5
+  ],
+  [
+   162.33999999999997,
+   1.0
+  ],
+  [
+   168.78,
+   1.5
+  ],
+  [
+   183.58999999999997,
+   3.0
+  ]
+ ]
+}

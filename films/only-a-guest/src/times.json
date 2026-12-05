@@ -1,0 +1,191 @@
+{
+ "hook": 0.0,
+ "hook_e": 5.0,
+ "inn1": 4.14,
+ "inn1_e": 8.0,
+ "prove": 6.28,
+ "prove_e": 8.0,
+ "longago": 8.6,
+ "longago_e": 13.04,
+ "golden": 13.98,
+ "golden_e": 17.84,
+ "guards": 15.98,
+ "guards_e": 17.84,
+ "still": 17.84,
+ "still_e": 21.69,
+ "rest": 19.49,
+ "rest_e": 21.69,
+ "night": 22.81,
+ "night_e": 26.75,
+ "steps": 27.35,
+ "steps_e": 29.79,
+ "back": 30.43,
+ "back_e": 31.75,
+ "who": 33.21,
+ "who_e": 33.89,
+ "friend": 36.07,
+ "friend_e": 37.83,
+ "camel": 38.77,
+ "camel_e": 39.85,
+ "looking": 40.53,
+ "looking_e": 41.51,
+ "acamel": 42.05,
+ "acamel_e": 45.39,
+ "roof2": 43.21,
+ "roof2_e": 46.53,
+ "fool": 47.17,
+ "fool_e": 47.99,
+ "stranger": 48.95,
+ "stranger_e": 50.77,
+ "god": 53.01,
+ "god_e": 55.53,
+ "goldbed": 54.11,
+ "goldbed_e": 55.53,
+ "away": 56.35,
+ "away_e": 58.41,
+ "awake": 59.53,
+ "awake_e": 61.89,
+ "nextday": 63.01,
+ "nextday_e": 63.91,
+ "traveller": 67.52,
+ "traveller_e": 69.7,
+ "want": 72.85,
+ "want_e": 74.59,
+ "bed": 77.53,
+ "bed_e": 78.81,
+ "ininn": 80.55,
+ "ininn_e": 82.05,
+ "notinn": 83.15,
+ "notinn_e": 85.17,
+ "palace": 85.85,
+ "palace_e": 87.29,
+ "before": 88.05,
+ "before_e": 90.39,
+ "father": 92.21,
+ "father_e": 92.73,
+ "before2": 92.73,
+ "before2_e": 94.43,
+ "hisfather": 94.8,
+ "hisfather_e": 95.74,
+ "where": 95.74,
+ "where_e": 97.7,
+ "gone": 98.5,
+ "gone_e": 100.26,
+ "people": 101.11,
+ "people_e": 103.92,
+ "what": 107.54,
+ "what_e": 110.06,
+ "turned": 112.45,
+ "turned_e": 115.43,
+ "verystill": 116.99,
+ "verystill_e": 119.13,
+ "soon": 119.8,
+ "soon_e": 124.36,
+ "crown": 122.02,
+ "crown_e": 124.36,
+ "walked": 124.36,
+ "walked_e": 127.52,
+ "most": 128.4,
+ "most_e": 130.92,
+ "life": 131.6,
+ "life_e": 133.6,
+ "years": 135.36,
+ "years_e": 140.97,
+ "owner": 142.27,
+ "owner_e": 144.39,
+ "bring": 145.2,
+ "bring_e": 148.18,
+ "brought": 149.38,
+ "brought_e": 150.7,
+ "sour": 152.02,
+ "sour_e": 152.84,
+ "another": 153.75,
+ "another_e": 155.45,
+ "sour2": 156.91,
+ "sour2_e": 157.93,
+ "allyears": 158.93,
+ "allyears_e": 161.43,
+ "sweet": 162.8,
+ "sweet_e": 166.44,
+ "hired": 167.4,
+ "hired_e": 169.92,
+ "taste": 171.88,
+ "taste_e": 173.56,
+ "stared": 174.08,
+ "stared_e": 175.74,
+ "wasking": 176.52,
+ "wasking_e": 181.3,
+ "easy": 182.0,
+ "easy_e": 185.94,
+ "guest": 187.08,
+ "guest_e": 189.72,
+ "subscribe": 190.55,
+ "subscribe_e": 192.81,
+ "_end": 194.11,
+ "_gaps": [
+  [
+   8.2,
+   1.0
+  ],
+  [
+   21.89,
+   0.5
+  ],
+  [
+   48.190000000000005,
+   0.5
+  ],
+  [
+   55.730000000000004,
+   2.5
+  ],
+  [
+   62.09,
+   1.5
+  ],
+  [
+   82.25,
+   0.5
+  ],
+  [
+   97.9,
+   2.0
+  ],
+  [
+   100.46000000000001,
+   1.5
+  ],
+  [
+   111.9,
+   1.0
+  ],
+  [
+   119.33,
+   2.0
+  ],
+  [
+   127.72,
+   1.5
+  ],
+  [
+   133.79999999999998,
+   1.0
+  ],
+  [
+   158.13,
+   0.5
+  ],
+  [
+   173.76,
+   3.0
+  ],
+  [
+   181.5,
+   1.5
+  ],
+  [
+   189.92,
+   3.0
+  ]
+ ]
+}
