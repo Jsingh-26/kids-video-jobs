@@ -1,1 +1,1 @@
-voice take 1 (all 11 parts, gemini-3.1-flash-tts-preview) 2026-12-05T17:45:38Z
+voice take 2 2026-12-05T17:53:31Z (Gemini listen: Nakula stressed na-KOO-la; voice-only respelling Nuckoola) redo: 3 8
