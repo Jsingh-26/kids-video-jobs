@@ -1,5 +1,5 @@
 # Which Brother Would You Save?, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Tue 22 Dec 2026, 6:30 PM IST
-# (YouTube only under the weekly cadence). Same build as uploads/yaksha.yml (run 47552683145, Gemini passed).
+# (YouTube only under the weekly cadence). Same build as uploads/yaksha.yml (run 47557598352, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "He could save only one brother. He did not pick the strongest. #Shorts"
 description: |
@@ -33,4 +33,4 @@ expect:
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: fe93c98ac8df9842efc3579dbf94dd6eb6c0fb5a6d689dab1e967a39a556dabe
+  sha256: bc20322d6f5b1e368f3889700e27e29ea14ce20142f09fbe6d5a0181bfeab2ac
