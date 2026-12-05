@@ -82,8 +82,28 @@ def sent_end(t):
     return W[b][2]
 
 
-T['_gaps'] = sorted([[sent_end(T[k + '_e']) + 0.2, g] for k, g in (
-    ('prove', 1.0), ('rest', 0.5), ('fool', 0.5), ('god', 2.5), ('awake', 1.5), ('ininn', 0.5), ('where', 2.0),
+# a hold must start in real silence: Whisper's word ends run early, and a hold at word end + 0.2 s cut the
+# tail of "louder" in two (Gemini, Empty Boat round 1: "loud-" gap "-er"). Move each hold to the first 0.15 s
+# of quiet in the narration at or after that point.
+import wave as _wave, numpy as _np
+_w = _wave.open('../../audio/wisdom-only-a-guest.wav'); _sr = _w.getframerate()
+_x = _np.frombuffer(_w.readframes(_w.getnframes()), dtype=_np.int16).astype(float)
+if _w.getnchannels() > 1:
+    _x = _x.reshape(-1, _w.getnchannels()).mean(1)
+_hop = int(_sr * 0.01)
+_rms = _np.sqrt(_np.convolve(_x ** 2, _np.ones(_hop) / _hop, 'same')[::_hop])
+_quiet = _rms < 0.02 * _np.percentile(_rms, 95)
+
+
+def in_silence(t):
+    i = int(t / 0.01)
+    while i + 15 < len(_quiet) and not _quiet[i:i + 15].all():
+        i += 1
+    return round(i * 0.01 + 0.05, 2)
+
+
+T['_gaps'] = sorted([[in_silence(sent_end(T[k + '_e']) + 0.2), g] for k, g in (
+    ('prove', 2.0), ('rest', 0.5), ('fool', 0.5), ('god', 2.5), ('awake', 1.5), ('ininn', 0.5), ('where', 2.0),
     ('gone', 1.5), ('what', 1.0), ('verystill', 2.0), ('walked', 1.5), ('life', 1.0), ('sour2', 0.5), ('taste', 3.0),
     ('wasking', 1.5), ('guest', 3.0))])
 json.dump(T, open('src/times.json', 'w'), indent=1)

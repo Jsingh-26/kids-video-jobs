@@ -959,6 +959,10 @@ def d_hook(u, S):
 
 S1 = scene('hook', start_v=V('hook') - 0.3, build=b_hook, dyn=d_hook, seed=3, speed=4200)
 S1._cam = camk([(0.0, (1.12, 960, 560)), (S1.L(T('prove_e')) + 1.0, (1.28, 960, 600))])
+# title over the hook's hold (Gemini, Empty Boat round 1: the title card was missing; same layout as Angulimala)
+_tt = S1.L(GAPS[0][0]) - 0.05
+S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=110, t0=_tt + 0.1, dur=0.7, knock=True),
+            dict(txt='Only a Guest', size=124, bold=True, x=960, y=222, t0=_tt + 0.35, dur=1.1, knock=True)]
 
 
 # ================================================================== S2 the cut-open palace at night; he cannot rest

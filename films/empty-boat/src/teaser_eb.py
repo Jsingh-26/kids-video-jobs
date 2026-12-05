@@ -28,6 +28,8 @@ SR = 48000
 def plan():
     import film_eb as F
     V = lambda k: F.v(F.T(k))
+    # a piece starts on the voice, not on the pause Whisper folds into the first word (round 1: 66 s, pieces opened on silence)
+    ON = lambda k: F.v(F.T(k + '_on')) if (k + '_on') in F.TIMES else V(k)
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
     # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word.
     # The Short's own hook line sits at the top of the picture through the whole Short (Glow Films plan, Dec 4).
@@ -35,11 +37,13 @@ def plan():
 
     def hook(lines, segs):
         out = []
-        for sg in segs:
+        for n, sg in enumerate(segs):
             a, e, c0, c1, ov = sg[:5]
             cw = sg[5] if len(sg) > 5 else CW
-            hk = [(txt, 58, True, 340 + 80 * i, 0.0, 99) for i, txt in enumerate(lines)]
-            out.append((a, e, c0, c1, hk + ov, cw))
+            # the hook fades in once; on every later piece it is already there, so a dissolve never dims it
+            # (Gemini, Empty Boat round 1: the hook text vanished for a moment at the first join)
+            hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
+            out.append((a, e, c0, c1, hk + ov, cw, (n - 1 in DIP, n in DIP)))
         return out
 
     CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
@@ -61,28 +65,33 @@ def plan():
                     return F.v(_W[i][2])
             i += 1
 
+    DIP = set()           # joins (after piece n) that dip through plain paper instead of a cross-dissolve
     W2 = 1920               # a two-boat wide, shown whole across the phone (plan section 7: never crop a boat out)
     CARD = lambda txt, t0: [(txt, 76, True, CARD_Y, t0, 99)]
 
     def short1(v):
+        DIP.clear(); DIP.add(0)     # hook -> the wide bump: the same man at two sizes, so dip through paper (round 1)
         """v = how many of the plan's trims to take, in its order: card hold 2.0 -> 1.5 s, drop "He shouted again,
         louder.", start the reveal on "The other boat turned" (the mist still visibly thins), drop the unanswered
-        shout altogether"""
+        shout altogether; past the plan (round 1 ran 66 s on the real voice): end the shout on "Are you blind?",
+        start the laugh on "His anger had nowhere to go", shorten the last tail"""
         hold = 1.5 if v >= 1 else 2.0
-        segs = [(V('hook') - 0.3, sent_e('hook', 2) + 0.5, 690, 690, [], 900),
-                (V('outof') - 0.25, sent_e('outof', 2) + 0.4, 960, 960, [], W2),          # cut before the jars
-                (V('jumped') - 0.25, sent_e('jumped', 4) + 0.3, 760, 760, [])]
+        segs = [(ON('hook') - 0.3, sent_e('hook', 2) + 0.5, 690, 690, [], 900),
+                (ON('outof') - 0.3, sent_e('outof', 2) + 0.4, 960, 960, [], W2),          # cut before the jars
+                (ON('jumped') - 0.3, sent_e('jumped', 3 if v >= 5 else 4) + 0.3, 760, 760, [])]
         if v < 4:
-            segs.append((V('noone') - 0.25, sent_e('noone', 1 if v >= 2 else 2) + 0.5, 960, 960, [], W2))
+            segs.append((ON('noone') - 0.3, sent_e('noone', 1 if v >= 2 else 2) + 0.5, 960, 960, [], W2))
         k0 = 'turned' if v >= 3 else 'thinned'
-        segs += [(V(k0) - 0.25, sent_e(k0, 4 if v >= 3 else 5) + 0.9, 960, 1180, [], 1500),
-                 (V('empty') - 0.3, V('empty_e') + hold, 1060, 1060,
-                  CARD('The boat was empty.', V('empty_e') - V('empty') + 0.4), W2),
-                 (V('mouth') - 0.25, sent_e('mouth', 3) + 0.6, 900, 900, [], 1300),
-                 (V('strikes') - 0.3, sent_e('strikes') + 1.0, 960, 1000, [], 1500)]   # the empty boat at the post
+        k1 = 'anger' if v >= 6 else 'mouth'
+        segs += [(ON(k0) - 0.3, sent_e(k0, 4 if v >= 3 else 5) + 0.9, 960, 1180, [], 1500),
+                 (ON('empty') - 0.3, V('empty_e') + hold, 1060, 1060,
+                  CARD('The boat was empty.', V('empty_e') - (ON('empty') - 0.3) + 0.1), W2),
+                 (ON(k1) - 0.3, sent_e(k1, 2 if v >= 6 else 3) + 0.6, 900, 900, [], 1300),
+                 (ON('strikes') - 0.3, sent_e('strikes') + (0.6 if v >= 7 else 1.0), 960, 1000, [], 1500)]   # the empty boat at the post
         return segs
 
     def short2(v):
+        DIP.clear()
         """trims in the plan's order: card hold 2.0 -> 1.5 s, drop "The jars rang.", then (past the plan, to stay
         under a minute) drop "A teacher in old China wrote this story down...", then "He had been watching the sunset".
         "The only new thing was someone to blame." is never cut."""
@@ -101,7 +110,7 @@ def plan():
     make, label, hk = ((short1, 'Short 1', ['A boat rammed his.', 'He shouted. No answer.']) if which == '1' else
                        (short2, 'Short 2', ['Morning: an empty boat.', 'Evening: a boy in it.']))
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
-    for v in range(5):
+    for v in range(8):
         segs = make(v)
         total = sum(nframes(a, e) / FPS for (a, e, *_r) in segs) - XFD * (len(segs) - 1) + END
         if total <= 58.0:
@@ -184,7 +193,7 @@ def nframes(a, e):
 
 
 def seg_frames(args):
-    idx, (a, e, c0, c1, overlays, cw) = args
+    idx, (a, e, c0, c1, overlays, cw, (dip_in, dip_out)) = args
     import ink2, film_eb as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
@@ -201,6 +210,16 @@ def seg_frames(args):
         cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx, cw)
         u = k / FPS
+        # a dip join: the outgoing picture is all paper by the dissolve's middle, the incoming one only starts there,
+        # so the two never show at once (the hook text above stays)
+        dk = 0.0
+        if dip_out and u > n / FPS - XFD:
+            dk = min(1.0, 2 * (u - (n / FPS - XFD)) / XFD)
+        if dip_in and u < XFD:
+            dk = max(dk, min(1.0, 2 * (1 - u / XFD)))
+        if dk > 0:
+            bg, _ = paper_tall()
+            im = Image.fromarray((np.asarray(im, np.float32) * (1 - dk) + bg * dk).astype(np.uint8))
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:
             lay = text_layer(lines)

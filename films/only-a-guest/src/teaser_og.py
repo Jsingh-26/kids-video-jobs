@@ -35,11 +35,13 @@ def plan():
 
     def hook(lines, segs):
         out = []
-        for sg in segs:
+        for n, sg in enumerate(segs):
             a, e, c0, c1, ov = sg[:5]
             cw = sg[5] if len(sg) > 5 else CW
             dy = sg[6] if len(sg) > 6 else 0
-            hk = [(txt, 58, True, 340 + 80 * i, 0.0, 99) for i, txt in enumerate(lines)]
+            # the hook fades in once; on later pieces it is already there, so a dissolve never dims it
+            # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
+            hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
             out.append((a, e, c0, c1, hk + ov, cw, dy))
         return out
 
