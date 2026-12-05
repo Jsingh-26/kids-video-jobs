@@ -42,8 +42,13 @@ def plan():
             # the hook fades in once; on later pieces it is already there, so a dissolve never dims it
             # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
             hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
-            out.append((a, e, c0, c1, hk + ov, cw, dy))
-        return out
+            out.append([a, e, c0, c1, hk + ov, cw, dy])
+        # where the framing changes between pieces, dip through plain paper instead of cross-dissolving, so the same
+        # figure never shows at two sizes at once (Empty Boat Short 1, round 1: read as a glitch frame)
+        cws = [o[5] for o in out]
+        for n, o in enumerate(out):
+            o.append((n > 0 and cws[n - 1] != cws[n], n < len(out) - 1 and cws[n + 1] != cws[n]))
+        return [tuple(o) for o in out]
 
     CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
     import json as _j
@@ -210,7 +215,7 @@ def nframes(a, e):
 
 
 def seg_frames(args):
-    idx, (a, e, c0, c1, overlays, cw, dy) = args
+    idx, (a, e, c0, c1, overlays, cw, dy, (dip_in, dip_out)) = args
     import ink2, film_og as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
@@ -227,6 +232,15 @@ def seg_frames(args):
         cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx, cw, dy)
         u = k / FPS
+        # a dip join: the outgoing picture is all paper by the dissolve's middle, the incoming one only starts there
+        dk = 0.0
+        if dip_out and u > n / FPS - XFD:
+            dk = min(1.0, 2 * (u - (n / FPS - XFD)) / XFD)
+        if dip_in and u < XFD:
+            dk = max(dk, min(1.0, 2 * (1 - u / XFD)))
+        if dk > 0:
+            bg, _ = paper_tall()
+            im = Image.fromarray((np.asarray(im, np.float32) * (1 - dk) + bg * dk).astype(np.uint8))
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:
             lay = text_layer(lines)
