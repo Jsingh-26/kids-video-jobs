@@ -72,7 +72,7 @@ def seated(col=OLDROBE, col2=OLDSHAWL, skin=SKIN_OLD, head='turban', hcol=(224, 
     F.wash(shp, col2, 0.55, lo=1)
     # ---- near arm (the shared arm maker, moved down to a seated shoulder)
     n0 = len(F.parts)
-    pose = {'knee': 'down', 'reach': 'reach', 'raise': 'finger', 'point': 'stick', 'chest': 'chest', 'lap': 'hold'}[arm]
+    pose = {'knee': 'down', 'reach': 'reach', 'raise': 'finger', 'point': 'stick', 'chest': 'chest', 'lap': 'hold'}.get(arm, arm)
     _arm(F, pose, col, skin, lo=3)
     _shift(F, n0, 0, 58)
     if arm == 'raise':      # one finger raised in front of his chin

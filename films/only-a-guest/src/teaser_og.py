@@ -1,5 +1,5 @@
-"""Vertical teaser (9:16, 1080x1920, under 60 s) for Angulimala, cut from the film itself: the same frames,
-drawn without the film's wide text cards, reframed to a tall crop, with the story's key lines and its moral, ending on
+"""Vertical teaser (9:16, 1080x1920, under 60 s) for Only a Guest, cut from the film itself: the same frames,
+drawn without the film's wide text cards, reframed to a tall crop (two-person wides shown whole, full width), with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
 usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
 Two endings from the same pieces: the YouTube Short ends "Subscribe for more", the Instagram Reel "Follow for more"
@@ -35,9 +35,12 @@ def plan():
 
     def hook(lines, segs):
         out = []
-        for (a, e, c0, c1, ov) in segs:
+        for sg in segs:
+            a, e, c0, c1, ov = sg[:5]
+            cw = sg[5] if len(sg) > 5 else CW
+            dy = sg[6] if len(sg) > 6 else 0
             hk = [(txt, 58, True, 340 + 80 * i, 0.0, 99) for i, txt in enumerate(lines)]
-            out.append((a, e, c0, c1, hk + ov))
+            out.append((a, e, c0, c1, hk + ov, cw, dy))
         return out
 
     CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
@@ -53,34 +56,80 @@ def plan():
         """film time of the end of the n-th sentence starting at the key word (so a piece never stops mid-line)"""
         i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
         while True:
-            if re.search(r'[.?!]["\u201d]?$', _W[i][0]):
+            if re.search(r'[.?!]["\u201d\u2019\']?$', _W[i][0]):
                 n -= 1
                 if n == 0 or i == len(_W) - 1:
                     return F.v(_W[i][2])
             i += 1
 
-    if which == '1':        # Mon Dec 14 7:30 PM: the chase (the turn)
-        return hook(['He could outrun a horse.', 'Not this monk.'], [
-            (V('hook') - 0.3, V('never_e') + 0.4, 970, 970, []),
-            (V('ranas') - 0.25, sent_e('hurry') + 0.3, 950, 930, []),
-            (V('still') - 0.25, V('still_e') + 0.6, 950, 950, []),
-            (V('atlast') - 0.25, V('stop_e') + 0.8, 900, 760,
-             [('Stop, monk!', 84, True, CARD_Y, V('stop') - V('atlast') + 0.25, 99)]),
-            (V('kept') - 0.25, V('nowyou_e') + 0.8, 1000, 1000,
-             [('I have stopped.', 74, True, CARD_Y, V('ihave') - V('kept') + 0.45, 99),
-              ('Now you stop.', 74, True, CARD_Y + 88, V('nowyou') - V('kept') + 0.25, 99)]),
-            (V('istopped') - 0.25, V('running_e') + 0.6, 950, 950, []),   # the answer alone; the question is cut
-            (V('fell') - 0.25, min(sent_e('fell') + 1.2, V('never2') - 0.4), 960, 960, []),   # ends on the sword in the grass; the moral is Short 2's
-        ])
-    return hook(['The whole village', 'knew his face.'], [      # Tue Dec 15 6:30 PM: the stones (the consequence)
-        (V('followed') - 0.25, V('became_e') + 0.4, 1420, 1380, []),
-        (V('village') - 0.25, V('stones_e') + 0.7, 820, 960, []),
-        # "He came back hurt ... They will never forgive me" is cut: the stones go straight to "Bear it"
-        (V('bear') - 0.25, V('nowstop_e') + 0.9, 970, 970,
-         [('Now stop running away.', 70, True, CARD_Y, V('nowstop') - V('bear') + 0.25, 99)]),   # one line: stays above the monk's head
-        (V('next') - 0.25, V('didnot_e') + 0.9, 700, 1140, []),
-        (V('moment') - 0.3, sent_e('moment', 2) + 0.7, 960, 960, []),
-    ])
+    W2 = 1920               # a two-person wide (hall, orchard), shown whole across the phone (plan section 7)
+    NIGHT = 1000            # the cut-open palace: bed below, roof above; tall by nature
+    NDY = 190               # ...shown lower in the frame, so the man on the roof stays clear of the hook and the card
+    CARD = lambda txt, t0: [(txt, 76, True, CARD_Y, t0, 99)]
+
+    def short1(v):
+        """Fri Dec 18 7:30 PM, the night and the roof. Trims in the plan's order: card hold 2.0 -> 1.5 s, the hold after
+        the dawn 1.0 -> 0.5 s; then, to stay under a minute: drop "'Who is there?' he called.", drop "I am looking
+        for it.", drop the dawn piece."""
+        segs = [(V('longago') - 0.3, sent_e('longago', 3) + 0.4, 1060, 1060, [], NIGHT, NDY),
+                (V('night') - 0.25, sent_e('night', 2 if v >= 3 else 3) + 0.4, 1060, 1060, [], NIGHT, NDY),
+                (V('friend') - 0.25, sent_e('friend', 2 if v >= 4 else 3) + 0.3, 1000, 1000, [], NIGHT, NDY),
+                (V('acamel') - 0.25, sent_e('acamel', 4) + 0.4, 850, 850, [], 900, 260),
+                (V('stranger') - 0.3, sent_e('stranger', 1) + (1.5 if v >= 1 else 2.0), 1000, 1000,
+                 CARD('God, on a golden bed?', V('goldbed') - V('stranger') + 0.2), NIGHT, NDY)]
+        if v < 5:
+            segs.append((V('away') - 0.25, sent_e('away', 2) + (0.5 if v >= 2 else 1.0), 1060, 1060, [], NIGHT, NDY))
+        segs.append((V('soon') - 0.3, sent_e('soon', 1) + 1.0, 1300, 1400, [], 1300))
+        return segs
+
+    def short2(v):
+        """Sat Dec 19 6:30 PM, the hall. Trims in the plan's order: card hold 1.5 -> 1.0 s, the hold after "very still"
+        1.0 -> 0.5 s; then: drop "The king sat very still.", then the opening piece. "Gone" is never cut."""
+        segs = []
+        if v < 4:
+            segs.append((V('nextday') - 0.3, sent_e('nextday', 2) + 0.3, 960, 960, [], W2))
+        segs += [(V('want') - 0.25, sent_e('want', 3) + 0.3, 1100, 1100, [], W2),
+                 (V('notinn') - 0.25, sent_e('notinn', 2) + 0.3, 1200, 1200, [], 1400),
+                 (V('before') - 0.25, sent_e('before', 6) + (1.0 if v >= 1 else 1.5), 1100, 1100,
+                  CARD('And where are they now?', V('where') - V('before') + 0.2), W2),
+                 (V('gone') - 0.25, sent_e('gone', 1) + 1.0, 1300, 1300, [], 1400),
+                 (V('people') - 0.25, sent_e('people', 2) + 0.3, 960, 960, [], W2),
+                 (V('turned') - 0.25, sent_e('turned', 1 if v >= 3 else 2) + (0.5 if v >= 2 else 1.0), 900, 900, [], W2),
+                 (V('soon') - 0.3, sent_e('soon', 1) + 0.5, 1300, 1400, [], 1300)]
+        return segs
+
+    def short3(v):
+        """Sun Dec 20 6:30 PM, the orchard. Trims in the plan's order: card hold 2.5 -> 2.0 s, the last hold 1.5 -> 1.0
+        s; then: drop "He brought another. Sour again.", then "One day the owner came by.", then "The owner stared."
+        The opening crown piece stays: it is where this Short says "Ibrahim" (plan: each Short names him once)."""
+        segs = [(V('soon') - 0.3, sent_e('soon', 1) + 0.3, 1300, 1400, [], 1300)]
+        if v >= 3:
+            segs += [(V('years') - 0.3, sent_e('years', 1) + 0.3, 1100, 1100, [], W2),
+                     (V('bring') - 0.25, sent_e('bring', 1) + 0.3, 1100, 1100, [], W2)]
+        else:
+            segs += [(V('years') - 0.3, sent_e('years', 3) + 0.3, 1100, 1100, [], W2)]
+        segs += [
+                 (V('brought') - 0.25, sent_e('brought', 2 if v >= 2 else 4) + 0.3, 1260, 1260, [], 1500),
+                 (V('allyears') - 0.25, sent_e('allyears', 1) + 0.3, 1260, 1260, [], 1500),
+                 (V('hired') - 0.25, sent_e('hired', 2) + (2.0 if v >= 1 else 2.5), 1300, 1300,
+                  CARD('To guard. Not to taste.', V('taste') - V('hired') + 0.15), 1500),
+                 (V('wasking') - 0.25 if v >= 4 else V('stared') - 0.25, sent_e('wasking' if v >= 4 else 'stared', 1 if v >= 4 else 2) + 0.4,
+                  1300, 1460, [], 1300),
+                 (V('easy') - 0.3, sent_e('easy', 2) + (1.0 if v >= 1 else 1.5), 1300, 1300, [], 1500)]
+        return segs
+
+    make, label, hk = {
+        '1': (short1, 'Short 1', ['A stranger on the roof,', 'looking for his camel.']),
+        '2': (short2, 'Short 2', ['A beggar asked the king', 'for a bed in his "inn".']),
+        '3': (short3, 'Short 3', ['He guarded the orchard.', 'He never tasted a fruit.'])}[which]
+    # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
+    for v in range(6):
+        segs = make(v)
+        total = sum(nframes(a, e) / FPS for (a, e, *_r) in segs) - XFD * (len(segs) - 1) + END
+        if total <= 58.0:
+            break
+    print(label, 'trims taken', v, 'length', round(total, 1), 's', flush=True)
+    return hook(hk, segs)
 
 
 END = 3.2                    # the end card
@@ -121,14 +170,31 @@ def paper_tall():
     return _BG['p'], _BG['a']
 
 
-def compose(fr, cx):
-    """film frame (1080x1920x3 uint8) -> tall frame: a CW-wide slice around cx, SC times larger, on paper"""
-    bg, a = paper_tall()
-    x0 = int(round(min(1920 - CW, max(0, cx - CW / 2))))
-    pic = np.asarray(Image.fromarray(fr[:, x0:x0 + CW]).resize((TW, PH), Image.LANCZOS)
-                     .filter(ImageFilter.UnsharpMask(radius=1.4, percent=50, threshold=2)), np.float32)
+def _edge(ph):
+    if ph not in _BG:
+        a = np.ones(ph, np.float32)
+        r = np.arange(EDGE, dtype=np.float32) / EDGE
+        a[:EDGE] = r * r * (3 - 2 * r)
+        a[-EDGE:] = a[:EDGE][::-1]
+        _BG[ph] = a[:, None, None]
+    return _BG[ph]
+
+
+def compose(fr, cx, cw=CW, dy=0):
+    """film frame (1080x1920x3 uint8) -> tall frame: a cw-wide slice around cx, scaled to the phone's width, on paper,
+    centred on the same middle line whatever its height (a full-width two-boat wide is 607 px tall)"""
+    bg, _ = paper_tall()
+    cw = int(min(1920, cw))
+    ph = int(round(1080 * TW / cw))
+    top = TOP + PH // 2 - ph // 2 + int(dy)
+    ph = min(ph, TH - top)
+    a = _edge(ph)
+    x0 = int(round(min(1920 - cw, max(0, cx - cw / 2))))
+    full = int(round(1080 * TW / cw))
+    pic = np.asarray(Image.fromarray(fr[:, x0:x0 + cw]).resize((TW, full), Image.LANCZOS)
+                     .filter(ImageFilter.UnsharpMask(radius=1.4, percent=50, threshold=2)), np.float32)[:ph]
     out = bg.copy()
-    out[TOP:TOP + PH] = bg[TOP:TOP + PH] * (1 - a) + pic * a
+    out[top:top + ph] = bg[top:top + ph] * (1 - a) + pic * a
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
@@ -142,8 +208,8 @@ def nframes(a, e):
 
 
 def seg_frames(args):
-    idx, (a, e, c0, c1, overlays) = args
-    import ink2, film_og as F
+    idx, (a, e, c0, c1, overlays, cw, dy) = args
+    import ink2, film_eb as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []
@@ -157,7 +223,7 @@ def seg_frames(args):
         ink2.BOIL = int(t * FPS) // 2
         fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
         cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
-        im = compose(fr, cx)
+        im = compose(fr, cx, cw, dy)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:
@@ -253,7 +319,7 @@ if __name__ == '__main__':
     t0 = time.time()
     S = plan()
     if os.environ.get('TEASER_TEST'):          # quick check: a fraction of a second of each piece
-        S = [(a, a + 0.25, c0, c1, ov) for (a, e, c0, c1, ov) in S]
+        S = [(a, a + 0.25) + tuple(r) for (a, e, *r) in S]
     with Pool(os.cpu_count() or 2) as pool:
         parts = pool.map(seg_frames, list(enumerate(S)))
     dur = audio(S)

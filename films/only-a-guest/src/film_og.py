@@ -1,4 +1,4 @@
-"""Wisdom Tales: Angulimala (a Buddhist story from the Pali Canon). 16:9, 24 fps, pen line + soft wash. Machinery from
+"""Wisdom Tales: Only a Guest (a Sufi story of Ibrahim ibn Adham). 16:9, 24 fps, pen line + soft wash. Machinery from
 You Are My World and the earlier Wisdom Tales; the king, the dervish and the ring in figs_ag.py."""
 import math
 import numpy as np
@@ -857,7 +857,9 @@ def b_night(pre=True, t0=0.0):
         sk.wash(ellpoly(bx - 20, FL - 60, 420, 160), LAMPW, 0.22)
         # moon and stars
         sk.on(1)
-        moon = np.vstack([arc(420, 130, 46, 46, 100, 300, 30), arc(440, 120, 40, 42, 300, 100, 30)[::-1]])
+        # a thin crescent: the outer edge from tip to tip round the left, the inner edge back along a circle set
+        # to the right that passes through both tips (round 0: two loose arcs read as a C over a bracket)
+        moon = np.vstack([arc(420, 130, 46, 46, 60, 300, 30), arc(440, 130, 40.1, 40.1, 85.7, 274.3, 30)[::-1]])
         sk.occ(moon)
         sk.add(moon, w=2.2, dur=0.2)
         sk.wash(moon, (240, 226, 170), 0.8)
