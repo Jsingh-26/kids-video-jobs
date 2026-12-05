@@ -1,0 +1,36 @@
+# Which Brother Would You Save?, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Tue 22 Dec 2026, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/yaksha.yml (run 47552683145, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "He could save only one brother. He did not pick the strongest. #Shorts"
+description: |
+  "Choose one brother, and he will live," said the voice of the lake. Four brothers lay still on the bank.
+
+  One was Bhima, strong as an army. One was Arjuna, the finest archer alive. He needed them both to win back his kingdom.
+
+  "Let Nakula live," he said.
+
+  "Nakula? Not the strong one? Not the archer?"
+
+  "My father had two queens. My mother still has me. Nakula is the other mother's son. Let each of them keep one."
+
+  "You could have chosen what you needed. You chose what was fair. So all four shall live."
+
+  The Yaksha's questions from the Mahabharata, Aranyaka Parva, retold in ink and watercolour in our own words. The full film is on the Glow Films channel.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, mahabharata, yudhishthira, nakula, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-22T18:30:00+05:30"    # Tue 22 Dec 2026, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/yaksha-short2.built.json
+expect:
+  duration_s: 57.7
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: fe93c98ac8df9842efc3579dbf94dd6eb6c0fb5a6d689dab1e967a39a556dabe

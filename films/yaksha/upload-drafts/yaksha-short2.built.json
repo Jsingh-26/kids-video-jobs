@@ -1,0 +1,11 @@
+{
+ "video": "yaksha-short2",
+ "run_id": 47552683145,
+ "artifact": "yaksha-for-review",
+ "built_at": "2026-12-05 18:58 UTC",
+ "source": "Build + Gemini review: yaksha (film, Short 1 and Short 2 passed, round 1; made for the week of Dec 21 on Jaspreet's weekly ask, Dec 5, 2026: \"Start video creation for one more week\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "fe93c98ac8df9842efc3579dbf94dd6eb6c0fb5a6d689dab1e967a39a556dabe"
+ }
+}
