@@ -1120,7 +1120,7 @@ def b_window(pre=True, paper=False, t0=0.0):
             sk.wash(rect(x0 - 22, y0 - 22, x1 + 22, y0), (150, 108, 70), 0.45)
             sk.wash(rect(x0 - 22, y1, x1 + 22, y1 + 30), (150, 108, 70), 0.45)
         # the latch on the right side of the frame
-        sk.add(np.vstack([rect(x1 - 30, 410, x1 - 6, 440), [(x1 - 30, 410)]]), w=2.0, dur=0.05)
+        sk.add(np.vstack([rect(x1 - 30, 380, x1 - 6, 410), [(x1 - 30, 380)]]), w=2.0, dur=0.05)
         # the bench top along the lower edge: it hides everything of Martin below the shoulder
         sk.on(60)
         bt = rect(-200, BENCHB, 2200, 1400)
@@ -1138,9 +1138,9 @@ def b_window(pre=True, paper=False, t0=0.0):
     return b
 
 
-def martin_B(u, tilt=0.0, arm='loose', stand=0.0, bow=0.0, eyes='open', mouth='flat', layer=50):
+def martin_B(u, tilt=0.0, arm='loose', stand=0.0, bow=0.0, eyes='open', mouth='flat', layer=50, dx=0.0):
     x, y = MB
-    return dynfig(u, None, M.martin(arm=arm, eyes=eyes, mouth=mouth), x, y - stand, layer=layer, seed=13, s=MS, f=-1,
+    return dynfig(u, None, M.martin(arm=arm, eyes=eyes, mouth=mouth), x + dx, y - stand, layer=layer, seed=13, s=MS, f=-1,
                   tilt=tilt, bow=bow)
 
 
@@ -1464,7 +1464,7 @@ def d_soldier(u, S):
         for t_ in (tp + 0.45, tp + 0.8):
             if 0 <= u - t_ < 0.16:
                 tap = 1.0
-        arm = M.hand_at((30 + (78 - 30) * k + 6 * tap, -128 + (-318 + 128) * k))     # knuckle on the low corner of the pane
+        arm = M.hand_at((30 + (130 - 30) * k + 6 * tap, -128 + (-320 + 128) * k))    # a long, nearly straight reach to the pane
     out += martin_B(u, tilt=-0.24, arm=arm, bow=bow)
     out += lamp_dot_B()
     return out
@@ -1885,8 +1885,8 @@ def d_infront(u, S):
     stop = u > a + 3.0
     out += boots_B(u, 'worn', xb, (u - a) * 1.6, walking=not stop, f=1, stop=stop)
     up = u > a + 1.4
-    arm = M.hand_at((72, -322)) if u > a + 1.9 else 'loose'
-    out += martin_B(u, tilt=-0.2, arm=arm, stand=150 if up else 0.0)
+    arm = M.hand_at((125, -335)) if u > a + 1.9 else 'loose'     # the arm long and nearly straight to the latch
+    out += martin_B(u, tilt=-0.2, arm=arm, stand=150 if up else 0.0, dx=130 if up else 0.0)
     out += lamp_dot_B()
     return out
 

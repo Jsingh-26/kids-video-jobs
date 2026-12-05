@@ -52,7 +52,7 @@ ARM_HANDS.update({
     'spear': (40, -180),       # the soldier's hand on the upright shovel
     'apple': (70, -170),       # an apple held out at chest height
     'appleup': (64, -196),     # the apple lifted a little, to chest height
-    'behind': (-34, -128),     # the hand held low behind the back
+    'behind': (-4, -114),      # the hand held low at his side, just behind the hip (arm nearly straight)
     'sack': (34, -250),        # hand at the shoulder steadying the sack: elbow down and forward
     'peg': (118, -300),        # reaching to the coat peg: long, nearly straight
     'coat': (94, -214),        # laying the coat round her shoulders: hands low, at her shoulder height
