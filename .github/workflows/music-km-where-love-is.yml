@@ -73,6 +73,19 @@ jobs:
                   f"Title: {p.get('title')}\nComposer: Kevin MacLeod (incompetech.com)\nDownloaded from: "
                   f"https://incompetech.com/music/royalty-free/mp3-royaltyfree/{urllib.parse.quote(fn)}\n"
                   f"Catalogue record: {json.dumps(p, ensure_ascii=False)}\n{page_txt}")
+          # the licence wording: incompetech's FAQ and the scripts its licence page loads (the credit generator)
+          lic_txt = ''
+          for u in ['https://incompetech.com/music/royalty-free/faq.html', 'https://incompetech.com/music/royalty-free/licenses/']:
+              try:
+                  raw = get(u).decode('utf-8', 'replace')
+                  srcs = [urllib.parse.urljoin(u, x) for x in re.findall(r'<script[^>]+src="([^"]+)"', raw)]
+                  for body, where in [(raw, u)] + [(get(x).decode('utf-8', 'replace'), x) for x in srcs[:8]]:
+                      for m in re.findall(r'.{0,160}(?:By Attribution|Attribution 4\.0|creativecommons\.org/licenses/by)[^<]{0,200}', body):
+                          lic_txt += f'{where}: {html.unescape(re.sub(r"<[^>]+>", " ", m)).strip()}\n'
+              except Exception as e:
+                  lic_txt += f'{u}: {e}\n'
+          open('films/where-love-is/review/music-licence.txt', 'w').write(lic_txt or 'no licence wording found\n')
+          log.append('licence lines: %d' % lic_txt.count('\n'))
           print('\n'.join(log))
           open('films/where-love-is/review/music-log.txt', 'w').write('\n'.join(log) + '\n')
           PY
@@ -80,6 +93,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add music/ films/where-love-is/review/music-log.txt films/where-love-is/review/music-candidates.txt
+          git add music/ films/where-love-is/review/music-log.txt films/where-love-is/review/music-candidates.txt films/where-love-is/review/music-licence.txt
           git commit -m "Music fetch: where-love-is" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
