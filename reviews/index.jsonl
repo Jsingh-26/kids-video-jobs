@@ -28,3 +28,4 @@
 {"sha256": "6107c3ca1ae3557e0a53617c755397e434b1b3ad60fb7780b1e139793704539e", "out": "reviews/ganesha-narration.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 21:59 UTC"}
 {"sha256": "84d394f74b8ca277ad39233a809257aee5b569b79de54b3ca4ff1881bcd36e4a", "out": "reviews/too-shall-pass-narration.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-03 22:41 UTC"}
 {"sha256": "39154223ecf69ff3ab65786690b2d6923a46c245a26f405ec3ba576ece3c4f98", "out": "reviews/yaksha-listen.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-05 17:51 UTC"}
+{"sha256": "d6a605b90470d7a216ad82babf264f58be28f24b07b5465ce58081fb55694886", "out": "reviews/yaksha-listen2.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-05 18:05 UTC"}

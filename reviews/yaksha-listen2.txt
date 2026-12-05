@@ -1,0 +1,15 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+
+NAMES:
+- 0:00 "Nakula": sounds like "nuh-KOO-luh" with stress and lengthening on the second syllable; not acceptable.
+- 0:21 "Nakula": sounds like "nuh-KOO-luh" with stress on the second syllable; not acceptable.
+- 0:25 "Nakula": sounds like "nuh-KOO-luh" with stress on the second syllable; not acceptable.
+- 0:33 "Yudhishthira": sounds like "yoo-DHISH-tih-ruh" / "yoo-DEESH-teh-ruh"; acceptable.
+- 0:37 "Nakula": sounds like "nuh-KOO-luh" with stress on the second syllable; not acceptable.
+
+NOTES:
+1. 0:00, 0:21, 0:25, 0:37 - All four instances of "Nakula" are pronounced with stress on the second syllable ("nuh-KOO-luh" / "Nuck-OO-la") rather than three light beats with first-syllable stress ("NUH-koo-luh"). They need to be re-recorded.
+
+VERDICT: FIX
