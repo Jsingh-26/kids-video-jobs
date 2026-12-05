@@ -24,8 +24,8 @@ jobs:
           import html, json, re, urllib.parse, urllib.request
           UA = {'User-Agent': 'Mozilla/5.0 (glow-films music fetch)'}
           req = open('films/where-love-is/review/music-request.txt').read()
-          title = re.search(r'^title:\s*(.+)$', req, re.M).group(1).strip()
-          name = re.search(r'^name:\s*(\S+)$', req, re.M).group(1).strip()
+          pairs = list(zip([x.strip() for x in re.findall(r'^title:\s*(.+)$', req, re.M)],
+                           [x.strip() for x in re.findall(r'^name:\s*(\S+)$', req, re.M)]))
           log = []
           def get(u):
               return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
@@ -37,7 +37,6 @@ jobs:
               except Exception as e:
                   log.append(f'catalogue {u}: {e}')
           def norm(s): return re.sub(r'[^a-z0-9]', '', (s or '').lower())
-          hit = [p for p in pieces if norm(p.get('title')) == norm(title)]
           cands = []
           for p in pieces:
               blob = ' '.join(str(p.get(k, '')) for k in ('title', 'feel', 'instruments', 'genre', 'description')).lower()
@@ -46,9 +45,11 @@ jobs:
                   cands.append(f"{p.get('title')} | feel: {p.get('feel')} | instr: {p.get('instruments')} | len: {p.get('length')} | bpm: {p.get('bpm')} | isrc: {p.get('isrc')} | file: {p.get('filename')}")
           open('films/where-love-is/review/music-candidates.txt', 'w').write('\n'.join(cands) + '\n')
           log.append(f'{len(cands)} candidates written')
-          if not hit:
+          for title, name in pairs:
+            hit = [p for p in pieces if norm(p.get('title')) == norm(title)]
+            if not hit:
               log.append(f'NOT FOUND in catalogue: {title!r}')
-          else:
+            else:
               p = hit[0]; log.append('record: ' + json.dumps(p, ensure_ascii=False))
               fn = p.get('filename') or (p['title'] + '.mp3')
               mp3 = get('https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + urllib.parse.quote(fn))

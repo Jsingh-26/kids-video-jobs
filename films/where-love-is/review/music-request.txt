@@ -1,3 +1,5 @@
-title: Snow Drop
-name: km-snow-drop
-# Dec 5: fetch the plan's track (Where Love Is, Fri Dec 25)
+title: Winter Chimes
+name: km-winter-chimes
+title: Fresh Air
+name: km-fresh-air
+# Dec 5: "Snow Drop" is not in incompetech's catalogue (1443 pieces); fetch two soft piano pieces to choose from
