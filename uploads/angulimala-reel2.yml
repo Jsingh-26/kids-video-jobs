@@ -1,0 +1,25 @@
+# Angulimala, Instagram Reel copy of angulimala-short2: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Tue 15 Dec 2026, 6:30 PM IST.
+# Queued Dec 5, 2026 on Jaspreet's go-ahead. Same build as uploads/angulimala-short2.yml (run 47304739555).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Angulimala | Wisdom Tales (Instagram Reel 2)"
+description: |
+  Angulimala the bandit put down his sword and became a monk. One morning he walked into a village with his bowl, to ask for food. The people knew his face. Doors shut. Then the stones came.
+
+  "Bear it," said the Buddha. "In the forest, you stopped chasing. Now stop running away."
+
+  To stop doing harm takes one moment. To stay, and face what you did, takes the rest of a life.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/angulimala-reel2.built.json
+expect:
+  duration_s: 56.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: a66e5c4da9686b1c84fdf0f45828b0b2bd72dd4fb1284a03586bab5155e3e5aa

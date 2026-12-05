@@ -9,3 +9,8 @@ too-shall-pass-short2
 too-shall-pass-reel2
 too-shall-pass-short3
 too-shall-pass-reel3
+angulimala
+angulimala-short1
+angulimala-reel1
+angulimala-short2
+angulimala-reel2

@@ -1,0 +1,30 @@
+# Angulimala, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"). Same reviewed build as the film (run 47304739555).
+# Queued Dec 5, 2026 on Jaspreet's go-ahead; slot Tue 15 Dec 2026, 6:30 PM IST. The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The bandit became a monk. Then the village saw his face. #Shorts"
+description: |
+  Angulimala the bandit put down his sword and became a monk. One morning he walked into a village with his bowl, to ask for food. The people knew his face. Doors shut. Then the stones came.
+
+  "Bear it," said the Buddha. "In the forest, you stopped chasing. Now stop running away."
+
+  To stop doing harm takes one moment. To stay, and face what you did, takes the rest of a life.
+
+  A story from the Pali Canon (the Angulimala Sutta), told in many versions, retold in ink and watercolour. The full film is on the Glow Films channel.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, angulimala, buddha story, buddhist story, buddhist wisdom, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-15T18:30:00+05:30"    # Tue 15 Dec 2026, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/angulimala-short2.built.json
+expect:
+  duration_s: 56.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: a66e5c4da9686b1c84fdf0f45828b0b2bd72dd4fb1284a03586bab5155e3e5aa

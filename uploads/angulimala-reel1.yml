@@ -1,0 +1,25 @@
+# Angulimala, Instagram Reel copy of angulimala-short1: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Mon 14 Dec 2026, 7:30 PM IST, an hour after the film.
+# Queued Dec 5, 2026 on Jaspreet's go-ahead. Same build as uploads/angulimala-short1.yml (run 47304739555).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Angulimala | Wisdom Tales (Instagram Reel 1)"
+description: |
+  A bandit who could outrun a horse once chased a monk who was only walking. He never caught him.
+
+  At last he stood still and shouted, "Stop, monk!" "I have stopped, Angulimala," said the Buddha. "Now you stop. I stopped harming anyone, long ago. You are the one still running."
+
+  The sword fell into the grass.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/angulimala-reel1.built.json
+expect:
+  duration_s: 54.5
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 6fa330e8312c45267c0a585f353bb8abd8950ba0be624163fa83d6507cb974c9
