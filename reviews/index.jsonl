@@ -52,3 +52,6 @@
 {"sha256": "0a2fec13dc8fa04f8551e6c7a8653616af8ca5d134d65d139ae8cb68f09f12de", "out": "reviews/yaksha-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 18:56 UTC"}
 {"sha256": "ab4d39e97e50e40ac22f41fa97b6d8b152dbee8d5831b6f2302c065b255a3dfd", "out": "reviews/yaksha-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 18:57 UTC"}
 {"sha256": "7945c61470c26259451da97360834d2c69a670635e9f66cef053cefb59b3c56d", "out": "reviews/yaksha-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 18:59 UTC"}
+{"sha256": "01ac6eace992cbb702799ee5966c8b52e1714d861adf3ab0cb920c5f5673405c", "out": "reviews/yaksha-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 19:36 UTC"}
+{"sha256": "70505244da7a486222d39c365659234cb7a07807ccc6aa9ff15e661e0f6ea2b8", "out": "reviews/yaksha-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 19:37 UTC"}
+{"sha256": "736c0b40c1bdb073055f938b841a882c5b9a0586e5f7ac4e8c2def861775f4c9", "out": "reviews/yaksha-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 19:37 UTC"}
