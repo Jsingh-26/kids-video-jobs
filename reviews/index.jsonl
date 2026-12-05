@@ -38,3 +38,6 @@
 {"sha256": "4106f0a0e43844efea42ec2b87998743c67670cfd8e061c0a7f8b3f023515eb1", "out": "reviews/empty-boat-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 09:21 UTC"}
 {"sha256": "cc75ac4b9d58c58f1b6a7004f3ef2efe9f33efe96af81d14c071fc0cb06ce43c", "out": "reviews/empty-boat-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 09:21 UTC"}
 {"sha256": "049bf1285dec79d7a9c4dd53abf603367205aa5d950396aec60fcc1e9d0bcf3f", "out": "reviews/empty-boat-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 09:22 UTC"}
+{"sha256": "b2451dd6b279073b27f29ef66138c526b2283009fdf916117d25ff94d1a380e9", "out": "reviews/only-a-guest-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 09:37 UTC"}
+{"sha256": "977f061e52bed3cf32fb6da65ae33cfa9656b6e97383644476bea3487d515a51", "out": "reviews/only-a-guest-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 09:38 UTC"}
+{"sha256": "df398be2a3a0e8e761187a15812acc003ac368fd189904719917c9db1ab60e03", "out": "reviews/only-a-guest-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 09:38 UTC"}

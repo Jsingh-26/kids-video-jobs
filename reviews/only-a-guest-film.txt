@@ -1,0 +1,5 @@
+Model: gemini-3.8-flash
+
+VERDICT: PASS
+NOTES: none
+VERDICT: PASS
