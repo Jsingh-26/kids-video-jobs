@@ -49,3 +49,6 @@
 {"sha256": "7d35fd66ec8159eab0658794787845801fa3de214c2da18a845ef27eae8837c0", "out": "reviews/only-a-guest-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 10:31 UTC"}
 {"sha256": "0a7c56e64edd5d1eea23e33e6afa8ee3443c2637203c594735be73b21ac0b050", "out": "reviews/only-a-guest-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 10:54 UTC"}
 {"sha256": "c255d4985e528d32301c2d275d7a3f2414a8e7756df750cf99f6c4ada597e7c0", "out": "reviews/only-a-guest-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 10:54 UTC"}
+{"sha256": "0a2fec13dc8fa04f8551e6c7a8653616af8ca5d134d65d139ae8cb68f09f12de", "out": "reviews/yaksha-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 18:56 UTC"}
+{"sha256": "ab4d39e97e50e40ac22f41fa97b6d8b152dbee8d5831b6f2302c065b255a3dfd", "out": "reviews/yaksha-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 18:57 UTC"}
+{"sha256": "7945c61470c26259451da97360834d2c69a670635e9f66cef053cefb59b3c56d", "out": "reviews/yaksha-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 18:59 UTC"}
