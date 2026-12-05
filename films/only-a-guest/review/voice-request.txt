@@ -1,1 +1,1 @@
-voice take 1 2026-12-05T07:42:06Z
+voice take 2 (missing parts 4 5 7 8 9) 2026-12-05T08:08:11Z
