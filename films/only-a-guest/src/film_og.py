@@ -1251,7 +1251,10 @@ def d_crown(u, S):
         x = THR_X - 160 - 210 * (u - tc - 1.2)
         if x > 300:
             st, lift, bob = gait(u, 1.4, 0.45)
-            yy = DAIS_TOP if x > THR_X - 300 else FLOOR
+            # he steps down the three treads (top edge THR_X-180, then -220, -260), never walking on air
+            # (Gemini, round 3: he walked off the dais level and snapped down to the floor by the pillar)
+            yy = DAIS_TOP + sum(30 * float(np.clip((ex + 6 - x) / 14.0, 0, 1))
+                                for ex in (THR_X - 180, THR_X - 220, THR_X - 260))
             out += dynfig(u, None, G.king(arm='side', crown=False, stride=st, lift=lift), x, yy + bob, layer=30, seed=21,
                           s=0.9, f=-1)
     if u > tc + 0.8:
