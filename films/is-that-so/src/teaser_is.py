@@ -1,5 +1,6 @@
 """Vertical teaser (9:16, 1080x1920, under 60 s) for Is That So?, cut from the film itself: the same frames,
-drawn without the film's wide text cards, reframed to a tall crop (two-person wides shown whole, full width), with the story's key lines and its moral, ending on
+drawn without the film's wide text cards, reframed to a tall crop (a 780 px slice shown x1.38 under the hook, its centre set per
+film shot in CROPS, with pans keyed to who the narration is about; never a full-width wide with tiny figures), with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
 usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
 Two endings from the same pieces: the YouTube Short ends "Subscribe for more", the Instagram Reel "Follow for more"
@@ -16,7 +17,8 @@ TW, TH = 1080, 1920
 # The film frame is shown a little smaller than full height, so everything sits inside the phone's safe area
 # (Gemini round 1: text in the top 12% and feet in the bottom 22% get covered by the app's buttons and captions).
 # The bands above and below are plain paper, and the picture's edges melt into them like a wash.
-SC = 1.38                    # tall pixels per film pixel
+SC = 1.38                    # tall pixels per film pixel (a 780 px slice; never a full-width wide: tiny figures on a phone)
+PT = 480                     # picture top in the tall frame, under the hook (y 340/420)
 CW = int(round(TW / SC))     # crop width in the 1920x1080 film frame (783)
 PH = int(round(1080 * SC))   # picture height in the tall frame (1490)
 TOP = (TH - PH) // 2 - 60    # 155: lifted so feet and floors keep well clear of the bottom 22% (Gemini, Too Shall Pass round 1)
@@ -37,8 +39,9 @@ def plan():
         out = []
         for n, sg in enumerate(segs):
             a, e, c0, c1, ov = sg[:5]
-            cw = sg[5] if len(sg) > 5 else CW
-            dy = sg[6] if len(sg) > 6 else 0
+            c0 = [c for c in CROP if c[1] > a - 0.5 and c[0] < e + 1.0]      # the shots this piece shows
+            cw = CW
+            dy = sg[6] if len(sg) > 6 else FY
             # the hook fades in once; on later pieces it is already there, so a dissolve never dims it
             # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
             hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
@@ -46,9 +49,8 @@ def plan():
         # where the framing changes between pieces the picture cuts at the dissolve's middle (the sound still
         # dissolves), so the same figure never shows at two sizes at once (Empty Boat Short 1, round 1: read as a
         # glitch frame); a dip through paper was tried and read as unfinished line art (Only a Guest round 4)
-        cws = [o[5] for o in out]
-        for n, o in enumerate(out):
-            o.append((n > 0 and cws[n - 1] != cws[n], n < len(out) - 1 and cws[n + 1] != cws[n]))
+        for n, o in enumerate(out):     # every piece is a different moment at x1.38: cut, never a double image
+            o.append((n > 0, n < len(out) - 1))
         return [tuple(o) for o in out]
 
     CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
@@ -70,7 +72,23 @@ def plan():
                     return F.v(_W[i][2])
             i += 1
 
-    W2 = 1920               # a wide (the yard, the hurried walk), shown whole across the phone (plan section 7)
+    FY = 150                # film row at the picture's top: sky for the cards, feet well above the bottom 22% of the phone
+    # Crop centre per film shot (a 780 px slice at x1.38; Dec 5 lesson: no full-width wides with tiny figures). A number,
+    # or keyframes [(film time, cx)] eased between: pans keyed to who the narration is about. Shots cut in the film, so
+    # the crop jumps only at those cuts.
+    SCN = {sc.name: sc.start for sc in F.SCENES}
+    _order = [sc.name for sc in F.SCENES]
+    END_OF = lambda n: SCN[_order[_order.index(n) + 1]] if _order.index(n) + 1 < len(_order) else F.DUR
+    SPAN = lambda n, c0, c1: [(SCN[n], c0), (END_OF(n), c1)]
+    CROPS = {
+        'master': 1200, 'honour': 1150, 'stall': 930, 'who': 960, 'lie': 930, 'shout': 1150, 'yours': 1000,
+        'listen': 900, 'take': 1040, 'backs': SPAN('backs', 1200, 1080), 'rock': 1300, 'doors': SPAN('doors', 880, 1020),
+        'year': 1380, 'watch': SPAN('watch', 930, 1100),
+        'truth': [(V('fish') - 0.3, 930), (V('fish') + 0.7, 1450), (V('fish') + 3.0, 1450), (END_OF('truth') - 0.5, 1100)],
+        'kneel': 1060, 'ask': 960, 'finger': 900, 'give': [(SCN['give'], 1050), (END_OF('give') - 1.5, 760)],
+        'again': [(V('isthat2') + 1.0, 900), (V('isthat2') + 2.6, 400)],
+        'again2': 1180, 'halves': [(V('praise') - 0.3, 760), (V('praise') + 0.7, 1150)], 'evening': 1300}
+    CROP = [(SCN[n], END_OF(n), CROPS[n]) for n in _order if n in CROPS]
     ON = lambda k: F.v(F.T(k + '_on')) if (k + '_on') in F.TIMES else V(k)
     CARD = lambda txt, t0, size=76: [(txt, size, True, CARD_Y, t0, 99)]
 
@@ -81,7 +99,7 @@ def plan():
         hold1 = 2.0 if v < 1 else 1.5
         segs = [(ON('longago') - 0.3, sent_e('longago', 1) + 0.35, 1150, 1150, [], 1300)]
         if v < 2:
-            segs.append((ON('whole') - 0.3, sent_e('whole', 1) + 0.3, 960, 960, [], W2))
+            segs.append((ON('whole') - 0.3, sent_e('whole', 1) + 0.3, 960, 960, [], CW))
         segs += [(ON('near') - 0.3, sent_e('near', 3) + 0.35, 960, 960, [], 1300),
                  (ON('furious') - 0.3, sent_e('furious', 4) + 0.5, 960, 960, [], 1300),
                  (ON('born') - 0.3, sent_e('born', 4) + 0.35, 1060, 1060, [], 1500),
@@ -180,23 +198,48 @@ def _edge(ph):
     return _BG[ph]
 
 
-def compose(fr, cx, cw=CW, dy=0):
-    """film frame (1080x1920x3 uint8) -> tall frame: a cw-wide slice around cx, scaled to the phone's width, on paper,
-    centred on the same middle line whatever its height (a full-width two-boat wide is 607 px tall)"""
+def compose(fr, cx, cw=CW, fy0=0):
+    """film frame (1080x1920x3 uint8) -> tall frame: a cw-wide slice around cx from film row fy0 down, scaled to the
+    phone's width (780 px -> x1.38, so the figures read on a phone), on paper. The picture's top is always at y PT, under
+    the two-line hook (y 340/420); the quote cards (y 560) sit in the picture's sky."""
     bg, _ = paper_tall()
     cw = int(min(1920, cw))
-    ph = int(round(1080 * TW / cw))
-    top = TOP + PH // 2 - ph // 2 + int(dy)
-    top = max(top, 480)        # a wider crop grows taller: never up into the two-line hook (y 340/420)
-    ph = min(ph, TH - top)
+    sc = TW / cw
+    fy0 = int(max(0, min(1080 - 200, fy0)))
+    full = int(round((1080 - fy0) * sc))
+    top = PT
+    ph = min(full, TH - top)
     a = _edge(ph)
     x0 = int(round(min(1920 - cw, max(0, cx - cw / 2))))
-    full = int(round(1080 * TW / cw))
-    pic = np.asarray(Image.fromarray(fr[:, x0:x0 + cw]).resize((TW, full), Image.LANCZOS)
+    pic = np.asarray(Image.fromarray(fr[fy0:, x0:x0 + cw]).resize((TW, full), Image.LANCZOS)
                      .filter(ImageFilter.UnsharpMask(radius=1.4, percent=50, threshold=2)), np.float32)[:ph]
     out = bg.copy()
     out[top:top + ph] = bg[top:top + ph] * (1 - a) + pic * a
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+def cx_at(crop, t):
+    """crop centre at film time t from [(shot start, shot end, spec)]: spec is a number, or keyframes [(film time, cx)]
+    eased between (pans keyed to who the narration is about)"""
+    if not isinstance(crop, (list, tuple)):
+        return crop
+    spec = 960
+    for (t0, t1, sp) in crop:
+        if t0 - 1e-6 <= t < t1:
+            spec = sp
+            break
+    else:
+        if crop:
+            spec = crop[0][2] if t < crop[0][0] else crop[-1][2]
+    if not isinstance(spec, (list, tuple)):
+        return spec
+    if t <= spec[0][0]:
+        return spec[0][1]
+    for (a0, c0), (a1, c1) in zip(spec, spec[1:]):
+        if t <= a1:
+            u = (t - a0) / max(1e-6, a1 - a0)
+            return c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * u))
+    return spec[-1][1]
 
 
 def reveal(u, t0, dur=0.8):
@@ -223,8 +266,7 @@ def seg_frames(args):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
         fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
-        cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
-        im = compose(fr, cx, cw, dy)
+        im = compose(fr, cx_at(c0, t), cw, dy)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:
