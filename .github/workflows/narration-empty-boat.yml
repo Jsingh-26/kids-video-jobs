@@ -1,0 +1,68 @@
+name: Narration in parts - Empty Boat
+run-name: "Narration parts: empty-boat (${{ github.sha }})"
+# Runs when films/empty-boat/review/voice-request.txt changes on this film's work branch. Reads each part
+# scripts/wisdom-empty-boat-pN.txt with Gemini TTS (Sulafat, the series voice) one after another in one job
+# (one-piece takes have stopped after the first line on other films), skipping parts already in audio/ unless the
+# request says "redo: N M", then joins the parts with a short breath into audio/wisdom-empty-boat.wav and commits.
+on:
+  push:
+    branches: [claude/project-thread-ke7to5]
+    paths: [films/empty-boat/review/voice-request.txt]
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the parts
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          TTS_VOICE: Sulafat
+          TTS_MODEL: gemini-2.5-flash-preview-tts
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting:"
+        run: |
+          redo="$(grep -o 'redo:.*' films/empty-boat/review/voice-request.txt | cut -d: -f2 || true)"
+          for f in scripts/wisdom-empty-boat-p*.txt; do
+            i=$(basename "$f" .txt | sed 's/.*-p//')
+            o=audio/wisdom-empty-boat-p$i.wav
+            if [ -f "$o" ] && ! echo " $redo " | grep -q " $i "; then echo "p$i already there"; continue; fi
+            python3 tools/tts.py "$f" "$o" || echo "::warning::part $i failed"
+            sleep 5
+          done
+      - name: Join the parts
+        run: |
+          pip install -q numpy
+          python3 - <<'PY'
+          import glob, re, wave
+          fs = sorted(glob.glob('audio/wisdom-empty-boat-p*.wav'), key=lambda f: int(re.search(r'-p(\d+)\.wav', f).group(1)))
+          n = len(glob.glob('scripts/wisdom-empty-boat-p*.txt'))
+          if len(fs) != n:
+              print('parts missing:', len(fs), 'of', n); raise SystemExit(0)
+          out = wave.open('audio/wisdom-empty-boat.wav', 'wb')
+          for i, f in enumerate(fs):
+              w = wave.open(f); p = w.getparams(); fr = w.readframes(w.getnframes())
+              # cap any pause inside a part at 1.4 s (Gemini sometimes leaves 3 s gaps between sentences)
+              import numpy as np
+              a = np.frombuffer(fr, '<i2').reshape(-1, p.nchannels); hop = int(0.05 * p.framerate)
+              e = np.array([np.sqrt((a[k:k + hop].astype(float) ** 2).mean()) / 32768 for k in range(0, len(a), hop)])
+              keep, run = np.ones(len(e), bool), 0
+              for k in range(len(e)):
+                  run = run + 1 if e[k] < 0.01 else 0
+                  if run > 28: keep[k] = False
+              a = np.concatenate([a[k * hop:(k + 1) * hop] for k in range(len(e)) if keep[k]]); fr = a.tobytes()
+              if i == 0: out.setparams(p)
+              out.writeframes(fr)
+              print(f, round(w.getnframes() / p.framerate, 2), 's ->', round(len(a) / p.framerate, 2), 's')
+              if i < len(fs) - 1: out.writeframes(b'\0' * p.sampwidth * p.nchannels * int(0.45 * p.framerate))
+          out.close()
+          PY
+          echo gemini-2.5-flash-preview-tts > audio/wisdom-empty-boat.model.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Narration parts: wisdom-empty-boat" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
