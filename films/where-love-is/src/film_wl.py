@@ -1073,6 +1073,7 @@ GB = 450                         # snow line outside
 BENCHB = 840                     # the bench top along the lower edge
 MB = (1530, 1360)                # Martin's feet (only his head and shoulder show above the bench top)
 MS = 2.6
+BOOTS_S = 1.34                   # boots in the window (the thumbnail shows them larger and closer)
 
 
 def b_window(pre=True, paper=False, t0=0.0):
@@ -1121,7 +1122,7 @@ def martin_B(u, tilt=0.0, arm='loose', stand=0.0, bow=0.0, eyes='open', mouth='f
 
 
 def boots_B(u, kind, x, phase, walking=True, f=1, stop=False, L=3):
-    return M.boots_items(x, GB, 1.34 if kind != 'child' else 1.6, kind, phase, walking=walking, f=f, L=L, stop=stop)
+    return M.boots_items(x, GB, BOOTS_S * (1.0 if kind != 'child' else 1.2), kind, phase, walking=walking, f=f, L=L, stop=stop)
 
 
 def lamp_dot_B(L=61):
@@ -1440,7 +1441,7 @@ def d_soldier(u, S):
         for t_ in (tp + 0.45, tp + 0.8):
             if 0 <= u - t_ < 0.16:
                 tap = 1.0
-        arm = M.hand_at((30 + (88 - 30) * k + 6 * tap, -128 + (-392 + 128) * k))
+        arm = M.hand_at((30 + (78 - 30) * k + 6 * tap, -128 + (-318 + 128) * k))     # knuckle on the low corner of the pane
     out += martin_B(u, tilt=-0.24, arm=arm, bow=bow)
     out += lamp_dot_B()
     return out

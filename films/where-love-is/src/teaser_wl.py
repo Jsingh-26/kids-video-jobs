@@ -1,4 +1,4 @@
-"""Vertical teaser (9:16, 1080x1920, under 60 s) for Only a Guest, cut from the film itself: the same frames,
+"""Vertical teaser (9:16, 1080x1920, under 60 s) for Where Love Is, cut from the film itself: the same frames,
 drawn without the film's wide text cards, reframed to a tall crop (two-person wides shown whole, full width), with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
 usage: python3 teaser_tp.py mix.wav bed.wav short.mp4 [reel.mp4]   (env FFMPEG)
@@ -70,68 +70,51 @@ def plan():
                     return F.v(_W[i][2])
             i += 1
 
-    W2 = 1920               # a two-person wide (hall, orchard), shown whole across the phone (plan section 7)
-    NIGHT = 1000            # the cut-open palace: bed below, roof above; tall by nature
-    NDY = 190               # ...shown lower in the frame, so the man on the roof stays clear of the hook and the card
-    CARD = lambda txt, t0: [(txt, 76, True, CARD_Y, t0, 99)]
+    ON = lambda k: F.v(F.T(k + '_on')) - 0.05 if (k + '_on') in F.TIMES else V(k) - 0.25
+    WIDE = 1920             # a wide shot (the street, the whole room) shown whole across the phone
+    WIN = 1400              # the window from inside, with Martin's head at the lower right
+    CARD = lambda txt, t0, n=99: [(txt, 76, True, CARD_Y, t0, n)]
 
     def short1(v):
-        """Fri Dec 18 7:30 PM, the night and the roof. Trims in the plan's order: card hold 2.0 -> 1.5 s, the hold after
-        the dawn 1.0 -> 0.5 s; then, to stay under a minute: drop "'Who is there?' he called.", drop "I am looking
-        for it.", drop the dawn piece."""
-        segs = [(V('longago') - 0.3, sent_e('longago', 3) + 0.4, 1060, 1060, [], NIGHT, NDY),
-                (V('night') - 0.25, sent_e('night', 2 if v >= 3 else 3) + 0.4, 1060, 1060, [], NIGHT, NDY),
-                (V('friend') - 0.25, sent_e('friend', 2 if v >= 4 else 3) + 0.3, 1000, 1000, [], NIGHT, NDY),
-                (V('acamel') - 0.25, sent_e('acamel', 4) + 0.4, 850, 850, [], 900, 260),
-                (V('stranger') - 0.3, sent_e('stranger', 1) + (1.5 if v >= 1 else 2.0), 1000, 1000,
-                 CARD('God, on a golden bed?', V('goldbed') - V('stranger') + 0.2), NIGHT, NDY)]
-        if v < 5:
-            segs.append((V('away') - 0.25, sent_e('away', 2) + (0.5 if v >= 2 else 1.0), 1060, 1060, [], NIGHT, NDY))
-        segs.append((V('soon') - 0.3, sent_e('soon', 1) + 1.0, 1300, 1400, [], 1300))
+        """Fri Dec 25 7:30 PM, the Instagram Reel: the promise, the soldier, the empty evening, the corner. Trims in the
+        plan's order when it runs long: card 1 hold 1.5 -> 1.0 s, the hold after the empty street 1.0 -> 0.5 s; then
+        "He lit his lamp, and opened his book." goes (the piece opens on "Then something stirred"), then "First came a
+        pair of patched boots.", then the 0.5 s hold on the smile. Never drop "No one had come", never keep "Three times"."""
+        segs = [(ON('night'), sent_e('night', 4) + (1.0 if v >= 1 else 1.5), 950, 950,
+                 CARD('Tomorrow, I shall come.', V('shall') - ON('night') - 0.1), 1100),
+                (ON('first') if v < 4 else ON('soldier'), sent_e('first', 3) + 0.3, 1030, 1030, [], WIN),
+                (ON('comein'), sent_e('comein', 2) + (0.0 if v >= 5 else 0.5), 1050, 1050, [], 1000),
+                (ON('evening'), sent_e('evening', 3) + (0.5 if v >= 2 else 1.0), 1030, 1030, [], WIN),
+                (ON('lit') if v < 3 else ON('stirred'), sent_e('stirred', 1) + 0.3, 1100, 1250, [], 1400),
+                (ON('stood'), sent_e('stood', 2) + 2.0, 880, 880, CARD('It was I.', V('itwas1') - ON('stood')), 1000),
+                (ON('waited'), sent_e('waited', 2) + 0.3, 960, 1200, [], 1300),
+                (ON('infront'), sent_e('infront', 1) + 1.0, 1030, 1030, [], WIN)]
         return segs
 
     def short2(v):
-        """Sat Dec 19 6:30 PM, the hall. Trims in the plan's order: card hold 1.5 -> 1.0 s, the hold after "very still"
-        1.0 -> 0.5 s; then: drop "The king sat very still.", then the opening piece. "Gone" is never cut."""
-        segs = []
-        if v < 4:
-            segs.append((V('nextday') - 0.3, sent_e('nextday', 2) + 0.3, 960, 960, [], W2))
-        segs += [(V('want') - 0.25, sent_e('want', 3) + 0.3, 1100, 1100, [], W2),
-                 (V('notinn') - 0.25, sent_e('notinn', 2) + 0.3, 1200, 1200, [], 1400),
-                 (V('before') - 0.25, sent_e('before', 6) + (1.0 if v >= 1 else 1.5), 1100, 1100,
-                  CARD('And where are they now?', V('where') - V('before') + 0.2), W2),
-                 (V('gone') - 0.25, sent_e('gone', 1) + 1.0, 1300, 1300, [], 1400),
-                 (V('people') - 0.25, sent_e('people', 2) + 0.3, 960, 960, [], W2),
-                 (V('turned') - 0.25, sent_e('turned', 1 if v >= 3 else 2) + (0.5 if v >= 2 else 1.0), 900, 900, [], W2),
-                 (V('soon') - 0.3, sent_e('soon', 1) + 0.5, 1300, 1400, [], 1300)]
-        return segs
-
-    def short3(v):
-        """Sun Dec 20 6:30 PM, the orchard. Trims in the plan's order: card hold 2.5 -> 2.0 s, the last hold 1.5 -> 1.0
-        s; then: drop "He brought another. Sour again.", then "One day the owner came by.", then "The owner stared."
-        The opening crown piece stays: it is where this Short says "Ibrahim" (plan: each Short names him once)."""
-        segs = [(V('soon') - 0.3, sent_e('soon', 1) + 0.3, 1300, 1400, [], 1300)]
-        if v >= 3:
-            segs += [(V('years') - 0.3, sent_e('years', 1) + 0.3, 1100, 1100, [], W2),
-                     (V('bring') - 0.25, sent_e('bring', 1) + 0.3, 1100, 1100, [], W2)]
-        else:
-            segs += [(V('years') - 0.3, sent_e('years', 3) + 0.3, 1100, 1100, [], W2)]
-        segs += [
-                 (V('brought') - 0.25, sent_e('brought', 2 if v >= 2 else 4) + 0.3, 1260, 1260, [], 1500),
-                 (V('allyears') - 0.25, sent_e('allyears', 1) + 0.3, 1260, 1260, [], 1500),
-                 (V('hired') - 0.25, sent_e('hired', 2) + (2.0 if v >= 1 else 2.5), 1300, 1300,
-                  CARD('To guard. Not to taste.', V('taste') - V('hired') + 0.15), 1500),
-                 (V('wasking') - 0.25 if v >= 4 else V('stared') - 0.25, sent_e('wasking' if v >= 4 else 'stared', 1 if v >= 4 else 2) + 0.4,
-                  1300, 1460, [], 1300),
-                 (V('easy') - 0.3, sent_e('easy', 2) + (1.0 if v >= 1 else 1.5), 1300, 1300, [], 1500)]
+        """Sat Dec 26 6:30 PM, the YouTube Short: the window, the apple, the question, the two walking off together.
+        Trims in the plan's order: card 2 hold 2.0 -> 1.5 s, the last hold 1.5 -> 1.0 s; then "Then, a shout." goes (the
+        piece opens on "A boy had snatched"), the card hold 1.0 s, then "The boy said sorry." (a clean cut inside the wide).
+        Martin's question is never cut."""
+        segs = [(ON('longago'), sent_e('longago', 1) + 0.3, 960, 760, [], WIDE),
+                (ON('room'), sent_e('room', 1) + 0.3, 960, 760, [], WIDE),
+                (ON('through'), sent_e('through', 1) + 0.3, 1030, 1030, [], WIN),
+                (ON('shout') if v < 3 else ON('boy'), sent_e('boy', 2) + 0.3, 960, 1000, [], WIDE),
+                (ON('letgo'), sent_e('letgo', 2) + (1.0 if v >= 4 else (1.5 if v >= 1 else 2.0)), 990, 990,
+                 CARD('Let him go, grandmother.', V('letgo') - ON('letgo') + 0.3), 1200)]
+        if v < 5:
+            segs.append((ON('sighed'), sent_e('sighed', 4) + 0.5, 960, 1100, [], WIDE))
+        else:       # "The boy said sorry." goes: a clean cut inside the same wide (1919 forces the cut, never a dissolve)
+            segs += [(ON('sighed'), sent_e('sighed', 1) + 0.3, 960, 980, [], WIDE),
+                     (ON('lifted'), sent_e('lifted', 2) + 0.5, 980, 1100, [], WIDE - 1)]
+        segs.append((ON('infront'), sent_e('infront', 1) + (1.0 if v >= 2 else 1.5), 1030, 1030, [], WIN))
         return segs
 
     make, label, hk = {
-        '1': (short1, 'Short 1', ['A stranger on the roof,', 'looking for his camel.']),
-        '2': (short2, 'Short 2', ['A beggar asked the king', 'for a bed in his "inn".']),
-        '3': (short3, 'Short 3', ['He guarded the orchard.', 'He never tasted a fruit.'])}[which]
+        '1': (short1, 'Short 1', ['A voice said: I shall come.', 'He waited all day.']),
+        '2': (short2, 'Short 2', ['A boy stole one apple.', 'An old cobbler stepped in.'])}[which]
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
-    for v in range(6):
+    for v in range(7):
         segs = make(v)
         total = sum(nframes(a, e) / FPS for (a, e, *_r) in segs) - XFD * (len(segs) - 1) + END
         if total <= 58.0:
@@ -194,7 +177,8 @@ def compose(fr, cx, cw=CW, dy=0):
     bg, _ = paper_tall()
     cw = int(min(1920, cw))
     ph = int(round(1080 * TW / cw))
-    top = TOP + PH // 2 - ph // 2 + int(dy)
+    # the picture never rises into the two-line hook (hook lines at y 340 and 420): its top stays at y 480 or lower
+    top = max(480, TOP + PH // 2 - ph // 2 + int(dy))
     ph = min(ph, TH - top)
     a = _edge(ph)
     x0 = int(round(min(1920 - cw, max(0, cx - cw / 2))))

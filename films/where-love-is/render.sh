@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Draw Only a Guest on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
-# Env: RENDER_OUT (folder for only-a-guest.mp4 (picture only), cover.jpg, cover.png, only-a-guest.en.srt); WORK (scratch);
+# Draw Where Love Is on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
+# Env: RENDER_OUT (folder for where-love-is.mp4 (picture only), cover.jpg, cover.png, where-love-is.en.srt); WORK (scratch);
 # SAMPLE_FRAMES (optional: only the first N frames, to time a sample).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-S="${WORK:?}/og-render"
+S="${WORK:?}/wl-render"
 rm -rf "$S"
 mkdir -p "$S/fonts" "${RENDER_OUT:?}"
 cp "$HERE"/src/*.py "$HERE"/src/*.json "$S"/

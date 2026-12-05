@@ -528,7 +528,7 @@ def boots_items(x, gy, s=1.0, kind='polished', phase=0.0, walking=True, f=1, L=1
     out = []
     for leg in (0, 1):
         p = phase * math.pi + leg * math.pi
-        sw = math.sin(p) if walking and not stop else (0.25 if leg == 0 else -0.25) * (0 if stop else 1)
+        sw = math.sin(p) if walking and not stop else (0.32 if leg == 0 else -0.32)
         lift = max(0.0, math.cos(p)) * 14 * s if walking and not stop else 0.0
         fx = x + f * sw * 34 * s
         kx = x + f * sw * 10 * s
@@ -536,7 +536,7 @@ def boots_items(x, gy, s=1.0, kind='polished', phase=0.0, walking=True, f=1, L=1
         top = 60 * s if kind not in ('thin',) else 10 * s
         Lb = L + (2 if leg == 1 else 0)
         # shin: trouser or skirt from the knee to the boot top
-        sh = np.array([(kx - 14 * s, ky), (kx + 14 * s, ky), (fx + 12 * s, gy - lift - top), (fx - 12 * s, gy - lift - top)])
+        sh = np.array([(kx - 18 * s, ky), (kx + 18 * s, ky), (fx + 15 * s, gy - lift - top), (fx - 15 * s, gy - lift - top)])
         if kind == 'thin':        # a thin dress hem, bare shin, a low shoe
             hem = np.array([(kx - 26 * s, ky), (kx + 26 * s, ky), (kx + 30 * s, ky + 50 * s), (kx - 28 * s, ky + 50 * s)])
             if leg == 0:
@@ -553,10 +553,10 @@ def boots_items(x, gy, s=1.0, kind='polished', phase=0.0, walking=True, f=1, L=1
             continue
         out += [('f', sh, a, Lb), ('w', sh, trous, 0.5 * a, Lb), ('s', seg(sh[0], sh[3]), 2.2, a, Lb),
                 ('s', seg(sh[1], sh[2]), 2.2, a, Lb)]
-        b = np.array([(fx - 13 * s, gy - lift - top), (fx + 13 * s, gy - lift - top), (fx + 14 * s, gy - lift - 16 * s),
+        b = np.array([(fx - 16 * s, gy - lift - top), (fx + 16 * s, gy - lift - top), (fx + 17 * s, gy - lift - 16 * s),
                       (fx + f * 30 * s + 0, gy - lift - 8 * s), (fx + f * 31 * s, gy - lift), (fx - f * 15 * s, gy - lift)])
         if f < 0:
-            b = np.array([(fx + 13 * s, gy - lift - top), (fx - 13 * s, gy - lift - top), (fx - 14 * s, gy - lift - 16 * s),
+            b = np.array([(fx + 16 * s, gy - lift - top), (fx - 16 * s, gy - lift - top), (fx - 17 * s, gy - lift - 16 * s),
                           (fx - 30 * s, gy - lift - 8 * s), (fx - 31 * s, gy - lift), (fx + 15 * s, gy - lift)])
         out += [('f', b, a, Lb), ('w', b, col, (0.85 if kind == 'polished' else 0.62) * a, Lb),
                 ('s', np.vstack([b, b[:1]]), 2.2, a, Lb + 1)]

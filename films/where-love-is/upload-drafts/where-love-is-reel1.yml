@@ -1,0 +1,36 @@
+# Where Love Is, Instagram Reel (Short 1 cut, teaser.mp4), uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at the Reel's slot, Fri 25 Dec 2026, 7:30 PM IST.
+# DRAFT until Gemini passes the build. Instagram caption (from the story plan) is the description below.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Where Love Is | Wisdom Tales (Instagram Reel 1)"
+description: |
+  One night an old cobbler named Martin heard a voice. "Look into the street tomorrow. I shall come."
+
+  So he sat at his basement window and waited.
+
+  First came a pair of patched boots. An old soldier, shovelling snow, and tired. Martin tapped on the glass. "Come in. The tea is hot."
+
+  Evening came. The street lamps were lit. No one had come.
+
+  He lit his lamp and opened his book. Something stirred in the dark corner. There stood the old soldier, smiling. "It was I."
+
+  He had waited all day for one great visitor. He had already let him in.
+
+  From Leo Tolstoy's "Where Love Is, God Is" (1885), retold in ink and watercolour in our own words.
+
+  Music: "Fresh Air" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #tolstoy #leotolstoy #whereloveis #christmasstory #kindness #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/where-love-is-reel1.built.json
+expect:
+  duration_s: TBD
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: TBD
