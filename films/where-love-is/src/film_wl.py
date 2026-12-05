@@ -785,6 +785,16 @@ def fig(u, f, x, y, s, fl=1, layer=40, seed=7, tilt=0.0, bow=0.0, seated=False):
     return dynfig(u, None, f, x, y, layer=layer, seed=seed, s=s, f=fl, tilt=tilt, bow=bow)
 
 
+def drawn_by(S, layers):
+    """scene time when every built item on these layers has finished drawing (a figure appears only after its seat)"""
+    k = ('_drawn', tuple(layers))
+    if not hasattr(S, '_dcache'):
+        S._dcache = {}
+    if k not in S._dcache:
+        S._dcache[k] = max([it[-2] + it[-1] for it in S.items() if it[-3] in layers] + [0.0])
+    return S._dcache[k]
+
+
 def ease(u, t0, t1, a, b):
     return a + (b - a) * ss((u - t0) / max(1e-6, t1 - t0))
 
@@ -1042,6 +1052,18 @@ def lamp_items(u, lit=1.0, L=31):
 LAMPG = M.LAMPG
 
 
+def window_A_dark(col=(40, 52, 92), a=0.62):
+    """the high window at night (a dark blue square) or at dawn (grey-blue)"""
+    x0, y0, x1, y1 = WIN_A
+    return [('w', rect(x0, y0, x1, y1), col, a, 2)]
+
+
+def corner_shadow(a=0.5):
+    """the corner between the stove and the steps: the darkest wash in the night room (shots 16, 20)"""
+    return [('w', ellpoly(1520, 610, rx, ry, 30), (60, 50, 44), a * 0.14, 3)
+            for rx, ry in ((240, 270), (200, 230), (160, 190), (120, 150), (80, 110))]
+
+
 def room_glows(lit=1.0, corner=0.0, stove=0.6):
     def g(u):
         out = []
@@ -1089,8 +1111,7 @@ def b_window(pre=True, paper=False, t0=0.0):
         sk.add(smooth((x0, GB + 3), (760, GB - 4), (1000, GB + 2), (1200, GB - 3), (x1, GB + 2)), w=2.2, dur=0.4)
         for (a_, b_) in ((620, 700), (860, 960), (1140, 1220)):
             sk.add(seg((a_, GB + 40 + (a_ % 3) * 6), (b_, GB + 44 + (a_ % 3) * 6)), w=1.2, a=0.4, dur=0.05, adv=0.4)
-        if not paper:
-            wall_frame(sk, (x0, y0, x1, y1), (-400, -300, 2400, 1400), PLASTER, 0.42, 8)
+        wall_frame(sk, (x0, y0, x1, y1), (-400, -300, 2400, 1400), PLASTER, 0.42 if not paper else 0.0, 8)
         sk.on(9)
         frame_lines(sk, x0, y0, x1, y1, w=3.4, d=0.5)
         frame_lines(sk, x0 - 22, y0 - 22, x1 + 22, y1 + 22, w=2.4, d=0.4)
@@ -1110,6 +1131,8 @@ def b_window(pre=True, paper=False, t0=0.0):
         sk.add(seg((380, BENCHB - 8), (500, BENCHB - 14)), w=2.4, dur=0.05)            # awl
         sk.add(seg((620, BENCHB - 6), (740, BENCHB - 30)), w=2.6, dur=0.05)            # hammer
         sk.add(np.vstack([rect(732, BENCHB - 46, 762, BENCHB - 20), [(732, BENCHB - 46)]]), w=2.2, dur=0.05)
+        if paper:        # the hook's insert draws fast: window, snow line and bench top inside the first 2 s
+            sk.squeeze(i0, 0.0, 1.7)
         if pre:
             pre_items(sk, i0)
     return b
@@ -1276,14 +1299,14 @@ def d_hook(u, S):
     look = 0.0
     if u > tv - 0.2:
         look = ease(u, tv - 0.2, tv + 2.6, 0.18, -0.14)
-    if u < 1.2:
+    if u < drawn_by(S, (60,)) + 0.1:
         return out
-    out += martin_B(u, tilt=-0.22 + look if u > 0 else -0.22, layer=50)
+    out += martin_B(u, tilt=-0.22 + look, layer=50)
     out += lamp_dot_B()
     return out
 
 
-S1 = scene('hook', start_v=V('hook') - 0.3, build=b_window(pre=False, paper=True), dyn=d_hook, seed=3, speed=5200)
+S1 = scene('hook', start_v=V('hook') - 0.3, build=b_window(pre=False, paper=True), dyn=d_hook, seed=3, speed=11000)
 S1._cam = camk([(0.0, (0.86, 960, 400)), (S1.L(T('wrong_e')) + 1.0, (0.92, 960, 410))])
 _tt = S1.L(GAPS[0][0]) - 0.05
 S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=110, t0=_tt + 0.1, dur=0.7, knock=True),
@@ -1307,7 +1330,7 @@ S2.post = post_light('day')
 # ================================================================== S3 the room: drawn stroke by stroke, Martin stitching
 def d_room3(u, S):
     out = []
-    if u > 1.2:          # the stool is drawn before he sits on it
+    if u > drawn_by(S, (8,)) + 0.1:          # the stool is drawn before he sits on it
         tap = [0.6, 1.2, 1.8]
         k = sum(1 for t_ in tap if 0 <= u - (S.L(T('room')) + t_) < 0.18)
         out += martin_on_stool(u, arm=M.hand_at((92, -128 - 14 * k)), eyes='down')
@@ -1349,7 +1372,7 @@ S4.post = post_light('day', glows=glows_B())
 # ================================================================== S5 night: alone, the empty places, the book
 def d_old(u, S):
     tl = S.L(T('lamplight'))
-    out = martin_at_table(u, arm='page', eyes='down')
+    out = martin_at_table(u, arm='page', eyes='down') + window_A_dark()
     out += lamp_items(u, 1.0)
     out += M.glass_items(SHELF[0] + 30, SHELF[2], 1.0, tea=False, L=12) + M.glass_items(SHELF[0] + 70, SHELF[2], 1.0, tea=False, L=12)
     # the open book under his hands
@@ -1374,7 +1397,7 @@ def d_voice(u, S):
     th = S.L(T('shall_e')) + 0.6
     if u > th:
         tilt = snap(u, [(th, 0.18), (th + 0.7, -0.08), (th + 1.4, -0.25)])
-    out = martin_at_table(u, arm='page', eyes=eyes, tilt=tilt, bow=0.12 if u < tm else 0.0)
+    out = martin_at_table(u, arm='page', eyes=eyes, tilt=tilt, bow=0.12 if u < tm else 0.0) + window_A_dark()
     w = 1.0 + (0.25 * ss(min(1, (u - tv) / 0.8)) if u > tv else 0.0)
     out += lamp_items(u, 1.0)
     out.append(('w', ellpoly(LAMP[0] + 60, TABLE[2] - 30, 170 * w, 90 * w, 30), LAMPG, 0.22, 3))
@@ -1393,7 +1416,7 @@ S6.texts = [card('Tomorrow, I shall come.', S6.L(T('shall')) - 0.1, size=92, x=9
 def d_dawn(u, S):
     tw = S.L(T('woke'))
     stand, walk_a, walk_b = tw + 1.0, tw + 1.4, tw + 4.2
-    out = []
+    out = window_A_dark((150, 168, 196), 0.45)
     out += M.steam_items(u, STOVE[0] + 36 + 52, 506, L=12, a=0.5, h=50)
     if u < stand:
         out += martin_at_table(u, arm='onknee')
@@ -1453,8 +1476,8 @@ S8.post = post_light('day', glows=glows_B())
 
 
 # ================================================================== S9 "Come in. The tea is hot."
-SOLX = 1490                      # the soldier on the corner bench, facing right
-MARX = 1660                      # Martin at the foot of the steps, facing left
+SOLX = 1455                      # the soldier on the corner bench, facing right
+MARX = 1600                      # Martin at the foot of the steps, facing left
 
 
 def kettle_items(x, y, tilt=0.6, L=52):
@@ -1477,22 +1500,32 @@ def d_tea(u, S):
     drink = 0.0
     if u > th + 0.2:
         drink = math.sin(math.pi * min(1, (u - th - 0.2) / 1.4))
-    arm = M.mix_hand('cup', 'drink', drink)
+    AH['lapcup'] = (62, -150)          # the glass held low in both hands while it is filled
+    arm = M.mix_hand('lapcup', 'cup', min(1, max(0, (u - th + 0.4) / 0.6))) if drink == 0 else M.mix_hand('cup', 'drink', drink)
     out += fig(u, M.soldier_seated(arm=arm, smile=u > th + 1.0, legh=FL - BENCH[2]), SOLX, BENCH[2], 0.9, 1, layer=40,
                seed=21, seated=True)
     gx, gy = AH[arm]
     gx, gy = SOLX + 0.9 * gx + 6, BENCH[2] + 0.9 * (gy + 58) - 6
     out += M.glass_items(gx, gy, 1.1, L=60)
     out += M.steam_items(u, gx, gy - 30, n=3, L=61, a=0.55, h=46)
-    # Martin pours (the kettle tilted over the glass) until "The tea is hot", then stands with it
+    # Martin pours (the kettle tilted, its spout just over the glass) until "The tea is hot", then holds it low
     pour = u < th
-    harm = 'pour' if pour else 'kettle'
-    out += fig(u, M.martin(arm=harm), MARX, FL, 0.9, -1, layer=50, seed=11)
-    hx, hy = AH[harm]
-    kx, ky = MARX - 0.9 * hx, FL + 0.94 * 0.9 * hy
-    out += kettle_items(kx - 16, ky - 10, tilt=0.7 if pour else 0.0, L=56)
     if pour:
-        out.append(('s', smooth((kx - 60, ky + 4), (gx + 4, gy - 30), (gx, gy - 18)), 1.6, 0.7, 57))
+        tilt = 0.7
+        ca, sa = math.cos(-tilt), math.sin(-tilt)
+        R = lambda q: np.array([ca * q[0] - sa * q[1], sa * q[0] + ca * q[1]])
+        tip = np.array([gx + 6, gy - 34])
+        kx, ky = tip - np.array([0, 8]) - R((-56, 8))
+        hx, hy = np.array([kx, ky + 8]) + R((0, 10))
+    else:
+        tilt = 0.0
+        hx, hy = MARX - 0.9 * 80, FL - 0.9 * 0.94 * 150
+        kx, ky = hx, hy - 18
+    harm = M.hand_at(((MARX - hx) / 0.9 - 2, (hy - FL) / (0.9 * 0.94)))
+    out += fig(u, M.martin(arm=harm), MARX, FL, 0.9, -1, layer=50, seed=11)
+    out += kettle_items(kx, ky, tilt=tilt, L=56)
+    if pour:
+        out.append(('s', smooth(tuple(tip), (gx + 3, gy - 26), (gx, gy - 18)), 1.6, 0.7, 57))
     return out
 
 
@@ -1519,7 +1552,7 @@ def d_mother(u, S):
 
 
 S10 = scene('mother', start_v=V('next') - 0.3, build=b_street(), dyn=d_mother, seed=5, speed=99999)
-S10._cam = camk([(0.0, (2.3, 330, 640)), (S10.L(T('next_e')), (2.3, 330, 640)), (S10.L(T('mother')) + 1.2, (1.5, 400, 520))])
+S10._cam = camk([(0.0, (3.2, 330, 690)), (S10.L(T('next_e')), (3.2, 330, 690)), (S10.L(T('mother')) + 1.2, (1.5, 400, 520))])
 S10.post = post_light('day')
 
 
@@ -1652,15 +1685,16 @@ def d_together(u, S):
         elif u < ttk:
             out += boy_at(u, arm='apple', far_arm='cap', apple='near', bow=0.0, cap=False)
         else:
-            out += boy_at(u, x=OWX - 20, f=1, arm='sack', far_arm=None, apple=None, sack=True, bow=0.0)
+            out += boy_at(u, x=OWX + 80, f=1, arm='sack', far_arm=None, apple=None, sack=True, bow=0.0)
     else:
         x0 = OWX + 260 * t_w
         st, lift, bob = gait(u, 1.0, 0.5)
         out += old_woman_at(u, arm='loose', x=x0, f=1, bow=0.35, stride=st, lift=lift, far_arm='shoulderh')
         st2, lift2, bob2 = gait(u + 0.3, 0.8, 0.5)
-        out += boy_at(u, x=x0 + 70, f=1, arm='sack', far_arm=None, apple=None, sack=True, bow=0.0, stride=st2, lift=lift2,
+        out += boy_at(u, x=x0 + 80, f=1, arm='sack', far_arm=None, apple=None, sack=True, bow=0.0, stride=st2, lift=lift2,
                       layer=42)
-    out += dynfig(u, None, M.martin(arm='loose'), MARS, GC, layer=36, seed=11, s=0.9, f=-1 if not walking else 1)
+    out += dynfig(u, None, M.martin(arm='loose'), MARS, GC, layer=36, seed=11, s=0.9,
+                  f=-1 if (not walking or OWX + 260 * t_w < MARS - 40) else 1)
     return out
 
 
@@ -1702,12 +1736,12 @@ def d_lit(u, S):
     arm = 'page'
     if to < u < to + 0.8:
         arm = M.hand_at((96 + 30 * math.sin(math.pi * (u - to) / 0.8), -118 - 30 * math.sin(math.pi * (u - to) / 0.8)))
-    tilt = 0.0 if u < ts + 0.4 else -0.35
-    f_turn = u > ts + 0.4
-    out = []
+    turned = u > ts + 0.4          # his head and shoulders snap round to the corner
+    out = window_A_dark() + corner_shadow()
     cx, cy = CHAIR
-    out += dynfig(u, None, M.martin_seated(arm=arm, eyes='down' if not f_turn else 'open', legh=FL - cy), cx, cy,
-                  layer=20, seed=11, s=0.9, f=-1, tilt=0.25 if f_turn else 0.12, **{k: v_ for k, v_ in M.SEAT_KW.items()})
+    out += dynfig(u, None, M.martin_seated(arm=arm if not turned else 'onknee', eyes='down' if not turned else 'open',
+                                           legh=FL - cy), cx, cy, layer=20, seed=11, s=0.9, f=1 if turned else -1,
+                  tilt=-0.05 if turned else 0.12, **M.SEAT_KW)
     out += lamp_items(u, lit)
     bk = rect(950, TABLE[2] - 8, 1050, TABLE[2])
     out += [('f', bk, 1.0, 32), ('w', bk, (240, 232, 214), 0.6, 32), ('s', np.vstack([bk, bk[:1]]), 2.0, 1.0, 33)]
@@ -1770,9 +1804,9 @@ def d_c3(u, S):
     ti = S.L(T('itwas3'))
     out = corner_pool()
     up = ss(min(1, max(0, (u - ti) / 0.6))) if u > ti else 0.0
-    out += old_woman_at(u, arm='loose', x=1450, f=-1, bow=0.3, layer=40)
+    out += old_woman_at(u, arm='loose', x=1490, f=-1, bow=0.3, layer=40)
     hand = M.mix_hand('loose', 'appleup', up)
-    out += dynfig(u, None, M.boy(arm=hand, far_arm=None, apple='near', sack=True, mouth='smile'), 1580, FL, layer=42,
+    out += dynfig(u, None, M.boy(arm=hand, far_arm=None, apple='near', sack=True, mouth='smile'), 1600, FL, layer=42,
                   seed=43, s=0.68, f=-1)
     return out
 
@@ -1785,9 +1819,13 @@ S19.post = post_light('night', glows=lambda u: [(1520, 560, 380)])
 # ================================================================== S20 the corner empty; the page
 def d_page(u, S):
     tp, tst = S.L(T('page')), S.L(T('stranger'))
-    out = []
-    tilt = 0.25 if u < tp else ease(u, tp, tp + 0.8, 0.25, 0.12)
-    out += martin_at_table(u, arm='page', eyes='open' if u < tp else 'down', tilt=tilt)
+    out = window_A_dark() + corner_shadow()
+    cx, cy = CHAIR
+    if u < tp:
+        out += dynfig(u, None, M.martin_seated(arm='onknee', legh=FL - cy), cx, cy, layer=20, seed=11, s=0.9, f=1,
+                      tilt=-0.05, **M.SEAT_KW)
+    else:
+        out += martin_at_table(u, arm='page', eyes='down', tilt=ease(u, tp, tp + 0.8, 0.0, 0.14))
     out += lamp_items(u, 1.0)
     bk = rect(950, TABLE[2] - 8, 1050, TABLE[2])
     out += [('f', bk, 1.0, 32), ('w', bk, (240, 232, 214), 0.6, 32), ('s', np.vstack([bk, bk[:1]]), 2.0, 1.0, 33)]
@@ -1820,7 +1858,7 @@ def page_lines(u, t_gold=None):
 
 # ================================================================== S21 the stool, the glass, the peg, the door
 def d_three(u, S):
-    out = martin_at_table(u, arm='page', eyes='down')
+    out = martin_at_table(u, arm='page', eyes='down') + window_A_dark()
     out += lamp_items(u, 1.0)
     # one glass apart from the other, used (tea dregs)
     out += M.glass_items(SHELF[0] + 24, SHELF[2], 1.0, tea=False, L=12) + M.glass_items(SHELF[0] + 92, SHELF[2], 1.0, tea=True, L=12)
