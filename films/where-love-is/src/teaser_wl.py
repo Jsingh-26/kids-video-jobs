@@ -46,9 +46,12 @@ def plan():
         # where the framing changes between pieces the picture cuts at the dissolve's middle (the sound still
         # dissolves), so the same figure never shows at two sizes at once (Empty Boat Short 1, round 1: read as a
         # glitch frame); a dip through paper was tried and read as unfinished line art (Only a Guest round 4)
-        cws = [o[5] for o in out]
+        # pieces from different shots of the film (or a deliberate jump inside one, marked by a crop width one pixel off)
+        # always cut; only two pieces of the same shot and crop would dissolve
+        sc = lambda t: max(i for i, x in enumerate(F.SCENES) if x.start <= t + 1e-6)
+        ids = [(sc(o[0]), o[5]) for o in out]
         for n, o in enumerate(out):
-            o.append((n > 0 and cws[n - 1] != cws[n], n < len(out) - 1 and cws[n + 1] != cws[n]))
+            o.append((n > 0 and ids[n - 1] != ids[n], n < len(out) - 1 and ids[n + 1] != ids[n]))
         return [tuple(o) for o in out]
 
     CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
@@ -71,50 +74,69 @@ def plan():
             i += 1
 
     ON = lambda k: F.v(F.T(k + '_on')) - 0.05 if (k + '_on') in F.TIMES else V(k) - 0.25
-    WIDE = 1920             # a wide shot (the street, the whole room) shown whole across the phone
-    WIN = 1400              # the window from inside, with Martin's head at the lower right
+    # Every piece is a ~780 px slice of the film shown ~1.38x (yaksha lesson: full-width crops left a thin band with
+    # tiny figures), panned to whoever the narration is about with keyed centres [(piece time, centre x), ...].
     CARD = lambda txt, t0, n=99: [(txt, 76, True, CARD_Y, t0, n)]
 
+    def keys(start, *pairs):
+        """pan keys in piece time from film-time keys: (film time, centre x) -> (film time - start, centre x)"""
+        out = [(0.0, pairs[0][1])]
+        for t_, x_ in pairs:
+            out += [(max(0.0, t_ - start - 0.6), out[-1][1]), (max(0.0, t_ - start), x_)]
+        return out
+
+    def P(a, e, cx, ov=()):
+        """a piece: film start a, end e, a fixed or keyed centre, overlays"""
+        return (a, e, cx, cx if not isinstance(cx, list) else 0, list(ov), CW)
+
     def short1(v):
-        """Fri Dec 25 7:30 PM, the Instagram Reel: the promise, the soldier, the empty evening, the corner. Trims in the
-        plan's order when it runs long: card 1 hold 1.5 -> 1.0 s, the hold after the empty street 1.0 -> 0.5 s; then
-        "He lit his lamp, and opened his book." goes (the piece opens on "Then something stirred"), then "First came a
-        pair of patched boots.", then the 0.5 s hold on the smile. Never drop "No one had come", never keep "Three times"."""
-        segs = [(ON('night'), sent_e('night', 4) + (1.0 if v >= 1 else 1.5), 950, 950,
-                 CARD('Tomorrow, I shall come.', V('shall') - ON('night') - 0.1), 1100),
-                (ON('first') if v < 4 else ON('soldier'), sent_e('first', 3) + 0.3, 1030, 1030, [], WIN),
-                (ON('comein'), sent_e('comein', 2) + (0.0 if v >= 5 else 0.5), 1050, 1050, [], 1000),
-                (ON('evening'), sent_e('evening', 3) + (0.5 if v >= 2 else 1.0), 1030, 1030, [], WIN),
-                (ON('lit') if v < 3 else ON('stirred'), sent_e('stirred', 1) + 0.3, 1100, 1250, [], 1400),
-                (ON('stood'), sent_e('stood', 2) + 2.0, 880, 880, CARD('It was I.', V('itwas1') - ON('stood')), 1000),
-                (ON('waited'), sent_e('waited', 2) + 0.3, 960, 1200, [], 1300),
-                (ON('infront'), sent_e('infront', 1) + 1.0, 1030, 1030, [], WIN)]
-        return segs
+        """Fri Dec 25 7:30 PM, the Instagram Reel: the promise, the soldier, the empty evening, the corner. Trims in
+        order when it runs long: card 1 hold 1.5 -> 1.0 s, the hold after the empty street 1.0 -> 0.5 s, then whole
+        sentences: "He lit his lamp, and opened his book.", "First came a pair of patched boots.", the smile hold, and
+        "One night, half asleep, he heard a voice." (the piece then opens on "Martin. Look into the street tomorrow.").
+        Never drop "No one had come", never keep "Three times"."""
+        a1 = ON('night') if v < 6 else ON('mvoice')
+        a2 = ON('first') if v < 4 else ON('soldier')
+        a5 = ON('lit') if v < 3 else ON('stirred')
+        return [P(a1, sent_e('night', 4) + (1.0 if v >= 1 else 1.5), 990,
+                  CARD('Tomorrow, I shall come.', V('shall') - a1 - 0.1)),
+                P(a2, sent_e('first', 3) + 0.3, keys(a2, (a2, 1180), (V('tired'), 980), (V('tapped'), 1290))),
+                P(ON('comein'), sent_e('comein', 2) + (0.0 if v >= 5 else 0.5), 975),
+                P(ON('evening'), sent_e('evening', 3) + (0.5 if v >= 2 else 1.0),
+                  keys(ON('evening'), (ON('evening'), 960), (V('noone'), 1260))),
+                P(a5, sent_e('stirred', 1) + 0.3, keys(a5, (a5, 1130), (V('stirred') + 1.6, 1380))),
+                P(ON('stood'), sent_e('stood', 2) + 2.0, 860, CARD('It was I.', V('itwas1') - ON('stood'))),
+                P(ON('waited'), sent_e('waited', 2) + 0.3, 960),
+                P(ON('infront'), sent_e('infront', 1) + 1.0,
+                  keys(ON('infront'), (ON('infront'), 760), (V('infront') + 1.2, 1280)))]
 
     def short2(v):
         """Sat Dec 26 6:30 PM, the YouTube Short: the window, the apple, the question, the two walking off together.
-        Trims in the plan's order: card 2 hold 2.0 -> 1.5 s, the last hold 1.5 -> 1.0 s; then "Then, a shout." goes (the
-        piece opens on "A boy had snatched"), the card hold 1.0 s, then "The boy said sorry." (a clean cut inside the wide).
+        Trims in order: card 2 hold 2.0 -> 1.5 s, the last hold 1.5 -> 1.0 s; then "Then, a shout." goes (the piece
+        opens on "A boy had snatched"), the card hold 1.0 s, then "The boy said sorry." (a clean cut inside the shot).
         Martin's question is never cut."""
-        segs = [(ON('longago'), sent_e('longago', 1) + 0.3, 960, 760, [], WIDE),
-                (ON('room'), sent_e('room', 1) + 0.3, 960, 760, [], WIDE),
-                (ON('through'), sent_e('through', 1) + 0.3, 1030, 1030, [], WIN),
-                (ON('shout') if v < 3 else ON('boy'), sent_e('boy', 2) + 0.3, 960, 1000, [], WIDE),
-                (ON('letgo'), sent_e('letgo', 2) + (1.0 if v >= 4 else (1.5 if v >= 1 else 2.0)), 990, 990,
-                 CARD('Let him go, grandmother.', V('letgo') - ON('letgo') + 0.3), 1200)]
+        a4 = ON('shout') if v < 3 else ON('boy')
+        segs = [P(ON('longago'), sent_e('longago', 1) + 0.3, 960),
+                P(ON('room'), sent_e('room', 1) + 0.3, 1000),
+                P(ON('through'), sent_e('through', 1) + 0.3, keys(ON('through'), (ON('through'), 900), (V('passing'), 1250))),
+                P(a4, sent_e('boy', 2) + 0.3, keys(a4, (a4, 960), (V('hurried') - 0.2, 720))),
+                P(ON('letgo'), sent_e('letgo', 2) + (1.0 if v >= 4 else (1.5 if v >= 1 else 2.0)), 990,
+                  CARD('Let him go, grandmother.', V('letgo') - ON('letgo') + 0.3))]
         if v < 5:
-            segs.append((ON('sighed'), sent_e('sighed', 4) + 0.5, 960, 1100, [], WIDE))
-        else:       # "The boy said sorry." goes: a clean cut inside the same wide (1919 forces the cut, never a dissolve)
-            segs += [(ON('sighed'), sent_e('sighed', 1) + 0.3, 960, 980, [], WIDE),
-                     (ON('lifted'), sent_e('lifted', 2) + 0.5, 980, 1100, [], WIDE - 1)]
-        segs.append((ON('infront'), sent_e('infront', 1) + (1.0 if v >= 2 else 1.5), 1030, 1030, [], WIN))
+            segs.append(P(ON('sighed'), sent_e('sighed', 4) + 0.5, keys(ON('sighed'), (ON('sighed'), 960), (V('together'), 1100))))
+        else:
+            segs += [P(ON('sighed'), sent_e('sighed', 1) + 0.3, 960),
+                     P(ON('lifted'), sent_e('lifted', 2) + 0.5, keys(ON('lifted'), (ON('lifted'), 960), (V('together'), 1100)))]
+            segs[-1] = segs[-1][:5] + (CW - 1,)          # a clean cut inside the same shot, never a dissolve
+        segs.append(P(ON('infront'), sent_e('infront', 1) + (1.0 if v >= 2 else 1.5),
+                      keys(ON('infront'), (ON('infront'), 760), (V('infront') + 1.2, 1280))))
         return segs
 
     make, label, hk = {
         '1': (short1, 'Short 1', ['A voice said: I shall come.', 'He waited all day.']),
         '2': (short2, 'Short 2', ['A boy stole one apple.', 'An old cobbler stepped in.'])}[which]
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
-    for v in range(7):
+    for v in range(8):
         segs = make(v)
         total = sum(nframes(a, e) / FPS for (a, e, *_r) in segs) - XFD * (len(segs) - 1) + END
         if total <= 58.0:
@@ -214,7 +236,15 @@ def seg_frames(args):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
         fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
-        cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
+        if isinstance(c0, (list, tuple)):      # keyed pans: [(segment time, centre x), ...], eased between keys
+            u_ = k / FPS
+            cx = c0[0][1]
+            for (ta, xa), (tb, xb) in zip(c0, c0[1:]):
+                if u_ >= ta:
+                    z = min(1.0, (u_ - ta) / max(1e-6, tb - ta))
+                    cx = xa + (xb - xa) * (0.5 - 0.5 * math.cos(math.pi * z))
+        else:
+            cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx, cw, dy)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]

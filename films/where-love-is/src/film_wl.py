@@ -1021,6 +1021,8 @@ def b_room(pre=True, t0=0.0, coat_on_peg=True):
                 else:
                     sk.layer = it[-1]
                     sk.wash(it[1], it[2], it[3])
+        if not pre:          # shot 3 draws the whole room inside its first 2.6 s (it is short, and the Short uses it)
+            sk.squeeze(i0, t0, t0 + 2.6)
         if pre:
             pre_items(sk, i0)
     return b
