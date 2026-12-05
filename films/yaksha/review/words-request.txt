@@ -1,1 +1,1 @@
-words take 1 (chunked Whisper on the 11-part join) 2026-12-05T17:50:26Z
+words take 2 (after parts 3 and 8 were redone) 2026-12-05T18:03:51Z
