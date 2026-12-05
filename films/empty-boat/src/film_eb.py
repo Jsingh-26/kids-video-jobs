@@ -1,4 +1,4 @@
-"""Wisdom Tales: Angulimala (a Buddhist story from the Pali Canon). 16:9, 24 fps, pen line + soft wash. Machinery from
+"""Wisdom Tales: The Empty Boat (a Taoist story from the Zhuangzi). 16:9, 24 fps, pen line + soft wash. Machinery from
 You Are My World and the earlier Wisdom Tales; the king, the dervish and the ring in figs_ag.py."""
 import math
 import numpy as np
@@ -768,7 +768,10 @@ def snap(u, keys):
 
 
 # ------------------------------------------------------------------ the river (location A) and the landing (B)
-def river(light='clear', bank=True, x0=-1200, x1=3200, pre=True, t0=0.0, sun=True):
+TREES = (-500, 260, 620, 1340, 1720, 2380)
+
+
+def river(light='clear', bank=True, x0=-1200, x1=3200, pre=True, t0=0.0, sun=True, trees=TREES):
     def b(sk, S):
         i0 = len(sk.items)
         sk.on(0)
@@ -795,7 +798,7 @@ def river(light='clear', bank=True, x0=-1200, x1=3200, pre=True, t0=0.0, sun=Tru
                 xx = x0 + (x1 - x0) * k / 18
                 pts.append((xx, BANK_Y + 6 * math.sin(k * 1.7) - (10 if k % 5 == 2 else 0)))
             sk.add(smooth(*pts), w=1.8, a=0.6, dur=0.6)
-            for xx in (-500, 260, 620, 1340, 1720, 2380):
+            for xx in trees:
                 sk.add(seg((xx, BANK_Y), (xx, BANK_Y - 34)), w=1.4, a=0.5, dur=0.04)
                 sk.add(ell(xx, BANK_Y - 44, 13, 15), w=1.3, a=0.5, dur=0.05)
         if light == 'evening' and sun:
@@ -913,7 +916,8 @@ def boat_man(u, x, d=1, s=1.0, pose='stand', arm='oar', mouth='flat', brow='soft
         out += E.oar(hx, hy, 0.8 * s, d, oar_ang, layer=layer + 8)
     out = rock(out, np.array([x, WY]), rock_a)
     if oil > 0:
-        P = ellpoly(x + d * 60 * s, WY + 22, 70 * oil * s, 12 * oil * s, 30)
+        # on the water just below the hull's near side (the hull sits about 36 px deep at s=1)
+        P = ellpoly(x + d * 60 * s, WY + 38 * s + 4 * oil * s, 110 * oil * s, 9 * oil * s, 30)
         out.append(('w', P, AMBER, 0.55, 72))
     return out
 
@@ -1242,7 +1246,7 @@ def d_rose(u, S):
     return out
 
 
-S14 = scene('rose', start_v=V('rose') - 0.3, build=river('evening', sun=False), dyn=d_rose, seed=19, speed=99999)
+S14 = scene('rose', start_v=V('rose') - 0.3, build=river('evening', sun=False, trees=(-500, 260, 1340, 1720, 2380)), dyn=d_rose, seed=19, speed=99999)
 S14._cam = camk([(0.0, (1.6, 900, 480))])
 
 
@@ -1256,7 +1260,7 @@ def d_stopped(u, S):
     return out
 
 
-S15 = scene('stopped', start_v=V('stopped') - 0.3, build=river('evening'), dyn=d_stopped, seed=19, speed=99999)
+S15 = scene('stopped', start_v=V('stopped') - 0.3, build=river('evening', trees=(-500, 260, 1340, 1720, 2380)), dyn=d_stopped, seed=19, speed=99999)
 _t15 = lambda k: S15.L(T(k))
 S15._cam = camk([(0.0, (1.6, 900, 480)), (_t15('river') - 0.02, (1.6, 900, 480)), (_t15('river'), (1.0, -300, 500)),
                  (_t15('sameknock') - 0.02, (1.0, -300, 500)), (_t15('sameknock'), (2.0, HIS_XE + 230, 560)),

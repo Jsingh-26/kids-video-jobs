@@ -1,5 +1,5 @@
 """usage: mix_eb.py narr.wav music.mp3|wav sfx_dir out.wav
-Angulimala: voice on the film timeline (with its silent holds) + "Meditation Impromptu 02" (Kevin MacLeod, CC BY 4.0)
+The Empty Boat: voice on the film timeline (with its silent holds) + "Ishikari Lore" (Kevin MacLeod, CC BY 4.0)
 in one run + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
 import os, sys, subprocess
 import numpy as np, soundfile as sf, pyloudnorm as pl
@@ -57,7 +57,12 @@ VL = loud(voice)
 # ---------- music: one run from the hook to the end card
 m = read48(MUSIC, 2)
 ML = loud(m)
-runs = [(0.6, DUR, 0, 2.0, 0.0)]
+# "Ishikari Lore" runs 2:44 and the film about 3:50: the track starts again from its first note on the paper
+# insert (shot 11), as the day turns to evening, so the evening opens the way the morning did
+T_EVE = [s.start for s in F.SCENES if s.name == 'post'][0]
+runs = [(0.6, T_EVE + 1.5, 0, 2.0, 2.0), (T_EVE - 0.5, DUR, 0, 2.5, 0.0)]
+assert DUR - T_EVE < len(m) / SR - 1, 'evening run longer than the track'
+
 bed = np.zeros((N, 2))
 for a, e, pos, fi, fo in runs:
     n = sec(e) - sec(a)
@@ -78,13 +83,15 @@ def H(k, nxt, up=3):
     return [(V(k + '_e') + 0.1, 0), (V(k + '_e') + 0.6, up), (V(nxt) - 0.6, up), (V(nxt) - 0.1, 0)]
 
 
-pts = [(0.0, -60), (1.2, 0)] + H('never', 'longago', 3) + H('noone', 'morning1', 1) + H('stop', 'kept', 0) + \
-      H('running', 'fell', 1) + H('never2', 'followed', 2) + H('hisdid', 'village', 0) + H('forgive', 'bear', 1) + \
-      H('nowstop', 'next', 2) + H('didnot', 'moment', 1) + \
-      [(V('stay_e') + 0.1, 0), (V('stay_e') + 0.6, 3), (DUR, 3)]
-# three near-silences: card 2, the stones, the door. The music thins to almost nothing there.
-for (a_, e_) in ((V('nowyou_e') - 0.2, V('youare') - 0.3), (V('stones'), V('hurt') - 0.4), (V('didnot_e'), V('moment') - 0.3)):
-    pts += [(a_ - 0.4, 0), (a_ + 0.3, -7), (e_ - 0.3, -7), (e_ + 0.3, 0)]
+pts = [(0.0, -60), (1.2, 0)] + H('saw', 'longago', 3) + H('jar', 'morning', 1) + H('tipped', 'jumped', 0) + \
+      H('laughed', 'tied', 2) + H('tied', 'most', 1) + H('sunset', 'rose', 0) + H('pulls', 'home', 2) + \
+      H('home', 'strikes', 2) + \
+      [(V('harm_e') + 0.1, 0), (V('harm_e') + 0.6, 3), (DUR, 3)]
+# near-silences (plan section 10): the unanswered shout, card 1, the paper insert, the shout that does not come, card 2
+for (a_, e_, dip) in ((V('again_e'), V('thinned') - 0.2, -8), (V('rope'), V('mouth') - 0.3, -9),
+                      (V('hisday'), V('evening') - 0.3, -5), (V('rose') - 0.2, V('blame') - 0.1, -14),
+                      (V('aim_e'), V('steadied') - 0.3, -7)):
+    pts += [(a_ - 0.4, 0), (a_ + 0.3, dip), (e_ - 0.3, dip), (e_ + 0.3, 0)]
 pts = sorted(pts)
 px, py = zip(*pts)
 curve = np.interp(t, px, py) + BASE
@@ -147,66 +154,88 @@ def put(x, at, rel_db, fade_in=0.0, fade_out=0.0, length=None, start=0.0):
     fx[i:i + k] += x[:k]
 
 
-names = ('birds.ogg', 'gravel.ogg', 'wind.ogg', 'run.mp3', 'thud.ogg', 'stone.ogg', 'crack.ogg', 'door.ogg', 'creak.ogg',
-         'crickets.mp3')
-birds, gravel, wind, run, thud, stone, crack, door, creak, crickets = (load(n) for n in names)
-thud = lowpass(thud, 700)             # iron on earth and grass: a dull thud, no ring
-stone = lowpass(stone, 1600)
-run_fast = run
-
-
-def walk(a, e, db):
-    """THE walk: the same recording at the same tempo for the Buddha and, later, for Angulimala"""
-    if e - a > 0.3:
-        put(loop(gravel, e - a, 0.4), a, db, fade_in=0.3, fade_out=0.6)
-
-
-def running(a, e, db):
-    if e - a > 0.3:
-        put(loop(run_fast, e - a, 0.3), a, db, fade_in=0.15, fade_out=0.25)
-
-
+names = ('lap.ogg', 'dip.ogg', 'knock.ogg', 'clink.ogg', 'clunk.ogg', 'glug.wav', 'creak.ogg', 'ropecreak.ogg',
+         'bump.ogg', 'tap.ogg', 'breath.wav')
+lap, dip, knock, clink, clunk, glug, creak, ropecreak, bump, tap, breath = (load(n) for n in names)
+lap = lowpass(lowpass(lap, 1300), 1300)   # gentle lapping against a hull, not a stream
+dip = lowpass(dip, 2400)                  # an oar blade easing through the water
+knock = lowpass(knock, 900)               # wood on wood, dull and round: a bump, never a crash
+clunk = lowpass(clunk, 1600)
+glug = lowpass(glug, 1800)
+bump = lowpass(bump, 1100)
 S = {s.name: s for s in F.SCENES}
-# hook: the even walk against the running feet, both quiet
-walk(V('hook') - 0.1, S['edge'].start, -36)
-running(V('hook') + 0.1, S['edge'].start, -36)
-# the forest edge: open-air birds and a light wind
-put(loop(birds, S['deep'].start - S['edge'].start + 0.3, 2.0), S['edge'].start, -36, fade_in=1.5, fade_out=0.3)
-put(loop(birds, S['sees'].start - S['comes'].start + 0.3, 2.0), S['comes'].start, -37, fade_in=0.8, fade_out=0.3)
-# the deep forest: birdsong stops; low wind in leaves only, from the bandit's road to the dropped sword
-put(loop(wind, S['comes'].start - S['deep'].start + 0.2, 1.5), S['deep'].start, -33, fade_in=1.0, fade_out=0.3)
-put(loop(wind, S['sword'].start - S['sees'].start + 0.2, 1.5), S['sees'].start, -34, fade_in=1.0, fade_out=0.4)
-# the monk comes walking: the walk motif, clearly heard
-walk(V('morning1') - 0.1, S['farmers'].start, -31)
-walk(V('walkedon'), S['sees'].start, -31)
-# he takes his sword and runs: running feet through the chase, dead stop on "stood still"
-t_stop = S['stop'].start + S['stop'].L(F.T('atlast')) + 0.5
-running(V('ran'), S['feet'].start, -31)
-running(S['chase2'].start, t_stop, -30)
-walk(S['chase1'].start, S['face'].start - 0.2, -33)
-walk(S['feet'].start, S['chase2'].start, -29)        # the feet close-up: only the walk motif and a little wind
-# the walk slows and ends on card 2; then near silence
-# the sword falls: one dull thud on earth
-put(thud, S['sword'].start + S['sword'].L(F.T('fell')) + 0.85, -26, fade_out=0.6)
-# out of the forest: birdsong returns, two sets of footsteps in one tempo
-put(loop(birds, S['bowl'].start - S['follow'].start + 0.2, 2.0), S['follow'].start, -36, fade_in=1.2, fade_out=0.5)
-walk(S['follow'].start, S['bowl'].start, -32)
-# the village: he walks in; four door thuds; stones landing, few and light; one clay crack
-walk(S['village'].start, V('knew') - 0.2, -32)
-for j in range(4):
-    put(door, V('doors') + 0.25 * j + 0.15, -30 - 2 * j, fade_out=0.3)
-for i in range(11):
-    put(stone, V('stones') + 0.2 + 0.16 * i, -36 - 3 * (i % 3), fade_out=0.25, length=0.35)
-put(crack, V('stones') + 0.2 + 0.16 * 5 + 0.1, -33, fade_out=0.5)
-# evening under the tree: soft insects, his slow steps
-put(loop(crickets, S['again'].start - S['return'].start + 0.3, 1.5), S['return'].start, -38, fade_in=1.5, fade_out=1.0)
-walk(S['return'].start + 0.2, S['return'].start + S['return'].L(F.T('hurt')) + 3.2, -34)
-# the same village again: the same walk; one small wooden creak when the door opens
-walk(S['again'].start, V('didnot_e'), -31)
-put(creak, V('didnot_e') + 0.7, -34, fade_out=0.4)
-# the road alive: birds among the trees for the first time; the walk far away
-put(loop(birds, S['end'].start - S['alive'].start + 1.0, 2.0), S['alive'].start, -35, fade_in=1.5, fade_out=2.0)
-walk(S['alive'].start + 1.0, S['end'].start, -40)
+
+
+def at(scene, key, off=0.0):
+    """video time of a narration key inside a scene (scene-local clocks run at their own pace)"""
+    s = S[scene]
+    return s.start + s.L(F.T(key)) + off
+
+
+def end_of(name):
+    names_ = [s.name for s in F.SCENES]
+    i = names_.index(name)
+    return F.SCENES[i + 1].start if i + 1 < len(names_) else DUR
+
+
+# 1. the water bed: one loop under every river and landing shot, very low; it nearly drops away in shots 3, 6 and 8
+lap_bed = loop(lap, DUR - S['hook'].start, 2.0)
+lap_bed *= 10 ** ((VL - 41 - loud(lap_bed)) / 20)
+g_pts = [(0.0, -60), (S['hook'].start + 0.6, 0),
+         (S['mist'].start + 0.5, 0), (S['mist'].start + 2.0, -6), (S['knock'].start - 0.3, -6), (S['knock'].start, 0),
+         (V('noone') - 0.3, 0), (V('noone') + 0.4, -7), (V('thinned') - 0.5, -7), (V('thinned') + 0.4, 0),
+         (V('rope'), 0), (V('rope') + 0.6, -6), (V('mouth') - 0.6, -6), (V('mouth'), 0),
+         (S['post'].start, 0), (S['post'].start + 0.6, -5), (S['eknock'].start - 0.4, -5), (S['eknock'].start, 0),
+         (S['drift'].start, 0), (S['drift'].start + 1.0, -3), (DUR - 3.0, -3), (DUR, -40)]
+gx, gy = zip(*sorted(g_pts))
+lap_env = 10 ** (np.interp(t, gx, gy) / 20)
+i0 = sec(S['hook'].start)
+fx[i0:i0 + len(lap_bed)] += lap_bed[:N - i0] * lap_env[i0:i0 + len(lap_bed), None]
+
+
+def strokes(a, e, per, db, first=0.3, src=None):
+    """oar dips every `per` seconds from a to e"""
+    x = dip if src is None else src
+    k = a + first
+    while k < e - 0.6:
+        put(x, k, db, fade_out=0.4, length=1.4)
+        k += per
+
+
+# 2. shot 1: one soft wooden knock as the hidden bow touches his
+put(knock, S['hook'].start + 1.9, -33, fade_out=0.2)
+# shot 2: one oar creak as he settles at the stern
+put(creak, at('longago', 'longago_e', 0.6), -37, fade_out=0.2)
+# shot 3: two slow dips, then nothing while he listens
+strokes(S['mist'].start, at('mist', 'listened'), 2.4, -38, first=0.6)
+# 3-5. shot 4: THE knock (same recording, same level as shot 12), the jars, the tipped jar and its glug
+KNOCK_DB = -27
+put(knock, at('knock', 'struck', 0.35), KNOCK_DB, fade_out=0.2)
+put(clink, at('knock', 'jars', 0.05), -34, length=1.3, fade_out=0.5)
+put(clunk, at('knock', 'tipped', 0.3), -33, fade_out=0.2)
+put(glug, at('knock', 'tipped', 0.6), -38, fade_out=0.3)
+# shot 5: water slapping the two hulls (the lap rises a little), no echo on the shout
+put(loop(lap, end_of('shout') - S['shout'].start, 1.0), S['shout'].start, -40, fade_in=0.4, fade_out=0.4)
+# 6. shot 7: the rope dragging softly through water as the empty boat turns
+put(dip, at('thin', 'rope', 0.1), -39, fade_in=0.2, fade_out=0.8, length=1.8)
+# shot 10: oars, then the rope takes the strain, then the hull meets the jetty
+strokes(S['tow'].start, at('tow', 'tied_e', -0.6), 2.2, -37)
+put(ropecreak, S['tow'].start + 1.2, -38, fade_out=0.3)
+put(bump, at('tow', 'tied_e', 0.2), -34, fade_out=0.2)
+# shot 12: he sculls home; then the SAME knock at the SAME level; the two standing jars ring; neither falls
+strokes(S['eknock'].start, at('eknock', 'knock', 0.3), 2.2, -37)
+put(knock, at('eknock', 'knock', 0.5), KNOCK_DB, fade_out=0.2)
+put(clink, at('eknock', 'rang', 0.05), -34, length=1.1, fade_out=0.5)
+# shot 13: the boy's paddle knocks softly on his gunwale as he turns
+put(tap, at('eknock', 'sunset_e', 0.3), -38, fade_out=0.2)
+# 8. shot 14: one breath drawn in, the shout that does not come (music already out)
+put(breath, at('rose', 'rose', 0.5), -37, start=0.5, length=0.9, fade_in=0.08, fade_out=0.35)
+# shot 18: two oar rhythms, one slow and one quick, falling into step
+strokes(S['home'].start, end_of('home'), 2.2, -38)
+strokes(S['home'].start, end_of('home'), 1.1, -42, first=0.85)
+# 7. shot 19: the empty boat bumping gently at the post, twice
+put(bump, S['dusk'].start + 1.4, -39, fade_out=0.2)
+put(bump, S['dusk'].start + 4.6, -41, fade_out=0.2)
 
 # ---------- sum, loudness, peaks
 mix = bed + voice[:, None] + fx

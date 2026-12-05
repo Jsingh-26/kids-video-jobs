@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Draw This Too Shall Pass on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
-# Env: RENDER_OUT (folder for angulimala.mp4 (picture only), cover.jpg, cover.png, angulimala.en.srt); WORK (scratch);
+# Draw The Empty Boat on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
+# Env: RENDER_OUT (folder for empty-boat.mp4 (picture only), cover.jpg, cover.png, empty-boat.en.srt); WORK (scratch);
 # SAMPLE_FRAMES (optional: only the first N frames, to time a sample).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

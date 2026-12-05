@@ -1,36 +1,37 @@
 #!/usr/bin/env bash
-# Finish Angulimala: the sound mix (narration, "Meditation Impromptu 02" by Kevin MacLeod, CC0 effects) on the drawn
-# picture, then the two vertical Shorts cut from the same film. Env: PARTS (folder holding angulimala.mp4, cover.jpg,
-# angulimala.en.srt from render.sh), WORK (scratch), OUT (the finished film), TEASER_OUT / TEASER2_OUT
-# (Shorts 1-2, each also its Reel: Mon Dec 14 7:30 PM, Tue Dec 15 6:30 PM IST).
+# Finish The Empty Boat: the sound mix (narration, "Ishikari Lore" by Kevin MacLeod, CC0 effects) on the drawn
+# picture, then the two vertical Shorts cut from the same film. Env: PARTS (folder holding empty-boat.mp4, cover.jpg,
+# empty-boat.en.srt from render.sh), WORK (scratch), OUT (the finished film), TEASER_OUT / TEASER2_OUT
+# (Shorts 1-2, each also its Reel: Wed Dec 16 7:30 PM, Thu Dec 17 6:30 PM IST).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 d="$PARTS"
-pic="$(find "$d" -maxdepth 2 -name 'angulimala.mp4' -type f | head -1)"
-[ -n "$pic" ] || { echo "::error::angulimala.mp4 not in the render output"; exit 1; }
-for f in cover.jpg angulimala.en.srt; do [ -f "$d/$f" ] || { echo "::error::$f not in the render output"; exit 1; }; done
+pic="$(find "$d" -maxdepth 2 -name 'empty-boat.mp4' -type f | head -1)"
+[ -n "$pic" ] || { echo "::error::empty-boat.mp4 not in the render output"; exit 1; }
+for f in cover.jpg empty-boat.en.srt; do [ -f "$d/$f" ] || { echo "::error::$f not in the render output"; exit 1; }; done
 pip install -q soundfile pyloudnorm scipy numpy pillow
 a="$WORK/audio"; mkdir -p "$a/sfx"
-cat "$root"/music/km-meditation-impromptu-02.mp3.part* > "$a/music.mp3"
-# effects (licences in films/angulimala/CREDITS.md)
+cat "$root"/music/km-ishikari-lore.mp3.part* > "$a/music.mp3"
+# effects (licences in films/empty-boat/CREDITS.md)
 g() { git -C "$root" fetch -q --depth 1 origin "$1" && git -C "$root" show "FETCH_HEAD:$2" > "$a/sfx/$3"; }
-g sfx/cat-c ambience/commons-Birds-singing-in-garden.ogg birds.ogg
-g sfx/same-people gravel/commons-Walking-on-gravel-38827.ogg gravel.ogg
-g sfx/same-people gravel/oga-water-splash-and-sand-footsteps--sand_footsteps_0.mp3 run.mp3
-g sfx/same-people evening/oga-crickets-ambient-noise-loopable--crickets_1.mp3 crickets.mp3
-g sfx/shiva-parvati mountain-wind/oga-wind-whoosh-loop--wind-woosh-loop.ogg wind.ogg
-g sfx/catalog crate-knock/oga-75-cc0-breaking-falling-hit-sfx--bfh1_falling_01.ogg thud.ogg
-g sfx/catalog crate-knock/oga-75-cc0-breaking-falling-hit-sfx--bfh1_hit_02.ogg stone.ogg
-g sfx/catalog crate-knock/oga-75-cc0-breaking-falling-hit-sfx--bfh1_breaking_01.ogg crack.ogg
-g sfx/heaven-hell bell/oga-100-cc0-sfx--door_close_01.ogg door.ogg
-g sfx/heaven-hell bell/oga-100-cc0-sfx--door_open.ogg creak.ogg
+g sfx/cat-b splash/oga-40-cc0-water-splash-slime-sfx--loop_water_02.ogg lap.ogg
+g sfx/cat-b splash/oga-skippy-fish-water-sound-collection--swim.ogg dip.ogg
+g sfx/cat-b crate-knock/oga-75-cc0-breaking-falling-hit-sfx--bfh1_wood_hit_02.ogg knock.ogg
+g sfx/cat-b pot-thoonk/commons-Chiming-pottery-02.ogg clink.ogg
+g sfx/cat-b pot-clonk/oga-100-cc0-sfx--pot_01.ogg clunk.ogg
+g sfx/cat-a slurp/oga-rpg-sound-pack--bottle.wav glug.wav
+g sfx/cat-b creak/oga-50-rpg-sound-effects--creak3.ogg creak.ogg
+g sfx/cat-b creak/oga-50-rpg-sound-effects--creak2.ogg ropecreak.ogg
+g sfx/cat-b pot-clonk/oga-100-cc0-sfx--wooden_01.ogg bump.ogg
+g sfx/cat-b pot-clonk/oga-100-cc0-sfx--wooden_03.ogg tap.ogg
+g sfx/cues scritch/oga-nhfea-sound--as_h_breath.wav breath.wav
 BED_OUT="$a/bed.wav" python3 "$here/mix_eb.py" "$root/audio/wisdom-empty-boat.wav" "$a/music.mp3" "$a/sfx" "$a/final.wav"
 # picture is a near-lossless master; encode once for upload
 ffmpeg -v error -y -i "$pic" -i "$a/final.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -tune animation \
   -crf 20 -pix_fmt yuv420p -c:a aac -b:a 256k -shortest -movflags +faststart "$OUT"
-cp "$d/cover.jpg" "$root/uploads/angulimala.jpg"
-cp "$d/angulimala.en.srt" "$root/uploads/angulimala.en.srt"
+cp "$d/cover.jpg" "$root/uploads/empty-boat.jpg"
+cp "$d/empty-boat.en.srt" "$root/uploads/empty-boat.en.srt"
 echo "Finished film: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT") s, $(stat -c %s "$OUT") bytes"
 T="$WORK/teaser"; rm -rf "$T"; mkdir -p "$T"
 cp "$here"/src/*.py "$here"/src/*.json "$T"/ && cp -r "$WORK/eb-render/fonts" "$T/fonts"

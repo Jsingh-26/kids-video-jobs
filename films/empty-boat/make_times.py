@@ -1,5 +1,5 @@
-"""times.json for Angulimala: key moments (narration seconds) from the narration's word timings,
-plus the silent holds the film adds (gaps). Run from films/angulimala/: python3 make_times.py"""
+"""times.json for The Empty Boat: key moments (narration seconds) from the narration's word timings,
+plus the silent holds the film adds (gaps). Run from films/empty-boat/: python3 make_times.py"""
 import difflib, json, re
 # captions and timing use the script's own words, timed from Whisper's word timestamps (Whisper mishears a few:
 # "greet" as "breed", "traveller" as "traveler"; Gemini confirmed the take says the script's words)
