@@ -1,0 +1,11 @@
+{
+ "video": "only-a-guest-short2",
+ "run_id": 47510180770,
+ "artifact": "only-a-guest-for-review",
+ "built_at": "2026-12-05 10:54 UTC",
+ "source": "Build + Gemini review: only-a-guest (film, Short 1 and Short 2 passed, round 5; made for the week of Dec 14 on Jaspreet's go-ahead Dec 5, 2026: \"Once all is done give me the upload link. I'll click on upload\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "3f1c7f1a3080bcc15c9f47489644f064f082340afd6377e51c47ffe5d2ba5079"
+ }
+}
