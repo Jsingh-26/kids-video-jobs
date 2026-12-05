@@ -1,0 +1,15 @@
+Model: gemini-3.8-flash
+
+VERDICT: PASS
+
+NAMES:
+- 00:00 "Nakula": NUH-koo-luh (stress on first syllable, short vowels; acceptable)
+- 00:23 "Nakula": NUH-koo-luh (stress on first syllable, short vowels; acceptable)
+- 00:26 "Nakula": NUH-koo-luh (stress on first syllable, short vowels, questioning intonation; acceptable)
+- 00:40 "Nakula": NUH-koo-luh (stress on first syllable, short vowels; acceptable)
+- 00:35 "Yudhishthira": yoo-DHISH-tir-uh (acceptable)
+
+NOTES:
+none
+
+VERDICT: PASS
