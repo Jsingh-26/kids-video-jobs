@@ -8,3 +8,6 @@ empty-boat-short2
 only-a-guest
 only-a-guest-reel1
 only-a-guest-short2
+yaksha
+yaksha-reel1
+yaksha-short2

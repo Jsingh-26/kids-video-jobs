@@ -1,0 +1,36 @@
+# Which Brother Would You Save?, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take
+# it from its YouTube link and post it to Instagram (glowfilmsstudio) at Mon 21 Dec 2026, 7:30 PM IST (weekly cadence).
+# Same build as uploads/yaksha.yml (run 47557598352, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Which Brother Would You Save? | Wisdom Tales (Instagram Reel 1)"
+description: |
+  Five brothers in exile, and no water anywhere. One of them found a clear lake. As he bent to drink, a voice said: "This lake is mine. Answer my questions first."
+
+  He saw only a white crane. He drank, and fell still on the bank.
+
+  Three more brothers came. Each saw the ones lying there. Each drank anyway.
+
+  The eldest came last, and did not drink. "Ask," he said.
+
+  "What is the greatest wonder in the world?"
+
+  "Every day, people die. And the rest of us live as if we never will."
+
+  The Yaksha's questions from the Mahabharata, Aranyaka Parva, retold in ink and watercolour in our own words.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com), CC BY 4.0
+  Full film on YouTube: Glow Films
+
+  #wisdomtales #mahabharata #yakshaprashna #yudhishthira #indianwisdom #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/yaksha-reel1.built.json
+expect:
+  duration_s: 57.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: d94e3ce1e7f1e9b8ccd4609319928d363eec352605daf0b223f7e8dbf31a2080
