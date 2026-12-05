@@ -209,7 +209,7 @@ def nframes(a, e):
 
 def seg_frames(args):
     idx, (a, e, c0, c1, overlays, cw, dy) = args
-    import ink2, film_eb as F
+    import ink2, film_og as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []

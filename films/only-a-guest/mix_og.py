@@ -1,4 +1,4 @@
-"""usage: mix_eb.py narr.wav music.mp3|wav sfx_dir out.wav
+"""usage: mix_og.py narr.wav music.mp3|wav sfx_dir out.wav
 Only a Guest: voice on the film timeline (with its silent holds) + "Nu Flute" (Kevin MacLeod, CC BY 4.0)
 in three runs (night, hall, orchard) + real CC0 / public-domain effects -> out.wav (48 kHz stereo float, -16 LUFS)."""
 import os, sys, subprocess
