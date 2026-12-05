@@ -1,8 +1,9 @@
 name: Upload to YouTube
 run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 'queued films' }}"
 
-# Started only by a person pressing Run workflow, after the video and its details were approved
-# in chat. Nothing needs typing: with the video box empty it uploads the next film in
+# Runs daily at 1:35 PM IST (just after YouTube's quota resets) and can still be started by hand
+# with Run workflow. Only queue films approved in chat, since a scheduled run uploads whatever is in
+# queue/youtube-upload.txt. Nothing needs typing: with the video box empty it uploads the next film in
 # queue/youtube-upload.txt (up to 20 a press, so one press can cover a whole week of okayed films,
 # Shorts and Reel copies; if YouTube's daily quota runs out first, the rest stay queued) and, once each upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
 # builds the final cut if the details say how, and uploads it to Glow Films with the details in
@@ -10,6 +11,8 @@ run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 
 # The run checks the film and its details before uploading anything, so no separate check-only
 # run is needed. ("Check only" still exists and does everything except the upload.)
 on:
+  schedule:
+    - cron: "5 8 * * *"   # 08:05 UTC = 1:35 PM IST
   workflow_dispatch:
     inputs:
       video:
@@ -71,6 +74,13 @@ jobs:
               MAX = 20
               films = queue if check else queue[:MAX]
               left = [] if check else queue[MAX:]
+          if not films and os.environ['EVENT'] == 'schedule':
+              print('::notice::Queue is empty, nothing to upload.')
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
+                  o.write('films=[]\n')
+                  o.write('left=\n')
+              open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('Queue is empty, nothing to upload.\n')
+              raise SystemExit(0)
           if not films:
               print('::error::No film is queued for upload (queue/youtube-upload.txt is empty).')
               raise SystemExit(1)
@@ -85,9 +95,11 @@ jobs:
           PY
     env:
       CHECK_ONLY: ${{ inputs.check_only }}
+      EVENT: ${{ github.event_name }}
 
   upload:
     needs: plan
+    if: needs.plan.outputs.films != '[]'
     name: "${{ inputs.check_only && 'Check' || 'Upload' }} ${{ matrix.video }}"
     runs-on: ubuntu-latest
     timeout-minutes: 350   # a light 2D film is drawn here (video.render)
@@ -335,3 +347,5 @@ jobs:
               print('::warning title=Comments off::' + head.replace('**', '').strip())
           open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(head + '## Summary of this press\n\n' + '\n'.join(rows) + '\n')
           PY
+
+
