@@ -1,0 +1,7 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 0:10 – Remove the glitch/flash frame between the intro hook and the start of the scene. It contains a misplaced duplicate figure, a stray text fragment ("sent"), missing hook text, and an extraneous clipped audio blip.
+
+VERDICT: FIX

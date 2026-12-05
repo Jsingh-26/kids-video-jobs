@@ -32,3 +32,6 @@
 {"sha256": "971d0bf02b266ecd9ade6a05b60bb3b35e5ab4c47576bfcdb5fe40e667f8d770", "out": "reviews/angulimala-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-04 09:12 UTC"}
 {"sha256": "f7cc0e50a85c0bcffc4693d5d28921374e9c621a3ed40044e3634cfb29c48d0b", "out": "reviews/angulimala-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-04 10:07 UTC"}
 {"sha256": "55270a2c5d3e112b855c0a92b109dbd88deaabfe4440fbc85107ed353ba08686", "out": "reviews/angulimala-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-04 10:09 UTC"}
+{"sha256": "05e9a2283d72b521b50debe0d0c6ba6ba9d0c52d9a69c1cc65c0feda697a85ba", "out": "reviews/empty-boat-film.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-05 08:53 UTC"}
+{"sha256": "b22723bdf40991016b0587fa98b2fa5562d710a58122865355017d5eba77454e", "out": "reviews/empty-boat-teaser.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-05 08:54 UTC"}
+{"sha256": "32c05c8b0ec84f06ffb47ac4fc09afa6bc77a83eb8f69334711b4d6f6dbabb54", "out": "reviews/empty-boat-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 08:55 UTC"}

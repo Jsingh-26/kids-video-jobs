@@ -1,0 +1,9 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 0:14 – Missing title card: Insert the title card "Wisdom Tales" / "The Empty Boat" between the prologue sketch and the start of the main story on the wide river.
+2. 0:49 – Script discrepancy: The narrator says "half of its oil ran into the river" instead of "half its oil ran into the river" as written in the script. Re-record or edit to remove the extra word "of".
+3. 1:05–1:07 – Audio edit glitch: The word "louder" is broken across an edit cut into "loud—" followed by a gap and a stray syllable "—er". Restore the full, unbroken voice take for "louder."
+
+VERDICT: FIX
