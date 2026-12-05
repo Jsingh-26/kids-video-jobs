@@ -1,6 +1,8 @@
 Model: gemini-3.8-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:34 – During the transition from the close-up of the king back to the wide cross-section shot, an uncoloured line-art draft frame appears before the full-colour frame loads at 0:35. Replace or clean up this transition so it dissolves or cuts directly to the fully coloured frame without flashing unfinished artwork.
+
+VERDICT: FIX
