@@ -1,0 +1,37 @@
+# Only a Guest (Wisdom Tales). DRAFT, filled from the story plan; moved to uploads/ on main only after Gemini passes the build,
+# with expect.duration_s and sha256 from that build and a only-a-guest.built.json naming its run. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Only a Guest | Wisdom Tales | A Sufi Story"
+description: |
+  A king named Ibrahim has a golden bed and a hundred guards, and cannot rest. One night he hears footsteps on the palace roof. "I have lost my camel," says a voice. "I am looking for it."
+
+  The next day a ragged traveller walks into the great hall and asks for a bed for the night, "in this inn". "This is not an inn," says the king. "This is my palace." The traveller asks three small questions, and the king has no answer to the last one.
+
+  Most tellings stop when the king leaves his crown on the throne. This one follows him to an orchard, years later, where a poor keeper is asked for a sweet pomegranate and brings a sour one. What he says to the owner is where the story really ends.
+
+  A Wisdom Tale for all ages about owning, guarding, and being a guest.
+
+  About the story: this is the Sufi tale of Ibrahim ibn Adham, king of Balkh, who is said to have given up his throne in the eighth century. The night on the roof and the traveller who calls the palace an inn are told by the Persian poet Attar in his "Memorial of the Saints" (Tadhkirat al-Awliya); Rumi tells the roof story too, in the Masnavi. The orchard and the pomegranates are told of Ibrahim in later Sufi tradition. All of it has been told in many versions; this film is a retelling in our own words, and the last line is ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Nu Flute" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, sufi story, sufi stories, ibrahim ibn adham, ibrahim adham story, the king and the inn, the palace is an inn, camel on the roof, attar, rumi stories, sufi wisdom, animated short story, stories with meaning, moral stories for adults, letting go, the world is an inn]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-18T18:30:00+05:30"    # Fri 18 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/only-a-guest.jpg          # from the reviewed build
+captions:
+  - {file: uploads/only-a-guest.en.srt, language: en, name: English}
+video:
+  build_once: uploads/only-a-guest.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: TBD
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: TBD

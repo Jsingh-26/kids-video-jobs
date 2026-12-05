@@ -1,0 +1,36 @@
+# Only a Guest, YouTube Short 1 (teaser.mp4, ending "Subscribe for more"). DRAFT until Gemini passes the build.
+# Slot Fri 18 Dec 2026, 7:30 PM IST. The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: 'A man on the palace roof was looking for his camel. #Shorts'
+description: |
+  A king named Ibrahim had a golden bed and a hundred guards. And still, he could not rest.
+
+  One night he woke to footsteps on the palace roof. "Who is there?"
+
+  "A friend. I have lost my camel. I am looking for it."
+
+  "A camel? On a palace roof? You fool."
+
+  "Is it any stranger than looking for God on a golden bed?"
+
+  Soon after, Ibrahim left his crown on the throne, and walked out with nothing.
+
+  The Sufi tale of Ibrahim ibn Adham, from Attar's Memorial of the Saints, told in many versions, retold in ink and watercolour in our own words. The full film is on the Glow Films channel.
+
+  Music: "Nu Flute" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, sufi story, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-18T19:30:00+05:30"    # Fri 18 Dec 2026, 7:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/only-a-guest-short1.built.json
+expect:
+  duration_s: TBD
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: TBD
