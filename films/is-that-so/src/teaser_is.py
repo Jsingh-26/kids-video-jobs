@@ -99,18 +99,18 @@ def plan():
         same man on both days." follows the last sentence."""
         hold2 = 2.5 if v < 1 else 2.0
         segs = [(ON('after') - 0.3, sent_e('after', 1) + 0.35, 1000, 1000, [], 1300),
-                (ON('troubled') - 0.3, sent_e('troubled', 1) + 0.45, 1150, 1150, [], 1500)]
+                (ON('troubled') - 0.3, sent_e('troubled', 1) + 0.45, 1250, 1250, [], 1100)]
         if v < 2:
-            segs.append((ON('year') - 0.3, sent_e('year', 3) + 0.5, 1000, 1000, [], 1500))
+            segs.append((ON('year') - 0.3, sent_e('year', 3) + 0.5, 1150, 1150, [], 1300))
         else:
-            segs += [(ON('year') - 0.3, sent_e('year', 1) + 0.3, 1000, 1000, [], 1500),
-                     (ON('bear') - 0.3, sent_e('bear', 1) + 0.5, 1000, 1000, [], 1500)]
+            segs += [(ON('year') - 0.3, sent_e('year', 1) + 0.3, 1150, 1150, [], 1300),
+                     (ON('bear') - 0.3, sent_e('bear', 1) + 0.5, 1150, 1150, [], 1300)]
         segs += [(ON('truth') - 0.3, sent_e('truth', 2) + 0.5, 960, 960, [], 1500),
-                 (ON('hurried') - 0.3, sent_e('hurried', 4) + 0.35, 960, 960, [], W2) if v < 4 else
-                 (ON('bowed') - 0.3, sent_e('bowed', 3) + 0.35, 960, 960, [], W2),
-                 (ON('lifted') - 0.3, sent_e('lifted', 1) + 0.5, 900, 900, [], 1500),
-                 (ON('isthat2') - 0.3, sent_e('isthat2', 1) + hold2, 960, 960,
-                  CARD('Is that so?', V('isthat2') - (ON('isthat2') - 0.3) + 0.05), 1300),
+                 (ON('hurried') - 0.3, sent_e('hurried', 4) + 0.35, 1100, 1100, [], 1100) if v < 4 else
+                 (ON('bowed') - 0.3, sent_e('bowed', 3) + 0.35, 1100, 1100, [], 1100),
+                 (ON('lifted') - 0.3, sent_e('lifted', 1) + 0.5, 900, 900, [], 1100),
+                 (ON('isthat2') - 0.3, sent_e('isthat2', 1) + hold2, 900, 900,
+                  CARD('Is that so?', V('isthat2') - (ON('isthat2') - 0.3) + 0.05), 1700),
                  (ON('samewords') - 0.3, sent_e('samewords', 1 if v != -1 else 2) + (1.0 if v < 3 else 0.6), 1100, 1100,
                   CARD('The same three words.', V('samewords') - (ON('samewords') - 0.3) + 0.2, 70), 1500)]
         return segs
