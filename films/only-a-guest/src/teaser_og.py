@@ -43,8 +43,9 @@ def plan():
             # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
             hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
             out.append([a, e, c0, c1, hk + ov, cw, dy])
-        # where the framing changes between pieces, dip through plain paper instead of cross-dissolving, so the same
-        # figure never shows at two sizes at once (Empty Boat Short 1, round 1: read as a glitch frame)
+        # where the framing changes between pieces the picture cuts at the dissolve's middle (the sound still
+        # dissolves), so the same figure never shows at two sizes at once (Empty Boat Short 1, round 1: read as a
+        # glitch frame); a dip through paper was tried and read as unfinished line art (Only a Guest round 4)
         cws = [o[5] for o in out]
         for n, o in enumerate(out):
             o.append((n > 0 and cws[n - 1] != cws[n], n < len(out) - 1 and cws[n + 1] != cws[n]))
@@ -232,15 +233,6 @@ def seg_frames(args):
         cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx, cw, dy)
         u = k / FPS
-        # a dip join: the outgoing picture is all paper by the dissolve's middle, the incoming one only starts there
-        dk = 0.0
-        if dip_out and u > n / FPS - XFD:
-            dk = min(1.0, 2 * (u - (n / FPS - XFD)) / XFD)
-        if dip_in and u < XFD:
-            dk = max(dk, min(1.0, 2 * (1 - u / XFD)))
-        if dk > 0:
-            bg, _ = paper_tall()
-            im = Image.fromarray((np.asarray(im, np.float32) * (1 - dk) + bg * dk).astype(np.uint8))
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:
             lay = text_layer(lines)
@@ -353,7 +345,9 @@ if __name__ == '__main__':
         for i in range(1, len(allp)):
             off += durs[i - 1] - XFD
             lab = f'[v{i}]'
-            chain.append(f'{prev}[{i}:v]xfade=transition=fade:duration={XFD}:offset={off:.4f}{lab}')
+            cut = i < len(S) and S[i][7][0]
+            tr = "transition=custom:expr='if(gt(P\\,0.5)\\,A\\,B)'" if cut else 'transition=fade'
+            chain.append(f'{prev}[{i}:v]xfade={tr}:duration={XFD}:offset={off:.4f}{lab}')
             prev = lab
         cmd += ['-filter_complex', ';'.join(chain), '-map', prev, '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium',
                 '-crf', '14', '-pix_fmt', 'yuv420p', 'teaser_pic.mp4']
