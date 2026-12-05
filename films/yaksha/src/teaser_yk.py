@@ -38,7 +38,12 @@ def plan():
         for n, sg in enumerate(segs):
             a, e, c0, c1, ov = sg[:5]
             cw = sg[5] if len(sg) > 5 else CW
-            dy = sg[6] if len(sg) > 6 else 0
+            dy = sg[6] if len(sg) > 6 else None
+            if dy is None:
+                # the picture sits under the two-line hook: its top at y 405 for a 783 px slice (the hook's second line
+                # falls in the soft paper edge), at y 475 for wider slices; feet stay above 78% of the height
+                ph_ = int(round(1080 * TW / min(1920, cw)))
+                dy = (405 if cw <= CW else 475) - (TOP + PH // 2 - ph_ // 2)
             # the hook fades in once; on later pieces it is already there, so a dissolve never dims it
             # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
             hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
@@ -70,13 +75,32 @@ def plan():
                     return F.v(_W[i][2])
             i += 1
 
-    W2 = 1920               # a lake wide, shown whole across the phone (plan section 7: never crop a brother or the crane)
-    TWO = 1500              # the two-shot: man at the left third, crane at the right third, both kept
+    # Every piece is a ~783 px slice of the film frame shown 1.38x (Glow Films teaser rule), so figures read on a phone;
+    # the slice pans with keyed centres [(film time, screen x)] to whoever the narration is about (coordinator, Dec 6:
+    # the full-width lake wides left a thin band with tiny figures). Screen x is worked out from each shot's camera.
     CARD = lambda txt, t0: [(txt, 76, True, CARD_Y, t0, 99)]
+    S = {sc.name: sc for sc in F.SCENES}
 
     def ON(key):
         """a piece starts just before the measured voice onset of its first sentence (not Whisper's word start)"""
         return F.v(F.T(key + '_on')) - 0.2
+
+    def scr(name, t, wx):
+        """screen x in the film frame of world x wx, in scene `name` at film time t"""
+        sc = S[name]
+        z, cx, _ = sc.cam(t - sc.start)
+        return (wx - cx) * z + 960
+
+    def K(name, pts):
+        """keys from (film time, world x) pairs, converted through the shot's own camera"""
+        return [(t, scr(name, t, wx)) for t, wx in pts]
+
+    X_NAK = F.drink_spot('nakula')[0] + 40
+    X_SAH = F.drink_spot('sahadeva')[0] + 40
+    X_YUD = F.yud_spot()[0]
+    CR = F.STONE[0]
+    TWO = [(0, 950)]                       # the two-shot: man at the left, crane at the right, both inside the slice
+    TW2 = 860
 
     def short1(v):
         """Mon Dec 21 7:30 PM (Instagram Reel): the warning, four brothers drink anyway, the wonder. The real voice runs
@@ -85,21 +109,29 @@ def plan():
         shows him lying there and says "Each drank anyway, and fell still.") and "His throat burned.".
         Never cut "Each saw the ones who lay there." """
         h = 0.0 if v >= 2 else 0.5
-        segs = [(ON('nakula'), sent_e('nakula', 4) + 0.3, 960, 960, [], W2)]
+        a1 = ON('nakula')
+        p1 = K('lake4', [(a1, 520), (V('bent'), X_NAK), (V('voice') + 0.4, X_NAK), (V('mine') - 0.2, CR - 150),
+                         (V('answer') + 2, CR - 150)])
+        segs = [(a1, sent_e('nakula', 4) + 0.3, p1, None, [], CW)]
         if v < 3:
-            segs.append((ON('lookedup'), sent_e('lookedup', 2) + 0.3 + h, 960, 960, [], W2))
+            segs.append((ON('lookedup'), sent_e('lookedup', 2) + 0.3 + h,
+                         K('crane5', [(ON('lookedup'), X_NAK + 150), (V('crane'), CR - 300), (V('drank'), X_NAK + 150)]), None, [], CW))
         elif v < 4:
-            segs.append((ON('drank'), sent_e('drank', 1) + 0.3 + h, 960, 960, [], W2))
-        segs.append((ON('onebyone'), sent_e('onebyone', 4) + 0.3 + h, 960, 960, [], W2))
+            segs.append((ON('drank'), sent_e('drank', 1) + 0.3 + h, K('crane5', [(0, X_NAK + 150)]), None, [], CW))
+        a3 = ON('onebyone')
+        segs.append((a3, sent_e('onebyone', 4) + 0.3 + h,
+                     K('more', [(a3, 560), (V('eachsaw'), X_SAH - 120), (V('eachheard'), X_SAH - 40)]), None, [], CW))
+        a4 = ON('last')
+        lk = K('eldest', [(a4, 430), (V('last') + 1.6, 520), (V('throat') - 0.2, X_YUD - 40), (V('notdrink') + 3, X_YUD + 60)])
         if v < 5:
-            segs.append((ON('last'), sent_e('last', 3) + 0.4, 960, 960, [], W2))
+            segs.append((a4, sent_e('last', 3) + 0.4, lk, None, [], CW))
         else:
-            segs += [(ON('last'), sent_e('last', 1) + 0.3, 960, 960, [], W2),
-                     (ON('notdrink'), sent_e('notdrink', 1) + 0.4, 960, 960, [], W2)]
-        segs += [(ON('ask'), sent_e('ask', 1) + 0.3, 960, 960, [], TWO),
-                 (ON('wonder'), sent_e('wonder', 1) + 0.3, 960, 960, [], TWO),
-                 (ON('everyday'), sent_e('everyday', 3) + (1.5 if v >= 1 else 2.0), 960, 960,
-                  CARD('As if we never will.', V('asif') - ON('everyday') + 0.3), W2)]
+            segs += [(a4, sent_e('last', 1) + 0.3, lk, None, [], CW),
+                     (ON('notdrink'), sent_e('notdrink', 1) + 0.4, lk, None, [], CW)]
+        segs += [(ON('ask'), sent_e('ask', 1) + 0.3, TWO, None, [], TW2),
+                 (ON('wonder'), sent_e('wonder', 1) + 0.3, TWO, None, [], TW2),
+                 (ON('everyday'), sent_e('everyday', 3) + (1.5 if v >= 1 else 2.0),
+                  [(0, 960)], None, CARD('As if we never will.', V('asif') - ON('everyday') + 0.3), 1000)]
         return segs
 
     def short2(v):
@@ -109,17 +141,22 @@ def plan():
         1.0 -> 0.5 s; the three 0.5 s holds; then "The brothers woke, as if from a long sleep."
         Never drop "Nakula? Not the strong one? Not the archer?" """
         h = 0.0 if v >= 3 else 0.5
-        segs = [(ON('chooseone'), sent_e('chooseone', 1) + 0.3, 960, 960, [], TWO),
-                (ON('lookedat'), sent_e('lookedat', 4) + 0.3 + h, 960, 960, [], W2),
-                (ON('letnak'), sent_e('letnak', 1) + (1.5 if v >= 1 else 2.0), 960, 960,
-                 CARD('Let Nakula live.', V('letnak') - ON('letnak') + 0.5), W2),
-                (ON('nakq'), sent_e('nakq', 3) + 0.3, 960, 960, [], W2),
-                (ON('queens'), sent_e('queens', 4) + 0.3 + h, 960, 960, [], W2),
-                (ON('could'), sent_e('could', 3) + (0.5 if v >= 2 else 1.0), 960, 960,
-                 CARD('You chose what was fair.', V('fair') - ON('could') + 0.4), TWO)]
+        a3 = ON('letnak')
+        segs = [(ON('chooseone'), sent_e('chooseone', 1) + 0.3, TWO, None, [], TW2),
+                (ON('lookedat'), sent_e('lookedat', 4) + 0.3 + h,
+                 [(ON('lookedat'), 1100), (V('bhima') + 0.4, 1180), (V('arjuna') + 0.2, 960), (V('needed') + 0.6, 1130)],
+                 None, [], CW),
+                (a3, sent_e('letnak', 1) + (1.5 if v >= 1 else 2.0), [(a3, 1000), (V('letnak') + 0.4, 960)], None,
+                 CARD('Let Nakula live.', V('letnak') - a3 + 0.5), CW),
+                (ON('nakq'), sent_e('nakq', 3) + 0.3,
+                 [(ON('nakq'), 1330), (V('strong') - 0.1, 1050), (V('archer') - 0.1, 820)], None, [], CW),
+                (ON('queens'), sent_e('queens', 4) + 0.3 + h, [(0, 830)], None, [], 900),
+                (ON('could'), sent_e('could', 3) + (0.5 if v >= 2 else 1.0), TWO, None,
+                 CARD('You chose what was fair.', V('fair') - ON('could') + 0.4), TW2)]
         if v < 4:
-            segs.append((ON('woke'), sent_e('woke', 1) + 0.3, 960, 960, [], W2))
-        segs.append((ON('riddles'), sent_e('riddles', 2) + 0.3 + h, 960, 960, [], W2))
+            segs.append((ON('woke'), sent_e('woke', 1) + 0.3, [(0, 900)], None, [], 1000))
+        segs.append((ON('riddles'), sent_e('riddles', 2) + 0.3 + h,
+                     [(ON('riddles'), 780), (V('lastq'), 850), (V('lastq_e') + 1.5, 960)], None, [], 850))
         return segs
 
     make, label, hk = {
@@ -201,6 +238,18 @@ def compose(fr, cx, cw=CW, dy=0):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+def keyed(t, keys):
+    """smooth (eased) interpolation of [(film time, x)] keys; holds before the first and after the last"""
+    keys = sorted(keys)
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, a), (t1, b) in zip(keys, keys[1:]):
+        if t <= t1:
+            k = (t - t0) / max(1e-6, t1 - t0)
+            return a + (b - a) * (0.5 - 0.5 * math.cos(math.pi * k))
+    return keys[-1][1]
+
+
 def reveal(u, t0, dur=0.8):
     return min(1.0, max(0.0, (u - t0) / dur))
 
@@ -225,7 +274,11 @@ def seg_frames(args):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
         fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
-        cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
+        if isinstance(c0, (list, tuple)):
+            # keyed crop centres [(film time, centre x)]: the slice pans to whoever the narration is about
+            cx = keyed(t, c0)
+        else:
+            cx = c0 + (c1 - c0) * (0.5 - 0.5 * math.cos(math.pi * min(1, k / max(1, n - 1))))
         im = compose(fr, cx, cw, dy)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
