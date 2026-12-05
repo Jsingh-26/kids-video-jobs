@@ -1,5 +1,7 @@
 Model: gemini-3.8-flash
 
-VERDICT: PASS
-NOTES: none
-VERDICT: PASS
+VERDICT: FIX
+NOTES:
+1. 02:21 – As King Ibrahim leaves the throne, he walks horizontally straight off the raised dais into mid-air, floating above the floor next to the pillar before snapping down to ground level at 02:22. Animate him stepping down the dais stairs to the floor so he does not walk on air.
+
+VERDICT: FIX
