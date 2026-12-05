@@ -1,0 +1,34 @@
+# Is That So?, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at Wed 23 Dec 2026, 7:30 PM IST (weekly cadence from Dec 14).
+# Same build as uploads/is-that-so.yml (run RUN_ID, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Is That So? | Wisdom Tales (Instagram Reel 1)"
+description: |
+  A whole village honoured the old Zen master Hakuin.
+
+  Then a young woman of the village was going to have a baby. Her parents were furious. "Who is the father?" Frightened, she told a lie. "Hakuin."
+
+  When the baby was born, they carried it up to the temple and shouted every hard word they knew. "This child is yours. You look after it."
+
+  The old master listened to it all. "Is that so?" he said. And he took the baby in his arms.
+
+  Blame came, and he did not push it away.
+
+  A traditional Zen story about the master Hakuin (Japan, 18th century), retold in ink and watercolour in our own words.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #zenstory #zen #hakuin #isthatso #zenwisdom #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/is-that-so-reel1.built.json
+expect:
+  duration_s: DUR_S1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: SHA_S1
