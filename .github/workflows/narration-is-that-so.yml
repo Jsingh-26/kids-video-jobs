@@ -3,7 +3,10 @@ run-name: "Narration parts: is-that-so (${{ github.sha }})"
 # Runs when films/is-that-so/review/voice-request.txt changes on this film's work branch. Reads each part
 # scripts/wisdom-is-that-so-pN.txt with Gemini TTS (Sulafat, the series voice) one after another in one job
 # (one-piece takes have stopped after the first line on other films), skipping parts already in audio/ unless the
-# request says "redo: N M", then joins the parts with a short breath into audio/wisdom-is-that-so.wav and commits.
+# request says "redo: N M", then joins the parts with a short breath into audio/wisdom-is-that-so.wav, has Gemini listen
+# to the join (the name Hakuin, the two "Is that so?", every word against the script) and commits audio + the listen note
+# (films/is-that-so/review/listen/). A request line containing "nametest" instead reads only the two name-test takes
+# (A: plain "Hakuin" + a stress line in the style; B: the respelling "Hah-koo-een") and has Gemini score the name in each.
 on:
   push:
     branches: [claude/project-thread-zmg7vx]
@@ -20,9 +23,19 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: Sulafat
-          TTS_MODEL: gemini-2.5-flash-preview-tts
+          TTS_MODEL: gemini-3.1-flash-tts-preview
           TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting. Short questions are mild and level, never sarcastic or pointed:"
+          NAME_LINE: "Say the Japanese name Hakuin the way a Japanese speaker does: three light, even beats, hah-koo-een, ending in a clear 'een' sound, with no heavy stress on any beat; never 'hack-win' or 'ha-KWIN'."
         run: |
+          if grep -q nametest films/is-that-so/review/voice-request.txt; then
+            mkdir -p audio/is-that-so-nametest
+            BASE="$TTS_STYLE"
+            TTS_STYLE="${BASE%:} $NAME_LINE:" python3 tools/tts.py scripts/wisdom-is-that-so-nametest-a.txt audio/is-that-so-nametest/take-a.wav || echo "::warning::take a failed"
+            sleep 5
+            TTS_STYLE="$BASE" python3 tools/tts.py scripts/wisdom-is-that-so-nametest-b.txt audio/is-that-so-nametest/take-b.wav || echo "::warning::take b failed"
+            exit 0
+          fi
+          if grep -q "name: plain" films/is-that-so/review/voice-request.txt; then export TTS_STYLE="${TTS_STYLE%:} $NAME_LINE:"; fi
           redo="$(grep -o 'redo:.*' films/is-that-so/review/voice-request.txt | cut -d: -f2 || true)"
           for f in $(ls scripts/wisdom-is-that-so-p*.txt | sort -V); do      # p1, p2 ... p11 in number order
             i=$(basename "$f" .txt | sed 's/.*-p//')
@@ -33,6 +46,7 @@ jobs:
           done
       - name: Join the parts
         run: |
+          if grep -q nametest films/is-that-so/review/voice-request.txt; then exit 0; fi
           pip install -q numpy
           python3 - <<'PY'
           import glob, re, wave
@@ -58,11 +72,25 @@ jobs:
               if i < len(fs) - 1: out.writeframes(b'\0' * p.sampwidth * p.nchannels * int(0.45 * p.framerate))
           out.close()
           PY
-          echo gemini-2.5-flash-preview-tts > audio/wisdom-is-that-so.model.txt
+          echo gemini-3.1-flash-tts-preview > audio/wisdom-is-that-so.model.txt
+      - name: Gemini listens
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          mkdir -p films/is-that-so/review/listen
+          stamp=$(date -u +%m%d-%H%M)
+          if grep -q nametest films/is-that-so/review/voice-request.txt; then
+            m=$(ls audio/is-that-so-nametest/take-*.wav | paste -sd,)
+            [ -n "$m" ] || exit 0
+            python3 tools/review_video.py "$m" films/is-that-so/review/listen-nametest-prompt.txt "films/is-that-so/review/listen/nametest-$stamp.txt" || echo "::warning::listen failed"
+          elif [ -f audio/wisdom-is-that-so.wav ]; then
+            FORCE=true python3 tools/review_video.py audio/wisdom-is-that-so.wav films/is-that-so/review/listen-prompt.txt "films/is-that-so/review/listen/narration-$stamp.txt" scripts/wisdom-is-that-so.txt || echo "::warning::listen failed"
+          fi
+          cat films/is-that-so/review/listen/*-$stamp.txt 2>/dev/null || true
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audio/
+          git add audio/ films/is-that-so/review/listen/
           git commit -m "Narration parts: wisdom-is-that-so" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done

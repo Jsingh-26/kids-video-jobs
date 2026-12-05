@@ -1,0 +1,1 @@
+nametest 2026-12-05 19:04Z: two takes (A plain Hakuin + stress line, B Hah-koo-een) on gemini-3.1-flash-tts-preview, then Gemini listens

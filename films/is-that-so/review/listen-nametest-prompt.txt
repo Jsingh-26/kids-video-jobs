@@ -1,0 +1,10 @@
+Two short narration takes of the same lines (file take-a.wav and file take-b.wav), read by a TTS voice for a calm animated retelling of a Zen story. The lines name the Japanese Zen master Hakuin (Hakuin Ekaku, 18th century) twice: once in "a Zen master named Hakuin", once as the single quiet word "Hakuin." at the end.
+
+Target pronunciation: as a Japanese speaker says it, three light, even beats: HAH-koo-een (ha-ku-in), ending in a clear "een"/"in" sound. Wrong: "hack-win", "ha-KWIN", "HAY-kwin", two syllables, or a heavy stress on the middle beat.
+
+For EACH take, and for EACH of the two times the name is said in it:
+- write how the name actually sounds, as a respelling with the stressed beat in capitals,
+- score it 0-10 for how natural and correct it would sound to a listener who knows the name.
+Then say which take sounds better for the name and why, and note anything else wrong in either take (a skipped or added word, a word said oddly, an odd pause, an acted or dramatic tone).
+Put the two scores per take on lines that start "SCORE A:" and "SCORE B:".
+Give VERDICT: PASS if at least one take says the name right both times (score 8 or more each time), otherwise FIX.
