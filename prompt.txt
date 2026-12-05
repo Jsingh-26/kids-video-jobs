@@ -1,0 +1,15 @@
+You are checking a narration take for a short animated film before any picture is made. Listen to the whole recording and compare it word by word with the attached script (script.txt). The narrator should be one calm, warm female voice telling an old story from the Mahabharata (India) for listeners of all ages. The recording was made in eleven parts joined with short pauses.
+
+Check and report:
+1. Every word of the script is spoken, in order, with nothing added, dropped or changed.
+2. The Sanskrit names, said the way an Indian listener expects (stress marked in capitals):
+   - Yudhishthira: yoo-DHISH-tir-uh, four beats (spoken three times). Wrong: "yud-hish-THY-ra", "yoo-dish-THEE-ra" with a long stressed third syllable, or any stumble.
+   - Nakula: NUH-koo-luh, three light beats, stress on the first (spoken four times; it is the most important word in the film). Say if it is "na-KOO-la" (stress on the second syllable) and whether that would sound wrong to an Indian listener.
+   - Bhima: BHEE-muh. Arjuna: UR-joo-nuh (wrong: "ar-HOO-na"). Dharma: DHAR-muh.
+   For each name give its timestamps and how it is actually said, and whether it is acceptable.
+3. Delivery: calm and natural; the riddles are not gabbled (question, a short breath, answer); a clear stop before "And what is the greatest wonder in the world?"; "Let Nakula live," he said. quiet and plain; no glitches, clicks, cut-offs, background noise, or a change of voice between the parts.
+
+Reply in this form:
+VERDICT: PASS or FIX
+NAMES: one line per name with timestamps and how it sounds
+NOTES: a numbered list of concrete problems, each with a timestamp (m:ss), the exact words affected, and what is wrong. Write "none" if there are none.
