@@ -1,0 +1,80 @@
+name: Narration in parts - Eat, My Coat!
+run-name: "Narration parts: nasruddin-coat (${{ github.sha }})"
+# Runs when films/nasruddin-coat/review/voice-request.txt changes on this film's work branch. Reads each part
+# scripts/wisdom-nasruddin-coat-pN.txt with Gemini TTS (Sulafat, the series voice) one after another in one job
+# (one-piece takes have stopped after the first line on other films), skipping parts already in audio/ unless the
+# request says "redo: N M", then joins the parts with a short breath into audio/wisdom-nasruddin-coat.wav and commits.
+on:
+  push:
+    branches: [claude/project-thread-xiou06]
+    paths: [films/nasruddin-coat/review/voice-request.txt]
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the parts
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          TTS_VOICE: Sulafat
+          TTS_MODEL: gemini-2.5-flash-preview-tts
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old folk tale to listeners of every age. Unhurried pace, level and kind, with a clear breath of silence after every sentence, and a real stop at every full stop: the pauses matter. Never do a funny voice, never laugh, never sound sarcastic or mocking; tell it perfectly straight and calm. Spoken lines are quiet and plain. The name Nasruddin has three beats with the stress on the last: nas-roo-DEEN. Read exactly the words below and add nothing before or after them:"
+        run: |
+          redo="$(grep -o 'redo:.*' films/nasruddin-coat/review/voice-request.txt | cut -d: -f2 || true)"
+          for f in $(ls scripts/wisdom-nasruddin-coat-p*.txt | sort -V); do   # numeric order: p1..p11, so a daily quota cut leaves the first parts
+            i=$(basename "$f" .txt | sed 's/.*-p//')
+            o=audio/wisdom-nasruddin-coat-p$i.wav
+            if [ -f "$o" ] && ! echo " $redo " | grep -q " $i "; then echo "p$i already there"; continue; fi
+            python3 tools/tts.py "$f" "$o" || echo "::warning::part $i failed"
+            sleep 5
+          done
+      - name: Join the parts
+        run: |
+          pip install -q numpy
+          python3 - <<'PY'
+          import glob, re, wave
+          fs = sorted([f for f in glob.glob('audio/wisdom-nasruddin-coat-p*.wav') if re.search(r'-p\d+\.wav$', f)], key=lambda f: int(re.search(r'-p(\d+)\.wav', f).group(1)))
+          n = len(glob.glob('scripts/wisdom-nasruddin-coat-p*.txt'))
+          import os
+          have = [int(re.search(r'-p(\d+)\.wav', f).group(1)) for f in fs]
+          k = 0
+          while k + 1 in have: k += 1
+          name = 'audio/wisdom-nasruddin-coat.wav'
+          print('parts in:', sorted(have))
+          if len(fs) != n:
+              # not all parts yet (daily quota): join the first k parts in order to a separate partial file, so the
+              # word timings for that stretch can be worked on; the full file is only written once every part is in
+              print('parts missing:', len(fs), 'of', n, '- joining p1..p%d to the partial file' % k)
+              if k == 0: raise SystemExit(0)
+              fs = fs[:k]; name = 'audio/wisdom-nasruddin-coat-partial.wav'
+          elif os.path.exists('audio/wisdom-nasruddin-coat-partial.wav'):
+              os.remove('audio/wisdom-nasruddin-coat-partial.wav')
+          out = wave.open(name, 'wb')
+          for i, f in enumerate(fs):
+              w = wave.open(f); p = w.getparams(); fr = w.readframes(w.getnframes())
+              # cap any pause inside a part at 1.4 s (Gemini sometimes leaves 3 s gaps between sentences)
+              import numpy as np
+              a = np.frombuffer(fr, '<i2').reshape(-1, p.nchannels); hop = int(0.05 * p.framerate)
+              e = np.array([np.sqrt((a[k:k + hop].astype(float) ** 2).mean()) / 32768 for k in range(0, len(a), hop)])
+              keep, run = np.ones(len(e), bool), 0
+              for k in range(len(e)):
+                  run = run + 1 if e[k] < 0.01 else 0
+                  if run > 28: keep[k] = False
+              a = np.concatenate([a[k * hop:(k + 1) * hop] for k in range(len(e)) if keep[k]]); fr = a.tobytes()
+              if i == 0: out.setparams(p)
+              out.writeframes(fr)
+              print(f, round(w.getnframes() / p.framerate, 2), 's ->', round(len(a) / p.framerate, 2), 's')
+              if i < len(fs) - 1: out.writeframes(b'\0' * p.sampwidth * p.nchannels * int(0.45 * p.framerate))
+          out.close()
+          PY
+          echo gemini-2.5-flash-preview-tts > audio/wisdom-nasruddin-coat.model.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Narration parts: wisdom-nasruddin-coat" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
