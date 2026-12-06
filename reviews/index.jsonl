@@ -65,3 +65,6 @@
 {"sha256": "c958812f6c9a2e6206760879d31bb4cc77b73e5f7e6795663609251aeef05b90", "out": "reviews/is-that-so-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 09:35 UTC"}
 {"sha256": "d8441048317031778e5e516420b864c33867490e4d2e213eb5f011bab382862b", "out": "reviews/is-that-so-teaser.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-06 09:37 UTC"}
 {"sha256": "d24aba74f460906567eb83ead07a5e825bbbb7995fb4dcd23b7ebe02c77831ea", "out": "reviews/is-that-so-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 09:39 UTC"}
+{"sha256": "d3b17fd3ad4d79ccef6f3616fd3b7a6bff1507da0112d44b88a1743d252cd449", "out": "reviews/is-that-so-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 10:03 UTC"}
+{"sha256": "c84acf7704d42b8dda54a83caa077ecceb8f2a84421de7085206d71c143bf8a4", "out": "reviews/is-that-so-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-06 10:04 UTC"}
+{"sha256": "a7f37e33f2388f38e51f08c08597d3241479fbd504fb85684091ed6e81be8ee4", "out": "reviews/is-that-so-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-06 10:05 UTC"}

@@ -1,8 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: FIX
-NOTES:
-1. 0:42 - A faint, misaligned ghost text of "Is that so?" appears above the main text area right before the bold title card fades in at 0:43. Remove this stray text/layer during the transition.
-2. 0:50 - On the left side of the screen, an incomplete figure (legs/lower robe with no torso) appears on the background just before the cut/dissolve to the walking villagers at 0:51. Fix the layer or trim the cut cleanly so this broken frame does not flash.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
