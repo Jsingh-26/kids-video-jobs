@@ -1,1 +1,5 @@
-# Dec 6: list soft candidates only (no title yet)
+title: Promises to Keep
+name: km-promises-to-keep
+title: Mesmerize
+name: km-mesmerize
+# Dec 6: two soft solo-piano candidates for The Loyal Mongoose
