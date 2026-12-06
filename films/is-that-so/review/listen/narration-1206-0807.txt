@@ -1,0 +1,22 @@
+Model: gemini-3.8-flash
+
+Here is the review of the audio against the script and guidelines:
+
+### 1. Names
+* **00:15**: "Hakuin" is pronounced as **HAH-koo-in** (light, three beats). Acceptable.
+* **00:53**: "Hakuin" is pronounced as **HAH-koo-in** (soft, quiet delivery). Acceptable.
+* **02:26**: "Hakuin" is pronounced as **HAH-koo-in** (light, even). Acceptable.
+
+### 2. The Three Words ("Is that so?")
+* **01:14 – 01:16**: Spoken calmly, softly, and level. Not sarcastic, sharp, or surprised.
+* **02:33 – 02:35**: Spoken with identical mild, peaceful, and level tone. 
+
+### 3. Words (Script Accuracy)
+* **NOTE 1 (00:08 – 00:10)**: Added words. The narrator adds the question **"What is wisdom?"** between the opening hook and *"Long ago in Japan..."*, which is not present in the script.
+
+### 4. Delivery
+* Pacing, tone, and pauses are consistently calm, patient, and appropriate for a contemplative Wisdom Tale. No rush or dramatic acting issues.
+
+---
+
+VERDICT: FIX

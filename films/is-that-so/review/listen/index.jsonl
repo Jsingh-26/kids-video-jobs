@@ -1,1 +1,2 @@
 {"sha256": "2e322f20644cf1ebaf1ea1dcec5e139b48c741d58950d66c9f9a13807a6c5bd7", "out": "films/is-that-so/review/listen/nametest-1205-1905.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-05 19:06 UTC"}
+{"sha256": "ef94a97e2c5b2a93a8163b12ae683495f54729c1a981552e8e5837c0aa748932", "out": "films/is-that-so/review/listen/narration-1206-0807.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-06 08:08 UTC"}
