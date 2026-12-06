@@ -1,1 +1,2 @@
 voice take 1, Dec 5 (gemini-3.1-flash-tts-preview)
+voice take 2, Dec 6 08:05Z: record missing parts p7, p9, p10, p11 (gemini-3.1-flash-tts-preview, Sulafat)
