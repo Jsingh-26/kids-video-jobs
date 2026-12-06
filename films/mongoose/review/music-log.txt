@@ -1,3 +1,11 @@
 catalogue https://incompetech.com/music/royalty-free/pieces.json: 1443 pieces
 251 candidates written
+record: {"title": "Promises to Keep", "filename": "Promises to Keep.mp3", "length": "00:05:04", "instruments": "Piano", "genre": "5", "bpm": null, "description": "Slow impromptu for solo piano. A little hopeful, a little sorrowful... I'm sure there is a word for this feeling, but I don't know it.", "feel": "Calming, Somber, Uplifting", "uploaded": "2012-01-30", "isrc": "USUAN1200004", "collection": "13", "sheetmusic": "Promises_to_Keep.pdf", "video": "https://youtu.be/fyHKJdXKfmY", "itunes": "https://itunes.apple.com/us/album/promises-to-keep/id1187875707?i=1187876002", "filmmusicURL": null}
+mp3 Promises to Keep.mp3: 12164741 bytes
+page https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200004: licence mentions: []
+page https://incompetech.com/music/royalty-free/licenses/: licence mentions: [' Use Standard License Creative Commons — Free No charge', ' Use Creative Commons Standard License Compositions used: Loading catalog… Production company (Licensee) Additional licensee (optional) Title']
+record: {"title": "Mesmerize", "filename": "Mesmerize.mp3", "length": "00:07:04", "instruments": "Piano", "genre": "5", "bpm": null, "description": "Need to suck someone in? This piece never quite gives what you want.... so you just get sucked in. Perfect for videos like: Disassembling a watch, Removing a giant zit, Drilling a hole in a glacier, or anything that takes just a little longer than most people think it should.", "feel": "Somber, Calming", "uploaded": "2015-01-06", "isrc": "USUAN1500005", "collection": "36", "sheetmusic": null, "video": "https://youtu.be/KYu-cStfAOE", "itunes": "https://itunes.apple.com/us/album/mesmerize/id1187875707?i=1187876012", "filmmusicURL": null}
+mp3 Mesmerize.mp3: 13572535 bytes
+page https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500005: licence mentions: []
+page https://incompetech.com/music/royalty-free/licenses/: licence mentions: [' Use Standard License Creative Commons — Free No charge', ' Use Creative Commons Standard License Compositions used: Loading catalog… Production company (Licensee) Additional licensee (optional) Title']
 licence lines: 10
