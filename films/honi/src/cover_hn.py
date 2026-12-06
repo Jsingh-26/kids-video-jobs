@@ -1,8 +1,8 @@
 """Thumbnail for Honi and the Carob Tree -> cover.png (1920x1080) and cover.jpg (1280x720).
-The question in one frame, from the film's own home two-shot (shot 15) in the dawn light: large at the right the golden
-deer with the wide antlers resting on folded legs, his chin on the clean pale stone; at the left the king in crimson, no
-bow, one hand open toward the deer, his head bent to look. (The plan's small far doe is
-left out: at thumbnail size it read as standing beside the king.) "Not his turn." handwritten top left over the sky. Nothing in the bottom fifth but ground."""
+The question in one frame, from shot 7: the dry road and the marker stone; at lower left the old planter on his knees,
+both hands round the hand-high sapling; at right Honi in his indigo cloak, head back in a laugh, one open hand tipped
+toward the sapling; far behind, the dark crowns of the two old carob trees. "Seventy years?" handwritten top left on the
+pale sky. Nothing in the bottom fifth but road."""
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance
@@ -13,19 +13,19 @@ from stt import frame_at
 for sc in F.SCENES:
     sc.texts = []
 S = {s.name: s for s in F.SCENES}
-s = S['kingof']
-dyn0 = s._dyn
+s = S['laugh']
+s._cam = lambda u: (1.9, 1000, 545)
 
 
 def dyn(u, S_):
-    out = F.banyan_at_block(u)
-    out += F.king_at(u, F.KING15, arm='offer', f=1, layer=44, bow=0.06)
+    out = F.planter_kneel(u, mouth='smile')
+    out += F.hfig(u, 'honi', F.HX, f=-1, layer=34, seed=11, near=F.M.H['palm_tip'], far=(-4, -124), staff='far',
+                  tilt=-0.28, bow=-0.04, mouth='open', brow='up')
     return out
 
 
 s._dyn = dyn
-s._cam = lambda u: (1.6, 4400, 455)
-t = s.start + s.L(F.T('gave')) + 0.9          # the hand open toward the deer
+t = s.start + 1.0
 ink2.BOIL = None
 fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
 im = Image.fromarray(fr)
@@ -34,7 +34,7 @@ d = ImageDraw.Draw(im)
 paper = tuple(int(c) for c in ink2.PAPER)
 ink = tuple(int(c) for c in ink2.INK)
 f = F.font(150, True)
-txt = 'Not his turn.'
+txt = 'Seventy years?'
 l, t_, r_, b = d.textbbox((0, 0), txt, font=f, stroke_width=12)
 d.text((64 - l, 128 - (b - t_) / 2 - t_), txt, font=f, fill=ink, stroke_width=12, stroke_fill=paper)
 f = F.font(54, False)

@@ -1,0 +1,47 @@
+# Honi and the Carob Tree (Wisdom Tales). Read by the Upload to YouTube button (video: honi).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: honi" (films/honi on branch
+# claude/project-thread-xiou06), run RUN_ID; Gemini passed the film and both Shorts (round ROUND). The Upload ships that exact
+# build (uploads/honi.built.json, every sha256 checked). Made for the week of Jan 4 on Jaspreet's ask ("Create videos for
+# 2 more weeks", Dec 6, 2026), for Wed Jan 6, 2027, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Honi and the Carob Tree | Wisdom Tales | A Jewish Story from the Talmud"
+description: |
+  A man named Honi is walking down a road when he sees an old man planting a carob tree.
+
+  "How long until this tree gives fruit?" he asks.
+  "Seventy years," says the old man.
+
+  Honi laughs. Does the old man expect to be there to eat from it?
+
+  The old man's answer is one of the best-loved lines in the Talmud. Honi has nothing to say to it. He walks on, sits down in the shade of a rock to eat his bread, and falls asleep.
+
+  When he wakes, seventy years have gone by. And the tree is waiting for him.
+
+  A Wisdom Tale for all ages, about the things we are handed by people we never met, and the things we plant for people we never will.
+
+  About the story: this is a Jewish story from the Babylonian Talmud, tractate Taanit, page 23a, where it is told of the sage Honi, known as Honi the Circle-Maker. This film is a retelling in our own words, shortened for the screen. The planter, his answer, the seventy-year sleep and the grandson at the tree are the Talmud's. The pod Honi eats and the seed he plants at the end are ours. In the Talmud the story goes on to Honi's return home, which is a sadder tale; this film tells the first part only.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata, the Talmud and beyond.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, honi and the carob tree, honi the circle maker, honi hameagel, carob tree story, talmud story, talmud stories, jewish story, jewish folktale, taanit 23a, the man who slept seventy years, planting for the future, story about legacy, animated short story, stories with meaning, moral stories for adults]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-06T18:30:00+05:30"    # Wed 6 Jan 2027, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/honi.jpg          # from the reviewed build
+captions:
+  - {file: uploads/honi.en.srt, language: en, name: English}
+video:
+  build_once: uploads/honi.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: DUR_FILM
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: SHA_FILM

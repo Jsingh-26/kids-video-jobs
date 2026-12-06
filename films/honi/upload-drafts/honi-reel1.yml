@@ -1,0 +1,35 @@
+# Honi and the Carob Tree, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can
+# take it from its YouTube link and post it to Instagram (glowfilmsstudio) at Wed 6 Jan 2027, 7:30 PM IST (weekly cadence).
+# Same build as uploads/honi.yml (run RUN_ID, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Honi and the Carob Tree | Wisdom Tales (Instagram Reel 1)"
+description: |
+  A man named Honi was walking down a road. Beside it, an old man knelt in the dust, planting a tree.
+
+  "How long until this tree gives fruit?"
+  "Seventy years," said the old man.
+
+  Honi laughed. "And do you expect to be here to eat from it?"
+
+  The old man pressed the earth down around the stem. "When I came into this world, I found carob trees waiting for me. My fathers planted them. So I plant for my children."
+
+  Most of what feeds us was planted by someone who never tasted it.
+
+  A Jewish story from the Babylonian Talmud (Taanit 23a), retold in ink and watercolour in our own words.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #talmud #jewishstories #carobtree #legacy #plantatree #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/honi-reel1.built.json
+expect:
+  duration_s: DUR_S1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: SHA_S1

@@ -100,75 +100,86 @@ def plan():
             out.append((a, e) + tuple(sg[2:]))
         return out
 
-    FYC = 120               # pieces with a card: the picture sits a little lower, so the card has air above the antlers
+    FYC = 120               # pieces with a card: the picture sits a little lower, so the card has air above the heads
     FY = 150                # film row at the picture's top: sky for the cards, ground well above the bottom 22% of the phone
     SCN = {sc.name: sc.start for sc in F.SCENES}
     _order = [sc.name for sc in F.SCENES]
     END_OF = lambda n: SCN[_order[_order.index(n) + 1]] if _order.index(n) + 1 < len(_order) else F.DUR
     V_ = lambda k, d=0.0: V(k) + d
+
+    def track(name, wx, off=0.0, step=0.5, lo=420, hi=1500):
+        """keyframes following a world x (a walking man) through a shot, in film-frame pixels"""
+        sc = [x for x in F.SCENES if x.name == name][0]
+        out = []
+        for u in np.arange(0.0, END_OF(name) - sc.start + 1e-6, step):
+            z, cx, cy = sc.cam(u)
+            out.append((sc.start + u, float(np.clip((wx(u) - cx) * z + 960 + off, lo, hi))))
+        return out
     # crop centre (film-frame x) per film shot, or keyframes [(film time, cx)]: who the narration is about
     CROPS = {
-        'fell': 900, 'went': 925, 'sowent': [(SCN['sowent'], 1150), (V_('quiet') - 0.4, 930)],
-        'didnot': [(SCN['didnot'], 880), (SCN['didnot'] + 2.0, 900), (SCN['didnot'] + 3.6, 1250)],
-        'morning': 1110, 'ran': 1110, 'kingof': 880, 'mother': 1080, 'speak': 880,
-        'didrise': [(V_('didrise'), 1110), (V_('myherd') - 0.1, 1110), (V_('myherd') + 0.7, 360), (V_('sparethem'), 360),
-                    (V_('sparethem') + 0.6, 1670), (V_('branchherd') - 0.1, 1670), (V_('branchherd') + 0.7, 1110),
-                    (V_('themtoo') + 0.2, 1110), (V_('themtoo') + 0.9, 1640)],
-        'beyond': 960, 'allof': 860, 'safe': [(SCN['safe'], 910), (V_('count'), 910), (V_('count_e') + 1.4, 760)]}
+        'road': track('road', lambda u: F.honi_x2(u) if u > 1.3 else -400, off=40),
+        'beside': track('beside', lambda u: (F.PLX + F.HX) / 2), 'sapling': 900,
+        'tell': 975, 'seventy': 820, 'laugh': 975, 'press': 700, 'found': 960, 'so': 975, 'noanswer': 1000,
+        'most': 1176,
+        'sleep': [(SCN['sleep'], 1180), (V_('summers') - 0.4, 1180), (V_('summers') + 0.6, 520)],
+        'push': 700, 'beard': 1000, 'back': 900, 'where': [(SCN['where'], 900), (SCN['where'] + 3.4, 1000)],
+        'picking': 968, 'son': 968, 'looked': 1000, 'gone': 985, 'basket': 960}
     CROP = [(SCN[n], END_OF(n), CROPS[n]) for n in _order if n in CROPS]
     ON = lambda k: F.v(F.T(k + '_on')) if (k + '_on') in F.TIMES else V(k)
     CARD = lambda txt, t0, size=76: [(txt, size, True, CARD_Y, t0, 99)]
+    TWO = 1100              # a two-shot: both men across the full width of the middle band
 
     def short1(v):
-        """Mon Dec 28 7:30 PM (Instagram Reel): the rule and the one it fell on. Trims in the plan's order: card 1's hold
-        1.5 -> 1.0 s and card 2's 2.0 -> 1.5 s; then the hold after the first sentence; then the king's question; then
-        "He did not send another." Never cut "The lot is the lot" or "I cannot send another in your place". If it comes
-        in under 48 s, "He was quiet for a moment." goes back in."""
-        h1, h2 = (1.5, 2.0) if v < 1 else (1.0, 1.5)
-        segs = [(ON('fell') - 0.3, sent_e('fell', 1) + (0.5 if v < 2 else 0.3), 0, 0, [], 0),
-                (ON('went') - 0.3, sent_e('went', 2) + 0.35, 0, 0, [], 900),
-                (ON('lotis') - 0.3, sent_e('lotis', 2) + 0.4, 0, 0, [], 900)]
+        """Wed Jan 6 7:30 PM (Instagram Reel): the planting and the answer. Trims in the plan's order: card 1's hold
+        1.0 -> 0.5 s and card 2's 1.5 -> 1.0 s; then "The old man pressed the earth down around the stem."; then the last
+        hold 1.0 -> 0.5 s. Never cut a sentence of the old man's answer or the last sentence. Under 48 s: the sapling
+        sentences (shot 4) go back in after the first two sentences."""
+        h1, h2 = (1.0, 1.5) if v < 1 else (0.5, 1.0)
+        segs = [(ON('longago') - 0.3, sent_e('longago', 2) + 0.35, 0, 0, [], 0)]
         if v == -1:
-            segs.append((ON('sowent') - 0.3, sent_e('sowent', 2) + 0.35, 0, 0, [], 820))
-        else:
-            segs.append((ON('sowent') - 0.3, sent_e('sowent', 1) + 0.3, 0, 0, [], 820))
-        segs.append((ON('gohome') - 0.3, sent_e('gohome', 2) + h1, 0, 0,
-                     CARD('Your turn has passed.', V('passed') - (ON('gohome') - 0.3) + 0.05, 70), 820, FYC))
-        if v < 4:
-            segs.append((ON('didnot') - 0.3, sent_e('didnot', 1) + 0.6, 0, 0, [], 0))
-        segs.append((ON('morning') - 0.3, sent_e('morning', 1) + 0.5, 0, 0, [], 860))
-        if v < 3:
-            segs.append((ON('kingof') - 0.3, sent_e('kingof', 2) + 0.35, 0, 0, [], 820))
-        segs.append((ON('mother') - 0.3, sent_e('mother', 3) + h2, 0, 0,
-                     CARD('So I came myself.', V('came') - (ON('mother') - 0.3) + 0.05), 0, FYC))
+            segs.append((ON('sapling') - 0.3, sent_e('sapling', 2) + 0.35, 0, 0, [], 0))
+        segs += [(ON('tellme') - 0.3, sent_e('tellme', 1) + 0.35, 0, 0, [], TWO),
+                 (ON('seventy1') - 0.3, sent_e('seventy1', 1) + h1, 0, 0,
+                  CARD('Seventy years.', V('seventy1') - (ON('seventy1') - 0.3) + 0.3), 900, FYC),
+                 (ON('laughed') - 0.3, sent_e('laughed', 3) + 0.35, 0, 0, [], TWO)]
+        if v < 2:
+            segs.append((ON('pressed') - 0.3, sent_e('pressed', 1) + 0.35, 0, 0, [], 0))
+        segs += [(ON('whenI') - 0.3, sent_e('whenI', 3) + h2, 0, 0,
+                  CARD('I plant for my children.', V('so') - (ON('whenI') - 0.3) + 0.5, 70), TWO, FYC),
+                 (ON('most') - 0.3, sent_e('most', 1) + (1.0 if v < 3 else 0.5), 0, 0, [], TWO)]
         return segs
 
     def short2(v):
-        """Tue Dec 29 6:30 PM (YouTube Short): the asking. Trims in the plan's order: card 2's hold 1.5 -> 1.0 s; the
-        last hold 1.0 -> 0.5 s; "And the Branch herd?" "Them too." (the piece then ends on "I spare them."); then (the
-        card 3 hold is the film's own 2 s pause); then (beyond the plan, the real voice is slow) the "Rise" piece. Never cut "The deer did not rise.", either "All of them" or
-        the two closing sentences. If it comes in under 48 s, "The king could not speak at first." goes in before "Rise"."""
-        h2 = 1.5 if v < 1 else 1.0
-        segs = [(ON('kingof') - 0.3, sent_e('kingof', 2) + 0.35, 0, 0, [], 820),
-                (ON('mother') - 0.3, sent_e('mother', 3) + h2, 0, 0,
-                 CARD('So I came myself.', V('came') - (ON('mother') - 0.3) + 0.05), 0, FYC)]
-        if v == -1:
-            segs.append((ON('speak') - 0.3, sent_e('speak', 1) + 1.0, 0, 0, [], 820))
-        if v < 7:        # beyond the plan, sized on the real voice: "Rise," he said. "I spare you, and her." goes last
-            segs.append((ON('rise') - 0.3, sent_e('rise', 2) + 0.5, 0, 0, [], 820))
-        segs += [(ON('didrise') - 0.3, sent_e('didrise', 5 if v < 3 else 3) + 0.4, 0, 0, [], 1000),
-                 (ON('beyond') - 0.3, sent_e('beyond', 3) + 0.4, 0, 0, [], 1920),
-                 (ON('allof1') - 0.3, sent_e('allof1', 3) + 0.5, 0, 0,
-                  CARD('All of them.', V('allof2') - (ON('allof1') - 0.3) + 0.05), 840, FYC),
-                 (ON('safe') - 0.3, sent_e('safe', 2) + (1.0 if v < 2 else 0.5), 0, 0, [], 1000)]
+        """Thu Jan 7 6:30 PM (YouTube Short): the sleep and the waking. Trims in the plan's order: "Nobody passing saw a
+        man there."; "He walked back to the road."; "His beard lay white across his knees."; card 3's hold 2.0 -> 1.5 s.
+        Never cut "Seventy summers went by." or "And here was his gift, still arriving." Under 48 s: the holds after
+        "Seventy summers went by." and the last one go to 2 s."""
+        long_ = v == -1
+        h3 = 2.0 if v < 4 else 1.5
+        if v < 1:
+            segs = [(ON('slept') - 0.15, sent_e('slept', 5) + (2.0 if long_ else 1.0), 0, 0, [], 700)]
+        else:
+            segs = [(ON('slept') - 0.15, sent_e('slept', 3) + 0.35, 0, 0, [], 700),
+                    (ON('summers') - 0.3, sent_e('summers', 1) + 1.0, 0, 0, [], 700)]
+        segs.append((ON('woke') - 0.3, sent_e('woke', 1 if v >= 3 else 2) + 0.35, 0, 0, [], 900))
+        if v >= 3:      # the beard sentence goes; the picture of the hollow still shows it
+            segs[-1] = (ON('woke') - 0.3, sent_e('woke', 1) + 0.35, 0, 0, [], 900)
+        if v < 2:
+            segs.append((ON('back') - 0.3, sent_e('back', 2) + 0.35, 0, 0, [], 0))
+        else:
+            segs.append((ON('where') - 0.3, sent_e('where', 1) + 0.35, 0, 0, [], 0))
+        segs += [(ON('picking') - 0.3, sent_e('picking', 2) + 0.35, 0, 0, [], TWO),
+                 (ON('smiled') - 0.3, sent_e('smiled', 4) + h3, 0, 0,
+                  CARD("I am his son's son.", V('son') - (ON('smiled') - 0.3) + 0.3), TWO, FYC),
+                 (ON('looked') - 0.3, sent_e('looked', 3) + (2.0 if long_ else 1.5), 0, 0, [], 0)]
         return segs
 
     make, label, hk = {
-        '1': (short1, 'Short 1', ['One deer a day, chosen by lot.', 'Then it chose a mother.']),
-        '2': (short2, 'Short 2', ['The king spared his life.', 'The deer would not get up.'])}[which]
+        '1': (short1, 'Short 1', ['This tree needs seventy years.', 'Why plant it, old man?']),
+        '2': (short2, 'Short 2', ['He laughed at a sapling.', 'Then he slept seventy years.'])}[which]
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
     total_of = lambda sg: sum(nframes(a, e) / FPS for (a, e, *_r) in sg) - XFD * (len(sg) - 1) + END
-    for v in range(8):
+    for v in range(6):
         segs = clamp(make(v))
         total = total_of(segs)
         if total <= 57.5:          # margin under 58 s for the encoder's last frames

@@ -1,0 +1,28 @@
+# Honi and the Carob Tree, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Thu 7 Jan 2027, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/honi.yml (run RUN_ID, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "He laughed at a sapling. Then he slept for 70 years. #Shorts"
+description: |
+  Honi laughed at an old man for planting a tree that would take seventy years to fruit. Then he sat down in the shade of a rock and fell asleep. A Jewish story from the Babylonian Talmud (Taanit 23a), retold in our own words. Full film on Glow Films: Honi and the Carob Tree.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #Shorts #wisdomtales #talmudstory
+tags: [wisdom tales, shorts, talmud story, jewish story, honi and the carob tree, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-07T18:30:00+05:30"    # Thu 7 Jan 2027, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/honi-short2.built.json
+expect:
+  duration_s: DUR_S2
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: SHA_S2

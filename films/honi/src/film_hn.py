@@ -1120,7 +1120,7 @@ def b_world(now=False, sapling_on=True, jar='ground', tree=None, rock_state='bef
             xx = np.linspace(x0, x0 + 300, 8)
             sk.add(np.stack([xx, [hy(x) for x in xx]], 1), w=1.8, a=0.7, dur=0.25)
         sk.at(R(-1800, 'hills') if xrev is None else R(400, 'hills'))
-        hp = np.vstack([np.stack([xs, [hy(x) for x in xs]], 1), [(4200, WALL_TOP + 10), (-1800, WALL_TOP + 10)]])
+        hp = np.vstack([np.stack([xs, [hy(x) for x in xs]], 1), [(4200, ROAD_FAR + 2), (-1800, ROAD_FAR + 2)]])
         sk.wash(hp, M.SAND, 0.45, dur=1.0)
         # ---- the fathers' trees beyond the wall
         sk.on(2)
@@ -1268,29 +1268,29 @@ S1b.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=82, t0=_tt + 0.1, dur=0.
 
 
 # ================================================================== S2 the road, drawn as the camera travels with Honi
-C2 = [(0.0, (1.0, -160, 520)), (2.2, (1.0, -160, 520)), (None, (1.0, 640, 520))]
+C2 = [(0.0, (1.0, -160, 520)), (1.2, (1.0, -160, 520)), (None, (1.0, 640, 520))]
 
 
 def _s2():
     st = V('longago') - 0.3
     end = V('beside') - 0.3 - st
-    keys = [(0.0, C2[0][1]), (2.2, C2[1][1]), (end, C2[2][1])]
+    keys = [(0.0, C2[0][1]), (1.2, C2[1][1]), (end, C2[2][1])]
     return st, end, keys
 
 
 _st2, _end2, _k2 = _s2()
 _cam2 = lambda u: env(u, _k2) if u < _end2 else (1.0, 640 + 120 * (u - _end2), 520)
-_rev2 = xrev_maker(_cam2, dict(ground=0.0, stones=0.4, wall=0.7, hills=1.1, trees=1.5, stone=2.0, patch=99, rock=99))
+_rev2 = xrev_maker(_cam2, dict(ground=0.0, stones=0.3, wall=0.5, hills=0.8, trees=1.1, stone=1.6, patch=99, rock=99))
 
 
 def honi_x2(u):
     """Honi's walk from the left, across shots 2 and 3: steady, then slowing to his stop"""
-    return lin(u, 2.4, _end2, -1150, 560)
+    return lin(u, 1.3, _end2, -1150, 560)
 
 
 def d_road(u, S):
     x = honi_x2(u)
-    if u < 2.4:
+    if u < 1.3:
         return []
     return hwalk(u, 'honi', x, f=1, period=1.0, amp=0.62, near=(44 + 6 * math.sin(u * 6.28), -128), staff='near',
                  far=(-8, -124), layer=30, seed=11)
@@ -1921,7 +1921,7 @@ def d_most(u, S):
 S23 = scene('most', start_v=V('most') - 0.3, build=b_world(now=True, tree='full', rock_state='after', seedpatch=True),
             dyn=d_most, seed=5)
 _tm = S23.L(T('most_e'))
-S23._cam = camk([(0.0, (1.55, 860, 350)), (_tm + 0.3, (1.57, 860, 352)), (_tm + 3.6, (0.94, 1000, 430))])
+S23._cam = camk([(0.0, (1.6, 770, 345)), (_tm + 0.3, (1.62, 770, 347)), (_tm + 3.6, (0.94, 1000, 430))])
 S23.post = lightp('now')
 
 
