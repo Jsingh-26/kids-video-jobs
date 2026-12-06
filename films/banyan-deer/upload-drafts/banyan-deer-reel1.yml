@@ -1,0 +1,38 @@
+# The Banyan Deer, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at Mon 28 Dec 2026, 7:30 PM IST (weekly cadence).
+# Same build as uploads/banyan-deer.yml (run 47640307335, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Banyan Deer | Wisdom Tales (Instagram Reel 1)"
+description: |
+  Two herds of deer were shut in a king's park. To end the daily hunt, their two golden kings made a hard bargain: one deer a day, chosen by lot, would walk to the block alone.
+
+  Then the lot fell on a doe who was carrying a fawn.
+
+  She went to her king, the Branch Deer. "Let my turn pass, until my little one is born."
+
+  "The lot is the lot. I cannot send another in your place."
+
+  So she went to the other king, the Banyan Deer. "Go home," he said. "Your turn has passed."
+
+  He did not send another. In the morning, the cook found the golden deer himself, with his head on the block.
+
+  "A mother's turn came. I could not send another. So I came myself."
+
+  The Banyan Deer from the Jataka tales (Nigrodhamiga Jataka, no. 12), retold in ink and watercolour in our own words.
+
+  Music: "Nu Flute" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #jatakatales #banyandeer #buddhiststories #compassion #leadership #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/banyan-deer-reel1.built.json
+expect:
+  duration_s: 54.4
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 08f7e568f1e1ff572349d7d98c3b1c3f442dc9a19d0e353d78c12ea418c963f7

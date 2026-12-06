@@ -1,0 +1,26 @@
+# The Banyan Deer, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Tue 29 Dec 2026, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/banyan-deer.yml (run 47640307335, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The king spared his life. The deer would not get up. #Shorts"
+description: |
+  A golden deer lies at the king's block in place of a mother whose turn had come. The king spares him. He does not rise. "And my herd?" he asks. And he keeps asking.
+
+  From the Banyan Deer in the Jataka tales (Nigrodhamiga Jataka, no. 12), retold in ink and watercolour in our own words. Full film on this channel: "The Banyan Deer | Wisdom Tales".
+
+  Music: "Nu Flute" Kevin MacLeod (incompetech.com), CC BY 4.0
+tags: [wisdom tales, shorts, jataka tales, banyan deer, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-29T18:30:00+05:30"    # Tue 29 Dec 2026, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/banyan-deer-short2.built.json
+expect:
+  duration_s: 56.4
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 4f92185986260d7aebd4157d5e816fd65d6629689927c80a131522929f94f4c9

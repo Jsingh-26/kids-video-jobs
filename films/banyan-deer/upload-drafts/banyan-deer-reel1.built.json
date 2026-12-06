@@ -1,0 +1,11 @@
+{
+ "video": "banyan-deer-reel1",
+ "run_id": 47640307335,
+ "artifact": "banyan-deer-for-review",
+ "built_at": "2026-12-06 11:21 UTC",
+ "source": "Build + Gemini review: banyan-deer (film, Short 1 and Short 2 passed, round 1; made for the week of Dec 28 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "film": "out/teaser.mp4",
+ "files": {
+  "out/teaser.mp4": "08f7e568f1e1ff572349d7d98c3b1c3f442dc9a19d0e353d78c12ea418c963f7"
+ }
+}
