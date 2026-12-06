@@ -62,15 +62,38 @@ def plan():
         i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
         return F.v(_W[i - back][1])
 
+    ENDS = []        # (film time of a sentence end used by a piece, film time the next spoken word starts)
+
+    def is_end(i):
+        """a sentence ends at word i, but not at a quoted question followed by "he said" ("'Is that so?' he said.")"""
+        if not re.search(r'[.?!]["\u201d\u2019\']?$', _W[i][0]):
+            return False
+        return i == len(_W) - 1 or not re.match(r'[a-z]', _W[i + 1][0])
+
     def sent_e(key, n=1):
         """film time of the end of the n-th sentence starting at the key word (so a piece never stops mid-line)"""
         i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T(key)))
         while True:
-            if re.search(r'[.?!]["\u201d\u2019\']?$', _W[i][0]):
+            if is_end(i):
                 n -= 1
                 if n == 0 or i == len(_W) - 1:
+                    nxt = F.v(_W[i + 1][1]) if i + 1 < len(_W) else 1e9
+                    ENDS.append((F.v(_W[i][2]), nxt))
                     return F.v(_W[i][2])
             i += 1
+
+    def clamp(segs):
+        """a hold after a sentence never runs into the next spoken word: each piece (and its XFD dissolve tail) stops
+        0.1 s before the next word after the sentence it ends on (Gemini round 1: "He was..." cut off at the end card)"""
+        out = []
+        for sg in segs:
+            a, e = sg[0], sg[1]
+            ends = [x for x in ENDS if x[0] <= e + 1e-6 and x[0] > a]
+            if ends:
+                se, nxt = max(ends)
+                e = max(se + 0.2, min(e, nxt - XFD - 0.1))
+            out.append((a, e) + tuple(sg[2:]))
+        return out
 
     FY = 150                # film row at the picture's top: sky for the cards, feet well above the bottom 22% of the phone
     # Crop centre per film shot (a 780 px slice at x1.38; Dec 5 lesson: no full-width wides with tiny figures). A number,
@@ -96,9 +119,9 @@ def plan():
     def short1(v):
         """Wed Dec 23 7:30 PM (Instagram Reel): the blame. Trims in the plan's order: card 1's hold 2.0 -> 1.5 s, then
         drop "The whole village honoured him."; then the last hold 1.0 -> 0.6 s; then (beyond the plan, sized on the real voice)
-        "They shouted every hard word they knew." Never cut "Frightened, she told a lie." If it runs under 50 s,
+        "They shouted every hard word they knew."; then card 1 hold 1.5 -> 1.1 s. Never cut "Frightened, she told a lie." If it runs under 50 s,
         "After that, his good name was gone." goes in before the last sentence."""
-        hold1 = 2.0 if v < 1 else 1.5
+        hold1 = 2.0 if v < 1 else (1.5 if v < 6 else 1.1)
         segs = [(ON('longago') - 0.3, sent_e('longago', 1) + 0.35, 1150, 1150, [], 1300)]
         if v < 2:
             segs.append((ON('whole') - 0.3, sent_e('whole', 1) + 0.3, 960, 960, [], CW))
@@ -146,13 +169,13 @@ def plan():
         '2': (short2, 'Short 2', ['They said the baby was his.', 'It was not.'])}[which]
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
     total_of = lambda sg: sum(nframes(a, e) / FPS for (a, e, *_r) in sg) - XFD * (len(sg) - 1) + END
-    for v in range(6):
-        segs = make(v)
+    for v in range(7):
+        segs = clamp(make(v))
         total = total_of(segs)
-        if total <= 58.0:
+        if total <= 57.5:          # margin under 58 s for the encoder's last frames
             break
     if v == 0 and total < 50.0:
-        segs = make(-1)
+        segs = clamp(make(-1))
         total = total_of(segs)
     print(label, 'trims taken', v, 'length', round(total, 1), 's', flush=True)
     return hook(hk, segs)
