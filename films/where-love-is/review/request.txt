@@ -1,0 +1,1 @@
+round 1, Dec 6: real voice (11 parts, gemini-3.1-flash-tts-preview), listen PASS; film ~240.6 s, Short 1 54.4 s, Short 2 57.8 s
