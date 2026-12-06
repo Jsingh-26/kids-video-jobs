@@ -1773,14 +1773,15 @@ def b_halves(sk, S):
 
 
 def d_halves(u, S):
+    # the four villagers ink in quickly, whole (Gemini, Short 1 round 3: a slow stroke reveal read as legs with no torso)
     tb, tp = S.L(T('blame')), S.L(T('praise'))
     out = hk_seat(u, 960, 720, s=0.85, f=-1)
     for j, (x, seed) in enumerate(((560, 71), (720, 72))):
         out += dynfig(u, tb + 0.2 + 0.3 * j, recol(I.jp('villager' if j == 0 else 'villager2', near='fold'), SHUN), x, 720,
-                      layer=40, seed=seed, s=0.85, f=-1, neck=I.J_NECK)
+                      layer=40, seed=seed, s=0.85, f=-1, neck=I.J_NECK, speed=12000)
     for j, (x, seed) in enumerate(((1200, 73), (1360, 74))):
         out += dynfig(u, tp + 0.2 + 0.3 * j, recol(I.jp('villager2' if j == 0 else 'villager', near='fold'), OCHRE), x, 720,
-                      layer=40, seed=seed, s=0.85, f=-1, bow=0.55, neck=I.J_NECK)
+                      layer=40, seed=seed, s=0.85, f=-1, bow=0.55, neck=I.J_NECK, speed=12000)
     return out
 
 

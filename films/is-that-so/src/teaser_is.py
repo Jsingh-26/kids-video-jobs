@@ -309,7 +309,8 @@ def seg_frames(args):
             mask = np.zeros((TH, TW), np.float32)
             for (txt, size, bold, y, t0, t1) in overlays:
                 if t0 <= u <= t1:
-                    k_in = reveal(u, t0, 0.6) * (1 - reveal(u, t1 - 0.4, 0.4) if t1 < 90 else 1)
+                    # cards come in quickly (0.25 s): a slow fade read as a faint ghost text (Gemini, Short 1 round 3)
+                    k_in = reveal(u, t0, 0.6 if y < 500 else 0.25) * (1 - reveal(u, t1 - 0.4, 0.4) if t1 < 90 else 1)
                     band = slice(max(0, int(y - size)), min(TH, int(y + size)))
                     mask[band] = np.maximum(mask[band], k_in)
             A = al[..., 3:4] / 255.0 * mask[..., None]
