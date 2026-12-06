@@ -1,3 +1,4 @@
 round 1 2026-12-06 08:18Z: real voice (gemini-3.1-flash-tts-preview), Shorts 780 px slices
 round 1b 2026-12-06 08:28Z: mix fix
 round 2 2026-12-06 09:00Z: Shorts end on whole sentences
+round 3 2026-12-06 09:11Z: Shorts end on whole sentences; card framing
