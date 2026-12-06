@@ -1,0 +1,24 @@
+{
+ "video_id": "6bAsTXjbS6w",
+ "url": "https://youtu.be/6bAsTXjbS6w",
+ "title": "Only a Guest | Wisdom Tales | A Sufi Story",
+ "privacy": "private",
+ "publish_at": "2026-12-18T18:30:00+05:30",
+ "uploaded_at": "2026-12-06T10:25:01+00:00",
+ "sha256": "b131eaa0aa292ead44afb45f6a628836a6dc19a6d6839f04c44968f530c44a38",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/only-a-guest.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-18T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-18T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
