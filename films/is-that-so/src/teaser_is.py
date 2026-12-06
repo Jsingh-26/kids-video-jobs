@@ -84,8 +84,9 @@ def plan():
         'master': 1200, 'honour': 1150, 'stall': 930, 'who': 960, 'lie': 930, 'shout': 1150, 'yours': 1000,
         'listen': 900, 'take': 1040, 'backs': SPAN('backs', 1200, 1080), 'rock': 1300, 'doors': SPAN('doors', 880, 1020),
         'year': 1380, 'watch': SPAN('watch', 930, 1100),
-        'truth': [(V('fish') - 0.3, 930), (V('fish') + 0.7, 1450), (V('fish') + 3.0, 1450), (END_OF('truth') - 0.5, 1100)],
-        'kneel': 1060, 'ask': 960, 'finger': 900, 'give': [(SCN['give'], 1050), (END_OF('give') - 1.5, 760)],
+        # the fish seller walks in at the right edge on "The father was..."; the film's camera then closes in on the three
+        'truth': [(V('fish') - 0.3, 930), (V('fish') + 0.6, 1530), (V('fish_e') + 0.2, 1530), (V('fish_e') + 1.6, 1150)],
+        'kneel': 1120, 'ask': 1030, 'finger': 900, 'give': [(SCN['give'], 1050), (END_OF('give') - 1.5, 760)],
         'again': [(V('isthat2') + 1.0, 900), (V('isthat2') + 2.6, 400)],
         'again2': 1180, 'halves': [(V('praise') - 0.3, 760), (V('praise') + 0.7, 1150)], 'evening': 1300}
     CROP = [(SCN[n], END_OF(n), CROPS[n]) for n in _order if n in CROPS]
@@ -94,7 +95,8 @@ def plan():
 
     def short1(v):
         """Wed Dec 23 7:30 PM (Instagram Reel): the blame. Trims in the plan's order: card 1's hold 2.0 -> 1.5 s, then
-        drop "The whole village honoured him."; then the last hold 1.0 -> 0.6 s. Never cut "Frightened, she told a lie." If it runs under 50 s,
+        drop "The whole village honoured him."; then the last hold 1.0 -> 0.6 s; then (beyond the plan, sized on the real voice)
+        "They shouted every hard word they knew." Never cut "Frightened, she told a lie." If it runs under 50 s,
         "After that, his good name was gone." goes in before the last sentence."""
         hold1 = 2.0 if v < 1 else 1.5
         segs = [(ON('longago') - 0.3, sent_e('longago', 1) + 0.35, 1150, 1150, [], 1300)]
@@ -102,7 +104,13 @@ def plan():
             segs.append((ON('whole') - 0.3, sent_e('whole', 1) + 0.3, 960, 960, [], CW))
         segs += [(ON('near') - 0.3, sent_e('near', 3) + 0.35, 960, 960, [], 1300),
                  (ON('furious') - 0.3, sent_e('furious', 4) + 0.5, 960, 960, [], 1300),
-                 (ON('born') - 0.3, sent_e('born', 4) + 0.35, 1060, 1060, [], 1500),
+                 ]
+        if v < 5:
+            segs.append((ON('born') - 0.3, sent_e('born', 4) + 0.35, 1060, 1060, [], 1500))
+        else:       # beyond the plan, sized on the real voice: drop "They shouted every hard word they knew."
+            segs += [(ON('born') - 0.3, sent_e('born', 1) + 0.3, 1060, 1060, [], 1500),
+                     (ON('yours') - 0.3, sent_e('yours', 2) + 0.35, 1060, 1060, [], 1500)]
+        segs += [
                  (ON('listened') - 0.3, sent_e('listened', 3) + hold1, 960, 960,
                   CARD('Is that so?', V('isthat1') - (ON('listened') - 0.3) + 0.05), 1300)]
         if v == -1:
@@ -138,7 +146,7 @@ def plan():
         '2': (short2, 'Short 2', ['They said the baby was his.', 'It was not.'])}[which]
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
     total_of = lambda sg: sum(nframes(a, e) / FPS for (a, e, *_r) in sg) - XFD * (len(sg) - 1) + END
-    for v in range(5):
+    for v in range(6):
         segs = make(v)
         total = total_of(segs)
         if total <= 58.0:
