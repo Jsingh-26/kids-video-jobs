@@ -456,7 +456,7 @@ def child(arm='side', far_arm='side', eyes='open', mouth='grin', brow='soft', st
     arms(F, hp(arm), hp(far_arm) if far_arm else None, RED, SKIN_C)
     if basket_on_head:
         n0 = len(F.parts)
-        basket_parts(F, 6, -330, s=0.78, lo=7, stones=0, tilt=math.pi)
+        basket_parts(F, 6, -316, s=0.78, lo=7, stones=0, tilt=math.pi)
         for p in F.parts[n0:]:
             p['g'] = 'head'
     # child proportions: the body shortens under a head kept nearly full size

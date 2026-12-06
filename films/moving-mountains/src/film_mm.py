@@ -1065,11 +1065,10 @@ def house(sk, x0=100, x1=520, snow=True, lit=False, door_open=0.0):
         sk.add(seg((xx, top + 6), (xx + (xx - (x0 + x1) / 2) * 0.05, wt - 2)), w=1.3, a=0.55, dur=0.03, adv=0.3)
     sk.wash(rp, (104, 108, 122), 0.5)
     if snow:
-        sb = np.vstack([smooth((x0 + 20, ridge_y + 4), ((x0 + x1) / 2, ridge_y), (x1 - 20, ridge_y + 4)),
-                        smooth((x1 - 40, ridge_y + 34), ((x0 + x1) / 2, ridge_y + 26), (x0 + 40, ridge_y + 34))])
-        sk.occ(sb)
-        sk.items[-1] = ('f', sb, 0.85, sk.layer, sk.t, 0.3)
-        sk.wash(sb, (210, 222, 236), 0.3)
+        top = roof[(roof[:, 0] > x0 + 70) & (roof[:, 0] < x1 - 70)]
+        sb = np.vstack([top + (0, 1), (top + (0, 16))[::-1]])
+        sk.items.append(('f', sb, 0.8, sk.layer, sk.t, 0.3))
+        sk.wash(sb, (214, 226, 240), 0.3)
 
 
 def plum(sk, x=10, y=GA, blossom=False):
@@ -2230,7 +2229,7 @@ S20.post = DAWN
 
 # ================================================================== S21-22 the road; He had begun.
 def d_road(u, S):
-    out = []
+    out = door_open_items(1.0)
     xo = 780
     out += ground_basket(xo + 60, road_y(xo + 60), S_A * 1.0, stones=0, L=45)
     shake = 0.0
