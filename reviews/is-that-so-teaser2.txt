@@ -1,0 +1,7 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 0:52 - A stray narration line ("He was...") starts and is abruptly cut off just before the end card appears at 0:53. Trim the voiceover track cleanly after "and through honour."
+
+VERDICT: FIX

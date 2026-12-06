@@ -58,3 +58,6 @@
 {"sha256": "3b98f0da42ee1c19203aaa456cac47e546c32709c76330843f8a63bc23e28eec", "out": "reviews/where-love-is-film.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-06 08:44 UTC"}
 {"sha256": "d15965c5d4a9979f4f0ea2e07c9c3a743b73ab6c377f3eba6c52f2dae24b8c35", "out": "reviews/where-love-is-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 08:45 UTC"}
 {"sha256": "9586176d7957272dc5eafdd6a6dd44622d05e632db4b626a7a7b2ea22f5ee6fc", "out": "reviews/where-love-is-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 08:46 UTC"}
+{"sha256": "1b1719f984a916c6a796b1554a602a21f7c75ae6392a57feb8b52b4548b30612", "out": "reviews/is-that-so-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 08:57 UTC"}
+{"sha256": "7da6a31f8642fd2ed6277ff3434c5b278eaf97de2257bedd4c0eebe79b5076e5", "out": "reviews/is-that-so-teaser.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-06 08:58 UTC"}
+{"sha256": "498949308b0a3fea2183cd896d8a2282cdf20d7f32336806496de826f1468ec4", "out": "reviews/is-that-so-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-06 08:59 UTC"}
