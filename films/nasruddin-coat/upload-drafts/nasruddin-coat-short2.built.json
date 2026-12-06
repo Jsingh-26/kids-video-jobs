@@ -1,0 +1,11 @@
+{
+ "video": "nasruddin-coat-short2",
+ "run_id": RUN_ID,
+ "artifact": "nasruddin-coat-for-review",
+ "built_at": "BUILT_AT",
+ "source": "Build + Gemini review: nasruddin-coat (film, Short 1 and Short 2 passed, round ROUND; made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "SHA_S2"
+ }
+}

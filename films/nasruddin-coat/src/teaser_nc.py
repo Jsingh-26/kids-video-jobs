@@ -1,4 +1,4 @@
-"""Vertical teaser (9:16, 1080x1920, under 60 s) for The Banyan Deer, cut from the film itself: the same frames,
+"""Vertical teaser (9:16, 1080x1920, under 60 s) for Eat, My Coat!, cut from the film itself: the same frames,
 drawn without the film's wide text cards, reframed to a tall crop (a 780 px slice shown x1.38 under the hook, its centre set per
 film shot in CROPS, with pans keyed to who the narration is about; never a full-width wide with tiny figures), with the story's key lines and its moral, ending on
 "Full film on YouTube: Glow Films". No new animation.
@@ -28,7 +28,7 @@ SR = 48000
 
 
 def plan():
-    import film_bd as F
+    import film_nc as F
     V = lambda k: F.v(F.T(k))
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
     # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word.
@@ -42,15 +42,18 @@ def plan():
             c0 = [c for c in CROP if c[1] > a - 0.5 and c[0] < e + 1.0]      # the shots this piece shows
             cw = sg[5] if len(sg) > 5 and sg[5] else CW
             dy = sg[6] if len(sg) > 6 else FY
+            pic = sg[7] if len(sg) > 7 else None
+            if pic is not None:
+                c0 = [c for c in CROP if c[0] - 1e-6 <= pic < c[1]]
             # the hook fades in once; on later pieces it is already there, so a dissolve never dims it
             # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
             hk = [(txt, 58, True, 340 + 80 * i, 0.0 if n == 0 else -1.0, 99) for i, txt in enumerate(lines)]
-            out.append([a, e, c0, c1, hk + ov, cw, dy])
+            out.append([a, e, c0, c1, hk + ov, cw, dy, pic])
         # where the framing changes between pieces the picture cuts at the dissolve's middle (the sound still
         # dissolves), so the same figure never shows at two sizes at once (Empty Boat Short 1, round 1: read as a
         # glitch frame); a dip through paper was tried and read as unfinished line art (Only a Guest round 4)
         for n, o in enumerate(out):     # every piece is a different moment at x1.38: cut, never a double image
-            o.append((n > 0, n < len(out) - 1))
+            o.insert(7, (n > 0, n < len(out) - 1))
         return [tuple(o) for o in out]
 
     CARD_Y = 560        # a clear 70 px under the two-line hook (round 1: the card at 470 sat on the hook's second line)
@@ -107,65 +110,73 @@ def plan():
     END_OF = lambda n: SCN[_order[_order.index(n) + 1]] if _order.index(n) + 1 < len(_order) else F.DUR
     V_ = lambda k, d=0.0: V(k) + d
     # crop centre (film-frame x) per film shot, or keyframes [(film time, cx)]: who the narration is about
+    t_walk = V('tookarm') + 0.5
     CROPS = {
-        'fell': 900, 'went': 925, 'sowent': [(SCN['sowent'], 1150), (V_('quiet') - 0.4, 930)],
-        'didnot': [(SCN['didnot'], 880), (SCN['didnot'] + 2.0, 900), (SCN['didnot'] + 3.6, 1250)],
-        'morning': 1110, 'ran': 1110, 'kingof': 880, 'mother': 1080, 'speak': 880,
-        'didrise': [(V_('didrise'), 1110), (V_('myherd') - 0.1, 1110), (V_('myherd') + 0.7, 360), (V_('sparethem'), 360),
-                    (V_('sparethem') + 0.6, 1670), (V_('branchherd') - 0.1, 1670), (V_('branchherd') + 0.7, 1110),
-                    (V_('themtoo') + 0.2, 1110), (V_('themtoo') + 0.9, 1640)],
-        'beyond': 960, 'allof': 860, 'safe': [(SCN['safe'], 910), (V_('count'), 910), (V_('count_e') + 1.4, 760)]}
+        'feast': [(SCN['feast'], 1350), (END_OF('feast'), 900)], 'door': 900, 'nobody': 600, 'home': 600,
+        'room': [(SCN['room'], 1000), (V_('trimmed_e') + 0.6, 1150)], 'back': [(SCN['back'], 391), (SCN['back'] + 3.0, 520)],
+        'welcome': 480, 'stood': 1250, 'lead': [(SCN['lead'], 460), (t_walk, 460), (t_walk + 1.2, 930), (END_OF('lead'), 1150)],
+        'best': 1000, 'dip': 900, 'eat': 950, 'silent': 1350, 'stared': 940, 'feeding': 940, 'both': 940}
     CROP = [(SCN[n], END_OF(n), CROPS[n]) for n in _order if n in CROPS]
     ON = lambda k: F.v(F.T(k + '_on')) if (k + '_on') in F.TIMES else V(k)
     CARD = lambda txt, t0, size=76: [(txt, size, True, CARD_Y, t0, 99)]
+    WIDE = 1100            # the two-shot at the head of the table: both faces in the slice
 
     def short1(v):
-        """Mon Dec 28 7:30 PM (Instagram Reel): the rule and the one it fell on. Trims in the plan's order: card 1's hold
-        1.5 -> 1.0 s and card 2's 2.0 -> 1.5 s; then the hold after the first sentence; then the king's question; then
-        "He did not send another." Never cut "The lot is the lot" or "I cannot send another in your place". If it comes
-        in under 48 s, "He was quiet for a moment." goes back in."""
-        h1, h2 = (1.5, 2.0) if v < 1 else (1.0, 1.5)
-        segs = [(ON('fell') - 0.3, sent_e('fell', 1) + (0.5 if v < 2 else 0.3), 0, 0, [], 0),
-                (ON('went') - 0.3, sent_e('went', 2) + 0.35, 0, 0, [], 900),
-                (ON('lotis') - 0.3, sent_e('lotis', 2) + 0.4, 0, 0, [], 900)]
-        if v == -1:
-            segs.append((ON('sowent') - 0.3, sent_e('sowent', 2) + 0.35, 0, 0, [], 820))
+        """Fri Jan 8 7:30 PM (Instagram Reel): the soup. Trims in the plan's order: card 1's hold 2.0 -> 1.5 s and the hold
+        after "begin." 1.0 -> 0.5 s; then "The servant bowed."; then "The table went silent."; then "The best soup in the house
+        was set before him." Never cut "Everyone waited...", either half of the answer, or "An hour ago...". If it comes in
+        under 48 s, card 2's hold goes to 2.5 s."""
+        h1, hb = (2.0, 1.0) if v < 1 else (1.5, 0.5)
+        h2 = 1.5 if v >= 0 else 2.5
+        segs = []
+        if v < 2:
+            segs.append((ON('welcome') - 0.3, sent_e('welcome', 3) + 0.35, 0, 0, [], 0))
         else:
-            segs.append((ON('sowent') - 0.3, sent_e('sowent', 1) + 0.3, 0, 0, [], 820))
-        segs.append((ON('gohome') - 0.3, sent_e('gohome', 2) + h1, 0, 0,
-                     CARD('Your turn has passed.', V('passed') - (ON('gohome') - 0.3) + 0.05, 70), 820, FYC))
+            segs.append((ON('welcome') - 0.3, sent_e('welcome', 2) + 0.35, 0, 0, [], 0))
+        segs.append((ON('stood') - 0.3, sent_e('stood', 1) + 0.4, 0, 0, [], 0))
         if v < 4:
-            segs.append((ON('didnot') - 0.3, sent_e('didnot', 1) + 0.6, 0, 0, [], 0))
-        segs.append((ON('morning') - 0.3, sent_e('morning', 1) + 0.5, 0, 0, [], 860))
+            segs.append((ON('best') - 0.3, sent_e('best', 2) + hb, 0, 0, [], 0))
+        else:
+            segs.append((ON('everyone') - 0.3, sent_e('everyone', 1) + hb, 0, 0, [], 0))
+        segs.append((ON('lifted') - 0.3, sent_e('lifted', 3) + h1, 0, 0,
+                     CARD('Eat, my coat. Eat!', V('eat2') - (ON('lifted') - 0.3) + 0.1), 0, FYC))
         if v < 3:
-            segs.append((ON('kingof') - 0.3, sent_e('kingof', 2) + 0.35, 0, 0, [], 820))
-        segs.append((ON('mother') - 0.3, sent_e('mother', 3) + h2, 0, 0,
-                     CARD('So I came myself.', V('came') - (ON('mother') - 0.3) + 0.05), 0, FYC))
+            segs.append((ON('silent') - 0.3, sent_e('silent', 3) + 0.35, 0, 0, [], WIDE))
+        else:
+            segs.append((ON('stared') - 0.3, sent_e('stared', 2) + 0.35, 0, 0, [], WIDE))
+        segs.append((ON('feeding') - 0.3, sent_e('feeding', 4) + h2, 0, 0,
+                     CARD('The coat you invited.', V('invited') - (ON('feeding') - 0.3) + 0.1, 70), WIDE, FYC))
         return segs
 
     def short2(v):
-        """Tue Dec 29 6:30 PM (YouTube Short): the asking. Trims in the plan's order: card 2's hold 1.5 -> 1.0 s; the
-        last hold 1.0 -> 0.5 s; "And the Branch herd?" "Them too." (the piece then ends on "I spare them."); then (the
-        card 3 hold is the film's own 2 s pause); then (beyond the plan, the real voice is slow) the "Rise" piece. Never cut "The deer did not rise.", either "All of them" or
-        the two closing sentences. If it comes in under 48 s, "The king could not speak at first." goes in before "Rise"."""
-        h2 = 1.5 if v < 1 else 1.0
-        segs = [(ON('kingof') - 0.3, sent_e('kingof', 2) + 0.35, 0, 0, [], 820),
-                (ON('mother') - 0.3, sent_e('mother', 3) + h2, 0, 0,
-                 CARD('So I came myself.', V('came') - (ON('mother') - 0.3) + 0.05), 0, FYC)]
+        """Sat Jan 9 6:30 PM (YouTube Short): the door. Trims in the plan's order: "The servant bowed."; "Then he walked back
+        to the feast."; "One evening, a rich neighbour gave a wedding feast." Never cut "Nobody greeted him..." or the
+        closing two sentences. If it comes in under 48 s, "At home, Nasruddin washed his face." goes back in.
+        The last piece's picture is held still at the end of shot 12 (Nasruddin in the coat, just seated, the guests
+        nodding) under shot 22's two sentences, with card 3 as the Short's own card."""
+        segs = []
+        if v < 3:
+            segs.append((ON('evening') - 0.3, sent_e('evening', 2) + 0.5, 0, 0, [], 0))
+        else:
+            segs.append((ON('came') - 0.3, sent_e('came', 1) + 0.5, 0, 0, [], 0))
+        segs.append((ON('nobody') - 0.3, sent_e('nobody', 2) + 0.35, 0, 0, [], 0))
+        segs.append((ON('sohe') - 0.3, sent_e('sohe', 1) + 0.5, 0, 0, [], 0))
         if v == -1:
-            segs.append((ON('speak') - 0.3, sent_e('speak', 1) + 1.0, 0, 0, [], 820))
-        if v < 7:        # beyond the plan, sized on the real voice: "Rise," he said. "I spare you, and her." goes last
-            segs.append((ON('rise') - 0.3, sent_e('rise', 2) + 0.5, 0, 0, [], 820))
-        segs += [(ON('didrise') - 0.3, sent_e('didrise', 5 if v < 3 else 3) + 0.4, 0, 0, [], 1000),
-                 (ON('beyond') - 0.3, sent_e('beyond', 3) + 0.4, 0, 0, [], 1920),
-                 (ON('allof1') - 0.3, sent_e('allof1', 3) + 0.5, 0, 0,
-                  CARD('All of them.', V('allof2') - (ON('allof1') - 0.3) + 0.05), 840, FYC),
-                 (ON('safe') - 0.3, sent_e('safe', 2) + (1.0 if v < 2 else 0.5), 0, 0, [], 1000)]
+            segs.append((ON('athome') - 0.3, sent_e('athome', 2) + 0.35, 0, 0, [], 0))
+        else:
+            segs.append((ON('puton') - 0.3, sent_e('puton', 1) + 0.35, 0, 0, [], 0))
+        if v < 2:
+            segs.append((ON('walked') - 0.3, sent_e('walked', 1) + 0.35, 0, 0, [], 0))
+        segs.append((ON('welcome') - 0.3, sent_e('welcome', 3 if v < 1 else 2) + 0.35, 0, 0, [], 0))
+        segs.append((ON('stood') - 0.3, sent_e('stood', 1) + 0.5, 0, 0, [], 0))
+        segs.append((ON('same') - 0.3, sent_e('same', 2) + 1.5, 0, 0,
+                     CARD('Only the coat was new.', V('onlycoat') - (ON('same') - 0.3) + 0.1, 70), 0, FYC,
+                     END_OF('lead') - 0.05))
         return segs
 
     make, label, hk = {
-        '1': (short1, 'Short 1', ['One deer a day, chosen by lot.', 'Then it chose a mother.']),
-        '2': (short2, 'Short 2', ['The king spared his life.', 'The deer would not get up.'])}[which]
+        '1': (short1, 'Short 1', ['In work clothes, nobody saw him.', 'So he came back in fur.']),
+        '2': (short2, 'Short 2', ['One man. One feast.', 'Two very different welcomes.'])}[which]
     # Shorts stay under a minute (Glow Films rule); take the fewest trims that bring it to 58 s or less
     total_of = lambda sg: sum(nframes(a, e) / FPS for (a, e, *_r) in sg) - XFD * (len(sg) - 1) + END
     for v in range(8):
@@ -184,7 +195,7 @@ END = 3.2                    # the end card
 
 
 def font(size, bold):
-    import film_bd as F
+    import film_nc as F
     return F.font(size, bold)
 
 
@@ -282,8 +293,8 @@ def nframes(a, e):
 
 
 def seg_frames(args):
-    idx, (a, e, c0, c1, overlays, cw, dy, (dip_in, dip_out)) = args
-    import ink2, film_bd as F
+    idx, (a, e, c0, c1, overlays, cw, dy, (dip_in, dip_out), pic) = args
+    import ink2, film_nc as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []
@@ -295,8 +306,9 @@ def seg_frames(args):
     for k in range(n):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
-        fr = np.clip(frame_at(t), 0, 255).astype(np.uint8)
-        im = compose(fr, cx_at(c0, t), cw, dy)
+        tp = t if pic is None else pic
+        fr = np.clip(frame_at(tp), 0, 255).astype(np.uint8)
+        im = compose(fr, cx_at(c0, tp), cw, dy)
         u = k / FPS
         lines = [(txt, size, bold, y) for (txt, size, bold, y, t0, t1) in overlays if t0 <= u <= t1]
         if lines:

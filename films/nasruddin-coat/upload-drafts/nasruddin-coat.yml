@@ -1,0 +1,44 @@
+# Eat, My Coat! (Wisdom Tales). Read by the Upload to YouTube button (video: nasruddin-coat).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: nasruddin-coat" (films/nasruddin-coat on branch
+# claude/project-thread-xiou06), run RUN_ID; Gemini passed the film and both Shorts (round ROUND). The Upload ships that
+# exact build (uploads/nasruddin-coat.built.json, every sha256 checked). Made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask
+# ("Create videos for 2 more weeks", Dec 6, 2026), for Fri Jan 8 2027, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Eat, My Coat! | Wisdom Tales | A Nasruddin Story"
+description: |
+  One evening a rich man gives a wedding feast. His neighbour Nasruddin comes straight from his field, in dusty work clothes. Nobody greets him. He is shown to the far end of the table, by the door, and the soup never gets that far.
+
+  So he goes home, puts on his finest coat, the long one trimmed with fur, and walks back.
+
+  This time he is welcomed by name and seated at the host's right hand. The best soup in the house is set before him. Everyone waits for him to begin.
+
+  What Nasruddin does with that soup is where the story really ends.
+
+  A Wisdom Tale for all ages, and the first funny one, about a table that had a seat for a coat and none for the man.
+
+  About the story: this is one of the old tales of Nasreddin Hodja (also written Nasruddin or Mulla Nasruddin), the wise fool of Turkish and Sufi folk tradition. The tales have been passed on by word of mouth for centuries and have no single author. This film is a retelling in our own words. The work clothes, the far seat, the fine coat, the sleeve in the soup and Nasruddin's answer are the tradition's. The host's laugh, the second bowl and the last two sentences are ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Morning" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, nasruddin stories, mulla nasruddin, nasreddin hodja, nasruddin hodja stories, eat my coat eat, nasruddin and the coat, sufi stories, sufi wisdom, funny wisdom story, turkish folk tale, animated short story, stories with meaning, moral stories for adults, judging by appearances, short story with a twist]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-08T18:30:00+05:30"    # Fri 8 Jan 2027, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/nasruddin-coat.jpg          # from the reviewed build
+captions:
+  - {file: uploads/nasruddin-coat.en.srt, language: en, name: English}
+video:
+  build_once: uploads/nasruddin-coat.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: DUR_FILM
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: SHA_FILM

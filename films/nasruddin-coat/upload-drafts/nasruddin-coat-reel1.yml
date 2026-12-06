@@ -1,0 +1,36 @@
+# Eat, My Coat!, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it
+# from its YouTube link and post it to Instagram (glowfilmsstudio) at Fri 8 Jan 2027, 7:30 PM IST (weekly cadence).
+# Same build as uploads/nasruddin-coat.yml (run RUN_ID, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Eat, My Coat! | Wisdom Tales (Instagram Reel 1)"
+description: |
+  Nasruddin came to a wedding feast in his dusty work clothes. Nobody greeted him. There was no seat for him, and no soup.
+
+  So he went home, put on his finest coat, and walked back.
+
+  "Nasruddin! Welcome, welcome!" The host seated him at his own right hand. The best soup in the house was set before him.
+
+  Nasruddin dipped his sleeve into the soup. "Eat, my coat. Eat!"
+
+  "What are you doing?"
+
+  "I am feeding your guest. An hour ago I came without this coat, and there was no seat for me. So it must be the coat you invited."
+
+  One of the old tales of Nasreddin Hodja, from Turkish and Sufi folk tradition, retold in ink and watercolour in our own words.
+
+  Music: "Morning" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #nasruddin #mullanasruddin #nasreddinhodja #sufistories #folktale #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/nasruddin-coat-reel1.built.json
+expect:
+  duration_s: DUR_S1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: SHA_S1
