@@ -1597,8 +1597,8 @@ S11.post = post_light('day', glows=room_glows(0.0, stove=1.0))
 OWX, BOYX = 1090, 1205
 
 
-def old_woman_at(u, arm='sleeve', x=OWX, f=1, bow=0.35, stride=0.0, lift=(0.0, 0.0), far_arm=None, layer=44, tilt=0.0):
-    return dynfig(u, None, M.old_woman(arm=arm, far_arm=far_arm, stride=stride, lift=lift), x, GC, layer=layer, seed=41,
+def old_woman_at(u, arm='sleeve', x=OWX, f=1, bow=0.35, stride=0.0, lift=(0.0, 0.0), far_arm=None, layer=44, tilt=0.0, y=GC):
+    return dynfig(u, None, M.old_woman(arm=arm, far_arm=far_arm, stride=stride, lift=lift), x, y, layer=layer, seed=41,
                   s=0.92, f=f, bow=bow, tilt=tilt)
 
 
@@ -1806,7 +1806,7 @@ def d_c3(u, S):
     ti = S.L(T('itwas3'))
     out = corner_pool()
     up = ss(min(1, max(0, (u - ti) / 0.6))) if u > ti else 0.0
-    out += old_woman_at(u, arm='loose', x=1490, f=-1, bow=0.3, layer=40)
+    out += old_woman_at(u, arm='loose', x=1490, f=-1, bow=0.3, layer=40, y=FL)   # on the room's floor, not the street's (round 1: floating)
     hand = M.mix_hand('loose', 'appleup', up)
     out += dynfig(u, None, M.boy(arm=hand, far_arm=None, apple='near', sack=True, mouth='smile'), 1600, FL, layer=42,
                   seed=43, s=0.68, f=-1)
