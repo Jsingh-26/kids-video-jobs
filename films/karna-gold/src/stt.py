@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
-import ink2, film_bd as F
+import ink2, film_kg as F
 from ink2 import to_image
 
 

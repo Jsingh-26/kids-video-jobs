@@ -1,6 +1,6 @@
 """English captions from the aligned words -> ganesha.en.srt (video timeline)"""
 import json, os, re
-import film_bd as F
+import film_kg as F
 
 W = json.load(open('narration.words.json'))
 

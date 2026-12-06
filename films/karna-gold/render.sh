@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Draw The Banyan Deer on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
-# Env: RENDER_OUT (folder for banyan-deer.mp4 (picture only), cover.jpg, cover.png, banyan-deer.en.srt); WORK (scratch);
+# Draw Karna's Gold on this machine (a GitHub Actions or Kaggle CPU): every frame, then the cover and captions.
+# Env: RENDER_OUT (folder for karna-gold.mp4 (picture only), cover.jpg, cover.png, karna-gold.en.srt); WORK (scratch);
 # SAMPLE_FRAMES (optional: only the first N frames, to time a sample).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-S="${WORK:?}/bd-render"
+S="${WORK:?}/kg-render"
 rm -rf "$S"
 mkdir -p "$S/fonts" "${RENDER_OUT:?}"
 cp "$HERE"/src/*.py "$HERE"/src/*.json "$S"/

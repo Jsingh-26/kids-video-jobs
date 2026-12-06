@@ -4,7 +4,7 @@ TP_TEST (optional: draw only the first N frames), FFMPEG."""
 import os, sys, math, time, shutil, subprocess
 from multiprocessing import Pool
 OUT = os.environ['TP_OUT']; FPS = 24; R = os.path.join(os.getcwd(), 'render'); FF = os.environ.get('FFMPEG', 'ffmpeg')
-NAME = "banyan-deer"
+NAME = "karna-gold"
 
 
 def work(args):
@@ -31,7 +31,7 @@ def work(args):
 
 
 if __name__ == '__main__':
-    import film_bd as film
+    import film_kg as film
     os.makedirs(R, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     N = math.ceil(film.DUR * FPS)
     if os.environ.get('TP_TEST'):
@@ -49,7 +49,7 @@ if __name__ == '__main__':
                     '-movflags', '+faststart', f'{OUT}/{NAME}.mp4'], check=True)
     print('picture done in', round(time.time() - t0), 's', flush=True)
     env = dict(os.environ, COVER_PNG=f'{OUT}/cover.png', COVER_JPG=f'{OUT}/cover.jpg', SRT_OUT=f'{OUT}/{NAME}.en.srt')
-    for step in ('cover_bd.py', 'srt_tp.py'):
+    for step in ('cover_kg.py', 'srt_tp.py'):
         subprocess.run([sys.executable, step], check=True, env=env)
     shutil.rmtree(R, ignore_errors=True)
     print('WROTE', NAME + '.mp4, cover.jpg, ' + NAME + '.en.srt', flush=True)

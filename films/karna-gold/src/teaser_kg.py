@@ -28,7 +28,7 @@ SR = 48000
 
 
 def plan():
-    import film_bd as F
+    import film_kg as F
     V = lambda k: F.v(F.T(k))
     # (film start, film end, crop centre x at start, at end, overlays [(text, size, bold, y, t_from, t_to)] in segment time)
     # every piece also runs XFD past its end for the dissolve, so each end stays XFD clear of the next spoken word.
@@ -184,7 +184,7 @@ END = 3.2                    # the end card
 
 
 def font(size, bold):
-    import film_bd as F
+    import film_kg as F
     return F.font(size, bold)
 
 
@@ -283,7 +283,7 @@ def nframes(a, e):
 
 def seg_frames(args):
     idx, (a, e, c0, c1, overlays, cw, dy, (dip_in, dip_out)) = args
-    import ink2, film_bd as F
+    import ink2, film_kg as F
     from stt import frame_at
     for sc in F.SCENES:            # the film's wide cards don't fit a tall frame; the teaser sets its own lines
         sc.texts = []

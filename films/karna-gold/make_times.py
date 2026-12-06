@@ -21,7 +21,7 @@ for op, a0, a1, b0, b1 in sm.get_opcodes():
         print(op, ' '.join(SCRIPT[a0:a1]), '<-', ' '.join(w[0] for w in WH[b0:b1]))
 assert all(W), 'unaligned words'
 json.dump(W, open('src/narration.words.json', 'w'))
-words = [w[0].lower().strip('.,?!"\'') for w in W]
+words = [w[0].lower().strip('.,?!"\':;') for w in W]
 
 
 def find(seq, after=0.0):

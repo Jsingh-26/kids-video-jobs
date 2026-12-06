@@ -7,7 +7,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance
 import ink2
-import film_bd as F
+import film_kg as F
 from stt import frame_at
 
 for sc in F.SCENES:
