@@ -183,9 +183,9 @@ def plan():
         segs += [(SCN['broke'] if v < 7 else ON('broke') - 0.3, sent_e('broke', 1) + 0.25, 0, 0, [], CW),
                  (ON('still2') - 0.3, sent_e('still2', 1) + h, 0, 0, [], WIDE)]
         if v < 6:
-            segs.append((ON('raninside') - 0.3, sent_e('raninside', 4) + h, 0, 0, [], CW, 60))   # her head whole
+            segs.append((ON('raninside') - 0.3, sent_e('raninside', 4) + h, 0, 0, [], CW, 0))   # her head whole as the camera closes in
         else:       # beyond the plan, sized on the real voice: open on "The baby was asleep in the cradle, unharmed."
-            segs.append((ON('cradle') - 0.3, sent_e('cradle', 3) + h, 0, 0, [], CW, 60))
+            segs.append((ON('cradle') - 0.3, sent_e('cradle', 3) + h, 0, 0, [], CW, 0))
         if v < 3:
             segs.append((ON('backout') - 0.3, sent_e('backout', 2) + 0.3, 0, 0, [], CW))
         elif v < 4:

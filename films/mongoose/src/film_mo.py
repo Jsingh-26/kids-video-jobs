@@ -1451,14 +1451,18 @@ def d_trust(u, S):
     else:
         out += mg(u, 'look', MX + 10, FL, f=1, tilt=ease(u, t_lift + 0.2, t_lift + 0.8, 0.0, -0.35))
     # the mother steps in from the right, bends, lifts him into both arms, turns a half step away, looks back down at it
-    XM = 1440
-    if u < t_bend:
-        x = 1580 + (XM - 1580) * min(1.0, u / max(0.3, t_bend))
-        out += mom_walk(u, x, FL, f=-1, arm='m_side') if u < t_bend - 0.05 else mom(u, XM, FL, f=-1, arm='m_side')
+    # (the standing bow could not bring her hands to the floor: the baby vanished into her arms from a metre up,
+    # sweep Dec 6) she kneels beside him, bows and takes him in both hands, rises with him at her chest
+    XM = BABY_FLOOR + 130 * WS
+    if u < t_bend - 0.25:
+        x = 1580 + (XM - 1580) * min(1.0, u / max(0.3, t_bend - 0.25))
+        out += mom_walk(u, x, FL, f=-1, arm='m_side') if u < t_bend - 0.3 else mom(u, XM, FL, f=-1, arm='m_side')
     elif u < t_lift:
-        k = ss((u - t_bend) / (t_lift - t_bend))
-        out += mom(u, XM, FL, f=-1, arm=K.hand_at((30 + (150 - 30) * k, -128 + (-50 + 128) * k)), bow=0.7 * k,
-                   tilt=0.25 * k)
+        k = ss((u - (t_bend - 0.25)) / (t_lift - t_bend + 0.25))
+        hand = K.hand_at((30 + (115 - 30) * k, -128 + (-60 + 128) * k))
+        out += mom_kneel(u, XM, FL, f=-1, arm=hand, far_arm=hand, bow=0.6 * k, tilt=0.3 * k, eyes='down')
+    elif u < t_turn - 0.3:
+        out += mom_kneel(u, XM, FL, f=-1, arm='m_babe', baby='chest', bow=0.15, tilt=0.2, eyes='down')
     elif u < t_turn:
         out += mom(u, XM, FL, f=-1, arm='m_babe', baby='chest', tilt=0.2)
     else:
@@ -1986,9 +1990,9 @@ def d_dusk(u, S):
     out += K.baby_cradle_items(CR[0] + px * ca - py * sa, FL + px * sa + py * ca, L=27)
     out += lamp_items(1.0, L=20)
     look = 0.32 if u < tc else ease(u, tc, tc + 1.4, 0.32, 0.04)
-    XM = CR[0] + CRW + 150
+    XM = CR[0] + CRW + 100       # close enough that the arm rests on the edge, elbow low (not a straight reach)
     hx = (XM - (CR[0] + CRW - 16)) / WS
-    out += mom_kneel(u, XM, FL, f=-1, arm=K.hand_at((hx, -116)), tilt=look, bow=0.04 * math.sin(u * 1.6))
+    out += mom_kneel(u, XM, FL, f=-1, arm=K.hand_at((hx, -104)), tilt=look, bow=0.04 * math.sin(u * 1.6))
     return out
 
 
