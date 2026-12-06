@@ -1,0 +1,30 @@
+# The Old Man Who Moved Mountains, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Sat 2 Jan 2027, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/moving-mountains.yml (run RUN_ID, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Who can frighten a mountain? One old man with a basket. #Shorts"
+description: |
+  An old man lived with two great mountains at his door, and one morning he and his family began to carry them to the sea in baskets. One trip took half a year. Then the spirit of the mountain noticed that he was never going to stop.
+
+  From the Liezi, chapter 5 ("The Questions of Tang"), a Taoist book from China: the story of the old man who moved the mountains, retold in our own words. Watch the full film on this channel: "The Old Man Who Moved Mountains | Wisdom Tales".
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #Shorts #wisdomtales #taoiststory
+tags: [wisdom tales, shorts, taoist story, liezi, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-02T18:30:00+05:30"    # Sat 2 Jan 2027, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/moving-mountains-short2.built.json
+expect:
+  duration_s: DUR_S2
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: SHA_S2

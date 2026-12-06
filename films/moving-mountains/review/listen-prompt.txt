@@ -1,0 +1,10 @@
+Listen to this narration (one woman's voice, about 3 to 3.5 minutes) of the old Chinese story of the old man who moved the mountains, told for an all-ages YouTube channel. The script is attached as text after the audio.
+
+Check, with timestamps (mm:ss):
+1. Is every word of the script spoken, in order, with no word added, dropped or changed? Name any difference exactly (quote what you hear).
+2. "the Foolish Old Man" and "the Wise Old Man" are said as names: plain and even, never mocking? "China" said clearly?
+3. Is there a clear stop (a short silence) after "So they began.", after "But the mountain will not grow.", after "The Wise Old Man had no answer." and between "The wise man was right." and "One old man cannot move a mountain."?
+4. Any mispronounced word, slurred or clipped word, glitch, click, sudden loudness jump, repeated phrase, long silence inside a sentence, or odd change of voice or tone between sections?
+
+Give the problems as a numbered list with timestamps (or say "none"). Pass only if the words match the script and the four stops are there.
+Reply with VERDICT: PASS or FIX first.

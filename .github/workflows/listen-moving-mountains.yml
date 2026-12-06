@@ -1,0 +1,40 @@
+name: Listen check - The Old Man Who Moved Mountains
+run-name: "Listen check: moving-mountains (${{ github.sha }})"
+# Runs when films/moving-mountains/review/listen-request.txt changes on this film's work branch: Gemini listens to the joined
+# narration audio/wisdom-moving-mountains.wav with the script and answers films/moving-mountains/review/listen-prompt.txt.
+# The answer is committed to this branch as films/moving-mountains/review/listen.txt (never to main).
+on:
+  push:
+    branches: [claude/project-thread-xiou06]
+    paths: [films/moving-mountains/review/listen-request.txt]
+permissions:
+  contents: write
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Listen
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          FORCE: "true"
+        run: |
+          set +e
+          cp scripts/wisdom-moving-mountains.txt /tmp/script.txt
+          python3 tools/review_video.py audio/wisdom-moving-mountains.wav films/moving-mountains/review/listen-prompt.txt /tmp/listen/listen.txt /tmp/script.txt
+          echo "rc=$?"
+          mkdir -p films/moving-mountains/review
+          cp /tmp/listen/listen.txt films/moving-mountains/review/listen.txt 2>/dev/null || echo "no answer (rc above)" > films/moving-mountains/review/listen.txt
+          cat films/moving-mountains/review/listen.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add films/moving-mountains/review/listen.txt
+          git commit -m "Listen check: moving-mountains" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin claude/project-thread-xiou06 && git push origin HEAD:claude/project-thread-xiou06 && exit 0
+            sleep $((i * 7))
+          done
+          exit 1

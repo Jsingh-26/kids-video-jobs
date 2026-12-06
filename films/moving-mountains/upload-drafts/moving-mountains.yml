@@ -1,0 +1,44 @@
+# The Old Man Who Moved Mountains (Wisdom Tales). Read by the Upload to YouTube button (video: moving-mountains).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: moving-mountains" (films/moving-mountains on branch
+# claude/project-thread-xiou06), run RUN_ID; Gemini passed the film and both Shorts (round ROUND). The Upload ships that exact
+# build (uploads/moving-mountains.built.json, every sha256 checked). Made for the week of Dec 28 on Jaspreet's ask ("Create
+# videos for 2 more weeks", Dec 6, 2026), for Fri Jan 1, 2027, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Old Man Who Moved Mountains | Wisdom Tales | A Taoist Story"
+description: |
+  An old man of nearly ninety lives with two great mountains in front of his door. To go anywhere, he has to walk the long way around.
+
+  One morning he calls his family together and says: let us dig them away. His wife asks where he means to put two mountains' worth of earth. "In the sea," say the others. And they begin, with baskets. The sea is so far that one trip there and back takes half a year.
+
+  A clever man from the river bend comes to watch, and laughs. At your age, he says, you could not clear the grass off that mountain.
+
+  The old man's answer is very short, and the wise man cannot reply to it. But someone else is listening too, and that is where the story really turns.
+
+  A Wisdom Tale for all ages, and for the first day of a new year, about starting something bigger than yourself.
+
+  About the story: this is the old Chinese story known as Yugong Yi Shan, "the Foolish Old Man moves the mountains", from the Liezi, a Taoist book, chapter 5 ("The Questions of Tang"). The two men are named in the book only as the Foolish Old Man and the Wise Old Man. The book has the old man count his sons and grandsons; we say "children". The morning when he opens his door, and the last four sentences of the film, are ours. This film is a retelling in our own words.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, the old man who moved mountains, the foolish old man who moved the mountains, the foolish old man removes the mountains, yugong yi shan, yu gong moves the mountain, liezi, taoist story, daoist story, chinese folk tale, chinese wisdom story, perseverance story, new year story, animated short story, stories with meaning, moral stories for adults]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-01T18:30:00+05:30"    # Fri 1 Jan 2027, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/moving-mountains.jpg          # from the reviewed build
+captions:
+  - {file: uploads/moving-mountains.en.srt, language: en, name: English}
+video:
+  build_once: uploads/moving-mountains.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: DUR_FILM
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: SHA_FILM
