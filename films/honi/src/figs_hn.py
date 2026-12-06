@@ -483,6 +483,6 @@ def basket_parts(F, cx, cy, s=1.0, lo=2, pods=3):
 H = {
     'side': (30, -118), 'staff': (40, -128), 'staff_lean': (60, -150), 'point_down': (150, -150),
     'palm_waist': (98, -150), 'palm_tip': (128, -138), 'palm_chest': (128, -196), 'trunk': (142, -196),
-    'pick_up': (66, -300), 'basket': (52, -142), 'offer': (126, -190), 'mouth': (48, -262), 'beard_hold': (64, -196),
+    'pick_up': (104, -332), 'basket': (52, -142), 'offer': (126, -190), 'mouth': (48, -262), 'beard_hold': (64, -196),
     'thorn_push': (150, -170),
 }

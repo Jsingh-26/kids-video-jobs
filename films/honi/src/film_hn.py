@@ -1,5 +1,5 @@
-"""Wisdom Tales: The Banyan Deer (Nigrodhamiga Jataka, no. 12). 16:9, 24 fps, pen line + soft wash. Machinery from the
-earlier Wisdom Tales; the deer kit, the king, the cook and the townsmen in figs_bd.py."""
+"""Wisdom Tales: Honi and the Carob Tree (Babylonian Talmud, Taanit 23a). 16:9, 24 fps, pen line + soft wash. Machinery
+from the earlier Wisdom Tales; the people kit (Honi, the old planter, the grandson) in figs_hn.py."""
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -739,17 +739,14 @@ def petals_items(u, x0, x1, y0, y1, n=40, a=1.0, L=80, seed=3, t0=0.0, speed=60)
     return out
 
 
-
 # ##################################################################################################################
-
-
+# Honi and the Carob Tree (Wisdom Tales). Everything above this line is the shared machinery of the earlier films.
+# Shot numbers follow /mnt/project-files/wisdom-tales/honi/story-plan.md section 5.
+# One side-view world: location A (the road at the planting spot, THEN and NOW) and, further right along the same
+# road, location B (the leaning rock). The paper insert (shot 1) borrows the rock on bare paper.
 # ##################################################################################################################
-# The Banyan Deer (Wisdom Tales). Everything above this line is the shared machinery of the earlier Wisdom Tales films.
-# Shot numbers follow /mnt/project-files/wisdom-tales/banyan-deer/story-plan.md section 5.
-# ##################################################################################################################
-import figs_bd as M
+import figs_hn as M
 from figs import place
-from figs_bd import deer, deer_kw, leaf_items
 
 
 def V(k):
@@ -772,63 +769,26 @@ def rect(x0, y0, x1, y1):
     return np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], float)
 
 
-def hand_at(xy):
-    M.ARM_HANDS['_t'] = tuple(xy)
-    return '_t'
-
-
-def mix_hand(a, b, k):
-    pa, pb = M.ARM_HANDS[a], M.ARM_HANDS[b]
-    k = min(1.0, max(0.0, k))
-    return hand_at((pa[0] + (pb[0] - pa[0]) * k, pa[1] + (pb[1] - pa[1]) * k))
-
-
-# ================================================================== location A: the king's park (one wide side view)
-GY = 670                 # the ground line (62 percent down at zoom 1)
-WALL_TOP = 470
-WALL_X0, WALL_X1 = -1400, 6400
-GATE = (210, 390)        # the main gate's opening between its two posts
-BAN_X = 1150             # the banyan tree (the Banyan herd's place)
-POND = (2350, GY - 30, 220, 14)
-BR_X = 3450              # the branch tree (the Branch herd's place); its long bare branch reaches left to about 3030
-BLOCK_X = 4400           # the block: a clean pale stone slab on two short stone feet
-KDOOR = 4900             # the kitchen doorway, in a small gatehouse in the wall
-KH = (KDOOR - 140, KDOOR + 140, GY - 440)   # the gatehouse: left, right, top
-KD = (KDOOR - 50, KDOOR + 50, GY - 350)     # the doorway: left, right, top
-STREE = 4330             # the small round-crowned tree over the block
-STONE = (217, 214, 207)
-PARK = (169, 197, 138)
-LEAFC = M.LEAF
-DAYSKY = (207, 226, 238)
-DUSK_LO, DUSK_HI = (245, 198, 160), (175, 195, 218)
-DAWN_LO, DAWN_HI = (241, 210, 207), (195, 207, 218)
-GOLDL = (244, 227, 176)
-GREYL = 0.45             # alpha of a grey (thought or far-away) line
-BLOSSOM = (250, 228, 236)
-
-# the deer at the block: where his chin lies (local, scale 1, facing +x), so the block top meets it exactly
-_RB = deer(pose='rest', neck='block')
-_hp = [p['P'] for p in _RB.parts if p['k'] == 'f' and p['g'] == 'head'][0]
-_ci = int(np.argmax(_hp[:, 1]))
-CHIN = (float(_hp[_ci, 0]), float(_hp[_ci, 1]))
-S_K = 1.25                                   # the two deer kings' scale
-BLOCK_TOP = GY + CHIN[1] * S_K + 1           # the slab's top surface (y)
-DEER_AT_BLOCK = BLOCK_X + 12 + CHIN[0] * S_K  # the Banyan Deer's x when his chin is on the stone (facing left)
-
-
-def stone_block(sk, a=1.0, grass=False):
-    x, t = BLOCK_X, BLOCK_TOP
-    slab = rect(x - 66, t, x + 66, t + 15)
-    feet = [rect(x - 50, t + 15, x - 30, GY + 2), rect(x + 30, t + 15, x + 50, GY + 2)]
-    for P in feet + [slab]:
-        sk.add(np.vstack([P, P[:1]]), w=2.4, a=a, dur=0.12)
-        sk.occ(P, dur=0.01)
-        sk.wash(P, STONE, 0.75, dur=0.3)
-    sk.add(seg((x - 62, t + 4), (x + 60, t + 4)), w=1.0, a=0.35 * a, dur=0.05)
-    if grass:      # spring: grass grown up round its feet
-        for k, gx in enumerate((x - 58, x - 46, x - 36, x - 24, x + 26, x + 36, x + 48, x + 58)):
-            sk.add(smooth((gx, GY + 2), (gx + 3, GY - 12 - 6 * (k % 3)), (gx + 7, GY - 22 - 6 * (k % 2))), w=1.6,
-                   a=0.8, dur=0.02, adv=0.3)
+GY = 700                  # the road: figures stand on y = GY
+ROAD_FAR = 662            # the road's far edge (the foot of the field wall)
+ROAD_NEAR = 800           # the road's near edge, with its loose stones
+WALL_TOP = 616
+PX = 905                  # the planting spot (the sapling; later the great tree's trunk)
+MX = 1060                 # the marker stone (waist high, a notch in its top)
+PLX = 800                 # the old planter, kneeling at the patch, facing right
+HX = 1230                 # Honi at the sapling, facing left
+RX = 2300                 # Honi's seat in the rock's hollow (facing left, his back to the stone)
+SEED_X = 1550             # the bare patch where Honi plants his seed (shot 22)
+HKX = 1450                # Honi kneeling there, facing right (shot 3's place in the frame, shifted)
+GSX = 760                 # the grandson under the low bough
+SEAT = RX - 60            # Honi seated in the hollow, his back against the stone
+FAR_THEN = [(330, 0.42), (560, 0.36)]                       # the fathers' trees beyond the wall (x, scale)
+FAR_NOW = [(150, 0.3), (330, 0.42), (560, 0.36), (760, 0.28)]
+SKYC = (214, 228, 238)
+GOLDW = (240, 214, 150)
+SHADE = (150, 166, 186)
+LICHEN = (160, 172, 120)
+MOSS = (120, 140, 80)
 
 
 def sky_band(sk, x0, x1, y0, y1, col, a, n=5, dur=0.6):
@@ -838,1051 +798,1131 @@ def sky_band(sk, x0, x1, y0, y1, col, a, n=5, dur=0.6):
         sk.wash(rect(x0, ya, x1, y1), col, a / n, dur=dur)
 
 
-def b_park(light='day', timing=None, gate='open', spring=False, cloth=False, speed=40000, x_first=None):
-    """the whole park, fully drawn (timing None) or drawn group by group: timing {group: start time}; groups not
-    listed are drawn before the shot starts (off-frame in that shot). Groups: sky, ground, wall, gate, banyan, pond,
-    branch, door, stree, block."""
-    tm = timing or {}
+def P_(*pts, n=None):
+    return smooth(*pts, n=n)
 
-    def at(sk, g):
-        sk.at(tm.get(g, -50.0))
-        return g in tm
+
+# ------------------------------------------------------------------ carob trees
+def carob_tree(sk, x, y, s=1.0, t0=None, dur=4.0, a=1.0, pods=True, wash=True, shade=True, seed=3, grand=True):
+    """a carob tree: a thick twisted trunk from (x, y), low boughs, a broad dark crown hung with long pods.
+    t0: draw it stroke by stroke from t0 over dur seconds (trunk, boughs, crown, pods, then the washes);
+    t0 None: fully drawn. s scales it (the far trees beyond the wall are the same tree, small)."""
+    rng = np.random.default_rng(seed)
+    T0 = -50.0 if t0 is None else t0
+    tt = [T0 + dur * k for k in (0.0, 0.22, 0.38, 0.66, 0.82)]
+    q = lambda px, py: (x + px * s, y + py * s)
+    w = max(1.4, 2.8 * s ** 0.5)
+    # trunk: two twisting sides and a fork
+    sk.at(tt[0])
+    L = smooth(q(-46, 0), q(-36, -70), q(-44, -150), q(-30, -230), q(-58, -300), q(-110, -350))
+    R = smooth(q(44, 0), q(32, -80), q(40, -160), q(30, -240), q(64, -300), q(130, -360))
+    for Pp in (L, R):
+        sk.add(Pp, w=w * 1.15, a=a, dur=dur * 0.1, adv=0.5)
+    sk.add(smooth(q(-6, -250), q(0, -320), q(-14, -400)), w=w, a=a, dur=dur * 0.05)
+    sk.add(smooth(q(-56, -2), q(-74, 4)), w=w, a=a, dur=0.05)
+    sk.add(smooth(q(56, -2), q(76, 5)), w=w, a=a, dur=0.05)
+    sk.add(smooth(q(-12, -40), q(-2, -110), q(-16, -180)), w=w * 0.5, a=0.5 * a, dur=0.1)
+    sk.add(smooth(q(12, -120), q(18, -170), q(8, -210)), w=w * 0.5, a=0.5 * a, dur=0.1)
+    trunk = np.vstack([L, R[::-1]])
+    sk.occ(trunk, dur=0.05)
+    # boughs (two low ones reach out within a hand of a man's head)
+    sk.at(tt[1])
+    boughs = [smooth(q(-50, -300), q(-150, -320), q(-250, -300), q(-330, -290)),
+              smooth(q(60, -300), q(160, -330), q(260, -320), q(340, -300)),
+              smooth(q(-20, -360), q(-90, -430), q(-160, -470)), smooth(q(30, -370), q(110, -440), q(190, -470))]
+    for Pp in boughs:
+        sk.add(Pp, w=w * 0.8, a=a, dur=dur * 0.05, adv=0.6)
+    # the crown: a broad cloud of leaves
+    sk.at(tt[2])
+    circ = [(-280, -340, 90), (-200, -430, 120), (-70, -500, 140), (80, -500, 140), (210, -430, 120), (290, -340, 90),
+            (0, -400, 150), (-140, -360, 110), (140, -360, 110)]
+    circ = [(x + cx * s, y + cy * s, r * s) for cx, cy, r in circ]
+    C = cloud_outline(circ, (x, y - 420 * s), n=160)
+    sk.add(C, w=w, a=a, dur=dur * 0.22)
+    sk.occ(C, dur=0.05, t=tt[4] if t0 is not None else None)
+    sk.at(tt[2] + dur * 0.12)
+    for k in range(int(26 * min(1.0, s + 0.3))):        # leaf ticks inside the crown
+        cx, cy = x + rng.uniform(-260, 260) * s, y + rng.uniform(-560, -330) * s
+        sk.add(arc(cx, cy, 16 * s, 9 * s, 200, 340, 8), w=w * 0.45, a=0.45 * a, dur=0.02, adv=0.5)
+    if pods:
+        sk.at(tt[3])
+        for k in range(int(30 * min(1.0, s + 0.25))):
+            px = rng.uniform(-300, 300)
+            py = -300 + rng.uniform(-30, 40) - 60 * (1 - (abs(px) / 300) ** 2)
+            p0 = q(px, py)
+            p1 = q(px + rng.uniform(-6, 10), py + 40 + rng.uniform(0, 14))
+            p2 = q(px + rng.uniform(4, 14), py + 64 + rng.uniform(0, 16))
+            pp = smooth(p0, p1, p2)
+            sk.add(pp, w=max(1.2, 2.0 * s ** 0.5), a=0.6 * a, dur=0.03, adv=0.5)
+            sk.wash(np.vstack([pp + [4 * s, 0], (pp - [4 * s, 0])[::-1]]), M.POD, 0.95 * a, dur=0.3)
+    if wash:
+        sk.at(tt[4])
+        sk.wash(C, M.LEAF, 0.6 * a, dur=dur * 0.15)
+        sk.wash(np.vstack([L, R[::-1]]), (150, 120, 92), 0.55 * a, dur=dur * 0.12)
+        for Pp in boughs:
+            sk.wash(np.vstack([Pp - [0, 6 * s], (Pp + [0, 6 * s])[::-1]]), (150, 120, 92), 0.5 * a, dur=0.3)
+        if shade:
+            sk.wash(ellpoly(x, y + 14, 380 * s, 34 * s, 40), M.LEAF, 0.32 * a, dur=dur * 0.15)
+    return C
+
+
+def sapling(sk, x, y, h=46, a=1.0, t0=None, dur=1.4, wash=True):
+    """one thin stem with two pairs of small oval leaves, about a hand high"""
+    T0 = -50.0 if t0 is None else t0
+    sk.at(T0)
+    sk.add(smooth((x, y), (x + 2, y - h * 0.5), (x - 1, y - h)), w=2.0, a=a, dur=dur * 0.35)
+    for k, (fy, ln) in enumerate(((0.55, 15), (0.92, 12))):
+        for sgn in (-1, 1):
+            cx, cy = x + sgn * ln * 0.75, y - h * fy - 4
+            Lf = ellpoly(cx, cy, ln * 0.75, ln * 0.36, 16)
+            Lf = rot(Lf, (cx, cy), sgn * -0.45)
+            sk.add(np.vstack([Lf, Lf[:1]]), w=1.5, a=a, dur=dur * 0.12, adv=0.9)
+            if wash:
+                sk.wash(Lf, M.LEAF, 0.85 * a, dur=0.4)
+
+
+def growing_tree(sk, x, y, step, t0, dur=1.6, a=1.0):
+    """shot 14's far tree, drawn larger in fresh ink over the last step: 1 knee high, 2 man high, 3 the full crown"""
+    if step == 1:
+        sk.at(t0)
+        sk.add(smooth((x, y), (x + 3, y - 60), (x - 2, y - 120)), w=2.4, a=a, dur=dur * 0.4)
+        for k, (yy, r) in enumerate(((y - 80, 26), (y - 112, 22))):
+            for sg in (-1, 1):
+                Lf = rot(ellpoly(x + sg * r, yy, r, r * 0.4, 14), (x + sg * r, yy), sg * -0.4)
+                sk.add(np.vstack([Lf, Lf[:1]]), w=1.8, a=a, dur=dur * 0.12)
+                sk.wash(Lf, M.LEAF, 0.85 * a, dur=0.4)
+    elif step == 2:
+        sk.at(t0)
+        sk.add(smooth((x - 14, y), (x - 8, y - 120), (x - 12, y - 220)), w=2.6, a=a, dur=dur * 0.25, adv=0.5)
+        sk.add(smooth((x + 14, y), (x + 8, y - 120), (x + 12, y - 220)), w=2.6, a=a, dur=dur * 0.25)
+        circ = [(x - 70, y - 270, 70), (x + 70, y - 270, 70), (x, y - 320, 90)]
+        C = cloud_outline(circ, (x, y - 290), n=100)
+        sk.add(C, w=2.6, a=a, dur=dur * 0.4)
+        sk.occ(C, dur=0.05)
+        sk.wash(C, M.LEAF, 0.6 * a, dur=0.5)
+    else:
+        carob_tree(sk, x, y, 1.0, t0=t0, dur=dur, a=a, shade=False, seed=11)
+
+
+# ------------------------------------------------------------------ small things on the road
+def marker_stone(sk, now=False, a=1.0, t0=None):
+    sk.at(-50.0 if t0 is None else t0)
+    x, y = MX, GY + 4
+    Pp = np.array([(x - 30, y), (x - 34, y - 70), (x - 28, y - 124), (x - 10, y - 134), (x - 4, y - 118), (x + 6, y - 118),
+                   (x + 12, y - 136), (x + 28, y - 128), (x + 34, y - 64), (x + 30, y)], float)
+    Pp = smooth(*[tuple(p) for p in Pp], n=60)
+    if now:
+        Pp = rot(Pp, (x, y), 0.12)
+    sk.add(Pp, w=2.8, a=a, dur=0.35)
+    sk.occ(Pp, dur=0.05)
+    sk.wash(Pp, M.WALLG, 0.75 * a, dur=0.5)
+    sk.add(smooth((x - 18, y - 30), (x - 14, y - 80)), w=1.2, a=0.45 * a, dur=0.05)
+    if now:
+        Lc = rot(ellpoly(x + 4, y - 70, 18, 22, 20), (x, y), 0.12)
+        sk.wash(Lc, LICHEN, 0.75 * a, dur=0.4)
+        for k in range(5):
+            cx, cy = rot(np.array([(x - 6 + 6 * k, y - 76 + (k % 2) * 14)]), (x, y), 0.12)[0]
+            sk.add(ell(cx, cy, 4, 3), w=1.0, a=0.55 * a, dur=0.02)
+
+
+def patch(sk, x=PX, a=1.0, t0=None, wet=False):
+    sk.at(-50.0 if t0 is None else t0)
+    Pp = ellpoly(x, GY + 6, 66, 11, 30)
+    sk.add(arc(x, GY + 6, 66, 11, 160, 380, 30), w=1.6, a=0.8 * a, dur=0.25)
+    sk.wash(Pp, (176, 148, 112), 0.55 * a, dur=0.4)
+    for k in range(5):
+        sk.add(seg((x - 44 + 22 * k, GY + 2), (x - 38 + 22 * k, GY + 6)), w=1.2, a=0.5 * a, dur=0.02)
+
+
+def mattock(sk, x, a=1.0, t0=None):
+    sk.at(-50.0 if t0 is None else t0)
+    sk.add(seg((x - 70, GY + 4), (x + 20, GY - 10)), w=4.0, a=a, dur=0.15)
+    sk.wash(np.array([(x - 70, GY + 1), (x + 20, GY - 13), (x + 20, GY - 7), (x - 70, GY + 7)]), M.POD, 0.7 * a, dur=0.3)
+    blade = np.array([(x + 14, GY - 26), (x + 30, GY - 22), (x + 36, GY + 4), (x + 24, GY + 6)])
+    sk.add(np.vstack([blade, blade[:1]]), w=2.2, a=a, dur=0.12)
+    sk.wash(blade, (120, 120, 126), 0.6 * a, dur=0.3)
+
+
+def ground_jar(sk, x, a=1.0, t0=None, mossy=False):
+    sk.at(-50.0 if t0 is None else t0)
+    F = M.Fig()
+    if mossy:          # half sunk in the earth and mossy, tipped a little
+        M.jar_parts(F, 0, -40, lo=0, tip=0.35)
+    else:
+        M.jar_parts(F, 0, -62, lo=0)
+    t1 = place(sk, F, x, GY + (26 if mossy else 2), s=1.0, water=(GY + 6) if mossy else None)
+    if mossy:
+        sk.wash(ellpoly(x - 4, GY - 10, 26, 12, 20), MOSS, 0.7 * a, dur=0.3)
+        sk.add(smooth((x - 46, GY + 7), (x, GY + 4), (x + 46, GY + 7)), w=1.6, a=0.8 * a, dur=0.1)
+    return t1
+
+
+def loose_stones(sk, x0, x1, y, xrev=None, a=1.0, seed=4):
+    rng = np.random.default_rng(seed)
+    x = x0
+    while x < x1:
+        x += rng.uniform(110, 260)
+        if xrev:
+            sk.at(xrev(x, 'stones'))
+        r = rng.uniform(8, 16)
+        Pp = ellpoly(x, y - r * 0.4, r, r * 0.55, 14)
+        sk.add(np.vstack([Pp, Pp[:1]]), w=1.6, a=0.8 * a, dur=0.05)
+        sk.wash(Pp, M.WALLG, 0.6 * a, dur=0.2)
+
+
+# ------------------------------------------------------------------ the rock (location B), in its own local frame
+def rock_pts(ox, oy, s=1.0):
+    """the leaning boulder: its hollow of shade opens to the LEFT (toward the planting spot); local x 0 is where a
+    seated man's back rests; y 0 is the ground"""
+    q = lambda px, py: (ox + px * s, oy + py * s)
+    body = smooth(q(-10, 0), q(10, -120), q(-6, -240), q(-60, -310), q(-170, -360), q(-150, -420), q(-60, -500),
+                  q(90, -540), q(240, -500), q(350, -400), q(400, -250), q(410, -110), q(420, 0), n=90)
+    hollow = np.vstack([smooth(q(-10, 0), q(10, -120), q(-6, -240), q(-60, -310), q(-170, -360)),
+                        smooth(q(-170, -360), q(-150, -250), q(-120, -120), q(-140, 0))])
+    lip = smooth(q(-170, -360), q(-110, -330), q(-40, -296))
+    return body, hollow, lip
+
+
+def rock(sk, ox, oy=GY, s=1.0, a=1.0, t0=None, dur=1.6, bush=True, grass=False, paper=False):
+    T0 = -50.0 if t0 is None else t0
+    body, hollow, lip = rock_pts(ox, oy, s)
+    q = lambda px, py: (ox + px * s, oy + py * s)
+    sk.at(T0)
+    sk.add(body, w=3.0, a=a, dur=dur * 0.45)
+    sk.occ(np.vstack([body, [q(420, 4), q(-10, 4)]]), dur=0.05)
+    sk.at(T0 + dur * 0.4)
+    for Pp in (smooth(q(80, -470), q(150, -380), q(170, -260)), smooth(q(250, -420), q(300, -300), q(310, -160)),
+               smooth(q(120, -200), q(200, -120), q(230, -40)), smooth(q(-120, -390), q(-40, -440), q(60, -470))):
+        sk.add(Pp, w=1.5, a=0.55 * a, dur=dur * 0.08, adv=0.7)
+    sk.wash(np.vstack([body, [q(420, 0), q(-10, 0)]]), M.WALLG, 0.75 * a, dur=dur * 0.3)
+    sk.wash(rect(ox + 60 * s, oy - 520 * s, ox + 260 * s, oy - 380 * s), (236, 232, 222), 0.25 * a, dur=0.4)
+    for bx in (-85, -55, -28):          # the shade under the overhang, deepest against the stone
+        Hh = np.vstack([smooth(q(-10, 0), q(10, -120), q(-6, -240), q(-60, -310), q(-170, -360)),
+                        smooth(q(-170, -360), q(bx - 50, -220), q(bx, 0))])
+        sk.wash(Hh, SHADE, 0.13 * a, dur=dur * 0.3)
+    sk.wash(rect(ox - 210 * s, oy - 10 * s, ox + 10 * s, oy + 2 * s), SHADE, 0.25 * a, dur=0.3)
+    if bush:           # a low dry bush on the rock's far side
+        sk.at(T0 + dur * 0.7)
+        bx = ox + 470 * s
+        for k in range(7):
+            ang = -1.4 + 0.45 * k
+            tip = (bx + 70 * s * math.cos(ang) * 1.3, oy + 70 * s * math.sin(ang) * 0.9 - 30 * s)
+            sk.add(smooth((bx, oy), (bx + (tip[0] - bx) * 0.5, oy - 30 * s), tip), w=1.6, a=0.8 * a, dur=0.04)
+    if grass:
+        grass_on_top(sk, ox, oy, s, a, T0 + dur)
+
+
+def grass_on_top(sk, ox, oy, s, a, t0, dur=1.2):
+    sk.at(t0)
+    for k in range(16):
+        gx = ox + (-40 + 16 * k) * s
+        top = -500 - 40 * (1 - ((k - 8) / 8) ** 2)
+        gy = oy + top * s + 6
+        sk.add(smooth((gx, gy), (gx + 3, gy - 12 * s), (gx + 6 + 2 * (k % 3), gy - 22 * s)), w=1.5, a=0.85 * a,
+               dur=dur / 20, adv=0.8)
+    sk.wash(np.array([(ox - 50 * s, oy - 520 * s), (ox + 230 * s, oy - 520 * s), (ox + 230 * s, oy - 500 * s),
+                      (ox - 50 * s, oy - 470 * s)]), (170, 186, 120), 0.5 * a, dur=0.5)
+
+
+def thorns(sk, ox, oy=GY, s=1.0, t0=None, t1=None, a=1.0, seed=8):
+    """soft arching thorn stems with small leaves and a few short thorn ticks, growing up from both sides of the
+    hollow until they meet across it (a cover, never a cage). The leafy clusters are solid once drawn, filling the
+    hollow from the ground up, so a figure behind is covered piece by piece and never seen through."""
+    rng = np.random.default_rng(seed)
+    T0 = -50.0 if t0 is None else t0
+    T1 = (T0 + 0.01) if t1 is None else t1
+    q = lambda px, py: np.array((ox + px * s, oy + py * s))
+    stems = []
+    for k in range(5):        # from the left side, arching up and over to the right
+        b = q(-270 + 14 * k, 0)
+        m = q(-300 + 20 * k, -170 - 30 * k)
+        e = q(-120 + 30 * k + rng.uniform(-16, 16), -260 - 20 * k)
+        stems.append(smooth(tuple(b), tuple(m), tuple(e), n=30))
+    for k in range(4):        # from the rock side, arching up and over to the left
+        b = q(-10 - 14 * k, 0)
+        m = q(10 - 10 * k, -170 - 30 * k)
+        e = q(-150 - 30 * k + rng.uniform(-16, 16), -250 - 24 * k)
+        stems.append(smooth(tuple(b), tuple(m), tuple(e), n=30))
+    D = T1 - T0
+    for j, st in enumerate(stems):
+        ts = T0 + D * 0.6 * (j % 5) / 5 + D * 0.06 * (j // 5)
+        sk.at(ts)
+        sk.add(st, w=1.4 * s ** 0.5, a=0.5 * a, dur=max(0.2, D * 0.3))
+        for f in (0.45, 0.75):
+            p = st[int(f * (len(st) - 1))]
+            sk.at(ts + D * 0.3 * f)
+            sk.add(seg(tuple(p), tuple(p + np.array([8 * s, -7 * s]))), w=1.1, a=0.6 * a, dur=0.02)
+    # the leafy mass: clusters on a grid over the hollow, filling from the ground up and from both sides inward
+    cells = []
+    for row in range(6):
+        for col in range(5):
+            px = -236 + col * 52 + (row % 2) * 22 + rng.uniform(-14, 14)
+            py = -26 - row * 58 + rng.uniform(-14, 14)
+            if row >= 5 and col in (0, 4):
+                continue
+            cells.append((row + abs(col - 2) * 0.3 * (1 if row < 3 else -1) * 0, row, px, py))
+    cells.sort(key=lambda c: (c[1], abs(c[2] + 120)))
+    for i, (_, row, px, py) in enumerate(cells):
+        p = q(px, py)
+        r = (34 + rng.uniform(0, 8)) * s
+        cl = cloud_outline([(p[0] - r * 0.7, p[1] + rng.uniform(-6, 6) * s, r * rng.uniform(0.6, 0.9)),
+                            (p[0] + r * 0.7, p[1] + rng.uniform(-6, 6) * s, r * rng.uniform(0.6, 0.9)),
+                            (p[0] + rng.uniform(-8, 8) * s, p[1] - r * 0.55, r * rng.uniform(0.75, 0.95))], tuple(p), n=44)
+        ts = T0 + D * (0.15 + 0.85 * i / len(cells))
+        sk.at(ts)
+        sk.occ(cl, dur=0.01)
+        sk.wash(cl, M.THORN, 0.8 * a, dur=0.25)
+        o0 = int(rng.uniform(0, 0.5) * len(cl))
+        sk.add(cl[o0: o0 + int(len(cl) * 0.3)], w=1.2, a=0.55 * a, dur=0.08)
+        for kk in range(3):
+            lp = p + rng.uniform(-r, r, 2) * 0.6
+            Lf = rot(ellpoly(lp[0], lp[1], 9 * s, 4 * s, 10), tuple(lp), rng.uniform(-1, 1))
+            sk.add(np.vstack([Lf, Lf[:1]]), w=1.1, a=0.7 * a, dur=0.02, adv=0.2)
+        sk.add(seg(tuple(p + np.array([r * 0.3, 0])), tuple(p + np.array([r * 0.3 + 7 * s, -8 * s]))), w=1.2,
+               a=0.75 * a, dur=0.02)
+
+
+# ------------------------------------------------------------------ the world
+def xrev_maker(cam, base, lead=0.7):
+    """reveal time of a thing at world x: groups in base are timed (their turn base[g], or when the camera's right
+    edge reaches x, whichever is later); every other group is fully drawn before the shot"""
+    tt = np.linspace(0, 30, 601)
+    edge = np.array([cam(t)[1] + 960 / cam(t)[0] for t in tt])
+
+    def f(x, g):
+        if g not in base:
+            return -50.0
+        k = np.searchsorted(np.maximum.accumulate(edge), x)
+        tin = tt[k] if k < len(tt) else 99.0
+        return max(base[g], tin - lead)
+    return f
+
+
+def b_world(now=False, sapling_on=True, jar='ground', tree=None, rock_state='before', xrev=None, far=True,
+            patch_on=True, tools=True, rock_on=True, seedpatch=False):
+    """the whole road. now: A-NOW (the great tree, the leaning stone, the tumbled wall, four far trees, the mossy jar).
+    tree: None (no great tree; THEN or before shot 17), 'full', or a start time (drawn stroke by stroke, shot 17).
+    xrev(x, group) -> reveal time (shot 2's pan); None: everything fully drawn."""
+    R = xrev or (lambda x, g: -50.0)
 
     def build(sk, S):
-        sk.speed = speed
-        # ---- sky (behind everything) and the meadow
+        sk.speed = 99999 if xrev is None else 2400
+        # ---- sky
         sk.on(0)
-        at(sk, 'sky')
-        if light in ('day', 'spring'):
-            sky_band(sk, WALL_X0, WALL_X1, -900, WALL_TOP + 40, DAYSKY, 0.7)
-        elif light == 'dusk':
-            sky_band(sk, WALL_X0, WALL_X1, -900, WALL_TOP + 40, DUSK_HI, 0.75)
-            sky_band(sk, WALL_X0, WALL_X1, 160, WALL_TOP + 40, DUSK_LO, 0.75)
-        elif light == 'dawn':
-            sky_band(sk, WALL_X0, WALL_X1, -900, WALL_TOP + 40, DAWN_HI, 0.6)
-            sky_band(sk, WALL_X0, WALL_X1, 200, WALL_TOP + 40, DAWN_LO, 0.7)
-        grass = {'day': PARK, 'spring': (158, 204, 118), 'dusk': (150, 168, 132), 'dawn': (166, 186, 146)}[light]
+        sk.at(-50)
+        sky_band(sk, -1800, 4200, -900, WALL_TOP - 60, SKYC, 0.32)
+        # ---- hills: one soft line, sand wash
         sk.on(1)
-        timed = at(sk, 'ground')
-        sk.wash(rect(WALL_X0, GY - 46, WALL_X1, 1900), grass, 0.48 if light != 'spring' else 0.55, dur=0.8)
-        long_line(sk, WALL_X0, WALL_X1, lambda x: GY + 2 * math.sin(x / 900), 2.4, 0.4 if timed else None, x_first)
-        # ---- the park wall: one long line with a few brick ticks, stone wash; open at the main gate
+        xs = np.linspace(-1800, 4200, 80)
+        hy = lambda x: 470 + 34 * math.sin(x / 520) + 18 * math.sin(x / 190 + 1.3)
+        for x0 in np.arange(-1800, 4200, 300):
+            sk.at(R(x0, 'hills'))
+            xx = np.linspace(x0, x0 + 300, 8)
+            sk.add(np.stack([xx, [hy(x) for x in xx]], 1), w=1.8, a=0.7, dur=0.25)
+        sk.at(R(-1800, 'hills') if xrev is None else R(400, 'hills'))
+        hp = np.vstack([np.stack([xs, [hy(x) for x in xs]], 1), [(4200, WALL_TOP + 10), (-1800, WALL_TOP + 10)]])
+        sk.wash(hp, M.SAND, 0.45, dur=1.0)
+        # ---- the fathers' trees beyond the wall
         sk.on(2)
-        timed = at(sk, 'wall')
-        for (a_, b_) in ((WALL_X0, GATE[0] - 12), (GATE[1] + 12, WALL_X1)):
-            t_w = sk.t
-            long_line(sk, a_, b_, lambda x: WALL_TOP + 2 * math.sin(x / 700 + 1), 2.6, 0.45 if timed else None, x_first)
-            sk.at(t_w)
-            sk.wash(rect(a_, WALL_TOP, b_, GY - 40), STONE, 0.42, dur=0.6)
-            long_line(sk, a_, b_, lambda x: GY - 41 + 1.5 * math.sin(x / 500), 1.4, 0.3 if timed else None, x_first, a=0.45)
-        rng = np.random.default_rng(4)
-        for xb in np.arange(WALL_X0 + 60, WALL_X1, 170.0):
-            if GATE[0] - 40 < xb < GATE[1] + 40 or KH[0] - 60 < xb < KH[1] + 10:
-                continue
-            yb = WALL_TOP + 40 + rng.uniform(0, 70)
-            sk.add(seg((xb, yb), (xb + 46, yb)), w=1.2, a=0.45, dur=0.01, adv=0.2)
-            sk.add(seg((xb + 22, yb), (xb + 22, yb + 26)), w=1.2, a=0.45, dur=0.01, adv=0.2)
-        # ---- the main gate: two plain posts (the plank leaves are drawn per shot)
+        if far:
+            for x, sc in (FAR_NOW if now else FAR_THEN):
+                carob_tree(sk, x, WALL_TOP + 6, sc, t0=None if xrev is None else R(x, 'trees'), dur=1.3,
+                           shade=False, seed=int(x))
+        # ---- the field wall
         sk.on(3)
-        at(sk, 'gate')
-        for gx in GATE:
-            P = rect(gx - 13, WALL_TOP - 34, gx + 13, GY - 4)
-            sk.add(np.vstack([P, P[:1]]), w=2.4, dur=0.3)
-            sk.occ(P, dur=0.01)
-            sk.wash(P, (196, 170, 130), 0.55, dur=0.4)
-        # ---- the banyan tree: thick trunk, hanging roots, a wide low crown
+        gap = (1480, 1620) if now else None
+        for x0 in np.arange(-1800, 4200, 200):
+            sk.at(R(x0, 'wall'))
+            xa, xb = x0, x0 + 200
+            if gap and xb > gap[0] and xa < gap[1]:
+                segs = [(xa, gap[0]), (gap[1], xb)]
+            else:
+                segs = [(xa, xb)]
+            for a_, b_ in segs:
+                if b_ - a_ < 5:
+                    continue
+                sk.add(smooth((a_, WALL_TOP + 3 * math.sin(a_ / 70)), ((a_ + b_) / 2, WALL_TOP - 2), (b_, WALL_TOP + 3 * math.sin(b_ / 70))),
+                       w=2.0, a=0.85, dur=0.12)
+                for k in range(int((b_ - a_) / 50)):
+                    xx = a_ + 25 + 50 * k
+                    yy = WALL_TOP + 12 + 14 * (k % 3)
+                    sk.add(seg((xx - 16, yy), (xx + 16, yy)), w=1.1, a=0.5, dur=0.01)
+                sk.wash(rect(a_, WALL_TOP, b_, ROAD_FAR), M.WALLG, 0.45, dur=0.4)
+        if gap:
+            for k, (xx, yy) in enumerate(((1500, ROAD_FAR - 12), (1540, ROAD_FAR - 8), (1590, ROAD_FAR - 14))):
+                Pp = ellpoly(xx, yy, 18, 10, 12)
+                sk.add(np.vstack([Pp, Pp[:1]]), w=1.6, a=0.8, dur=0.03)
+                sk.wash(Pp, M.WALLG, 0.6, dur=0.2)
+        # ---- the road (first of all in shot 2: its ground line)
         sk.on(4)
-        timed = at(sk, 'banyan')
-        x = BAN_X
-        sk.add(smooth((x - 50, GY - 34), (x - 40, 520), (x - 34, 380)), w=3.0)
-        sk.add(smooth((x + 52, GY - 34), (x + 44, 520), (x + 36, 380)), w=3.0)
-        sk.wash(np.array([(x - 50, GY - 34), (x - 34, 380), (x + 36, 380), (x + 52, GY - 34)]), (150, 120, 90), 0.5)
-        for (dx, h) in ((-40, -120), (40, 110), (-5, -10)):
-            sk.add(smooth((x + dx * 0.3, 390), (x + dx * 0.8 + h * 0.4, 330), (x + dx + h, 290)), w=2.4)
-        circ = [(x - 380, 330, 120), (x - 220, 270, 150), (x, 250, 170), (x + 220, 265, 150), (x + 390, 325, 120),
-                (x - 120, 330, 120), (x + 130, 330, 120)]
-        P = cloud_outline(circ, (x, 300))
-        sk.add(P, w=2.6, dur=1.0 if timed else None)
-        sk.occ(P, dur=0.01)
-        sk.wash(P, (120, 160, 96) if light != 'dusk' else (96, 128, 96), 0.55, dur=0.9)
-        for k, rx in enumerate((x - 330, x - 250, x + 240, x + 330, x + 150)):
-            sk.add(smooth((rx, 400), (rx + 6 * (-1) ** k, 500), (rx - 4 * (-1) ** k, GY - 70)), w=1.5, a=0.75,
-                   dur=0.25 if timed else None)
-        if spring:
-            for k in range(40):
-                bx, by = x - 420 + rng.uniform(0, 840), 200 + rng.uniform(0, 160)
-                sk.wash(ellpoly(bx, by, 7, 6, 10), BLOSSOM, 0.95, dur=0.2)
-                sk.add(ell(bx, by, 6, 5), w=1.0, a=0.5, dur=0.01, adv=0.1)
-        # ---- the pond: one oval line, two ripples, three reeds
-        sk.on(5)
-        timed = at(sk, 'pond')
-        px, py, prx, pry = POND
-        sk.wash(ellpoly(px, py, prx, pry, 60), (150, 190, 210), 0.55, dur=0.5)
-        sk.add(ell(px, py, prx, pry), w=2.2, dur=0.5 if timed else None)
-        for dx in (-70, 40):
-            sk.add(arc(px + dx, py, 46, 6, 200, 340, 16), w=1.2, a=0.6, dur=0.1)
-        for k in range(3):
-            rxx = px + prx - 30 + 14 * k
-            sk.add(smooth((rxx, py + 4), (rxx + 4, py - 50 - 10 * k), (rxx + 10, py - 92 - 8 * k)), w=1.8, dur=0.1)
-        # ---- the branch tree: tall and slim, one long bare branch reaching left
-        sk.on(4)
-        timed = at(sk, 'branch')
-        x = BR_X
-        sk.add(smooth((x - 20, GY - 34), (x - 12, 420), (x - 4, 150)), w=2.8)
-        sk.add(smooth((x + 22, GY - 34), (x + 16, 420), (x + 8, 150)), w=2.8)
-        sk.wash(np.array([(x - 20, GY - 34), (x - 4, 150), (x + 8, 150), (x + 22, GY - 34)]), (150, 120, 90), 0.5)
-        br = smooth((x - 12, 300), (x - 160, 262), (x - 300, 252), (x - 420, 236))
-        sk.add(br, w=2.6, dur=0.5 if timed else None)
-        sk.add(smooth((x - 14, 316), (x - 160, 278), (x - 300, 262), (x - 420, 240)), w=1.6, a=0.7)
-        for (bx, ang) in ((x - 160, -1), (x - 290, 1), (x - 360, -1)):
-            sk.add(smooth((bx, 262 - 8 * (bx < x - 200)), (bx - 26, 236 + 30 * ang), (bx - 44, 222 + 40 * ang)), w=1.6)
-        cr = cloud_outline([(x, 150, 90), (x - 40, 210, 70), (x + 40, 205, 70), (x, 100, 70)], (x, 160))
-        sk.add(cr, w=2.4, dur=0.6 if timed else None)
-        sk.occ(cr, dur=0.01)
-        sk.wash(cr, (120, 160, 96) if light != 'dusk' else (96, 128, 96), 0.55, dur=0.7)
-        if spring:
-            for k in range(26):
-                bx, by = x - 420 + rng.uniform(0, 330), 236 + rng.uniform(-18, 14)
-                if k > 16:
-                    bx, by = x - 90 + rng.uniform(0, 180), 90 + rng.uniform(0, 160)
-                sk.wash(ellpoly(bx, by, 7, 6, 10), BLOSSOM, 0.95, dur=0.2)
-                sk.add(ell(bx, by, 6, 5), w=1.0, a=0.5, dur=0.01, adv=0.1)
-        # ---- the kitchen gatehouse: a small raised piece of the wall with a doorway and one step
-        sk.on(3)
-        timed = at(sk, 'door')
-        g0, g1, gt = KH
-        d0, d1, dt = KD
-        H_ = rect(g0, gt, g1, GY - 12)
-        sk.add(np.array([(g0, GY - 40), (g0, gt), (g1, gt), (g1, GY - 40)]), w=2.6, dur=0.3)
-        sk.occ(H_, dur=0.01)
-        sk.wash(H_, STONE, 0.5, dur=0.4)
-        sk.add(seg((g0 - 12, gt - 4), (g1 + 12, gt - 4)), w=2.6, dur=0.1)
-        sk.add(seg((g0 - 12, gt + 10), (g1 + 12, gt + 10)), w=1.4, a=0.6, dur=0.1)
-        door = np.vstack([[(d0, GY - 10)], [(d0, dt + 50)], arc((d0 + d1) / 2, dt + 50, (d1 - d0) / 2, 50, 180, 360, 20),
-                          [(d1, dt + 50)], [(d1, GY - 10)]])
-        sk.add(door, w=2.6, dur=0.3)
-        sk.occ(door, dur=0.01)
-        sk.wash(door, (96, 80, 70), 0.6, dur=0.4)
-        st = rect(d0 - 22, GY - 12, d1 + 22, GY + 2)
-        sk.add(np.vstack([st, st[:1]]), w=2.2, dur=0.15)
-        sk.occ(st, dur=0.01)
-        sk.wash(st, STONE, 0.7, dur=0.3)
-        for (xb, yb) in ((g0 + 30, gt + 70), (g1 - 76, gt + 120), (g0 + 24, gt + 240), (g1 - 70, gt + 300)):
-            sk.add(seg((xb, yb), (xb + 46, yb)), w=1.2, a=0.45, dur=0.01, adv=0.2)
-            sk.add(seg((xb + 22, yb), (xb + 22, yb + 26)), w=1.2, a=0.45, dur=0.01, adv=0.2)
-        # ---- the small round-crowned tree over the block
-        sk.on(4)
-        timed = at(sk, 'stree')
-        x = STREE
-        sk.add(smooth((x - 10, GY - 34), (x - 6, 500), (x - 2, 430)), w=2.4)
-        sk.add(smooth((x + 12, GY - 34), (x + 8, 500), (x + 4, 430)), w=2.4)
-        cr = cloud_outline([(x, 360, 90), (x - 70, 390, 60), (x + 70, 390, 60)], (x, 370))
-        sk.add(cr, w=2.4, dur=0.5 if timed else None)
-        sk.occ(cr, dur=0.01)
-        sk.wash(cr, (126, 166, 104) if light != 'dusk' else (100, 130, 100), 0.55, dur=0.6)
-        if spring:
-            for k in range(12):
-                bx, by = x - 80 + rng.uniform(0, 160), 300 + rng.uniform(0, 110)
-                sk.wash(ellpoly(bx, by, 7, 6, 10), BLOSSOM, 0.95, dur=0.2)
-                sk.add(ell(bx, by, 6, 5), w=1.0, a=0.5, dur=0.01, adv=0.1)
-        # ---- the block (clean pale stone, the same in every shot)
+        for x0 in np.arange(-1800, 4200, 200):
+            sk.at(R(x0, 'ground'))
+            xx = np.linspace(x0, x0 + 200, 6)
+            sk.add(np.stack([xx, ROAD_FAR + 2 * np.sin(xx / 400)], 1), w=1.6, a=0.6, dur=0.1)
+            sk.wash(rect(x0, ROAD_FAR, x0 + 200, 1900), M.STRAW, 0.6, dur=0.5)
+        loose_stones(sk, -1800, 4200, ROAD_NEAR, xrev=(None if xrev is None else R))
+        for x0 in np.arange(-1800, 4200, 400):
+            sk.at(R(x0, 'ground') + 0.1)
+            xx = np.linspace(x0, x0 + 400, 8)
+            sk.add(np.stack([xx, ROAD_NEAR + 4 + 3 * np.sin(xx / 300)], 1), w=1.2, a=0.45, dur=0.12)
+        # ---- the planting spot, the marker stone, the tools
+        sk.on(6)
+        if patch_on and not now:
+            patch(sk, t0=None if xrev is None else R(PX, 'patch'))
+        if seedpatch:
+            patch(sk, x=SEED_X)
+        marker_stone(sk, now=now, t0=None if xrev is None else R(MX, 'stone'))
+        if tools and not now:
+            mattock(sk, 680, t0=None if xrev is None else R(680, 'patch'))
+        if jar == 'ground' and not now:
+            ground_jar(sk, 990, t0=None if xrev is None else R(990, 'patch'))
+        if sapling_on and not now:
+            sapling(sk, PX, GY + 4)
+        if now:
+            ground_jar(sk, 960, mossy=True)
+        # ---- the great tree (NOW)
         sk.on(8)
-        at(sk, 'block')
-        stone_block(sk, grass=spring)
-        # ---- grass ticks along the ground line
-        sk.on(12)
-        at(sk, 'ground')
-        if 'ground' in tm:
-            sk.at(tm['ground'] + 0.4)
-        r2 = np.random.default_rng(9)
-        for gx in np.arange(WALL_X0, WALL_X1, 52.0):
-            gx = gx + r2.uniform(-14, 14)
-            if BLOCK_X - 70 < gx < BLOCK_X + 70:
-                continue
-            h = r2.uniform(8, 16)
-            sk.add(smooth((gx, GY + 3), (gx + 2, GY - h * 0.6), (gx + 5, GY - h)), w=1.4, a=0.75, dur=0.01, adv=0.15)
+        if now and tree is not None:
+            carob_tree(sk, PX, GY + 4, 1.0, t0=None if tree == 'full' else tree, dur=4.2, seed=5)
+        # ---- the rock
+        sk.on(9)
+        if rock_on:
+            rt = None if xrev is None else R(RX - 200, 'rock')
+            rock(sk, RX, GY, 1.0, t0=rt, dur=1.8, grass=(rock_state == 'after'))
+        if rock_state == 'after':
+            sk.on(52)
+            thorns(sk, RX, GY, 1.0)
     return build
 
 
-def gate_items(k, L=10):
-    """the two plank leaves of the main gate: k=0 folded open against the posts, 1 shut across the opening"""
-    out = []
-    g0, g1 = GATE
-    mid = (g0 + g1) / 2
-    w = 18 + (mid - g0 - 13 - 18) * k
-    for side in (0, 1):
-        if side == 0:
-            P = rect(g0 + 13, WALL_TOP - 10, g0 + 13 + w, GY - 8)
-        else:
-            P = rect(g1 - 13 - w, WALL_TOP - 10, g1 - 13, GY - 8)
-        out += [('f', P, 1.0, L), ('w', P, (186, 150, 104), 0.6, L), ('s', np.vstack([P, P[:1]]), 2.2, 1.0, L + 1)]
-        x0, x1 = P[0][0], P[1][0]
-        for j in range(1, 3):
-            xx = x0 + (x1 - x0) * j / 3
-            if abs(x1 - x0) > 30:
-                out.append(('s', seg((xx, WALL_TOP - 6), (xx, GY - 12)), 1.1, 0.6, L + 1))
-        out.append(('s', seg((x0, WALL_TOP + 40), (x1, WALL_TOP + 40)), 1.4, 0.8, L + 1))
-        out.append(('s', seg((x0, GY - 50), (x1, GY - 50)), 1.4, 0.8, L + 1))
-    return out
-
-
-def door_occluder(L=70):
-    """the gatehouse and wall right of the kitchen doorway, drawn over a figure that walks in or out through it"""
-    g0, g1, gt = KH
-    d0, d1, dt = KD
-    out = []
-    for P in (rect(d1, gt, g1, GY - 12), rect(g1, WALL_TOP, 5800, GY - 12)):
-        out += [('f', P, 1.0, L), ('w', P, STONE, 0.45, L)]
-    out += [('s', np.array([(d1, GY - 10), (d1, dt + 50)]), 2.6, 1.0, L + 1),
-            ('s', np.array([(d1, gt), (g1, gt), (g1, GY - 40)]), 2.6, 1.0, L + 1),
-            ('s', seg((d1, gt - 4), (g1 + 12, gt - 4)), 2.6, 1.0, L + 1),
-            ('s', smooth((g1, WALL_TOP + 1), (5400, WALL_TOP - 1), (5800, WALL_TOP + 1)), 2.6, 1.0, L + 1),
-            ('s', smooth((g1, GY - 41), (5800, GY - 41)), 1.4, 0.45, L + 1)]
-    for (xb, yb) in ((g1 - 76, gt + 120), (g1 - 70, gt + 300), (5200, WALL_TOP + 60), (5380, WALL_TOP + 90)):
-        out += [('s', seg((xb, yb), (xb + 46, yb)), 1.2, 0.45, L + 1), ('s', seg((xb + 22, yb), (xb + 22, yb + 26)), 1.2, 0.45, L + 1)]
-    return out
-
-
-def long_line(sk, x0, x1, fy, w, dur, x_first, a=1.0):
-    """a long gently wavy horizontal line; timed lines start at x_first (in view) and run both ways"""
-    def P(a_, b_):
-        xs = np.linspace(a_, b_, max(8, int(abs(b_ - a_) / 60)))
-        return np.stack([xs, [fy(x) for x in xs]], 1)
-    if dur is None or x_first is None or not (x0 < x_first < x1):
-        sk.add(P(x0, x1), w=w, a=a, dur=dur)
-        return
-    t = sk.t
-    sk.add(P(x_first, x1), w=w, a=a, dur=dur)
-    sk.at(t)
-    sk.add(P(x_first, x0), w=w, a=a, dur=dur)
-
-
-# ------------------------------------------------------------------ figures in the park
-def dfig(u, who, x, y=GY, f=1, layer=30, seed=7, t_rev=None, speed=2600, sc=1.0, **kw):
-    k = deer_kw(who)
-    s = k.pop('s') * sc
-    k.update(kw)
-    return dynfig(u, t_rev, deer(**k), x, y, layer=layer, seed=seed, speed=speed, s=s, f=f)
-
-
-def walkdeer(u, who, x, f=1, y=GY, period=0.9, layer=30, seed=7, sc=1.0, **kw):
-    st = math.sin(2 * math.pi * u / period)
-    return dfig(u, who, x, y=y, f=f, layer=layer, seed=seed, sc=sc, stride=st, **kw)
-
-
-def king_at(u, x, arm='side', f=1, stride=0.0, lift=(0.0, 0.0), bow_=False, layer=40, bow=0.0, s=1.0, tilt=0.0,
-            eyes='open', mouth='flat'):
-    return dynfig(u, None, M.king(arm=arm, stride=stride, lift=lift, bow_=bow_, eyes=eyes, mouth=mouth), x, GY,
-                  layer=layer, seed=21, s=s, f=f, bow=bow, tilt=tilt)
-
-
-def king_kneel_at(u, x, arm='kneeoffer', f=1, layer=40, bow=0.0, tilt=0.0):
-    return dynfig(u, None, M.king_kneel(arm=arm), x, GY, layer=layer, seed=21, s=1.0, f=f, bow=bow, tilt=tilt,
-                  waist=-40, pivot=(8, -40), neck=(14, -206))
-
-
-def cook_at(u, x, arm='hang', f=-1, stride=0.0, lift=(0.0, 0.0), far_arm=None, cloth=True, layer=40, bow=0.0, s=1.0):
-    return dynfig(u, None, M.cook(arm=arm, far_arm=far_arm, stride=stride, lift=lift, cloth=cloth), x, GY, layer=layer,
-                  seed=25, s=s, f=f, bow=bow)
-
-
-def walking_person(u, maker, x, f, period=1.1, amp=0.7, **kw):
-    st, lift, bob = gait(u, period, amp)
-    return maker(stride=st, lift=lift, **kw), bob
-
-
-def leaf_fall(u, t0, x1, y1, dur=2.2, x_amp=46, top=None):
-    """the leaf drifting down in a slow zigzag from above the frame to rest at (x1, y1); None before t0"""
-    if u < t0:
-        return []
-    k = min(1.0, (u - t0) / dur)
-    y0 = top if top is not None else y1 - 520
-    y = y0 + (y1 - y0) * k
-    x = x1 + x_amp * math.sin(k * 3 * math.pi) * (1 - k)
-    ang = 0.5 * math.sin(k * 3 * math.pi + 0.6) * (1 - k)
-    return leaf_items(x, y - 6, ang, s=1.1, L=58)
-
-
-def leaf_ground(x, y=GY, L=58):
-    return leaf_items(x, y - 6, 0.05, s=1.1, L=L)
-
-
-def arrow_items(x, y, L=6, a=1.0):
-    """one thin arrow line flying left to right (shaft, a small head, two fletching ticks)"""
-    out = [('s', seg((x - 120, y), (x, y)), 1.8, a, L), ('s', np.array([(x - 12, y - 6), (x, y), (x - 12, y + 6)]), 1.8, a, L)]
-    for k in (0, 10):
-        out.append(('s', seg((x - 118 + k, y), (x - 128 + k, y - 8)), 1.2, a, L))
-        out.append(('s', seg((x - 118 + k, y), (x - 128 + k, y + 8)), 1.2, a, L))
-    return out
-
-
-def birds_items(u, pts, L=6, a=0.9, s=1.0, rise=0.0):
-    out = []
-    for i, (x, y) in enumerate(pts):
-        flap = math.sin(u * 7 + i * 1.7)
-        for P in bird_lines(x + rise * 60 * u, y - rise * 30 * u, s, flap):
-            out.append(('s', P, 1.8, a, L))
-    return out
-
-
-def light_post(mode, warm=None):
-    """a gentle light over the whole frame: dusk deepens toward blue, dawn toward rose; warm(u) 0..1 turns it gold"""
-    cols = {'day': ((236, 236, 226), 0.04), 'spring': ((240, 240, 220), 0.03), 'dusk': ((190, 160, 170), 0.10),
-            'dusk2': ((140, 140, 180), 0.2), 'dawn': ((226, 196, 196), 0.10), 'paper': ((255, 255, 255), 0.0)}
-    col, s = cols[mode]
+def lightp(mode='day', extra=None):
+    """the dry afternoon light; extra(out, u, cam) adds a scene's own change of sky"""
+    col, s = {'day': ((246, 236, 214), 0.05), 'now': ((240, 238, 214), 0.05), 'paper': ((255, 255, 255), 0.0),
+              'gold': ((246, 222, 170), 0.09)}[mode]
 
     def p(out, u, cam, S=None):
-        if warm is not None:
-            k = warm(u)
-            c = tuple(a + (b - a) * k for a, b in zip(col, (244, 214, 150)))
-            return tint(out, s + 0.02 * k, c)
-        return tint(out, s, col)
+        out = tint(out, s, col)
+        return extra(out, u, cam) if extra else out
     return p
 
 
-# herd places (x offset from the herd's centre, facing, scale factor, depth: y offset (back = up), seed)
-HERD_B = [('hind', -330, 1, 0.92, -16, 31), ('stag', -170, -1, 1.0, 0, 32), ('hind', 150, 1, 0.94, -12, 33),
-          ('stag', 300, -1, 1.0, 0, 34), ('hind', -30, 1, 1.0, 4, 35)]
-HERD_R = [('stag', -300, 1, 0.95, -14, 41), ('hind', -140, -1, 1.0, 0, 42), ('hind', 170, 1, 0.92, -12, 43),
-          ('stag', 320, -1, 1.0, 2, 44), ('doe', 20, 1, 1.0, 4, 45)]
-HB_X, HR_X = 1100, 3420
+# ------------------------------------------------------------------ figures
+def hfig(u, who, x, f=1, y=GY, s=1.0, layer=30, seed=7, t_rev=None, speed=2600, **kw):
+    return dynfig(u, t_rev, M.man(who, **kw), x, y, layer=layer, seed=seed, speed=speed, s=s, f=f)
 
 
-def herd(u, members, cx, graze=True, phase=0.0, skip=(), layer=24, neck=None, heads=None, sc=1.0):
-    """a herd standing or grazing in place; members as HERD_B/HERD_R; neck: fixed neck value for all (None = grazing)"""
-    out = []
-    for i, (who, dx, f, s_, dy, seed) in enumerate(members):
-        if i in skip:
-            continue
-        if neck is None:
-            nk = (0.92 + 0.08 * math.sin(u * 0.6 + i * 1.9 + phase)) if graze else 0.0
-        else:
-            nk = neck
-        hd = heads[i] if heads else 0.0
-        out += dfig(u, who, cx + dx * sc, GY + dy, f=f, layer=layer - (2 if dy < -5 else 0), seed=seed, sc=s_ * sc,
-                    neck=nk, head=hd)
-    return out
+def hwalk(u, who, x, f=1, y=GY, s=1.0, period=1.0, amp=0.6, layer=30, seed=7, **kw):
+    st, lift, bob = gait(u, period, amp)
+    return dynfig(None if False else u, None, M.man(who, stride=st, lift=lift, **kw), x, y + bob * s, layer=layer,
+                  seed=seed, s=s, f=f)
 
 
-# ================================================================== S1 the hook: the deer at the block, drawn fast (dawn)
+def talk(u, windows, rate=6.0, base='flat'):
+    return 'open' if talking(u, windows, rate) else base
+
+
+# ================================================================== S1 hook (paper insert): the rock, Honi and his bread
+PR = (1060, 830, 0.8)        # the rock on paper: origin x, ground y, scale
+
+
+def b_paper(after=False, timed=True):
+    def build(sk, S):
+        sk.speed = 3000
+        ox, oy, s = PR
+        sk.on(2)
+        sk.at(0.0 if timed else -50)
+        sk.add(smooth((380, oy + 2), (1060, oy - 2), (1740, oy + 2)), w=2.0, a=0.8, dur=0.35 if timed else 0.01)
+        sk.wash(rect(380, oy, 1740, oy + 40), M.STRAW, 0.35, dur=0.4)
+        sk.on(4)
+        rock(sk, ox, oy, s, t0=0.3 if timed else None, dur=1.0, bush=False, grass=after)
+        if after:
+            sk.on(52)
+            thorns(sk, ox, oy, s)
+    return build
+
+
 def d_hook(u, S):
+    ox, oy, s = PR
+    return hfig(u, 'honi', ox - 60 * s, f=-1, y=oy, s=s, layer=30, seed=9, t_rev=1.15, speed=3600, pose='sit',
+                near=(64, -118), loaf='near', far=(-30, -40), tilt=0.05, brow='soft')
+
+
+S1 = scene('hook', start_v=V('hook') - 0.9, build=b_paper(False), dyn=d_hook, seed=3)
+S1._cam = camk([(0.0, (2.0, 960, 640)), (8.0, (2.04, 958, 642))])
+S1.post = lightp('paper')
+
+
+def d_hook2(u, S):
+    ox, oy, s = PR
+    hold = M.H['beard_hold']
+    return hfig(u, 'honi', ox - 300 * s, f=-1, y=oy, s=s, layer=60, seed=9, old=True, near=hold, beard_tip=hold,
+                far=(-6, -124), tilt=0.16, brow='up')
+
+
+S1b = scene('hook2', start_v=V('stood') - 0.08, build=b_paper(True, timed=False), dyn=d_hook2, seed=3)
+S1b._cam = camk([(0.0, (2.04, 958, 642)), (6.0, (2.08, 956, 644))])
+S1b.post = lightp('paper')
+_tt = S1b.L(GAPS[0][0]) - 0.05
+S1b.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=82, t0=_tt + 0.1, dur=0.7, knock=True),
+             dict(txt='Honi and the Carob Tree', size=112, bold=True, x=960, y=176, t0=_tt + 0.35, dur=1.2, knock=True)]
+
+
+# ================================================================== S2 the road, drawn as the camera travels with Honi
+C2 = [(0.0, (1.0, -160, 520)), (2.2, (1.0, -160, 520)), (None, (1.0, 640, 520))]
+
+
+def _s2():
+    st = V('longago') - 0.3
+    end = V('beside') - 0.3 - st
+    keys = [(0.0, C2[0][1]), (2.2, C2[1][1]), (end, C2[2][1])]
+    return st, end, keys
+
+
+_st2, _end2, _k2 = _s2()
+_cam2 = lambda u: env(u, _k2) if u < _end2 else (1.0, 640 + 120 * (u - _end2), 520)
+_rev2 = xrev_maker(_cam2, dict(ground=0.0, stones=0.4, wall=0.7, hills=1.1, trees=1.5, stone=2.0, patch=99, rock=99))
+
+
+def honi_x2(u):
+    """Honi's walk from the left, across shots 2 and 3: steady, then slowing to his stop"""
+    return lin(u, 2.4, _end2, -1150, 560)
+
+
+def d_road(u, S):
+    x = honi_x2(u)
+    if u < 2.4:
+        return []
+    return hwalk(u, 'honi', x, f=1, period=1.0, amp=0.62, near=(44 + 6 * math.sin(u * 6.28), -128), staff='near',
+                 far=(-8, -124), layer=30, seed=11)
+
+
+S2 = scene('road', start_v=_st2, build=b_world(now=False, sapling_on=False, xrev=_rev2), dyn=d_road, seed=5)
+S2._cam = _cam2
+S2.post = lightp('day')
+
+
+# ================================================================== S3 the pan arrives at the planting spot
+def d_beside(u, S):
     out = []
-    t_ink = 0.75
-    tn = S.L(T('notturn'))
-    ear = 0.0
-    if tn + 0.6 < u < tn + 1.1:
-        ear = 0.35 * math.sin(math.pi * (u - tn - 0.6) / 0.5)
-    k = M.deer_kw('banyan')
-    s = k.pop('s')
-    k['wa'] = k['wa'] * ss((u - S.L(T('golden')) - 0.1) / 0.8)       # the gold settles on "golden deer"
-    out += dynfig(u, t_ink, deer(pose='rest', neck='block', ear=ear, **k), DEER_AT_BLOCK, GY, layer=30, seed=9,
-                  speed=9000, s=s, f=-1)
-    return out
+    t_pl = 0.9
+    out += hfig(u, 'planter', PLX, f=1, layer=30, seed=21, t_rev=t_pl, speed=3200, pose='kneel', near=(100, -12),
+                far=(86, -16), bow=0.5)
+    # Honi: walking on from shot 2, slowing to a stop right of the marker stone; he turns to face the old man
+    t_stop = S.L(T('planting_e')) - 0.2
+    x0 = 560
+    if u < t_stop:
+        k = min(1.0, u / t_stop)
+        x = x0 + (HX - x0) * (1 - (1 - k) ** 2)
+        period = 1.0 + 0.6 * k
+        return out + hwalk(u, 'honi', x, f=1, period=period, amp=0.62 * (1 - 0.5 * k), near=(44, -128), staff='near',
+                           far=(-8, -124), layer=34, seed=11)
+    return out + hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=M.H['staff_lean'], staff='near', far=(-6, -124))
 
 
-S1 = scene('hook', start_v=V('hook') - 0.9,
-           build=b_park('dawn', timing=dict(sky=0.0, ground=0.0, wall=0.1, door=0.3, stree=0.42, block=0.55),
-                        speed=26000, x_first=3800),
-           dyn=d_hook, seed=3, speed=26000)
-S1._cam = camk([(0.0, (1.45, 4520, 500)), (S1.L(T('notturn_e')) + 2.4, (1.52, 4505, 505))])
-S1.post = light_post('dawn')
-_tt = S1.L(GAPS[0][0]) - 0.05
-S1.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=110, t0=_tt + 0.1, dur=0.7, knock=True),
-            dict(txt='The Banyan Deer', size=124, bold=True, x=960, y=222, t0=_tt + 0.35, dur=1.1, knock=True)]
+S3 = scene('beside', start_v=V('beside') - 0.3,
+           build=b_world(now=False, sapling_on=False, xrev=xrev_maker(lambda u: (1.0, 640, 520), dict(patch=0.1))),
+           dyn=d_beside, seed=5)
+S3._cam = lambda u: (1.0, ease(u, 0.0, 2.6, 640 + 0.0, 1000), ease(u, 0.0, 2.6, 520, 540))
+S3.post = lightp('day')
 
 
-# ================================================================== S2 paper insert: the city, the king, one arrow
-def b_city(sk, S):
-    sk.speed = 4000
-    sk.on(2)
-    sk.at(0.0)
-    y = 640
-    a = GREYL + 0.1
-    sk.add(smooth((260, y), (960, y - 2), (1660, y)), w=1.8, a=a)
-    for (x, w_, h) in ((520, 120, 120), (1350, 150, 150), (1560, 100, 96)):
-        sk.add(np.array([(x - w_ / 2, y), (x - w_ / 2, y - h * 0.6)]), w=1.6, a=a, dur=0.08)
-        sk.add(arc(x, y - h * 0.6, w_ / 2, h * 0.55, 180, 360, 30), w=1.6, a=a, dur=0.2)
-        sk.add(np.array([(x + w_ / 2, y - h * 0.6), (x + w_ / 2, y)]), w=1.6, a=a, dur=0.08)
-        sk.add(seg((x, y - h * 1.15), (x, y - h * 1.32)), w=1.4, a=a, dur=0.05)
-    gx = 980
-    sk.add(np.array([(gx - 90, y), (gx - 90, y - 150), (gx + 90, y - 150), (gx + 90, y)]), w=1.6, a=a, dur=0.3)
-    sk.add(arc(gx, y, 52, 100, 180, 360, 30), w=1.6, a=a, dur=0.2)
-    for xx in (380, 700, 1180, 1460, 1720):
-        sk.add(np.array([(xx - 50, y), (xx - 50, y - 70), (xx + 50, y - 70), (xx + 50, y)]), w=1.4, a=a * 0.8, dur=0.1)
+# ================================================================== S4 close: the sapling between the old man's hands
+def b_close(sap_t=None, wet=0.0):
+    base = b_world(now=False, sapling_on=False, jar='ground')
+
+    def build(sk, S):
+        base(sk, S)
+        sk.on(7)
+        sk.speed = 99999
+        sapling(sk, PX, GY + 4, t0=sap_t, dur=1.6)
+    return build
 
 
-def d_city(u, S):
-    th = S.L(T('hunt'))
+def d_sapling(u, S):
     out = []
-    k = ss((u - th) / 0.6)
-    arm = mix_hand('side', 'shade', k) if u > th else 'side'
-    out += dynfig(u, 0.5, M.king(arm=arm, bow_=True), 760, 860, layer=30, seed=21, speed=5000, s=1.3, f=1)
-    ta = th + 0.5
-    if ta < u < ta + 1.1:
-        x = -200 + (2300 + 200) * (u - ta) / 1.1
-        out += arrow_items(x, 230, L=8)
+    ts = S.L(T('sapling')) + 0.2
+    # the old man's hands low in the earth either side of it; one rests open beside it for a moment
+    rest = S.L(T('sapling_e')) - 0.3
+    near = (100, -12) if not (rest < u < rest + 1.3) else (120, -26)
+    out += hfig(u, 'planter', PLX, f=1, layer=30, seed=21, pose='kneel', near=near, far=(84, -14), bow=0.5)
+    tst = S.L(T('stopped'))
+    if u > tst - 0.5:
+        x = ease(u, tst - 0.5, tst + 0.2, HX + 130, HX)
+        out += hfig(u, 'honi', x, f=-1, layer=34, seed=11, near=M.H['staff_lean'], staff='near', far=(-6, -124))
     return out
 
 
-S2 = scene('city', start_v=V('longago') - 0.3, build=b_city, dyn=d_city, seed=5)
-S2._cam = camk([(0.0, (1.0, 960, 540)), (S2.L(T('people')) - 0.3, (1.07, 900, 560))])
+S4 = scene('sapling', start_v=V('sapling') - 0.3, dyn=d_sapling, seed=5)
+S4._build = b_close(sap_t=S4.L(T('sapling')) + 0.2)
+S4._cam = camk([(0.0, (2.6, 960, 612)), (8.0, (2.75, 950, 616))])
+S4.post = lightp('day')
 
 
-# ================================================================== S3 the park drawn from the left; the herds come in
-def d_people(u, S):
-    """the herds walk in through the open gate, inked in quickly once the ground under them is drawn; the townsmen
-    follow the last deer and push the two gate leaves shut on "shut the gate"; the deer stop and look back"""
-    out = []
-    ts = S.L(T('shut'))
-    stop = ts + 0.3
-    uu = min(u, stop)
-    # four herd deer, the two gold ones, four more
-    col = [('hind', 46), ('stag', 47), ('hind', 48), ('stag', 49), ('banyan', 50), ('branch', 51), ('hind', 52),
-           ('stag', 53), ('hind', 54), ('hind', 55)]
-    sp, gap = 200.0, 205.0
-    last0 = GATE[1] + 90 - sp * (ts - 0.4)            # the last deer is clear of the gate as it starts to close
-    n = len(col)
-    for i, (who, seed) in enumerate(col):
-        x = last0 + gap * (n - 1 - i) + gap * 0.35 * (i >= 6) - gap * 0.35 * (i < 4) + sp * uu
-        dy = -10 if i % 2 else 0
-        t_rev = 0.35 + 0.06 * i
-        L = 30 - (2 if dy else 0)
-        if u < stop:
-            st = math.sin(2 * math.pi * (u + i * 0.23) / 0.9)
-            k = deer_kw(who); s = k.pop('s')
-            out += dynfig(u, t_rev, deer(stride=st, **k), x, GY + dy, layer=L, seed=seed, speed=9000, s=s, f=1)
-        else:
-            look = 1.0 if (u > stop + 0.2 + 0.07 * i and i % 3 != 1) else 0.0     # heads snap round to the gate
-            out += dfig(u, who, x, y=GY + dy, f=1, layer=L, seed=seed, look=look)
-    # the two townsmen: one stays outside and pushes the left leaf, one comes in behind the herd and pushes the right
-    k = ss((u - (ts - 0.2)) / 1.0)
-    out += gate_items(k, L=10)
-    g0, g1 = GATE
-    push = u > ts - 0.6
-    arm = mix_hand('side', 'push', (u - ts + 0.6) / 0.4) if push else 'side'
-    lean = ease(u, ts - 0.6, ts - 0.2, 0.0, 0.12) if push else 0.0
-    lastx = lambda t: last0 + sp * min(t, stop)
-    for j, (which, back, dyv, L) in enumerate(((1, 0, 0, 15), (2, 120, -14, 13))):
-        spot = g0 - 150 - back + 80 * k
-        xw = min(spot, lastx(u) - 300 - back)
-        if xw < spot - 1:
-            F_, bob = walking_person(u + j * 0.3, M.townsman, xw, 1, which=which, arm='side', far_arm='side')
-            out += dynfig(u, None, F_, xw, GY + dyv + bob, layer=L, seed=61 + j, s=0.95 - 0.04 * j, f=1)
-        else:
-            out += dynfig(u, None, M.townsman(which, arm=arm, far_arm=arm), spot, GY + dyv, layer=L, seed=61 + j,
-                          s=0.95 - 0.04 * j, f=1, bow=lean)
+# ================================================================== S5-S7 the two-shot at the sapling
+CAM2S = (2.0, 1015, 525)
+
+
+def planter_kneel(u, extra=None, **kw):
+    d = dict(pose='kneel', near=(100, -12), far=(86, -16), bow=0.5)
+    d.update(kw)
+    return hfig(u, 'planter', PLX, f=1, layer=30, seed=21, **d)
+
+
+def d_tell(u, S):
+    out = planter_kneel(u)
+    tp = S.L(T('tellme'))
+    k = ss((u - tp + 0.2) / 0.6)
+    hand = (M.H['staff_lean'][0] + (M.H['point_down'][0] - M.H['staff_lean'][0]) * k, -150)
+    mouth = talk(u, [(tp, S.L(T('tellme_e')))])
+    out += hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=hand, far=(-4, -124), staff='far', bow=0.1 * k,
+                mouth=mouth, brow='up')
     return out
 
 
-S3 = scene('people', start_v=V('people') - 0.3,
-           build=b_park('day', timing=dict(sky=0.0, ground=0.0, wall=0.15, gate=0.4, banyan=1.0, pond=2.4, branch=2.9),
-                        speed=9000, x_first=-500),
-           dyn=d_people, seed=7, speed=9000)
-S3._cam = camk([(0.0, (0.95, 560, 520)), (S3.L(T('shut_e')) + 0.3, (0.82, 980, 500))])
-S3.post = light_post('day')
+S5 = scene('tell', start_v=V('tellme') - 0.3, build=b_world(now=False), dyn=d_tell, seed=5)
+S5._cam = camk([(0.0, CAM2S), (6.0, (2.02, 1015, 525))])
+S5.post = lightp('day')
 
 
-# ================================================================== S4 the two kings named, left then right
-def d_each(u, S):
-    tb, tr = S.L(T('banyan1')), S.L(T('branch1'))
-    out = herd(u, HERD_B, HB_X) + herd(u, HERD_R, HR_X)
-    nb = ease(u, tb - 0.3, tb + 0.5, 0.95, 0.0) if u > tb - 0.3 else 0.95
-    nr = ease(u, tr - 0.3, tr + 0.5, 0.95, 0.0) if u > tr - 0.3 else 0.95
-    out += dfig(u, 'banyan', 1380, f=1, layer=32, seed=71, neck=nb)
-    out += dfig(u, 'branch', 3300, f=-1, layer=32, seed=72, neck=nr)
+def d_seventy(u, S):
+    t7 = S.L(T('seventy1'))
+    up = ss((u - t7 + 0.5) / 0.4) * (1 - ss((u - S.L(T('seventy1_e')) - 0.2) / 0.5))
+    mouth = talk(u, [(t7, t7 + 0.9)])
+    out = planter_kneel(u, bow=0.5 - 0.2 * up, tilt=-0.38 * up, mouth=mouth)
+    out += hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=M.H['side'], far=(-4, -124), staff='far')
     return out
 
 
-S4 = scene('each', start_v=V('each') - 0.3, build=b_park('day'), dyn=d_each, seed=7, speed=99999)
-_t4 = lambda k: S4.L(T(k))
-S4._cam = camk([(0.0, (0.62, 1700, 430)), (_t4('called'), (0.95, 1300, 450)), (_t4('banyan1_e') + 0.3, (0.95, 1300, 450)),
-                (_t4('branch1'), (0.95, 3350, 450))])
-S4.post = light_post('day')
+S6 = scene('seventy', start_v=V('seventy1') - 0.3, build=b_world(now=False), dyn=d_seventy, seed=5)
+S6._cam = camk([(0.0, (2.0, 930, 540)), (6.0, (2.04, 925, 542))])
+S6.post = lightp('day')
+S6.texts = [card('Seventy years.', S6.L(T('seventy1')) + 0.3, size=96, x=820, y=170, dur=1.0)]
 
 
-# ================================================================== S5 "These two are never to be harmed"
-KING5 = 4150
+def d_laugh(u, S):
+    tl, t2, te = S.L(T('laughed')), S.L(T('seventy2')), S.L(T('eat'))
+    back = ss((u - tl) / 0.35) * (1 - ss((u - tl - 1.4) / 0.6))
+    shake = 0.05 * math.sin((u - tl) * 2 * math.pi * 3.0) * (tl < u < tl + 1.0)
+    palm = ss((u - t2 + 0.1) / 0.4)
+    tip = ss((u - te) / 0.5)
+    hx = M.H['side'][0] + (M.H['palm_waist'][0] - M.H['side'][0]) * palm + (M.H['palm_tip'][0] - M.H['palm_waist'][0]) * tip
+    hy = M.H['side'][1] + (M.H['palm_waist'][1] - M.H['side'][1]) * palm + (M.H['palm_tip'][1] - M.H['palm_waist'][1]) * tip
+    mouth = 'open' if back > 0.5 else talk(u, [(t2, S.L(T('eat_e')))], base='smile')
+    out = planter_kneel(u, mouth='smile' if u > tl + 0.6 else 'flat')
+    out += hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=(hx, hy), far=(-4, -124), staff='far', tilt=-0.28 * back,
+                bow=-0.04 * back + shake, mouth=mouth, brow='up')
+    return out
 
 
-def d_these(u, S):
-    t2, th = S.L(T('thesetwo')), S.L(T('harmed'))
-    out = herd(u, HERD_B, HB_X) + herd(u, HERD_R, HR_X)
-    out += dfig(u, 'banyan', 1380, f=1, layer=32, seed=71, neck=0.0)
-    out += dfig(u, 'branch', 3300, f=1, layer=32, seed=72, neck=0.0)
-    if u < t2:
-        arm = 'side'
-    elif u < t2 + 0.9:
-        arm = mix_hand('side', 'point', (u - t2) / 0.5)
-    elif u < th:
-        arm = mix_hand('point', 'side', 0.0)
-        M.ARM_HANDS['_t'] = (152 + 6 * ss((u - t2 - 0.9) / 0.5), -232 - 16 * ss((u - t2 - 0.9) / 0.5))
+S7 = scene('laugh', start_v=V('laughed') - 0.3, build=b_world(now=False), dyn=d_laugh, seed=5)
+S7._cam = camk([(0.0, CAM2S), (7.0, (2.02, 1015, 525))])
+S7.post = lightp('day')
+
+
+# ================================================================== S8 close: two presses of the earth
+def d_press(u, S):
+    tp = S.L(T('pressed'))
+    pr = 0.0
+    for k in range(2):
+        a = tp + 0.5 + 0.9 * k
+        pr = max(pr, math.sin(math.pi * min(1, max(0, (u - a) / 0.6))))
+    out = planter_kneel(u, near=(96, -12 + 10 * pr), far=(118, -12 + 10 * pr), bow=0.5 + 0.06 * pr)
+    out += hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=M.H['side'], far=(-4, -124), staff='far')
+    return out
+
+
+S8 = scene('press', start_v=V('pressed') - 0.3, build=b_world(now=False), dyn=d_press, seed=5)
+S8._cam = camk([(0.0, (2.75, 950, 620)), (5.0, (2.8, 948, 622))])
+S8.post = lightp('day')
+
+
+# ================================================================== S9 "I found carob trees waiting for me"
+def d_found(u, S):
+    tw = S.L(T('whenI'))
+    sitback = u > tw + 0.3
+    pt = ss((u - tw - 0.4) / 0.7)
+    mouth = talk(u, [(tw, S.L(T('fathers_e')))])
+    if not sitback:
+        out = planter_kneel(u, mouth=mouth)
     else:
-        p0 = (158, -248)
-        k = ss((u - th) / 0.7)
-        arm = hand_at((p0[0] + (M.ARM_HANDS['settle'][0] - p0[0]) * k, p0[1] + (M.ARM_HANDS['settle'][1] - p0[1]) * k))
-    out += king_at(u, KING5, arm=arm, f=-1, bow_=True, layer=44)
+        hand = (40 + 120 * pt, -90 - 150 * pt)
+        out = hfig(u, 'planter', PLX - 20, f=-1, layer=30, seed=21, pose='heels', near=hand, far=(40, -70),
+                   tilt=-0.15 * pt, mouth=mouth)
+    look = ss((u - tw - 0.9) / 0.6)
+    out += hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=M.H['side'], far=(-4, -124), staff='far', tilt=-0.22 * look)
     return out
 
 
-S5 = scene('these', start_v=V('thesetwo') - 0.3, build=b_park('day'), dyn=d_these, seed=7, speed=99999)
-S5._cam = camk([(0.0, (0.55, 2760, 420))])
-S5.post = light_post('day')
+S9 = scene('found', start_v=V('whenI') - 0.3, build=b_world(now=False), dyn=d_found, seed=5)
+S9._cam = camk([(0.0, (1.05, 1000, 520)), (S9.L(T('found')), (1.05, 1000, 520)),
+                (S9.L(T('fathers')) + 0.2, (1.6, 470, 420)), (S9.L(T('fathers_e')) + 2.0, (1.62, 465, 418))])
+S9.post = lightp('day')
 
 
-# ================================================================== S6 the hunt: arrows in the sky, the panic, the gap
-RUNS = {  # herd index -> (dx where it runs to, direction)
-    ('B', 0): (-420, -1), ('B', 1): (380, 1), ('B', 2): (-300, -1), ('B', 3): (520, 1), ('B', 4): (240, 1),
-    ('R', 0): (-460, -1), ('R', 1): (420, 1), ('R', 2): (-520, -1), ('R', 3): (300, 1), ('R', 4): (-260, -1)}
-HURT = {('B', 2), ('R', 0), ('R', 4)}
-GONE = ('R', 1)
+# ================================================================== S10 "So I plant for my children." The jar.
+def d_so(u, S):
+    ts = S.L(T('so'))
+    tip = ss((u - ts) / 0.8) * 0.75
+    mouth = talk(u, [(ts, S.L(T('so_e')))])
+    out = hfig(u, 'planter', PLX, f=1, layer=30, seed=21, pose='kneel', near=(84, -70), far=(70, -66), bow=0.32,
+               mouth=mouth)
+    F = M.Fig()
+    M.jar_parts(F, 0, 0, lo=0, tip=tip)
+    jx, jy = PLX + 78, GY - 92
+    out += dynfig(u, None, F, jx, jy, layer=36, seed=23)
+    if tip > 0.5:          # a thin stroke of water from the mouth to the foot of the sapling, and a dark ring
+        mx, my = rot(np.array([(0.0, 0.0)]), (0, 30), tip)[0] + np.array([jx, jy])
+        out.append(('s', smooth((mx + 4, my), (mx + 14, my + 30), (PX + 4, GY - 2)), 2.2, 0.9, 37))
+        out.append(('w', np.vstack([smooth((mx + 2, my), (mx + 12, my + 30), (PX + 2, GY)),
+                                    smooth((PX + 7, GY), (mx + 17, my + 30), (mx + 7, my))]), (120, 160, 200), 0.8, 37))
+    wet = ss((u - ts - 0.9) / 1.6)
+    if wet > 0:
+        out.append(('w', ellpoly(PX, GY + 6, 16 + 30 * wet, 4 + 6 * wet, 24), (140, 112, 84), 0.55 * wet, 7))
+    out += hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=M.H['side'], far=(-4, -124), staff='far', tilt=0.08)
+    return out
 
 
-def d_arrows(u, S):
-    ta, tt = S.L(T('arrows')), S.L(T('taken'))
+S10 = scene('so', start_v=V('so') - 0.3, build=b_world(now=False, jar=None), dyn=d_so, seed=5)
+S10._cam = camk([(0.0, CAM2S), (8.0, (2.03, 1012, 525))])
+S10.post = lightp('day')
+S10.texts = [card('I plant for my children.', S10.L(T('so')) + 0.5, size=86, x=900, y=180, dur=1.4)]
+
+
+# ================================================================== S11 Honi alone: no answer
+def d_noanswer(u, S):
+    tn = S.L(T('noanswer'))
+    k = ss((u - tn) / 0.6)
+    hand = (M.H['palm_waist'][0] + (M.H['side'][0] - M.H['palm_waist'][0]) * k,
+            M.H['palm_waist'][1] + (M.H['side'][1] - M.H['palm_waist'][1]) * k)
+    look = env(u, [(tn + 0.6, 0.12), (tn + 1.3, -0.2), (tn + 2.2, -0.2), (tn + 2.8, 0.12)])
+    return hfig(u, 'honi', HX, f=-1, layer=34, seed=11, near=hand, far=(-4, -124), staff='far', tilt=look)
+
+
+S11 = scene('noanswer', start_v=V('noanswer') - 0.3, build=b_world(now=False), dyn=d_noanswer, seed=5)
+S11._cam = camk([(0.0, (2.6, 1170, 500)), (5.0, (2.65, 1168, 500))])
+S11.post = lightp('day')
+
+
+# ================================================================== S12 he walks on to the rock, sits, eats
+def _s12():
+    st = V('walked') - 0.3
+    tsit = V('sat') + 0.6 - st
+    return st, tsit
+
+
+_st12, _sit12 = _s12()
+_walk12 = (0.3, _sit12 - 0.4)
+
+
+def honi_x12(u):
+    return lin(u, _walk12[0], _walk12[1], HX + 40, SEAT + 80)
+
+
+_cam12 = lambda u: (1.0, ease(u, 0.0, _sit12 + 0.3, 1020, RX - 180), ease(u, 0.0, _sit12 + 0.3, 540, 480))
+_rev12 = xrev_maker(_cam12, dict(rock=0.0), lead=1.2)
+
+
+def d_walk12(u, S):
     out = []
-    for i, t0 in enumerate((ta + 0.2, ta + 0.7, ta + 1.2)):
-        if t0 < u < t0 + 1.4:
-            x = 600 + (4600 - 600) * (u - t0) / 1.4
-            out += arrow_items(x, 150 - 40 * i, L=8)
-    r0, r1 = ta + 0.5, ta + 2.6
-    for tag, members, cx in (('B', HERD_B, HB_X), ('R', HERD_R, HR_X)):
-        for i, (who, dx, f, s_, dy, seed) in enumerate(members):
-            key = (tag, i)
-            tx, d = RUNS[key]
-            if key == GONE:
-                tx, d = -2600, -1     # it runs off to the left and is not there afterwards
-            if u < r0:
-                out += dfig(u, who, cx + dx, GY + dy, f=f, layer=24, seed=seed, sc=s_, neck=0.9)
-            elif u < r1 + i * 0.15:
-                k = (u - r0) / (r1 + i * 0.15 - r0)
-                x = cx + dx + tx * k
-                out += dfig(u, who, x, GY + dy, f=d, layer=24, seed=seed, sc=s_, pose='run')
-            elif key != GONE:
-                hurt = key in HURT
-                out += dfig(u, who, cx + dx + tx, GY + dy, f=d, layer=24, seed=seed, sc=s_,
-                            neck=0.38 if hurt else 0.2, head=0.4 if hurt else 0.0, lift=1.0 if hurt else 0.0)
-    out += dfig(u, 'banyan', 1380, f=1, layer=32, seed=71, neck=0.0)
-    out += dfig(u, 'branch', 3300, f=1, layer=32, seed=72, neck=0.0)
-    # the king walks out through the kitchen doorway, bow in hand
-    if u < tt + 2.4:
-        x = KING5 + max(0.0, min(1.0, (u - ta) / 4.2)) * (KDOOR + 90 - KING5)
-        st, lift, bob = gait(u, 1.1, 0.7)
-        out += dynfig(u, None, M.king(arm='side', bow_=True, stride=st, lift=lift), x, GY + bob, layer=44, seed=21,
-                      s=1.0, f=1)
-        out += door_occluder()
+    out += hfig(u, 'planter', PLX, f=1, layer=30, seed=21, pose='kneel', near=(100, -12), far=(86, -16), bow=0.5)
+    ta = S.L(T('ate'))
+    if u < _walk12[1]:
+        return out + hwalk(u, 'honi', honi_x12(u), f=1, period=0.9, amp=0.68, near=(44, -128), staff='near',
+                           far=(-8, -124), layer=34, seed=11)
+    if u < _sit12:            # stopped, turned toward the hollow (facing left), the staff still in hand
+        return out + hfig(u, 'honi', SEAT + 80, f=-1, layer=34, seed=11, near=M.H['staff'], staff='near', far=(-6, -124))
+    k = ss((u - ta + 0.3) / 0.6) * (1 - ss((u - S.L(T('ate_e')) - 0.4) / 0.6))
+    hand = (60 - 14 * k, -120 - 66 * k)
+    out += hfig(u, 'honi', SEAT, f=-1, layer=34, seed=11, pose='sit', near=hand, loaf='near' if u > ta - 0.6 else None,
+                far=(-30, -40))
+    out += staff_on_ground(SEAT - 150)
     return out
 
 
-S6 = scene('arrows', start_v=V('arrows') - 0.3, build=b_park('day'), dyn=d_arrows, seed=7, speed=99999)
-S6._cam = camk([(0.0, (0.5, 2850, 400))])
-S6.post = light_post('day')
+def staff_on_ground(x, L=33):
+    return [('s', smooth((x - 70, GY + 8), (x + 40, GY + 4), (x + 150, GY - 2)), 3.2, 1.0, L)]
 
 
-# ================================================================== S7 the bargain at the pond; the leaf; one deer goes
-KB7, KR7 = 2120, 2620
-WALKER = ('hind', 1720, 81)
+S12 = scene('walk', start_v=_st12, build=b_world(now=False, xrev=_rev12), dyn=d_walk12, seed=5)
+S12._cam = _cam12
+S12.post = lightp('day')
 
 
-def d_bargain(u, S):
-    th, tl, tw = S.L(T('hard')), S.L(T('lot1')), S.L(T('walk1'))
+# ================================================================== S13 the warm afternoon; his eyes close
+def d_warm(u, S):
+    tw, tc = S.L(T('warm')), S.L(T('closed'))
+    back = ss((u - tc + 0.6) / 0.5)
+    nod = math.sin(math.pi * min(1, max(0, (u - tc + 0.1) / 0.7))) * 0.25
+    out = hfig(u, 'honi', SEAT, f=-1, layer=34, seed=11, pose='sit', near=(70, -110), loaf='near', far=(-30, -40),
+               tilt=-0.12 * back + nod + 0.08 * ss((u - tc - 0.6) / 0.5),
+               eyes='closed' if u > tc + 0.2 else 'open', brow='soft')
+    out += staff_on_ground(SEAT - 150)
+    return out
+
+
+def warm_post(S):
+    def p(out, u, cam):
+        g = ss((u - S.L(T('warm'))) / 1.2)
+        return tint(out, 0.05 + 0.05 * g, (246, 226, 180))
+    return p
+
+
+S13 = scene('warm', start_v=V('warm') - 0.3, build=b_world(now=False), dyn=d_warm, seed=5)
+S13._cam = camk([(0.0, (2.0, RX - 90, 520)), (8.0, (2.06, RX - 92, 522))])
+S13.post = lightp('day', extra=warm_post(S13))
+
+
+# ================================================================== S14 the sleep: one locked-off frame
+CAM14 = (0.56, 1782, 392)
+
+
+def b_sleep(sk, S):
+    b_world(now=False, sapling_on=True, jar=None, tools=False)(sk, S)
+    sk.speed = 2200
+    L = S.L
+    sk.on(8)
+    growing_tree(sk, PX, GY + 4, 1, L(T('slept')) + 0.6, dur=1.4)
+    growing_tree(sk, PX, GY + 4, 2, L(T('nobody')) - 0.4, dur=1.6)
+    growing_tree(sk, PX, GY + 4, 3, L(T('summers')) - 0.2, dur=3.0)
+    sk.on(52)
+    thorns(sk, RX, GY, 1.0, t0=L(T('thorns')), t1=L(T('hid_e')) - 0.2)
+    sk.on(9)
+    grass_on_top(sk, RX, GY, 1.0, 1.0, L(T('summers')) + 0.6, dur=2.2)
+
+
+def d_sleep(u, S):
+    out = hfig(u, 'honi', SEAT, f=-1, layer=34, seed=11, pose='sit', near=(70, -110), loaf='near', far=(-30, -40),
+               tilt=0.14, eyes='closed')
+    out += staff_on_ground(SEAT - 150)
+    tr0, tr1 = S.L(T('rains')), S.L(T('andwent')) + 0.3
+    if tr0 - 0.2 < u < tr1 + 0.4:          # slanting rain strokes drawn across the frame, then gone
+        k = min(1.0, (u - tr0 + 0.2) / 0.3) * (1 - min(1.0, max(0.0, (u - tr1) / 0.4)))
+        rng = np.random.default_rng(int(u * 24) // 2)
+        z, cx, cy = CAM14
+        for i in range(70):
+            x = rng.uniform(cx - 1800, cx + 1800)
+            y = rng.uniform(cy - 950, cy + 900)
+            out.append(('s', seg((x, y), (x - 26, y + 70)), 1.4, 0.55 * k, 70))
+    tn = S.L(T('nobody'))
+    if tn - 0.1 < u < tn + 4.5:            # one small passer-by along the road, left to right, not turning his head
+        x = lin(u, tn - 0.1, tn + 4.5, CAM14[1] - 1750, CAM14[1] + 1750)
+        out += hwalk(u, 'passer', x, f=1, y=GY + 40, s=0.86, period=0.95, amp=0.6, near=(40, -126), far=(-10, -126),
+                     layer=60, seed=41)
+    return out
+
+
+def sleep_post(S):
+    def p(out, u, cam):
+        L = S.L
+        out = tint(out, 0.05, (246, 236, 214))
+        r = ss((u - L(T('rains')) + 0.2) / 0.5) * (1 - ss((u - L(T('andwent')) - 0.2) / 0.8))
+        if r > 0.01:
+            out = tint(out, 0.16 * r, M.RAIN)
+        ts = L(T('summers'))
+        # three dusks, slower each time
+        ph = [(ts, 1.1), (ts + 1.4, 1.5), (ts + 3.2, 2.0)]
+        d = 0.0
+        for a, w in ph:
+            if a < u < a + w:
+                d = max(d, math.sin(math.pi * (u - a) / w))
+        if d > 0.01:
+            out = tint(out, 0.17 * d, M.DUSK)
+        return out
+    return p
+
+
+S14 = scene('sleep', start_v=V('slept') - 0.3, build=b_sleep, dyn=d_sleep, seed=5)
+S14._cam = CAM14
+S14.post = sleep_post(S14)
+
+
+# ================================================================== S15 he wakes: a hand through the thorns; the beard
+def b_rock_after(sk, S):
+    b_world(now=False, sapling_on=True, jar=None, tools=False, rock_state='after')(sk, S)
+
+
+def d_push(u, S):
     out = []
-    nod = 0.35 * math.sin(math.pi * min(1, max(0, (u - th) / 0.9))) if u > th else 0.0
-    out += dfig(u, 'banyan', KB7, f=1, layer=34, seed=71, neck=0.0, head=nod)
-    out += dfig(u, 'branch', KR7, f=-1, layer=34, seed=72, neck=0.0, head=nod)
-    watch = ease(u, tw, tw + 1.0, 0.0, 0.25) if u > tw else 0.0
-    for i, (who, x, f, seed, d) in enumerate((('stag', 1380, 1, 91, 0), ('hind', 1540, 1, 92, 1), ('stag', 2860, -1, 93, 1),
-                                              ('hind', 3040, -1, 94, 0), ('hind', 3200, -1, 95, 1))):
-        out += dfig(u, who, x, GY - 22 * d, f=f, layer=26 - 2 * d, seed=seed, neck=0.0, sc=1.0 - 0.1 * d,
-                    head=watch * (1 if f < 0 else 0.3))
-    # the leaf falls to the walker's hooves; the walker looks down, then walks out to the right, alone
-    who, x0, seed = WALKER
-    out += leaf_fall(u, tl - 0.1, x0 + 120, GY + 4, dur=2.0)
-    tgo = tw + 0.3
-    if u < tgo:
-        nk = ease(u, tl + 1.7, tl + 2.3, 0.0, 0.55) if u > tl + 1.7 else 0.0
-        out += dfig(u, who, x0, GY + 8, f=1, layer=38, seed=seed, neck=nk)
-    else:
-        x = x0 + 230 * (u - tgo)
-        out += walkdeer(u, who, x, f=1, y=GY + 8, layer=38, seed=seed, period=1.0)
+    tw = S.L(T('woke'))
+    k = ss((u - tw - 0.1) / 0.8)
+    # the hand and a pale indigo sleeve come out between the stems (drawn above the thorns), pushing them aside
+    F = M.Fig()
+    x0, y0 = RX - 255, GY - 150
+    hx, hy = x0 - 30 - 116 * k, y0 + 14 + 8 * k
+    M.arm2(F, (0, 0), (x0 - hx, hy - y0), M.INDIGO2, M.SKIN_H, lo=0)
+    out += dynfig(u, None, F, x0, y0, layer=45, seed=13, f=-1)
+    for j in range(3):           # three stems at the bush's edge, bent aside by the hand
+        bx = RX - 300 + 14 * j
+        mid = (bx - 10 - (bx - hx + 30) * k * 0.9, hy - 30 + 28 * j)
+        out.append(('s', smooth((bx, GY), mid, (bx + 10, GY - 300 + 20 * j)), 1.4, 0.6, 53))
     return out
 
 
-S7 = scene('bargain', start_v=V('bargain') - 0.3, build=b_park('day'), dyn=d_bargain, seed=7, speed=99999)
-S7._cam = camk([(0.0, (1.15, 2330, 450)), (S7.L(T('walk1')) + 0.6, (1.15, 2330, 450)),
-                (S7.L(T('walk1')) + 3.4, (1.15, 3000, 450))])
-S7.post = light_post('day')
+S15 = scene('push', start_v=V('woke') - 0.3, build=b_rock_after, dyn=d_push, seed=5)
+S15._cam = camk([(0.0, (2.3, RX - 120, 540)), (4.0, (2.32, RX - 122, 540))])
+S15.post = lightp('day')
 
 
-# ================================================================== S8 grim, but fair: the empty block, then the calm park
-def d_grim(u, S):
-    out = herd(u, HERD_B, HB_X) + herd(u, HERD_R, HR_X, skip=(1,))
-    out += dfig(u, 'banyan', 1380, f=1, layer=32, seed=71, neck=0.0)
-    out += dfig(u, 'branch', 3300, f=1, layer=32, seed=72, neck=0.0)
-    return out
+def d_beard(u, S):
+    tb = S.L(T('beard'))
+    k = ss((u - tb - 0.4) / 0.7)
+    hand = (70 + (70 - 70) * k, -110 + (-132 + 110) * k)
+    tip = (92 + (70 - 92) * k, -104 + (-132 + 104) * k)
+    return hfig(u, 'honi', SEAT, f=-1, layer=34, seed=11, pose='sit', old=True, near=hand, beard_tip=tip, far=(-30, -40),
+                tilt=0.14 * k, brow='up') + staff_on_ground(SEAT - 150)
 
 
-S8 = scene('grim', start_v=V('grim') - 0.3, build=b_park('day'), dyn=d_grim, seed=7, speed=99999)
-S8._cam = camk([(0.0, (1.0, 4330, 470)), (S8.L(T('grim_e')) + 0.1, (1.0, 4330, 470)),
-                (S8.L(T('fair_e')) + 0.4, (0.42, 2500, 345))])
-S8.post = light_post('day')
+def b_hollow(sk, S):
+    b_world(now=False, sapling_on=True, jar=None, tools=False)(sk, S)
+    sk.on(9)
+    grass_on_top(sk, RX, GY, 1.0, 1.0, -50)
+    sk.on(52)
+    # inside the hollow the thorns stand at the edges of the frame, a green curtain at left
+    for k in range(6):
+        bx = RX - 330 + 20 * k
+        sk.add(smooth((bx, GY), (bx - 50, GY - 160 - 20 * k), (bx + 60, GY - 300 - 30 * k)), w=1.4, a=0.5)
+        for f in (0.4, 0.7, 0.95):
+            p = (bx - 30 + 40 * f, GY - (300 + 30 * k) * f)
+            cl = cloud_outline([(p[0] - 18, p[1], 24), (p[0] + 18, p[1], 24), (p[0], p[1] - 16, 26)], p, n=40)
+            sk.occ(cl, dur=0.01)
+            sk.wash(cl, M.THORN, 0.85)
 
 
-# ================================================================== S9 the lot falls on the doe
-DOE9 = 3120
+S15b = scene('beard', start_v=V('beard') - 0.25, build=b_hollow, dyn=d_beard, seed=5)
+S15b._cam = camk([(0.0, (2.1, RX - 100, 530)), (5.0, (2.14, RX - 100, 532))])
+S15b.post = lightp('day')
 
 
-def d_fell(u, S):
-    tf, tc = S.L(T('fell')), S.L(T('carrying'))
+# ================================================================== S16-S17 back to the road; the great tree
+def _s16():
+    st = V('back') - 0.3
+    e = V('where') - 0.3 - st
+    return st, e
+
+
+_st16, _e16 = _s16()
+X16E = RX - 300 - 105 * (_e16 - 0.6)       # where Honi is when shot 16 ends
+
+
+def honi_x16(u):
+    return RX - 300 if u < 0.6 else lin(u, 0.6, _e16, RX - 300, X16E)
+
+
+_cam16 = lambda u: (1.4, min(RX - 150, honi_x16(u) + 60), 520)
+
+
+def d_back(u, S):
+    if u < 0.6:
+        return hfig(u, 'honi', RX - 300, f=-1, layer=60, seed=11, old=True, near=M.H['staff'], staff='near',
+                    far=(-6, -124), beard_tip=(44, -150))
+    return hwalk(u, 'honi', honi_x16(u), f=-1, period=1.15, amp=0.5, near=(44, -128), staff='near', far=(-8, -124),
+                 layer=60, seed=11, old=True, beard_tip=(44, -150))
+
+
+S16 = scene('back', start_v=_st16, build=b_world(now=True, rock_state='after'), dyn=d_back, seed=5)
+S16._cam = _cam16
+S16.post = lightp('now')
+
+
+def d_where(u, S):
+    tw = S.L(T('where'))
+    t_stop = 3.4
+    hx = MX + 110
+    if u < t_stop:
+        x = X16E + (hx - X16E) * (1 - (1 - u / t_stop) ** 2)
+        return hwalk(u, 'honi', x, f=-1, period=1.2, amp=0.5 * (1 - 0.6 * u / t_stop), near=(44, -128), staff='near',
+                     far=(-8, -124), layer=40, seed=11, old=True, beard_tip=(44, -150))
+    up = ss((u - S.L(T('heavy')) + 1.5) / 1.4)
+    return hfig(u, 'honi', hx, f=-1, layer=40, seed=11, old=True, near=M.H['staff'], staff='near', far=(-6, -124),
+                beard_tip=(44, -150), tilt=-0.3 * up, brow='up')
+
+
+S17 = scene('where', start_v=V('where') - 0.3, dyn=d_where, seed=5)
+S17._build = b_world(now=True, tree=S17.L(T('where')) + 1.6, rock_state='after')
+_tl17 = S17.L(T('heavy_e'))
+S17._cam = camk([(0.0, (1.4, X16E + 20, 520)), (3.4, (1.15, 870, 540)), (S17.L(T('where')) + 1.8, (1.15, 870, 540)),
+                 (_tl17 - 0.6, (1.25, 860, 330)), (_tl17 + 1.6, (0.86, 930, 420))])
+S17.post = lightp('now')
+
+
+# ================================================================== S18-S19 under the tree: the grandson
+GS_HX = MX + 110          # Honi under the tree
+
+
+def grandson_pick(u, t0):
+    """reach up, pick, lower into the basket, reach again (a 2.4 s cycle from t0)"""
+    ph = ((u - t0) % 2.4) / 2.4
+    k = math.sin(math.pi * min(1, ph / 0.5)) if ph < 0.5 else 0.0
+    up = M.H['pick_up']
+    lo = (56, -150)
+    return (lo[0] + (up[0] - lo[0]) * k, lo[1] + (up[1] - lo[1]) * k)
+
+
+def d_picking(u, S):
     out = []
-    step = ease(u, tf + 2.3, tf + 2.9, 0.0, 1.0) if u > tf + 2.3 else 0.0
-    for (who, x, f, seed, d) in (('stag', 2900, 1, 101, -1), ('hind', 3330, -1, 102, 1), ('hind', 3520, 1, 103, 0),
-                                 ('stag', 2760, -1, 104, 0)):
-        out += dfig(u, who, x + 70 * d * step, GY - (10 if d == 0 else 0), f=f, layer=26, seed=seed,
-                    neck=0.9 if d == 0 else (0.9 - 0.7 * step))
-    land = tf + 2.1
-    out += leaf_fall(u, tf - 0.1, DOE9 + 150, GY + 6, dur=2.2)
-    nk = 0.95
-    look = 0.0
-    if u > land:
-        nk = ease(u, land, land + 0.6, 0.95, 0.55)
-    if tc + 0.1 < u < tc + 2.0:
-        look = 1.0          # the head snaps round to her own flank, then back to the leaf
-    out += dfig(u, 'doe', DOE9, f=1, layer=32, seed=105, neck=nk, look=look)
+    hand = grandson_pick(u, 0.2)
+    out += hfig(u, 'grandson', GSX, f=-1, layer=34, seed=31, near=hand, far=M.H['basket'], basket='far',
+                pod='near' if hand[1] > -200 else None)
+    ta = S.L(T('didyou'))
+    tin = S.L(T('picking_e')) - 1.4
+    if u > tin:
+        x = ease(u, tin, tin + 1.4, GS_HX + 360, GS_HX)
+        k = ss((u - ta) / 0.5)
+        hand = (M.H['side'][0] + (M.H['palm_chest'][0] - M.H['side'][0]) * k,
+                M.H['side'][1] + (M.H['palm_chest'][1] - M.H['side'][1]) * k)
+        mouth = talk(u, [(ta, S.L(T('didyou_e')))])
+        out += hfig(u, 'honi', x, f=-1, layer=40, seed=11, old=True, near=hand, far=(-4, -124), staff='far',
+                    beard_tip=(44, -150), mouth=mouth)
     return out
 
 
-S9 = scene('fell', start_v=V('fell') - 0.3, build=b_park('day'), dyn=d_fell, seed=7, speed=99999)
-S9._cam = camk([(0.0, (1.15, 3170, 470)), (S9.L(T('carrying_e')) + 1.0, (1.45, 3180, 520))])
-S9.post = light_post('day')
+CAM18 = (1.55, 960, 500)
+S18 = scene('picking', start_v=V('picking') - 0.3, build=b_world(now=True, tree='full', rock_state='after'),
+            dyn=d_picking, seed=5)
+S18._cam = camk([(0.0, CAM18), (6.0, (1.57, 960, 500))])
+S18.post = lightp('now')
 
 
-# ================================================================== S10 the doe asks her king; the lot is the lot
-DOE10, BR10 = 2920, 3250
-
-
-def d_went(u, S):
-    tm, tl, tc = S.L(T('letmy')), S.L(T('lotis')), S.L(T('cannot'))
+def d_son(u, S):
     out = []
-    lx = 3030
-    nd = 0.0
-    if tm - 0.2 < u:
-        nd = ease(u, tm - 0.2, tm + 0.5, 0.0, 0.92)
-        lx = ease(u, tm + 0.6, tm + 1.5, 3030, 3085)
-        if u > tm + 1.7:
-            nd = ease(u, tm + 1.7, tm + 2.3, 0.92, 0.05)
-    nb = 0.0
-    hb = 0.0
-    if u > tl - 0.2:
-        nb = ease(u, tl - 0.2, tl + 0.5, 0.0, 0.62)
-        if u > tl + 1.2:
-            nb = ease(u, tl + 1.2, tl + 1.8, 0.62, 0.0)
-            hb = ease(u, tl + 1.2, tl + 1.8, 0.0, -0.22)
-    if u > tc - 0.1:
-        nb = ease(u, tc - 0.1, tc + 0.6, 0.0, 0.95)
-        hb = ease(u, tc - 0.1, tc + 0.6, -0.22, 0.0)
-        lx = ease(u, tc + 0.7, tc + 1.6, 3085, 3000)
-        if u > tc + 1.9:
-            nb = ease(u, tc + 1.9, tc + 2.5, 0.95, 0.1)
-    out += leaf_ground(lx)
-    out += dfig(u, 'doe', DOE10, f=1, layer=32, seed=105, neck=nd)
-    out += dfig(u, 'branch', BR10, f=-1, layer=34, seed=72, neck=nb, head=hb)
+    tn, tg = S.L(T('notI')), S.L(T('grandfather'))
+    shake = 0.12 * math.sin((u - tn) * 2 * math.pi / 0.6) * (tn < u < tn + 0.6)
+    k = ss((u - tg) / 0.6)
+    hand = (40 + (M.H['trunk'][0] - 40) * k, -126 + (M.H['trunk'][1] + 126) * k)
+    mouth = talk(u, [(tn, S.L(T('son_e')))], base='smile')
+    out += hfig(u, 'grandson', GSX, f=1, layer=30, seed=31, near=hand, far=M.H['basket'], basket='far', mouth=mouth,
+                tilt=shake)
+    out += hfig(u, 'honi', GS_HX, f=-1, layer=40, seed=11, old=True, near=M.H['side'], far=(-4, -124), staff='far',
+                beard_tip=(44, -150))
     return out
 
 
-S10 = scene('went', start_v=V('went') - 0.3, build=b_park('day'), dyn=d_went, seed=7, speed=99999)
-S10._cam = camk([(0.0, (1.5, 3110, 500))])
-S10.post = light_post('day')
+S19 = scene('son', start_v=V('smiled') - 0.3, build=b_world(now=True, tree='full', rock_state='after'), dyn=d_son,
+            seed=5)
+S19._cam = camk([(0.0, CAM18), (8.0, (1.57, 960, 500))])
+S19.post = lightp('now')
+S19.texts = [card("I am his son's son.", S19.L(T('son')) + 0.3, size=86, x=760, y=180, dur=1.3)]
 
 
-# ================================================================== S11 dusk: the doe goes to the Banyan Deer; card 1
-BAN11, DOE11 = 1360, 1690
+# ================================================================== S20 up into the branches; the jar; the basket
+def d_looked(u, S):
+    up = ss((u - S.L(T('looked')) - 0.1) / 0.8)
+    return hfig(u, 'honi', GS_HX, f=-1, layer=40, seed=11, old=True, near=M.H['side'], far=(-4, -124), staff='far',
+                beard_tip=(44, -150), tilt=-0.34 * up, brow='up')
 
 
-def d_sowent(u, S):
-    tq, tg, tp = S.L(T('quiet')), S.L(T('gohome')), S.L(T('passed'))
+S20 = scene('looked', start_v=V('looked') - 0.3, build=b_world(now=True, tree='full', rock_state='after'),
+            dyn=d_looked, seed=5)
+S20._cam = camk([(0.0, (2.2, GS_HX - 60, 520)), (S20.L(T('looked')) + 0.4, (2.2, GS_HX - 60, 520)),
+                 (S20.L(T('looked_e')) + 0.3, (1.8, 980, 260))])
+S20.post = lightp('now')
+
+S20b = scene('gone', start_v=V('longgone') - 0.12, build=b_world(now=True, tree='full', rock_state='after'), seed=5)
+S20b._cam = camk([(0.0, (2.5, 1000, 640)), (3.0, (2.56, 1002, 642))])
+S20b.post = lightp('now')
+
+
+def d_basket(u, S):
+    out = hfig(u, 'grandson', GSX, f=1, layer=34, seed=31, near=(40, -126), far=M.H['basket'], basket='far')
+    bx, by = GSX + 50, GY - 160
+    td = 0.5
+    k = min(1.0, max(0.0, (u - td) / 0.7))
+    if u > td:            # one pod drops in from above and settles among the others
+        y = by - 300 + 300 * k * k - 14
+        x = bx + 6
+        pp = smooth((x - 10, y - 10), (x, y + 10), (x + 14, y + 26))
+        L = 45 if k < 1 else 33
+        out.append(('w', np.vstack([pp + [4, 0], (pp - [4, 0])[::-1]]), M.POD, 0.95, L))
+        out.append(('s', pp, 1.6, 0.7, L))
+    return out
+
+
+S20c = scene('basket', start_v=V('arriving') - 0.12, build=b_world(now=True, tree='full', rock_state='after'),
+             dyn=d_basket, seed=5)
+S20c._cam = camk([(0.0, (3.6, GSX + 52, GY - 150)), (4.0, (3.64, GSX + 52, GY - 150))])
+S20c.post = lightp('now')
+
+
+def d_basket_bg(u, S):
+    return []
+
+
+# ================================================================== S21 the pod: Honi eats from the tree
+GS21 = 930
+
+
+def d_pod(u, S):
     out = []
-    t_arr = tq - 0.5
-    # the doe walks in from the right with the leaf in her mouth, stops, lays it down
-    if u < t_arr:
-        x = DOE11 + 260 * (t_arr - u)
-        out += walkdeer(u, 'doe', x, f=-1, layer=32, seed=105, period=0.95)
-        # the leaf held by its stem in her mouth
-        hx = x - 128
-        out += leaf_items(hx, GY - 196, -0.4, s=1.1, L=60)
-        lx = None
-    else:
-        nd = ease(u, t_arr, t_arr + 0.5, 0.0, 0.95) if u < t_arr + 0.9 else ease(u, t_arr + 0.9, t_arr + 1.5, 0.95, 0.0)
-        tturn = tp + S.L(T('passed_e')) - S.L(T('passed')) + 1.0
-        if u < tturn:
-            out += dfig(u, 'doe', DOE11, f=-1, layer=32, seed=105, neck=nd)
-        else:
-            x = DOE11 + 200 * max(0.0, u - tturn - 0.2)
-            out += walkdeer(u, 'doe', x, f=1, layer=32, seed=105, period=0.95)
-        lx = DOE11 - 170
-        if u < t_arr + 0.7:
-            out += leaf_items(DOE11 - 128, ease(u, t_arr, t_arr + 0.7, GY - 196, GY - 6), -0.4 + 0.45 * ss((u - t_arr) / 0.7),
-                              s=1.1, L=60)
-            lx = None
-    # the Banyan Deer: the leaf, her flank, far off to the right (three slow eases); then draws the leaf to himself
-    nb, hb = 0.0, 0.0
-    if u > tq:
-        nb = snap(u, [(tq, 0.0)])
-        nb = ease(u, tq, tq + 0.6, 0.0, 0.62)
-        if u > tq + 0.9:
-            nb = ease(u, tq + 0.9, tq + 1.5, 0.62, 0.25)
-        if u > tq + 1.8:
-            nb = ease(u, tq + 1.8, tq + 2.4, 0.25, 0.0)
-            hb = ease(u, tq + 1.8, tq + 2.4, 0.0, -0.18)
-    if u > tg - 0.1:
-        nb = ease(u, tg - 0.1, tg + 0.6, 0.0, 0.95)
-        hb = 0.0
-        if u > tg + 1.6:
-            nb = ease(u, tg + 1.6, tg + 2.2, 0.95, 0.1)
-    if lx is not None:
-        if u > tg + 0.6:
-            lx = ease(u, tg + 0.6, tg + 1.5, DOE11 - 170, BAN11 + 80)
-        out += leaf_ground(lx)
-    out += dfig(u, 'banyan', BAN11, f=1, layer=34, seed=71, neck=nb, head=hb)
+    tp, tw, ta, tsw = S.L(T('pod')), S.L(T('who')), S.L(T('atefrom')), S.L(T('sweet'))
+    take = tp + 1.6
+    offer = ss((u - tp) / 0.6)
+    gh = (40 + (M.H['offer'][0] - 40) * offer, -126 + (M.H['offer'][1] + 126) * offer)
+    if u > take + 0.4:
+        gh = (M.H['offer'][0] + (40 - M.H['offer'][0]) * ss((u - take - 0.4) / 0.6),
+              M.H['offer'][1] + (-126 - M.H['offer'][1]) * ss((u - take - 0.4) / 0.6))
+    out += hfig(u, 'grandson', GS21, f=1, layer=34, seed=31, near=gh, far=M.H['basket'], basket='far',
+                pod='near' if u < take else None, mouth='smile' if u > tsw else 'flat')
+    # Honi reaches, takes it, looks at it, brings it to his mouth on "ate from the tree"
+    reach = ss((u - take + 0.6) / 0.6)
+    look = ss((u - take - 0.2) / 0.6)
+    mouth_k = ss((u - ta) / 0.6)
+    hx = M.H['side'][0] + (M.H['offer'][0] - 6 - M.H['side'][0]) * reach
+    hy = M.H['side'][1] + (M.H['offer'][1] - M.H['side'][1]) * reach
+    hx += (96 - hx) * look * (1 - mouth_k)
+    hy += (-190 - hy) * look * (1 - mouth_k)
+    if mouth_k > 0:
+        hx = 96 + (M.H['mouth'][0] - 96) * mouth_k
+        hy = -190 + (M.H['mouth'][1] + 190) * mouth_k
+    sweet = u > tsw
+    out += hfig(u, 'honi', GS_HX, f=-1, layer=40, seed=11, old=True, near=(hx, hy), far=(-4, -124), staff='far',
+                beard_tip=(44, -150), pod='near' if u >= take else None, brow='up' if sweet else 'soft',
+                mouth='smile' if sweet else 'flat')
     return out
 
 
-S11 = scene('sowent', start_v=V('sowent') - 0.3, build=b_park('dusk'), dyn=d_sowent, seed=7, speed=99999)
-_t11 = lambda k: S11.L(T(k))
-S11._cam = camk([(0.0, (1.3, 2000, 470)), (_t11('quiet') - 0.4, (1.3, 1560, 470))])
-S11.post = light_post('dusk')
-S11.texts = [card('Your turn has passed.', S11.L(T('passed')) - 0.05, size=92, x=1300, y=150, dur=1.4)]
+S21 = scene('pod', start_v=V('pod') - 0.3, build=b_world(now=True, tree='full', rock_state='after'), dyn=d_pod, seed=5)
+S21._cam = camk([(0.0, (1.55, 1040, 500)), (9.0, (1.57, 1040, 500))])
+S21.post = lightp('now')
 
 
-# ================================================================== S12 he looks along his sleeping herd and goes alone
-def d_didnot(u, S):
+# ================================================================== S22 he kneels in the dust and plants one seed
+def d_seed(u, S):
     out = []
-    for i, (who, dx, f, s_, dy, seed) in enumerate(HERD_B):
-        out += dfig(u, who, 1080 + dx * 0.9, GY + dy, f=f, layer=24 - (2 if dy < -5 else 0), seed=seed, sc=s_,
-                    pose='rest', neck=0.55, head=0.25)
-    out += leaf_ground(BAN11 + 80)
-    t0 = 0.4
-    tw = t0 + 1.6
-    if u < tw:
-        # he looks along his sleeping herd: the head lowers toward them and comes back up
-        nk = ease(u, t0, t0 + 0.5, 0.0, 0.45) if u < t0 + 0.8 else ease(u, t0 + 0.8, t0 + 1.3, 0.45, 0.0)
-        out += dfig(u, 'banyan', BAN11, f=1, layer=34, seed=71, neck=nk if u > t0 else 0.0)
-    else:
-        k = u - tw
-        x = BAN11 + 240 * k
-        sc = 1.0 - 0.35 * min(1.0, k / 3.0)
-        out += walkdeer(u, 'banyan', x, f=1, y=GY - 60 * (1 - sc) / 0.35, layer=34, seed=71, period=1.1, sc=sc)
+    ts = S.L(T('seed'))
+    pr = 0.0
+    for k in range(2):
+        a = ts + 0.8 + 0.9 * k
+        pr = max(pr, math.sin(math.pi * min(1, max(0, (u - a) / 0.6))))
+    put = ss((u - ts) / 0.6)
+    near = (100, -12 + 10 * pr) if u > ts + 0.7 else (100 + 6 * put, -22 + 10 * put)
+    out += hfig(u, 'honi', HKX, f=1, layer=34, seed=11, pose='kneel', old=True, near=near, far=(118, -12 + 10 * pr),
+                bow=0.5 + 0.06 * pr, beard_tip=(80, -70), seed_in='near' if u < ts + 0.6 else None)
+    out += staff_on_ground(HKX - 120)
+    out += hfig(u, 'grandson', HKX + 310, f=-1, layer=30, seed=31, near=(40, -126), far=M.H['basket'], basket='far')
     return out
 
 
-S12 = scene('didnot', start_v=V('didnot') - 0.3, build=b_park('dusk'), dyn=d_didnot, seed=7, speed=99999)
-S12._cam = camk([(0.0, (1.35, 1380, 470))])
-S12.post = light_post('dusk2')
+S22 = scene('knelt', start_v=V('knelt') - 0.3, build=b_world(now=True, tree='full', rock_state='after',
+                                                             seedpatch=True), dyn=d_seed, seed=5)
+_ts22 = S22.L(T('seed'))
+S22._cam = lambda u: (1.3, 1300, 535) if u < _ts22 + 0.5 else (2.75, SEED_X + 45, 620)
+S22.post = lightp('now')
 
 
-# ================================================================== S13 the morning: shot 1's framing; the cook stops dead
-def banyan_at_block(u, layer=30, ear=0.0, blk=1.0, stand=False, look=0.0):
-    if stand:
-        return dfig(u, 'banyan', DEER_AT_BLOCK + 10, f=-1, layer=layer, seed=9, neck=0.0)
-    return dfig(u, 'banyan', DEER_AT_BLOCK, f=-1, layer=layer, seed=9, pose='rest', neck=0.0, block=blk, ear=ear)
-
-
-def d_morning(u, S):
-    th = S.L(T('himself'))
-    out = banyan_at_block(u)
-    stop = 1.4
-    if u < stop:
-        x = KDOOR + 70 - 95 * u
-        st, lift, bob = gait(u, 0.7, 0.7)
-        out += cook_at(u, x, stride=st, lift=lift, f=-1, layer=40)
-    else:
-        arm = 'hang' if u > th + 0.2 else 'side'
-        bw = ease(u, th + 0.3, th + 1.0, 0.0, 0.1) if u > th + 0.3 else 0.0
-        out += cook_at(u, KDOOR + 70 - 95 * stop, arm=arm, f=-1, layer=40, bow=bw)
-    out += door_occluder()
+# ================================================================== S23 the great tree alone; then the pull back
+def d_most(u, S):
+    out = hfig(u, 'honi', HKX, f=1, layer=34, seed=11, pose='kneel', old=True, near=(100, -12), far=(118, -12),
+               bow=0.5, beard_tip=(80, -70))
+    out += staff_on_ground(HKX - 120)
+    out += hfig(u, 'grandson', HKX + 310, f=-1, layer=30, seed=31, near=(40, -126), far=M.H['basket'], basket='far')
     return out
 
 
-S13 = scene('morning', start_v=V('morning') - 0.3, build=b_park('dawn'), dyn=d_morning, seed=7, speed=99999)
-S13._cam = camk([(0.0, (1.52, 4505, 505))])
-S13.post = light_post('dawn')
-
-
-# ================================================================== S14 the cook runs for the king; his cloth falls
-CLOTH_X = KDOOR - 40
-
-
-def cloth_items(x, y=GY, L=36):
-    P = smooth((x - 34, y - 2), (x - 10, y - 12), (x + 20, y - 8), (x + 36, y - 2), (x, y + 2), (x - 34, y - 2), n=30)
-    return [('f', P, 1.0, L), ('w', P, M.CLOTH, 0.7, L), ('s', P, 1.8, 1.0, L + 1)]
-
-
-def d_ran(u, S):
-    out = banyan_at_block(u)
-    x0 = KDOOR + 70 - 95 * 1.4
-    if u < 0.25:
-        out += cook_at(u, x0, arm='hang', f=-1, layer=40, bow=0.1)
-    else:
-        x = x0 + 260 * (u - 0.25)
-        st, lift, bob = gait(u, 0.55, 0.9)
-        out += dynfig(u, None, M.cook(arm='apron', far_arm='swing', stride=st, lift=lift, cloth=u < 0.7), x, GY + bob,
-                      layer=40, seed=25, s=1.0, f=1)
-    if u > 0.7:
-        y = ease(u, 0.7, 1.1, GY - 230, GY)
-        out += cloth_items(CLOTH_X, y)
-    out += door_occluder()
-    return out
-
-
-S14 = scene('ran', start_v=V('ran') - 0.3, build=b_park('dawn'), dyn=d_ran, seed=7, speed=99999)
-S14._cam = camk([(0.0, (1.52, 4505, 505))])
-S14.post = light_post('dawn')
-
-
-# ================================================================== S15 the home two-shot: the king's question
-KING15 = 4150
-
-
-def home_extras(u, cook=True, cloth=True):
-    out = []
-    if cloth:
-        out += cloth_items(CLOTH_X)
-    if cook:
-        out += cook_at(u, KDOOR + 30, arm='hang', f=-1, layer=20, s=0.86)
-        out += door_occluder(L=22)
-    return out
-
-
-def d_kingof(u, S):
-    tk, tg, tw = S.L(T('kingof')), S.L(T('gave')), S.L(T('why'))
-    out = banyan_at_block(u) + home_extras(u)
-    x = KING15 - 70
-    if u > tk:
-        x = ease(u, tk, tk + 0.8, KING15 - 70, KING15)
-    st = 0.0
-    if tk < u < tk + 0.8:
-        st, lift, bob = gait(u - tk, 1.6, 0.6)
-    arm = 'side'
-    if u > tg:
-        arm = mix_hand('side', 'offer', (u - tg) / 0.6)
-    if u > tw:
-        arm = mix_hand('offer', 'open', (u - tw) / 0.5)
-    out += king_at(u, x, arm=arm, f=1, stride=st, layer=44)
-    return out
-
-
-HOME_CAM = (1.25, 4430, 470)
-S15 = scene('kingof', start_v=V('kingof') - 0.3, build=b_park('dawn'), dyn=d_kingof, seed=7, speed=99999)
-S15._cam = camk([(0.0, HOME_CAM)])
-S15.post = light_post('dawn')
-
-
-# ================================================================== S16 closer: a mother's turn; card 2
-def d_mother(u, S):
-    tm, tc = S.L(T('mother')), S.L(T('came'))
-    out = banyan_at_block(u) + home_extras(u, cook=False)
-    out += king_at(u, KING15, arm='open', f=1, layer=44)
-    # the thought: a small doe in grey line only in the sky above the wall, drawn and later un-drawn stroke by stroke
-    t_end = tc + 2.6
-    if u > tm:
-        k = deer_kw('doe')
-        k.pop('s')
-        k['wa'] = 0.0
-        F = deer(**k)
-        sk = Sketch(117, speed=900)
-        sk.on(6)
-        sk.at(tm)
-        place(sk, F, 4640, 400, s=0.56, f=-1, wash=False)
-        dur = sk.t - tm
-        uu = u if u < t_end else t_end - (u - t_end) * 1.6
-        if uu > tm:
-            its = at_time(sk.items, uu)
-            out += [('s', it[1], it[2], it[3] * GREYL, it[4]) if it[0] == 's' else it for it in its]
-    return out
-
-
-S16 = scene('mother', start_v=V('mother') - 0.3, build=b_park('dawn'), dyn=d_mother, seed=7, speed=99999)
-S16._cam = camk([(0.0, (1.6, 4430, 440)), (S16.L(T('came')) - 0.2, (1.72, 4440, 440))])
-S16.post = light_post('dawn')
-S16.texts = [card('So I came myself.', S16.L(T('came')) - 0.05, size=96, x=600, y=140, dur=1.3)]
-
-
-# ================================================================== S17 he cannot speak; then kneels: "Rise. I spare you, and her."
-def warm_k(u_global):
-    """dawn warming to gold across shots 19 to 21 (and a little from 17)"""
-    a, b = V('speak') - 0.3, V('onlythen')
-    return min(1.0, max(0.0, (u_global - a) / max(1e-6, b - a)))
-
-
-def d_speak(u, S):
-    ts, tr, ta = S.L(T('speak')), S.L(T('rise')), S.L(T('andher'))
-    out = banyan_at_block(u) + home_extras(u)
-    if u < tr - 0.4:
-        arm = mix_hand('open', 'heart', (u - ts - 0.2) / 0.7) if u > ts + 0.2 else 'open'
-        bw = ease(u, ts + 0.5, ts + 1.3, 0.0, 0.14) if u > ts + 0.5 else 0.0
-        out += king_at(u, KING15, arm=arm, f=1, layer=44, bow=bw)
-    else:
-        arm = 'knee'
-        if u > tr - 0.1:
-            arm = mix_hand('knee', 'kneeoffer', (u - tr + 0.1) / 0.5)
-        if u > ta:
-            arm = mix_hand('kneeoffer', 'knee', (u - ta - 0.3) / 0.6)
-        tl = ease(u, ta, ta + 0.4, 0.0, -0.25) if ta < u < ta + 1.2 else (ease(u, ta + 1.2, ta + 1.6, -0.25, 0.0) if u > ta + 1.2 else 0.0)
-        out += king_kneel_at(u, KING15 - 20, arm=arm, f=1, layer=44, tilt=tl)
-    return out
-
-
-S17 = scene('speak', start_v=V('speak') - 0.3, build=b_park('dawn'), dyn=d_speak, seed=7, speed=99999)
-S17._cam = camk([(0.0, HOME_CAM)])
-S17.post = light_post('dawn', warm=lambda u: 0.2 * warm_k(S17.start + u))
-
-
-# ================================================================== S19 "And my herd?" "And the Branch herd?"
-def d_didrise(u, S):
-    tm, tsp, tb, tt = S.L(T('myherd')), S.L(T('sparethem')), S.L(T('branchherd')), S.L(T('themtoo'))
-    ear = 0.35 * math.sin(math.pi * min(1, max(0, (u - 0.5) / 0.6))) if u > 0.5 else 0.0
-    out = banyan_at_block(u, ear=ear) + home_extras(u, cook=False)
-    # the Banyan herd, standing, all heads turned this way; the Branch herd with the Branch Deer and the doe
-    out += herd(u, [(w, dx, 1, s_, dy, sd) for (w, dx, f, s_, dy, sd) in HERD_B], 1750, neck=0.0)
-    out += herd(u, [(w, dx, 1, s_, dy, sd) for (w, dx, f, s_, dy, sd) in HERD_R], 3260, neck=0.0, sc=0.92)
-    out += dfig(u, 'branch', 3640, f=1, layer=32, seed=72, neck=0.0)
-    arm = 'knee'
-    bw = 0.0
-    if tsp < u < tsp + 0.9:
-        bw = 0.12 * math.sin(math.pi * (u - tsp) / 0.9)
-    if u > tt - 0.1:
-        arm = mix_hand('knee', 'open', (u - tt + 0.1) / 0.6)
-    out += king_kneel_at(u, KING15 - 20, arm=arm, f=1, layer=44, bow=bw)
-    return out
-
-
-S19 = scene('didrise', start_v=V('didrise') - 0.3, build=b_park('dawn'), dyn=d_didrise, seed=7, speed=99999)
-_t19 = lambda k: S19.L(T(k))
-S19._cam = camk([(0.0, (1.0, 4250, 470)), (_t19('myherd') - 0.3, (1.0, 4250, 470)), (_t19('myherd') + 0.6, (0.58, 3200, 440)),
-                 (_t19('branchherd') - 0.3, (0.58, 3200, 440)), (_t19('branchherd') + 0.6, (0.46, 2950, 370))])
-S19.post = light_post('dawn', warm=lambda u: 0.2 + 0.4 * warm_k(S19.start + u))
-
-
-# ================================================================== S20 the widest: the deer beyond the walls, the birds, the fish
-def d_beyond(u, S):
-    tb, tbi, tf = S.L(T('beyond')), S.L(T('birds')), S.L(T('fish'))
-    out = banyan_at_block(u) + home_extras(u, cook=False)
-    out += herd(u, [(w, dx, 1, s_, dy, sd) for (w, dx, f, s_, dy, sd) in HERD_B], 2150, neck=0.0)
-    out += herd(u, [(w, dx, 1, s_, dy, sd) for (w, dx, f, s_, dy, sd) in HERD_R], 3260, neck=0.0, sc=0.92)
-    out += dfig(u, 'branch', 3640, f=1, layer=32, seed=72, neck=0.0)
-    # the far hill in grey line above the wall at the left, five tiny deer on its ridge
-    if u > tb:
-        sk = Sketch(121, speed=2600)
-        sk.on(1)
-        sk.at(tb + 0.1)
-        sk.add(smooth((0, WALL_TOP - 6), (300, 330), (700, 270), (1100, 310), (1500, WALL_TOP - 6)), w=2.0)
-        for i, x in enumerate((420, 560, 700, 840, 980)):
-            yr = float(np.interp(x, [0, 300, 700, 1100, 1500], [WALL_TOP - 6, 330, 270, 310, WALL_TOP - 6]))
-            place(sk, deer(pose='stand', col=(200, 200, 200)), x, yr + 26, s=0.16, f=1 if i % 2 else -1, wash=False)
-        its = at_time(sk.items, u)
-        out += [('s', it[1], it[2], it[3] * GREYL, it[4]) if it[0] == 's' else it for it in its]
-    if u > tbi:
-        k = min(1.0, (u - tbi) / 0.6)
-        pts = [(400 + 380 * i, 120 + 50 * (i % 3)) for i in range(8)][:max(1, int(8 * k))]
-        out += birds_items(u - tbi, pts, L=6, s=1.6, rise=1.0)
-    if u > tf:
-        px, py = POND[0], POND[1]
-        for j, dx in enumerate((-60, 60)):
-            t0 = tf + 0.25 * j
-            if u > t0:
-                r = 14 + 90 * min(1.0, (u - t0) / 1.6)
-                a = max(0.0, 1 - (u - t0) / 2.0)
-                out.append(('s', ell(px + dx, py, r, r * 0.16), 1.4, a, 7))
-                if u < t0 + 0.5:
-                    out.append(('s', arc(px + dx, py - 4, 16, 9, 200, 340, 12), 2.0, 1.0, 7))
-    tl = 0.0
-    for t_, v_ in ((tb, -0.12), (tbi, -0.32), (tf, 0.12)):
-        if u > t_:
-            tl = ease(u, t_, t_ + 0.5, tl, v_)
-    out += king_kneel_at(u, KING15 - 20, arm='open', f=1, layer=44, tilt=tl)
-    return out
-
-
-S20 = scene('beyond', start_v=V('beyond') - 0.3, build=b_park('dawn'), dyn=d_beyond, seed=7, speed=99999)
-S20._cam = camk([(0.0, (0.4, 2500, 335))])
-S20.post = light_post('dawn', warm=lambda u: 0.6 + 0.3 * warm_k(S20.start + u))
-
-
-# ================================================================== S21 "All of them." card 3; he lifts his head and rises
-def d_allof(u, S):
-    t1, t2, to = S.L(T('allof1')), S.L(T('allof2')), S.L(T('onlythen'))
-    out = home_extras(u)
-    lift_t = to + 0.4
-    up_t = S.L(T('onlythen_e')) + 0.3
-    if u < lift_t:
-        out += banyan_at_block(u)
-    elif u < up_t:
-        out += banyan_at_block(u, blk=1.0 - ss((u - lift_t) / max(0.3, up_t - lift_t - 0.2)))
-    else:
-        out += banyan_at_block(u, stand=True)
-    if u < up_t:
-        arm = 'kneeoffer'
-        if u > t1:
-            arm = mix_hand('kneeoffer', 'open', (u - t1) / 0.6)
-        out += king_kneel_at(u, KING15 - 20, arm=arm, f=1, layer=44, bow=ease(u, t1, t1 + 0.6, 0.0, 0.06) if u > t1 else 0.0)
-    else:
-        out += king_at(u, KING15 - 30, arm='side', f=1, layer=44)
-    return out
-
-
-S21 = scene('allof', start_v=V('allof1') - 0.3, build=b_park('dawn'), dyn=d_allof, seed=7, speed=99999)
-S21._cam = camk([(0.0, HOME_CAM)])
-S21.post = light_post('dawn', warm=lambda u: 0.9 + 0.1 * warm_k(S21.start + u))
-S21.texts = [card('All of them.', S21.L(T('allof2')) - 0.05, size=96, x=900, y=165, dur=1.0)]
-
-
-# ================================================================== S22 spring: the fawn
-def d_spring(u, S):
-    out = []
-    t0 = 0.6
-    x = 3226 + ease(u, t0, t0 + 1.2, 0, 52)
-    st = math.sin(2 * math.pi * (u - t0) / 0.6) if t0 < u < t0 + 1.2 else 0.0
-    out += dfig(u, 'doe', 3120, f=1, layer=32, seed=105, neck=0.1)
-    out += dfig(u, 'fawn', x, f=1, layer=34, seed=131, stride=st)
-    out += dfig(u, 'branch', 3560, f=-1, layer=30, seed=72, neck=0.15, head=0.1)
-    return out
-
-
-S22 = scene('spring', start_v=V('spring') - 0.3, build=b_park('spring', spring=True), dyn=d_spring, seed=7, speed=99999)
-S22._cam = camk([(0.0, (1.4, 3280, 480)), (S22.L(T('spring_e')) + 1.0, (1.6, 3260, 510))])
-S22.post = light_post('spring')
-
-
-# ================================================================== S23 the whole park in spring: one herd, the open gate
-MIXED = [('hind', 260, 1, 0.9, -12, 141), ('stag', 520, -1, 1.0, 0, 142), ('hind', 2700, 1, 0.94, -10, 143),
-         ('stag', 2880, -1, 1.0, 2, 144), ('hind', 4180, 1, 1.0, 0, 145), ('stag', 3000, 1, 0.92, -12, 146),
-         ('hind', 3800, -1, 1.0, 0, 147), ('hind', 4050, 1, 0.95, -10, 148), ('stag', 520 + 2200, 1, 0.9, -14, 149)]
-
-
-def d_safe(u, S):
-    tc = S.L(T('count'))
-    out = []
-    for i, (who, x, f, s_, dy, seed) in enumerate(MIXED):
-        out += dfig(u, who, x, GY + dy, f=f, layer=24, seed=seed, sc=s_, neck=0.92 + 0.08 * math.sin(u * 0.6 + i))
-    out += dfig(u, 'branch', 3300, f=1, layer=30, seed=72, neck=0.9)
-    out += dfig(u, 'doe', 3520, f=1, layer=32, seed=105, neck=0.9)
-    out += dfig(u, 'fawn', 3600, f=1, layer=34, seed=131)
-    out += dfig(u, 'banyan', 1380, f=1, layer=34, seed=71, neck=0.0)
-    out += gate_items(0.0, L=10)
-    if u > tc:
-        out += birds_items(u, [(800, 160), (1500, 120), (2600, 180), (3300, 110), (3900, 150)], L=6, s=1.6, rise=0.6)
-        r = 14 + 90 * ((u - tc) % 2.4) / 2.4
-        out.append(('s', ell(POND[0] + 30, POND[1], r, r * 0.16), 1.4, max(0, 1 - ((u - tc) % 2.4) / 2.4), 7))
-    # one small bird sitting on the clean block
-    out += [('s', P, 1.8, 1.0, 40) for P in bird_lines(BLOCK_X + 10, BLOCK_TOP - 14, 0.7, -0.6)]
-    out.append(('w', ellpoly(BLOCK_X + 10, BLOCK_TOP - 8, 9, 6, 10), (150, 120, 100), 0.6, 40))
-    out.append(('s', ell(BLOCK_X + 10, BLOCK_TOP - 8, 9, 6), 1.6, 1.0, 40))
-    return out
-
-
-S23 = scene('safe', start_v=V('safe') - 0.3, build=b_park('spring', spring=True), dyn=d_safe, seed=7, speed=99999)
-S23._cam = camk([(0.0, (1.25, 1420, 470)), (S23.L(T('count')) - 0.2, (1.25, 1420, 470)),
-                 (S23.L(T('count_e')) + 1.4, (0.4, 2480, 335))])
-S23.post = light_post('spring')
+S23 = scene('most', start_v=V('most') - 0.3, build=b_world(now=True, tree='full', rock_state='after', seedpatch=True),
+            dyn=d_most, seed=5)
+_tm = S23.L(T('most_e'))
+S23._cam = camk([(0.0, (1.55, 860, 350)), (_tm + 0.3, (1.57, 860, 352)), (_tm + 3.6, (0.94, 1000, 430))])
+S23.post = lightp('now')
 
 
 # ================================================================== S24 end card
