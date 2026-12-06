@@ -1,0 +1,7 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 3:04–3:11: The old woman and the boy are floating in mid-air above the floor in the corner shot. Lower the figures so their feet rest solidly on the floorboard line.
+
+VERDICT: FIX
