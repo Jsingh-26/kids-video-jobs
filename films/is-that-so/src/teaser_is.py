@@ -95,6 +95,7 @@ def plan():
             out.append((a, e) + tuple(sg[2:]))
         return out
 
+    FYC = 115               # pieces with a card: the picture sits a little lower, so the card has air above his head
     FY = 150                # film row at the picture's top: sky for the cards, feet well above the bottom 22% of the phone
     # Crop centre per film shot (a 780 px slice at x1.38; Dec 5 lesson: no full-width wides with tiny figures). A number,
     # or keyframes [(film time, cx)] eased between: pans keyed to who the narration is about. Shots cut in the film, so
@@ -110,7 +111,8 @@ def plan():
         # the fish seller walks in at the right edge on "The father was..."; the film's camera then closes in on the three
         'truth': [(V('fish') - 0.3, 930), (V('fish') + 0.6, 1530), (V('fish_e') + 0.2, 1530), (V('fish_e') + 1.6, 1150)],
         'kneel': 1120, 'ask': 1030, 'finger': 900, 'give': [(SCN['give'], 1050), (END_OF('give') - 1.5, 760)],
-        'again': [(V('isthat2') + 1.0, 900), (V('isthat2') + 2.6, 400)],
+        # on him while he says it, then (in the hold after "he said.") over to the daughter with the child
+        'again': [(sent_e('isthat2', 1) + 0.3, 900), (sent_e('isthat2', 1) + 1.5, 400)],
         'again2': 1180, 'halves': [(V('praise') - 0.3, 760), (V('praise') + 0.7, 1150)], 'evening': 1300}
     CROP = [(SCN[n], END_OF(n), CROPS[n]) for n in _order if n in CROPS]
     ON = lambda k: F.v(F.T(k + '_on')) if (k + '_on') in F.TIMES else V(k)
@@ -135,7 +137,7 @@ def plan():
                      (ON('yours') - 0.3, sent_e('yours', 2) + 0.35, 1060, 1060, [], 1500)]
         segs += [
                  (ON('listened') - 0.3, sent_e('listened', 3) + hold1, 960, 960,
-                  CARD('Is that so?', V('isthat1') - (ON('listened') - 0.3) + 0.05), 1300)]
+                  CARD('Is that so?', V('isthat1') - (ON('listened') - 0.3) + 0.05), 1300, FYC)]
         if v == -1:
             segs.append((ON('after') - 0.3, sent_e('after', 1) + 0.4, 1000, 1000, [], 1300))
         segs.append((ON('blame') - 0.3, sent_e('blame', 1) + (1.0 if v < 3 else 0.6), 900, 900, [], 1300))
@@ -159,7 +161,7 @@ def plan():
                  (ON('bowed') - 0.3, sent_e('bowed', 3) + 0.35, 1100, 1100, [], 1100),
                  (ON('lifted') - 0.3, sent_e('lifted', 1) + 0.5, 900, 900, [], 1100),
                  (ON('isthat2') - 0.3, sent_e('isthat2', 1) + hold2, 900, 900,
-                  CARD('Is that so?', V('isthat2') - (ON('isthat2') - 0.3) + 0.05), 1700),
+                  CARD('Is that so?', V('isthat2') - (ON('isthat2') - 0.3) + 0.05), 1700, FYC),
                  (ON('samewords') - 0.3, sent_e('samewords', 1 if v != -1 else 2) + (1.0 if v < 3 else 0.6), 1100, 1100,
                   CARD('The same three words.', V('samewords') - (ON('samewords') - 0.3) + 0.2, 70), 1500)]
         return segs
