@@ -117,7 +117,7 @@ def plan():
         return out
     # crop centre (film-frame x) per film shot, or keyframes [(film time, cx)]: who the narration is about
     CROPS = {
-        'road': track('road', lambda u: F.honi_x2(u) if u > 1.3 else -400, off=40),
+        'road': track('road', lambda u: F.honi_x2(u) if u > 0.5 else -400, off=40),
         'beside': track('beside', lambda u: (F.PLX + F.HX) / 2), 'sapling': 900,
         'tell': 975, 'seventy': 820, 'laugh': 975, 'press': 700, 'found': 960, 'so': 975, 'noanswer': 1000,
         'most': 1176,
@@ -157,9 +157,9 @@ def plan():
         long_ = v == -1
         h3 = 2.0 if v < 4 else 1.5
         if v < 1:
-            segs = [(ON('slept') - 0.15, sent_e('slept', 5) + (2.0 if long_ else 1.0), 0, 0, [], 700)]
+            segs = [(ON('slept') - 0.15, sent_e('slept', 5) + (2.0 if long_ else 1.0), 0, 0, [], 560)]
         else:
-            segs = [(ON('slept') - 0.15, sent_e('slept', 3) + 0.35, 0, 0, [], 700),
+            segs = [(ON('slept') - 0.15, sent_e('slept', 3) + 0.35, 0, 0, [], 560),
                     (ON('summers') - 0.3, sent_e('summers', 1) + 1.0, 0, 0, [], 700)]
         segs.append((ON('woke') - 0.3, sent_e('woke', 1 if v >= 3 else 2) + 0.35, 0, 0, [], 900))
         if v >= 3:      # the beard sentence goes; the picture of the hollow still shows it

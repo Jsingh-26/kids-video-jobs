@@ -181,7 +181,7 @@ put(bite, V('bread1') + 0.3, -32, fade_out=0.05)
 put(wind, S['hook2'].start, -42, length=4.0, fade_in=0.3, fade_out=1.5)
 # 2-3. footsteps on a dusty road and the staff; cicadas far; hands in dry earth
 cicadas(S['road'].start, end_of('beside'), -44, fi=1.5)
-steps(S['road'].start + 1.3, end_of('road'), 0.5, -36)
+steps(S['road'].start + 0.5, end_of('road'), 0.5, -36)
 steps(S['beside'].start, S['beside'].start + S['beside'].L(F.T('planting_e')) - 0.4, 0.62, -38)
 put(pat, at('beside', 'beside', 1.4), -40); put(pat, at('beside', 'beside', 2.2), -42)
 # 4. the staff comes to rest; 5-8. cicadas, thinning on "Seventy years"; two soft pats on the earth

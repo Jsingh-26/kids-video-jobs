@@ -1268,29 +1268,29 @@ S1b.texts = [dict(txt='Wisdom Tales', size=50, x=960, y=82, t0=_tt + 0.1, dur=0.
 
 
 # ================================================================== S2 the road, drawn as the camera travels with Honi
-C2 = [(0.0, (1.0, -160, 520)), (1.2, (1.0, -160, 520)), (None, (1.0, 640, 520))]
+C2 = [(0.0, (1.0, -160, 520)), (2.0, (1.0, -160, 520)), (None, (1.0, 640, 520))]
 
 
 def _s2():
     st = V('longago') - 0.3
     end = V('beside') - 0.3 - st
-    keys = [(0.0, C2[0][1]), (1.2, C2[1][1]), (end, C2[2][1])]
+    keys = [(0.0, C2[0][1]), (2.0, C2[1][1]), (end, C2[2][1])]
     return st, end, keys
 
 
 _st2, _end2, _k2 = _s2()
 _cam2 = lambda u: env(u, _k2) if u < _end2 else (1.0, 640 + 120 * (u - _end2), 520)
-_rev2 = xrev_maker(_cam2, dict(ground=0.0, stones=0.3, wall=0.5, hills=0.8, trees=1.1, stone=1.6, patch=99, rock=99))
+_rev2 = xrev_maker(_cam2, dict(ground=0.0, stones=0.25, wall=0.4, hills=0.6, trees=0.9, stone=1.6, patch=99, rock=99))
 
 
 def honi_x2(u):
     """Honi's walk from the left, across shots 2 and 3: steady, then slowing to his stop"""
-    return lin(u, 1.3, _end2, -1150, 560)
+    return lin(u, 0.5, _end2, -900, 700)
 
 
 def d_road(u, S):
     x = honi_x2(u)
-    if u < 1.3:
+    if u < 0.5:
         return []
     return hwalk(u, 'honi', x, f=1, period=1.0, amp=0.62, near=(44 + 6 * math.sin(u * 6.28), -128), staff='near',
                  far=(-8, -124), layer=30, seed=11)
@@ -1304,12 +1304,12 @@ S2.post = lightp('day')
 # ================================================================== S3 the pan arrives at the planting spot
 def d_beside(u, S):
     out = []
-    t_pl = 0.9
+    t_pl = 2.2            # once Honi has walked past the patch: ground and tools first, then the old man
     out += hfig(u, 'planter', PLX, f=1, layer=30, seed=21, t_rev=t_pl, speed=3200, pose='kneel', near=(100, -12),
                 far=(86, -16), bow=0.5)
     # Honi: walking on from shot 2, slowing to a stop right of the marker stone; he turns to face the old man
     t_stop = S.L(T('planting_e')) - 0.2
-    x0 = 560
+    x0 = 700
     if u < t_stop:
         k = min(1.0, u / t_stop)
         x = x0 + (HX - x0) * (1 - (1 - k) ** 2)
