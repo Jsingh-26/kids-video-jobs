@@ -1,1 +1,1 @@
-take 1 continued 2026-12-06 08:05Z: the 7 missing parts on gemini-3.1-flash-tts-preview, then join and Gemini listens
+take 1 fix 2026-12-06 08:10Z: redo: 1 (the voice added "What is wisdom?" after the hook)

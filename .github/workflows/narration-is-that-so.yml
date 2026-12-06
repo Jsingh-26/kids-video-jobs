@@ -24,7 +24,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: Sulafat
           TTS_MODEL: gemini-3.1-flash-tts-preview
-          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting. Short questions are mild and level, never sarcastic or pointed:"
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale to listeners of every age. Unhurried pace, soft and thoughtful, with a natural pause after each sentence. No dramatic acting. Short questions are mild and level, never sarcastic or pointed. Read exactly the words below and add nothing before or after them:"
           NAME_LINE: "Say the Japanese name Hakuin the way a Japanese speaker does: three light, even beats, hah-koo-een, ending in a clear 'een' sound, with no heavy stress on any beat; never 'hack-win' or 'ha-KWIN'."
         run: |
           if grep -q nametest films/is-that-so/review/voice-request.txt; then
