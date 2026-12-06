@@ -45,6 +45,8 @@ bounds = [0.0] + [g[0] for g in F.GAPS] + [len(v) / SR]
 voice = np.zeros(N)
 fd = sec(0.015)
 for a, e in zip(bounds[:-1], bounds[1:]):
+    if sec(e) - sec(a) < 2 * fd:          # a gap at 0.0 (the breath before the hook) leaves an empty first stretch
+        continue
     seg = v[sec(a):sec(e)].copy()
     if a > 0:
         seg[:fd] *= np.linspace(0, 1, fd)
