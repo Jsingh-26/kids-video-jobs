@@ -136,7 +136,7 @@ def sent_last_start(t):
 # the hold starts in the first real quiet after the sentence's last word begins (Whisper can stretch a last word's end
 # over the pause and into the next line: "here?" ran 127.6-129.2 while the next line began at 129.3)
 T['_gaps'] = sorted([[in_silence(sent_last_start(T[k + '_e'])), g] for k, g in (
-    ('reason', 2.0), ('dusty', 0.5), ('stopped', 1.0), ('never', 0.5), ('wenthome', 1.0), ('endof', 0.5),
+    ('reason', 2.0), ('dusty', 0.5), ('stopped', 1.0), ('never', 0.5), ('wenthome', 1.0), ('endof', 0.5), ('seated', 0.5),
     ('everyone', 1.5), ('eat2', 2.5), ('noseat', 0.5), ('invited', 2.5), ('ownrobe', 1.0), ('fornas', 1.0),
     ('onlycoat', 2.0), ('subscribe', 1.0))])
 json.dump(T, open('src/times.json', 'w'), indent=1)

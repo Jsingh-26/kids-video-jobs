@@ -1130,11 +1130,11 @@ def d_insert(u, S):
     bx, by, br = INS_BOWL
     k = ss((u - 0.55) / 0.7)
     if u > 0.55:
-        out += bowl_items(bx, by, r=br, L=20, soup=u > 1.2, steam=ss((u - 1.4) / 0.5), u=u, k=k)
+        out += bowl_items(bx, by, r=br, L=30, soup=u > 1.2, steam=ss((u - 1.4) / 0.5), u=u, k=k)
     tf, tc, tr = S.L(T('fed')), S.L(T('tocoat')), S.L(T('reason'))
     # the sleeve: in from the right on "fed his dinner", the cuff lowers into the soup; lifts a little on "to his coat"
     # (one drip), goes calmly back in on "a very good reason"
-    sh = (1960, 300)
+    sh = (1900, 320)
     far_ = (2330, 520)
     inn = (bx + 140, 530)
     lift_ = (bx + 160, 470)
@@ -1298,18 +1298,19 @@ S2.post = street_post
 # ================================================================== S3 the hall, the right two thirds drawn; pan down the table
 def d_feast(u, S):
     out = []
-    th = 2.6
-    out += host_seated(u, near=(110, -112), far=(40, -100), mouth=snap(u, [(0, 'laugh'), (th + 2.4, 'smile')]),
+    th = 1.7
+    out += host_seated(u, near=(110, -112), far=(40, -100), mouth=snap(u, [(0, 'laugh'), (th + 1.6, 'smile')]),
                        eyes='happy', t_rev=th)
-    out += guests(u, t_rev=[3.6, 3.4, 3.2, 3.0], eyes=['open', 'open', 'open', 'happy'])
-    out += table_dressing(u)
+    out += guests(u, t_rev=[2.6, 2.4, 2.2, 2.0], eyes=['open', 'open', 'open', 'happy'])
+    if u > 1.9:
+        out += table_dressing(u)
     return out
 
 
 S3 = hall_scene('feast', V('evening') - 0.3,
-                timing=dict(floorR=0.0, tableR=0.3, lantR=0.6, hang=1.0, cushions=1.3, dishes=1.6, hostseat=2.0),
+                timing=dict(floorR=0.0, tableR=0.2, lantR=0.4, hang=0.7, cushions=1.0, dishes=1.2, hostseat=1.4),
                 dyn=d_feast, speed=12000)
-S3._cam = camk([(0.0, (1.0, 3260, 470)), (S3.L(T('evening_e')) + 2.8, (1.0, 2200, 470))])
+S3._cam = camk([(0.0, (1.0, 3260, 470)), (2.6, (1.0, 3260, 470)), (max(3.4, S3.L(T('came')) - 0.3), (1.0, 2300, 470))])
 
 
 # ================================================================== S4 at the door: the hoe, the pat, the puff of dust
@@ -1405,7 +1406,10 @@ def d_nobody(u, S):
                           eyes='down' if 0.3 < tilt else 'open', t_rev=0.2, layer=28)
     else:
         # one arm out low toward the stool, nearly straight, palm open; no bow
-        out += servant_at(u, SERV_X + 40, near=hp(u, [(tl, (44, -170)), (tl + 0.5, (140, -140))]), f=1, brow='flat', layer=28)
+        if u < tl + 2.3:
+            out += servant_at(u, SERV_X + 40, near=hp(u, [(tl, (44, -170)), (tl + 0.5, (140, -140))]), f=1, brow='flat', layer=28)
+        else:
+            out += servant_at(u, SERV_X + 40, near=(44, -170), f=-1, brow='flat', layer=28)
     return out
 
 
@@ -1597,11 +1601,12 @@ def d_room(u, S):
         # at the basin, both hands cupped and raised to his face, elbows down and in; two drips
         k = (u % 1.6) / 1.6
         hh = hp(k, [(0.0, (70, -170)), (0.35, (46, -282)), (0.7, (46, -282)), (1.0, (70, -170))])
-        out += fig(u, standing('nas_work', near=hh, far=(hh[0] + 4, hh[1] + 2), eyes='closed' if 0.3 < k < 0.75 else 'open'),
-                   770, RF, f=1, layer=30, seed=11)
+        if u > 0.7:
+            out += fig(u, standing('nas_work', near=hh, far=(hh[0] + 4, hh[1] + 2), eyes='closed' if 0.3 < k < 0.75 else 'open'),
+                       735, RF, f=1, layer=30, seed=11)
         if 0.7 < k < 0.95:
             yy = 560 + 200 * (k - 0.7) / 0.25
-            out.append(('w', ellpoly(842, yy - 100, 4, 6), (150, 170, 190), 0.9, 33))
+            out.append(('w', ellpoly(810, yy - 100, 4, 6), (150, 170, 190), 0.9, 33))
     else:
         out += cloak_hanging(PEGS[0])
         tilt = 0.0
@@ -1621,7 +1626,7 @@ def d_room(u, S):
 
 
 S9 = scene('room', start_v=V('athome') - 0.3, build=b_room, dyn=d_room, seed=9)
-S9._cam = camk([(0.0, (0.95, 960, 520)), (S9.L(T('trimmed_e')) + 0.6, (1.3, 1150, 470))])
+S9._cam = camk([(0.0, (1.05, 960, 500)), (S9.L(T('trimmed_e')) + 0.6, (1.45, 1150, 470))])
 S9.post = lambda out, u, cam, S=None: tint(out, 0.06, (210, 190, 170))
 
 
@@ -1630,7 +1635,7 @@ def d_back(u, S):
     out = []
     tt, te = S.L(T('thistime')), S.L(T('endof'))
     sp = 105.0
-    x = 300 + sp * u
+    x = 520 + sp * u
     st, lift, bob = gait(u, 1.15, 0.6)
     out += fig(u, standing('nas_coat', stride=st, lift=lift, mouth='small'), x, GS + bob, f=1, layer=30, seed=11)
     # the servant in the gold doorway: one look, look away, look back (eyes wide, brows jump), then hurries out bowing
@@ -1648,7 +1653,7 @@ def d_back(u, S):
         out += fig(u, standing('servant', near=(44, -170), **kw), dx + 20, GS, f=1, layer=28, seed=31)
     else:
         k = u - te + 0.1
-        xs = max(300 + 105 * u + 700, dx + 20 - 170 * k)
+        xs = max(520 + 105 * u + 650, dx + 20 - 170 * k)
         st2, lift2, bob2 = gait(k, 0.55, 0.8)
         out += fig(u, standing('servant', stride=st2, lift=lift2, near=(120, -150), eyes='wide', brow='up', mouth='smile'),
                    xs, GS + bob2, f=-1, layer=34, seed=31, bow=0.22)
@@ -1656,7 +1661,7 @@ def d_back(u, S):
 
 
 S10 = scene('back', start_v=V('walked') - 0.3, build=b_street(), dyn=d_back, seed=5, speed=99999)
-S10._cam = camk([(0.0, (0.74, 1720, 480))])
+S10._cam = camk([(0.0, (0.9, 1570, 500))])
 S10.post = street_post
 
 
@@ -1707,7 +1712,7 @@ S12._cam = camk([(0.0, (1.3, 3500, 520))])
 
 def walk_k(u, S):
     t0 = S.L(T('tookarm')) + 0.5
-    t1 = S.L(T('seated_e')) + 0.9
+    t1 = min(S.L(T('seated_e')) + 0.6, S.L(T('best')) - 1.0)      # seated with time to spare before the cut
     return t0, t1
 
 
@@ -1734,7 +1739,7 @@ def d_lead(u, S):
         st, lift, bob = gait(u - t0, per, 0.7)
         out += fig(u, standing('nas_coat', stride=st, lift=lift, mouth='small'), xn, FY + bob, f=1, layer=44, seed=11)
         st2, lift2, bob2 = gait(u - t0 + 0.2, per, 0.7)
-        out += fig(u, standing('host', stride=st2, lift=lift2, near=(70, -200), far=(60, -150), mouth='smile'), xn - 90, FY + bob2,
+        out += fig(u, standing('host', stride=st2, lift=lift2, near=(60, -150), far=(40, -170), mouth='smile'), xn + 95, FY + bob2,
                    f=1, layer=42, seed=21)
     else:
         out += nas_cushion(u, mouth='small')
@@ -1789,28 +1794,33 @@ def d_best(u, S):
     out = []
     te = S.L(T('everyone'))
     t_set = 0.4
-    # the servant's two hands lower a wide steaming bowl in front of him, then a spoon; withdraw
+    # the servant (standing behind the table's end, facing left) lowers a wide steaming bowl in front of him, then a
+    # spoon, and withdraws to the right
     bx, by = BOWL_N
-    if u < t_set + 1.6:
-        yb = ease(u, t_set, t_set + 1.0, 470, by)
-        out += bowl_items(bx, yb, r=40, L=50, steam=0.9, u=u)
-        hy = yb - 8
-        F_ = Fig()
-        M.arm(F_, (0, 0), (bx + 40 - (bx + 150), hy - 330), SAGE, M.SKIN_S, lo=0)
-        if u < t_set + 1.3:
-            out += dynfig(u, None, F_, bx + 150, 330, layer=52, seed=33, s=1.0, f=1)
+    t_set = 0.3
+    sxp = 3650
+    hand = hp(u, [(t_set, (130, -230)), (t_set + 1.0, (130, -150))])
+    if u < t_set + 1.2:
+        out += bowl_items(bx, FY + hand[1] - 8 if u < t_set + 1.0 else by, r=40, L=50, steam=0.9, u=u)
+        out += servant_at(u, sxp, near=hand, far=(hand[0] - 8, hand[1] - 2), f=-1, layer=18, bow=0.15)
     else:
         out += bowl_items(bx, by, r=40, L=50, steam=0.9, u=u)
         out += spoon_items(bx - 70, by + 14, ang=0.15, L=52)
+        k = u - t_set - 1.2
+        if k < 2.5:
+            out += servant_at(u, sxp + 200 * k, f=1, stride=u, layer=18)
     # Nasruddin looks at the soup, at his cuff, at the soup
     look = 0.0
     eyes = 'open'
     if u > te + 0.3:
         k = u - te - 0.3
-        seq = [(0.0, 0.28), (0.9, 0.5), (1.8, 0.28)]
+        seq = [(0.0, 0.38), (0.9, 0.12), (1.8, 0.38)]
         look = snap(k, [(a_, b_) for a_, b_ in seq])
         eyes = 'down'
-    out += nas_cushion(u, near=(70, -110), far=(60, -116), tilt=look, eyes=eyes)
+    nh = (70, -110)
+    if u > te + 1.1 and u < te + 2.1:      # he lifts the cuff a little to look at it
+        nh = (66, -170)
+    out += nas_cushion(u, near=nh, far=(60, -116), tilt=look, eyes=eyes)
     # the host and the nearest guest turn to him, smiling, spoons held politely still above their bowls
     turn = ease(u, te, te + 0.5, 0.0, 1.0)
     out += host_seated(u, near=(120, -136), mouth='smile', tilt=-0.05 * turn)
@@ -1890,8 +1900,8 @@ def d_silent(u, S):
     out += spoon_items(H_X - 150, SEAT - 144, ang=math.pi - 0.3, L=52)
     # the servant at the left with a dish, stopped in mid-step; one piece of bread stopped halfway to a mouth
     G = standing('servant', stride=0.6, lift=(0.0, 8.0), near=(104, -184), far=(98, -186), eyes='wide', brow='up', mouth='O')
-    out += fig(u, G, 2000, FY, f=1, layer=18, seed=31)
-    out += [('w', ellpoly(2116, FY - 196, 40, 12), (250, 246, 234), 0.9, 19), ('s', ell(2116, FY - 196, 40, 12), 2.0, 1.0, 19)]
+    out += fig(u, G, 2560, FY, f=1, layer=18, seed=31)
+    out += [('w', ellpoly(2676, FY - 196, 40, 12), (250, 246, 234), 0.9, 19), ('s', ell(2676, FY - 196, 40, 12), 2.0, 1.0, 19)]
     bx, by = G_X[2] + 92, SEAT - 156
     out += [('w', ellpoly(bx, by, 22, 8), (214, 168, 100), 0.85, 60), ('s', ell(bx, by, 22, 8), 1.8, 1.0, 60)]
     out += table_dressing(u, nbowl=0.7)
@@ -1899,7 +1909,7 @@ def d_silent(u, S):
 
 
 S16 = hall_scene('silent', V('silent') - 0.3, dyn=d_silent)
-S16._cam = camk([(0.0, (1.1, 2760, 500))])
+S16._cam = camk([(0.0, (1.35, 3000, 500))])
 
 
 def d_stared(u, S):
@@ -1932,9 +1942,14 @@ def d_feeding(u, S):
     ta = S.L(T('anhour'))
     # he lifts the dripping cuff out of the bowl and holds it up politely between them: this is the guest
     near = hp(u, [(0.2, DIP), (0.9, (96, -176))])
-    far = (104, -132) if u < ta else hp(u, [(ta, (104, -132)), (ta + 0.6, (-130, -196))])
-    out += nas_cushion(u, near=near, far=far, wet=1.0, tilt=0.0 if u < ta else -0.05, mouth='talk' if int(u * 5) % 2 else 'flat',
-                       brow='soft')
+    talk = 'talk' if int(u * 5) % 2 else 'flat'
+    if u < ta:
+        out += nas_cushion(u, near=near, far=(104, -132), wet=1.0, mouth=talk)
+    else:
+        # he turns and points down the length of the table to the door (arm nearly straight, a little below the shoulder)
+        pt = hp(u, [(ta, (80, -150)), (ta + 0.5, (150, -176))])
+        out += fig(u, seated('nas_coat', near=pt, far=(70, -120), wet=1.0, mouth=talk), N_SEAT, SEAT, f=-1, layer=30,
+                   seed=11, sit=True)
     if 0.9 < u < 3.0:
         k = (u - 0.9) % 0.7 / 0.7
         out.append(('w', ellpoly(N_SEAT + 128, SEAT - 130 + 60 * k * k, 4, 6), SOUP, 0.9, 54))

@@ -43,7 +43,7 @@ def plan():
             cw = sg[5] if len(sg) > 5 and sg[5] else CW
             dy = sg[6] if len(sg) > 6 else FY
             pic = sg[7] if len(sg) > 7 else None
-            if pic is not None:
+            if pic is not None and not isinstance(pic, tuple):
                 c0 = [c for c in CROP if c[0] - 1e-6 <= pic < c[1]]
             # the hook fades in once; on later pieces it is already there, so a dissolve never dims it
             # (Gemini, Empty Boat round 1: the hook text vanished for a moment at a join)
@@ -155,8 +155,9 @@ def plan():
         The last piece's picture is held still at the end of shot 12 (Nasruddin in the coat, just seated, the guests
         nodding) under shot 22's two sentences, with card 3 as the Short's own card."""
         segs = []
-        if v < 3:
-            segs.append((ON('evening') - 0.3, sent_e('evening', 2) + 0.5, 0, 0, [], 0))
+        if v < 3:      # the hall is being drawn at the shot's start: the picture waits on it fully drawn (a still)
+            segs.append((ON('evening') - 0.3, sent_e('evening', 2) + 0.5, 0, 0, [], 0, FY,
+                         ('hold_from', SCN['feast'] + 2.8, END_OF('feast'))))
         else:
             segs.append((ON('came') - 0.3, sent_e('came', 1) + 0.5, 0, 0, [], 0))
         segs.append((ON('nobody') - 0.3, sent_e('nobody', 2) + 0.35, 0, 0, [], 0))
@@ -306,7 +307,12 @@ def seg_frames(args):
     for k in range(n):
         t = a + k / FPS
         ink2.BOIL = int(t * FPS) // 2
-        tp = t if pic is None else pic
+        if pic is None:
+            tp = t
+        elif isinstance(pic, tuple):       # ('hold_from', T0, T1): the picture waits at T0 until the sound reaches it
+            tp = max(t, pic[1]) if t < pic[2] else t
+        else:                              # a still at that film time
+            tp = pic
         fr = np.clip(frame_at(tp), 0, 255).astype(np.uint8)
         im = compose(fr, cx_at(c0, tp), cw, dy)
         u = k / FPS
