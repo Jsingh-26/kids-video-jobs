@@ -1,0 +1,11 @@
+{
+ "video": "where-love-is-reel1",
+ "run_id": 47629698949,
+ "artifact": "where-love-is-for-review",
+ "built_at": "2026-12-06 09:22 UTC",
+ "source": "Build + Gemini review: where-love-is (film, Short 1 and Short 2 passed, round 2; made for the week of Dec 21 on Jaspreet's weekly ask, Dec 5, 2026: \"Start video creation for one more week\")",
+ "film": "out/teaser.mp4",
+ "files": {
+  "out/teaser.mp4": "18d90c6e7e4fa59b2e45bf62674744e2ecbd5cdbc378175f119ab3e745bd010f"
+ }
+}

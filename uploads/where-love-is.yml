@@ -1,0 +1,44 @@
+# Where Love Is (Wisdom Tales). Read by the Upload to YouTube button (video: where-love-is).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: where-love-is" (films/where-love-is on branch
+# claude/project-thread-zmg7vx), run 47629698949; Gemini passed the film and both Shorts (round 2). The Upload ships that exact
+# build (uploads/where-love-is.built.json, every sha256 checked). Made for the week of Dec 21 on Jaspreet's weekly ask ("Start
+# video creation for one more week", Dec 5, 2026), for Fri Dec 25, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Where Love Is, God Is | Wisdom Tales | A Story by Leo Tolstoy"
+description: |
+  An old cobbler named Martin lives in a basement room with one small window. Through it he sees only the boots of the people passing by, and he knows the whole town that way.
+
+  One night, half asleep, he hears a voice: "Look into the street tomorrow. I shall come."
+
+  So the next day he sits at his window and waits. An old soldier comes by, tired from shovelling snow. A young mother stands in the cold with her baby. A boy steals an apple from an old woman's basket. Martin opens his door each time. And when evening comes, no one has come.
+
+  What he sees that night, in the dark corner of his room, is where the story really ends.
+
+  A Wisdom Tale for Christmas Day and for all ages, about waiting, noticing, and the people right outside the window.
+
+  About the story: this is Leo Tolstoy's short story "Where Love Is, God Is" (1885). This film is a retelling in our own words, shortened for the screen. The cobbler, the voice, the three visitors and the ending are Tolstoy's. The last line of the film is ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Fresh Air" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, where love is god is, where love is there god is also, leo tolstoy, tolstoy short story, martin the cobbler, the cobbler and his guest, papa panov, christmas story, christmas short film, winter story, kindness story, animated short story, stories with meaning, moral stories for adults, russian folk story]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-25T18:30:00+05:30"    # Fri 25 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/where-love-is.jpg          # from the reviewed build
+captions:
+  - {file: uploads/where-love-is.en.srt, language: en, name: English}
+video:
+  build_once: uploads/where-love-is.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 240.6
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 1898060ec552904e6aa117db042263fa3d80bf6afde2645d3128ffeb420e4aa1

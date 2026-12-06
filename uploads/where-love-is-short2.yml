@@ -1,0 +1,34 @@
+# Where Love Is, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Sat 26 Dec 2026, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/where-love-is.yml (run 47629698949, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "A boy stole one apple. The old cobbler asked one question. #Shorts"
+description: |
+  An old cobbler named Martin lived in a basement with one small window. Through it, he saw only boots passing by.
+
+  One winter day, a shout. A boy had snatched an old woman's apple, and she held him by the sleeve.
+
+  Martin hurried out. "Let him go, grandmother. If he is punished for one apple, what do the rest of us deserve?"
+
+  She sighed, and let go. The boy said sorry. When she lifted her heavy sack, he took it from her. They walked away together.
+
+  The one in front of you is never just a passer-by.
+
+  From Leo Tolstoy's "Where Love Is, God Is" (1885), retold in ink and watercolour in our own words. The full film is on the Glow Films channel.
+
+  Music: "Fresh Air" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, leo tolstoy, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-26T18:30:00+05:30"    # Sat 26 Dec 2026, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/where-love-is-short2.built.json
+expect:
+  duration_s: 57.6
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 2f8049386b279a8ae7f2804ffdca953c9d1542309f0954f2ad069f8d06a3c64c
