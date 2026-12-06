@@ -1881,7 +1881,7 @@ def d_andkarna(u, S):
     for i, kind in enumerate(('man1', 'man2', 'old')):
         out += vman(u, kind, 1560 - 80 * i, y=GY + 28, f=1, s=0.55, layer=36 - i, arm='stick' if kind == 'old' else 'side')
     # Karna, a small white figure on the road far to the right, still walking away, hands open and empty
-    xk = 3300 + 60 * u
+    xk = 3250 + 28 * u
     out += man(u, 'karna', xk, f=1, arm='side', walk=True, period=1.15, s=0.6, layer=50)
     return out
 

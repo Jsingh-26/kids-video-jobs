@@ -1,11 +1,12 @@
-"""usage: mix_og.py narr.wav music.mp3|wav sfx_dir out.wav
-The Banyan Deer: voice on the film timeline (with its silent holds) + "Nu Flute" (Kevin MacLeod, CC BY 4.0)
-in three runs (day, dawn, spring) + CC0 effects and a few made here in code -> out.wav (48 kHz stereo float, -16 LUFS)."""
+"""usage: mix_kg.py narr.wav music.mp3|wav sfx_dir out.wav
+Karna's Gold: voice on the film timeline (with its silent holds) + "Dhaka" (Kevin MacLeod, CC BY 4.0) in one run,
+ducked under the voice and dropped to near silence under the three cards + CC0 effects and a few made here in code
+-> out.wav (48 kHz stereo float, -16 LUFS)."""
 import os, sys, subprocess
 import numpy as np, soundfile as sf, pyloudnorm as pl
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
-import film_bd as F
+import film_kg as F
 
 NARR, MUSIC, SFX, OUTWAV = sys.argv[1:5]
 SR = 48000
@@ -56,51 +57,31 @@ for a, e in zip(bounds[:-1], bounds[1:]):
     voice[i:i + n] += seg[:n]
 VL = loud(voice)
 
-# ---------- music: "Nu Flute" (1:23) from the title on, starting again from its first note at the dawn (shot 13)
-# and at the spring (shot 22); a run longer than the track loops it with a long crossfade
+# ---------- music: "Dhaka" (4:08) once, from the end of the hook line; long dips under the three cards
 m = read48(MUSIC, 2)
 ML = loud(m)
-XF_LOOP = 4.0
-if len(m) / SR < DUR:
-    k = sec(XF_LOOP)
-    ramp = np.linspace(0, 1, k)[:, None]
-    long_m = m.copy()
-    while len(long_m) / SR < DUR + 5:
-        nxt = m.copy()
-        long_m[-k:] = long_m[-k:] * (1 - ramp) + nxt[:k] * ramp
-        long_m = np.vstack([long_m, nxt[k:]])
-    m = long_m
 S = {s.name: s for s in F.SCENES}
-T_IN = V('notturn_e') + 0.4
-T_DAWN, T_SPR = S['morning'].start, S['spring'].start
-runs = [(T_IN, T_DAWN + 1.5, 0, 2.5, 2.0), (T_DAWN - 0.5, T_SPR + 1.5, 0, 2.5, 2.0), (T_SPR - 0.5, DUR, 0, 2.0, 0.0)]
+T_IN = V('bysunset_e') + 0.4
+n = N - sec(T_IN)
+seg = m[:n].copy()
+if len(seg) < n:
+    seg = np.vstack([seg, np.zeros((n - len(seg), 2))])
+tt = np.arange(n) / SR
 bed = np.zeros((N, 2))
-for a, e, pos, fi, fo in runs:
-    n = sec(e) - sec(a)
-    seg = m[pos:pos + n].copy()
-    if len(seg) < n:
-        seg = np.vstack([seg, np.zeros((n - len(seg), 2))])
-    tt = np.arange(n) / SR
-    env = np.ones(n)
-    if fi > 0:
-        env *= np.clip(tt / fi, 0, 1) ** 2
-    if fo > 0:
-        env *= np.clip((e - a - tt) / fo, 0, 1)
-    bed[sec(a):sec(a) + n] += seg * env[:, None]
-print('music runs', [(round(a, 1), round(e, 1)) for a, e, *_ in runs], 'track', round(len(m) / SR, 1))
+bed[sec(T_IN):] = seg * (np.clip(tt / 2.5, 0, 1) ** 2)[:, None]
+print('music from', round(T_IN, 1), 'track', round(len(m) / SR, 1))
 
-BASE = (VL - 14.0) - ML            # bed about 14 dB under the voice where nobody speaks
+BASE = (VL - 15.0) - ML            # bed about 15 dB under the voice where nobody speaks
 pts = [(0.0, -60), (T_IN, 0)]
-# shot 7 thins, shot 9 drops to one held note (a dip), shot 15 very low, spring lifts gently, the end resolves
-pts += [(V('bargain'), 0), (V('walk1'), -3), (V('grim') - 0.3, -3), (V('grim'), 0)]
-pts += [(V('fell') - 0.3, 0), (V('fell') + 0.5, -6), (V('went') - 0.3, -6), (V('went') + 0.5, 0)]
-pts += [(V('kingof') - 0.3, -10), (V('mother') - 0.3, -6)]
-pts += [(V('rise') - 0.3, -6), (V('rise') + 0.6, 0)]
-pts += [(V('spring') - 0.3, 0), (V('spring') + 1.0, 2), (DUR, 2)]
-# near-silences: card 1 (to "He did not send another"), card 2 (to "The king could not speak"), the cook's stop
-for (a_, e_, dip) in ((V('passed') - 0.2, V('didnot') - 0.3, -14), (V('came') - 0.3, V('speak') - 0.3, -16),
-                      (V('himself_e'), V('ran') - 0.3, -8)):
-    pts += [(a_ - 0.5, 0), (a_ + 0.3, dip), (e_ - 0.3, dip), (e_ + 0.3, 0)]
+# the weighing (shots 9-11) a little lower so its rhythm never pushes the counting; Karna's visit (14-17) lower still;
+# 20-22 low and warm; the end resolves
+pts += [(V('widow') - 0.3, -2), (V('touched') - 0.3, -2)]
+pts += [(V('came') - 0.3, -4), (V('bowed2') - 0.3, -4), (V('bowed2') + 0.6, -1)]
+pts += [(V('gavewell') - 0.3, -4), (V('oneman') - 0.3, -3), (V('oneman') + 1.0, 0), (DUR, 0)]
+# near-silences: card 1 (one held note: thin), card 2 (to nothing), card 3, Karna's one breath
+for (a_, e_, dip) in ((V('cannot') - 0.2, V('rest') - 0.3, -12), (V('yours') - 0.2, V('still') - 0.2, -30),
+                      (V('nothing') - 0.2, V('hands') - 0.3, -12), (V('looked') - 0.1, V('farmers') - 0.1, -8)):
+    pts += [(a_ - 0.5, np.interp(a_ - 0.5, *zip(*sorted(pts)))), (a_ + 0.3, dip), (e_ - 0.3, dip), (e_ + 0.3, np.interp(e_ + 0.3, *zip(*sorted(pts))))]
 pts = sorted(pts)
 px, py = zip(*pts)
 curve = np.interp(t, px, py) + BASE
@@ -211,11 +192,40 @@ def wings(dur=1.6):
     return x * env[:, None]
 
 
-names = ('step.ogg', 'hoof.ogg', 'crickets.mp3', 'birds.ogg', 'door_open.ogg', 'gate.ogg', 'tap.wav', 'wind.wav')
-step, hoof, crickets, birds, door_open, gate, tap, wind = (load(n) for n in names)
+def clink(dur=0.5):
+    """the balance: a tiny clink of small metal pans, made here (kept very soft)"""
+    n = sec(dur)
+    tt = np.arange(n) / SR
+    x = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt / d) for f, a, d in ((2900, 1.0, 0.09), (4370, 0.6, 0.06),
+                                                                          (6120, 0.3, 0.04)))
+    return np.c_[x, x]
+
+
+def patter(k=3, gap=0.07):
+    """small gold lumps falling into cloth or a bowl, like a few pebbles, made here"""
+    n = sec(gap * k + 0.2)
+    x = np.zeros(n)
+    for j in range(k):
+        i = sec(j * gap + rng.uniform(0, 0.02))
+        m_ = sec(0.05)
+        x[i:i + m_] += rng.normal(0, 1, m_) * np.exp(-np.arange(m_) / SR / 0.008)
+    x = lowpass(np.c_[x, x], 2200)
+    return x
+
+
+def spade_cut(dur=0.5):
+    """a spade cutting into gravelly earth: a short crunch of filtered noise, made here"""
+    n = sec(dur)
+    x = rng.normal(0, 1, n) * (rng.uniform(0, 1, n) > 0.6)
+    x = lowpass(np.c_[x, x], 1400) - lowpass(np.c_[x, x], 250)
+    env = np.exp(-np.arange(n) / SR / 0.14) * np.clip(np.arange(n) / SR / 0.01, 0, 1)
+    return x * env[:, None]
+
+
+names = ('step.ogg', 'run.mp3', 'thud.ogg', 'wind.ogg', 'birds.ogg', 'insects.mp3')
+step, run, thud, wind, birds, insects = (load(n) for n in names)
 step = lowpass(step, 2600)
-hoof = lowpass(hoof, 1800)[:sec(0.12)]
-tap = lowpass(tap, 3000)
+thud = lowpass(thud, 900)
 
 
 def at(scene, key, off=0.0):
@@ -229,60 +239,63 @@ def end_of(name):
     return F.SCENES[i + 1].start if i + 1 < len(names_) else DUR
 
 
-def hooves(a, e, db, per=0.45, jitter=0.12):
+def walk_steps(a, e, db, per=0.5):
     k = a
     while k < e - 0.1:
-        put(hoof, k + rng.uniform(0, jitter), db + rng.uniform(-2, 1), fade_out=0.05)
+        put(step, k + rng.uniform(0, 0.04), db + rng.uniform(-2, 1), fade_out=0.1)
         k += per
 
 
-# 1. the hook: one far bird at dawn
-put(birds, S['hook'].start + 1.0, -42, start=3.0, length=2.0, fade_in=0.3, fade_out=0.8)
-# 2. the city: town air very faint; one light arrow whisper
-put(wind, S['city'].start, -48, length=end_of('city') - S['city'].start, fade_in=0.8, fade_out=0.8)
-put(whisper(1.0), at('city', 'hunt', 0.5), -34)
-# 3. many light hooves on grass; the wooden gate closing, soft
-hooves(S['people'].start + 0.4, at('people', 'shut', 0.3), -38, per=0.13, jitter=0.1)
-put(gate, at('people', 'shut', 0.5), -32, fade_out=0.3)
-# 4. grazing and birds through the day shots (4 to 10), one soft plucked note on each name
-put(loop(birds, end_of('went') - S['each'].start, 2.0), S['each'].start, -44, fade_in=1.5, fade_out=1.5)
-put(pluck(392), at('each', 'banyan1'), -30)
-put(pluck(440), at('each', 'branch1'), -30)
-# 5. one soft low drum beat on "never"
-put(thump(), at('these', 'harmed', 0.2), -28)
-# 6. three arrow whispers; a rush of hooves that rises and stops
-for i, d in enumerate((0.2, 0.7, 1.2)):
-    put(whisper(1.2), at('arrows', 'arrows', d), -33)
-hooves(at('arrows', 'arrows', 0.5), at('arrows', 'arrows', 2.9), -34, per=0.07, jitter=0.06)
-# 7. the leaf's small soft wooden tick; slow single hooves going away (the same sound as shot 12)
-put(tap, at('bargain', 'lot1', 1.9), -36, fade_out=0.05)
-hooves(at('bargain', 'walk1', 0.3), end_of('bargain'), -40, per=0.5, jitter=0.0)
-# 9. the same tick
-put(tap, at('fell', 'fell', 2.0), -36, fade_out=0.05)
-# 11-12. evening crickets, soft; slow single hooves going away
-put(loop(crickets, end_of('didnot') - at('sowent', 'sowent', 1.0), 2.0), at('sowent', 'sowent', 1.0), -44, fade_in=2.0,
-    fade_out=1.5)
-hooves(S['didnot'].start + 2.0, end_of('didnot'), -40, per=0.55, jitter=0.0)
-# 13-14. a plank door, two footsteps, then nothing; quick footsteps going away
-put(door_open, S['morning'].start + 0.1, -34, fade_out=0.3)
-for k in (0.3, 1.0):
-    put(step, S['morning'].start + k, -36, fade_out=0.15)
-for k in range(5):
-    put(step, S['ran'].start + 0.3 + 0.27 * k, -36 - k, fade_out=0.12)
-# 17. one bird in the silence
-put(birds, at('speak', 'speak', 1.6), -42, start=6.0, length=1.4, fade_in=0.2, fade_out=0.6)
-# 19. a soft plucked note on each of the king's answers, each a step higher; 21 resolves on a fourth
-put(pluck(330), at('didrise', 'sparethem', 0.1), -31)
-put(pluck(370), at('didrise', 'themtoo', 0.1), -31)
-put(pluck(415), at('allof', 'allof1', 0.1), -31)
-put(pluck(494, 2.4), at('allof', 'onlythen', 0.2), -30)
-# 20. wings, light; two small water plips
-put(wings(1.8), at('beyond', 'birds', 0.1), -40)
-for k in (0.0, 0.25):
-    put(plip(), at('beyond', 'fish', 0.1 + k), -36)
-# 22-23. spring birds, grazing, light wind
-put(loop(birds, DUR - S['spring'].start, 2.0), S['spring'].start, -41, fade_in=1.5, fade_out=3.0)
-put(wind, S['safe'].start, -48, length=min(len(wind) / SR, DUR - S['safe'].start), fade_in=1.0, fade_out=2.0)
+def bed_air(a, e, db=-48, fi=0.8, fo=0.8):
+    """light wind in grass, the open-air bed of a valley shot"""
+    if e - a > 0.5:
+        put(loop(wind, e - a, 1.5), a, db, fade_in=fi, fade_out=fo)
+
+
+# 1. the hook: open-country air
+bed_air(S['hook'].start, end_of('hook'), -46, fi=0.5)
+# 2-6. morning: a few birds, the travellers' sandals; the open air
+put(loop(birds, end_of('givethese') - S['began'].start, 2.0), S['began'].start, -45, fade_in=1.5, fade_out=1.0)
+bed_air(S['began'].start, end_of('givethese'))
+walk_steps(at('began', 'kepthearing', -1.4), at('began', 'kepthearing', 3.2), -42, per=0.45)
+# 7. feet gathering on dry ground; 8. one spade cut and a tiny clink; 9. clink + patter, three times
+walk_steps(S['called'].start + 0.2, S['called'].start + 1.0, -40, per=0.3)
+walk_steps(at('called', 'called', 1.2), at('called', 'fair', 0.6), -42, per=0.22)
+put(spade_cut(), at('dug', 'dug', 0.4), -34)
+put(clink(), at('dug', 'weighed1', 0.5), -40)
+for key in ('widow', 'family', 'lazy'):
+    put(clink(), at('widow', key, 0.5), -41)
+    put(patter(3 if key != 'family' else 5), at('widow', key, 1.2), -40)
+# 10. spade, clink, patter in one steady round; cicadas soft (the dry insect loop, high)
+put(loop(insects, end_of('noon') - S['line'].start, 2.0), S['line'].start, -46, fade_in=1.5, fade_out=2.0)
+put(spade_cut(), at('line', 'dug2', 0.2), -36)
+put(clink(), at('line', 'weighed2', 0.2), -42)
+put(patter(3), at('line', 'judged', 0.3), -42)
+# 11. one slow spade cut; wind high on the slope
+put(spade_cut(0.7), at('noon', 'noon', 0.6), -36)
+put(loop(wind, end_of('noon') - at('noon', 'however'), 1.5), at('noon', 'however'), -42, fade_in=1.0, fade_out=1.0)
+# 12. a spade laid on earth
+bed_air(S['touched'].start, end_of('still'), -49)
+put(thud, at('touched', 'putdown', 0.5), -38, fade_out=0.2)
+# 13. small bare feet running away; one or two evening birds
+for k in range(6):
+    put(step, at('rest', 'sentfor', 0.85 + 0.2 * k), -40 - k, fade_out=0.08)
+put(birds, at('rest', 'rest', 0.6), -46, start=8.0, length=1.6, fade_in=0.2, fade_out=0.8)
+# 14. unhurried sandals arriving; 15. a breath of wind for his look, two pairs of tired feet stopping
+walk_steps(S['came'].start + 0.1, at('came', 'bowed1', -0.1), -42, per=0.55)
+put(wind, at('looked', 'looked', 0.1), -44, length=2.5, fade_in=0.6, fade_out=1.0)
+walk_steps(at('looked', 'farmers', -0.4), at('looked', 'calledto', 0.6), -43, per=0.5)
+# 17. a hoe blade touching earth, once, softly
+put(thud, S['still'].start + 1.0, -42, fade_out=0.15)
+# 18. sandals going away
+walk_steps(at('bowed2', 'walked', 0.3), end_of('bowed2') - 0.6, -43, per=0.55)
+# 19. evening birds
+put(birds, S['stared'].start + 0.3, -46, start=12.0, length=2.0, fade_in=0.3, fade_out=1.0)
+# 20. a faint clink as the balance is lifted
+put(clink(), at('gavewell', 'holding', 0.45), -44)
+# 22-23. crickets begin, soft; the valley at dusk
+put(loop(insects, DUR - S['hands'].start, 2.0), S['hands'].start, -47, fade_in=2.0, fade_out=3.0)
+bed_air(S['andkarna'].start, DUR, -50, fo=3.0)
 
 # ---------- sum, loudness, peaks
 mix = bed + voice[:, None] + fx
