@@ -1,18 +1,18 @@
-# Where Love Is, Instagram Reel (Short 1 cut, teaser.mp4), uploaded UNLISTED (never public) only so vidIQ can take it from
-# its YouTube link and post it to Instagram (glowfilmsstudio) at the Reel's slot, Fri 25 Dec 2026, 7:30 PM IST.
-# DRAFT until Gemini passes the build. Instagram caption (from the story plan) is the description below.
+# Where Love Is, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at Fri 25 Dec 2026, 7:30 PM IST (weekly cadence).
+# Same build as uploads/where-love-is.yml (run 47629698949, Gemini passed). The description is the Instagram caption.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Where Love Is | Wisdom Tales (Instagram Reel 1)"
 description: |
-  One night an old cobbler named Martin heard a voice. "Look into the street tomorrow. I shall come."
+  One night an old cobbler named Martin heard a voice. "Martin. Look into the street tomorrow. I shall come."
 
   So he sat at his basement window and waited.
 
-  First came a pair of patched boots. An old soldier, shovelling snow, and tired. Martin tapped on the glass. "Come in. The tea is hot."
+  First came a pair of patched boots. An old soldier was shovelling snow, and he was tired. Martin tapped on the glass. "Come in. The tea is hot."
 
   Evening came. The street lamps were lit. No one had come.
 
-  He lit his lamp and opened his book. Something stirred in the dark corner. There stood the old soldier, smiling. "It was I."
+  He lit his lamp, and opened his book. Then something stirred in the dark corner. There stood the old soldier, smiling. "It was I."
 
   He had waited all day for one great visitor. He had already let him in.
 
@@ -29,8 +29,8 @@ made_for_kids: false
 video:
   build_once: uploads/where-love-is-reel1.built.json
 expect:
-  duration_s: TBD
+  duration_s: 54.1
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: TBD
+  sha256: 18d90c6e7e4fa59b2e45bf62674744e2ecbd5cdbc378175f119ab3e745bd010f

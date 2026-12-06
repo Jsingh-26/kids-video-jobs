@@ -1,5 +1,5 @@
-# Where Love Is, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"): the Saturday YouTube Short under the weekly
-# cadence (no Instagram copy). DRAFT until Gemini passes the build. Slot Sat 26 Dec 2026, 6:30 PM IST.
+# Where Love Is, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Sat 26 Dec 2026, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/where-love-is.yml (run 47629698949, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "A boy stole one apple. The old cobbler asked one question. #Shorts"
 description: |
@@ -27,8 +27,8 @@ playlist_name: "Wisdom Tales"
 video:
   build_once: uploads/where-love-is-short2.built.json
 expect:
-  duration_s: TBD
+  duration_s: 57.6
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: TBD
+  sha256: 2f8049386b279a8ae7f2804ffdca953c9d1542309f0954f2ad069f8d06a3c64c

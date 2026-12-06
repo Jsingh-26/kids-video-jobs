@@ -1,5 +1,8 @@
-# Where Love Is (Wisdom Tales). DRAFT, filled from the story plan; moved to uploads/ on main only after Gemini passes the build,
-# with expect.duration_s and sha256 from that build and a where-love-is.built.json naming its run. All ages, not made for kids.
+# Where Love Is (Wisdom Tales). Read by the Upload to YouTube button (video: where-love-is).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: where-love-is" (films/where-love-is on branch
+# claude/project-thread-zmg7vx), run 47629698949; Gemini passed the film and both Shorts (round 2). The Upload ships that exact
+# build (uploads/where-love-is.built.json, every sha256 checked). Made for the week of Dec 21 on Jaspreet's weekly ask ("Start
+# video creation for one more week", Dec 5, 2026), for Fri Dec 25, 6:30 PM IST. All ages, not made for kids.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Where Love Is, God Is | Wisdom Tales | A Story by Leo Tolstoy"
 description: |
@@ -34,8 +37,8 @@ captions:
 video:
   build_once: uploads/where-love-is.built.json   # no rebuild; the Upload downloads the reviewed build
 expect:
-  duration_s: TBD
+  duration_s: 240.6
   tolerance_s: 1
   min_height: 1080
   has_audio: true
-  sha256: TBD
+  sha256: 1898060ec552904e6aa117db042263fa3d80bf6afde2645d3128ffeb420e4aa1
