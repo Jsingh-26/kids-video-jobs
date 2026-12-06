@@ -1,5 +1,5 @@
 # Is That So?, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Thu 24 Dec 2026, 6:30 PM IST (YouTube only
-# under the weekly cadence from Dec 14). Same build as uploads/is-that-so.yml (run RUN_ID, Gemini passed).
+# under the weekly cadence from Dec 14). Same build as uploads/is-that-so.yml (run 47634526153, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "He raised a child that was not his. Then the truth came out. #Shorts"
 description: |
@@ -27,8 +27,8 @@ playlist_name: "Wisdom Tales"
 video:
   build_once: uploads/is-that-so-short2.built.json
 expect:
-  duration_s: DUR_S2
+  duration_s: 56.0
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S2
+  sha256: 6ce506913d54193edd63881f379202fdffd991cfa451e7de75cc9c090e958a86
