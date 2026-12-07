@@ -68,3 +68,6 @@
 {"sha256": "170592cc679e5c87d1ba9636165fdf37fd7d21e1e385e9da44798aa26309b351", "out": "reviews/banyan-deer-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 11:18 UTC"}
 {"sha256": "80128e09339965105198d0b275185161b60a3bd67b7e002a9605fdb591210072", "out": "reviews/banyan-deer-teaser.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-06 11:20 UTC"}
 {"sha256": "45100db59a2a9e75493551690f29e690aecedba0ca5b12bf592771293d1b29e5", "out": "reviews/banyan-deer-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-06 11:21 UTC"}
+{"sha256": "366afb2b99e867923263fe9a0c357ead1c08b377d7a9c6e366381043b25b538b", "out": "reviews/mongoose-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-07 10:07 UTC"}
+{"sha256": "8e7dce2e3b069e7a192087c5c5875517c9121a79d10b5e375325b2148a5b4b09", "out": "reviews/mongoose-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:12 UTC"}
+{"sha256": "cfe304b621ebf8d5f192388353e33632f502657ef8b8a47c3070be2c53be4d3a", "out": "reviews/mongoose-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:17 UTC"}
