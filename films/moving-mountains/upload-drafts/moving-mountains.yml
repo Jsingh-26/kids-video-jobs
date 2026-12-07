@@ -1,6 +1,6 @@
 # The Old Man Who Moved Mountains (Wisdom Tales). Read by the Upload to YouTube button (video: moving-mountains).
 # Drawn and finished on GitHub Actions by "Build + Gemini review: moving-mountains" (films/moving-mountains on branch
-# claude/project-thread-xiou06), run RUN_ID; Gemini passed the film and both Shorts (round ROUND). The Upload ships that exact
+# claude/project-thread-xiou06), run 47799426716; Gemini passed the film and both Shorts (round 2). The Upload ships that exact
 # build (uploads/moving-mountains.built.json, every sha256 checked). Made for the week of Dec 28 on Jaspreet's ask ("Create
 # videos for 2 more weeks", Dec 6, 2026), for Fri Jan 1, 2027, 6:30 PM IST. All ages, not made for kids.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
@@ -37,8 +37,8 @@ captions:
 video:
   build_once: uploads/moving-mountains.built.json   # no rebuild; the Upload downloads the reviewed build
 expect:
-  duration_s: DUR_FILM
+  duration_s: 227.7
   tolerance_s: 1
   min_height: 1080
   has_audio: true
-  sha256: SHA_FILM
+  sha256: bedac699aba172aa0fe5bf0ccb2567979a5f470291b387a2ef5a3df9617598fd

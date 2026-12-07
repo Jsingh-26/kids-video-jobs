@@ -1,5 +1,5 @@
 # The Old Man Who Moved Mountains, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Sat 2 Jan 2027, 6:30 PM IST
-# (YouTube only under the weekly cadence). Same build as uploads/moving-mountains.yml (run RUN_ID, Gemini passed).
+# (YouTube only under the weekly cadence). Same build as uploads/moving-mountains.yml (run 47799426716, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Who can frighten a mountain? One old man with a basket. #Shorts"
 description: |
@@ -23,8 +23,8 @@ playlist_name: "Wisdom Tales"
 video:
   build_once: uploads/moving-mountains-short2.built.json
 expect:
-  duration_s: DUR_S2
+  duration_s: 53.7
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S2
+  sha256: 09a7c56c2d9910142149d697a1a8354758c7000b42457cb0774b03e3ae0ba987

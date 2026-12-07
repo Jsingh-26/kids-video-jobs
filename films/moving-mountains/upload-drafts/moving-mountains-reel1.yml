@@ -1,6 +1,6 @@
 # The Old Man Who Moved Mountains, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can
 # take it from its YouTube link and post it to Instagram (glowfilmsstudio) at Fri 1 Jan 2027, 7:30 PM IST (weekly cadence).
-# Same build as uploads/moving-mountains.yml (run RUN_ID, Gemini passed). The description is the Instagram caption.
+# Same build as uploads/moving-mountains.yml (run 47799426716, Gemini passed). The description is the Instagram caption.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The Old Man Who Moved Mountains | Wisdom Tales (Instagram Reel 1)"
 description: |
@@ -29,8 +29,8 @@ made_for_kids: false
 video:
   build_once: uploads/moving-mountains-reel1.built.json
 expect:
-  duration_s: DUR_S1
+  duration_s: 56.0
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S1
+  sha256: d62ba04efc2b6107718fba9e64316be655b1bfdaec1f6a66aea65f53562830eb
