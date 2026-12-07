@@ -1,0 +1,14 @@
+Model: gemini-3.6-flash
+
+VERDICT: PASS
+
+1. **Script Accuracy**: Every word in the script is spoken in exact order without additions, omissions, or substitutions.
+2. **Name & Place Delivery**: "the Foolish Old Man" and "the Wise Old Man" are spoken plainly and respectfully without mockery. "China" is pronounced clearly.
+3. **Required Pauses**:
+   - Clear pause present after "So they began." (~00:56)
+   - Clear pause present after "But the mountain will not grow." (~02:08)
+   - Clear pause present after "The Wise Old Man had no answer." (~02:15)
+   - Clear pause present between "The wise man was right." and "One old man cannot move a mountain." (~03:00)
+4. **Audio Quality**: Clean narration throughout with no clicks, glitches, slurred speech, or unnatural volume changes.
+
+VERDICT: PASS
