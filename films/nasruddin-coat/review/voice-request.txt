@@ -1,1 +1,1 @@
-voice take 1, Dec 7 09:09Z (gemini-2.5-flash-preview-tts, Sulafat)
+only: 7 9  (Dec 7 09:35Z: p6/p7 takes stopped after the first sentence or paragraph; split into single-sentence parts p6-p9; the old p9 (now p11) got 429 and waits for 08:05Z Dec 8)

@@ -24,10 +24,13 @@ jobs:
           TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old folk tale to listeners of every age. Unhurried pace, level and kind, with a clear breath of silence after every sentence, and a real stop at every full stop: the pauses matter. Never do a funny voice, never laugh, never sound sarcastic or mocking; tell it perfectly straight and calm. Spoken lines are quiet and plain. The name Nasruddin has three beats with the stress on the last: nas-roo-DEEN. Read exactly the words below and add nothing before or after them:"
         run: |
           redo="$(grep -o 'redo:.*' films/nasruddin-coat/review/voice-request.txt | cut -d: -f2 || true)"
+          # "only: N M" records just those parts (missing or not) and leaves every other part alone
+          only="$(grep -o 'only:.*' films/nasruddin-coat/review/voice-request.txt | cut -d: -f2 || true)"
           for f in $(ls scripts/wisdom-nasruddin-coat-p*.txt | sort -V); do   # numeric order: p1..p11, so a daily quota cut leaves the first parts
             i=$(basename "$f" .txt | sed 's/.*-p//')
             o=audio/wisdom-nasruddin-coat-p$i.wav
-            if [ -f "$o" ] && ! echo " $redo " | grep -q " $i "; then echo "p$i already there"; continue; fi
+            if [ -n "$only" ] && ! echo " $only " | grep -q " $i "; then echo "p$i not in only:"; continue; fi
+            if [ -f "$o" ] && ! echo " $redo $only " | grep -q " $i "; then echo "p$i already there"; continue; fi
             python3 tools/tts.py "$f" "$o" || echo "::warning::part $i failed"
             sleep 5
           done
