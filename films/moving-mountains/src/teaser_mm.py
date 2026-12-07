@@ -127,18 +127,22 @@ def plan():
     def short1(v):
         """Fri Jan 1 7:30 PM IST (Instagram Reel): the answer. Trims in the plan's order: (1) card 2's hold 1.5 -> 1.0 s and the
         two 0.5 s holds -> 0.3 s; (2) drop "The old man, his son and his grandson broke the stone, and carried it away in
-        baskets."; (3) drop "The old man put down his basket."; (4) drop "So they began." and its card. Never drop "But the
+        baskets."; (3) drop "The old man put down his basket."; (4) drop "How foolish you are." (round 1: Gemini wants
+        "So they began." and its card kept); (5) drop "So they began." and its card. Never drop "But the
         mountain will not grow." or "The Wise Old Man had no answer." Under 50 s: card 2's hold back to 2.5 s (v = -1)."""
         h2 = 1.5 if v == 0 else (2.5 if v == -1 else 1.0)
         hs = 0.5 if v < 1 else 0.3
         segs = [(ON('hook') - 0.3, sent_e('hook', 1) + 0.3, 0, 0, [])]
-        if v < 4:
+        if v < 5:
             segs.append((ON('began') - 0.3, sent_e('began', 1) + 1.0, 0, 0,
                          CARD('So they began.', V('began') - (ON('began') - 0.3) + 0.1), None, FYC))
         if v < 2:
             segs.append((ON('broke') - 0.3, sent_e('broke', 1) + 0.3, 0, 0, []))
+        # trim 4 (round 1, Gemini: "So they began." and its card must stay): the laugh's first line goes, the piece
+        # opens on "With the years you have left..."
         segs += [(ON('river') - 0.3, sent_e('river', 2) + 0.3, 0, 0, []),
-                 (ON('howfoolish') - 0.3, sent_e('howfoolish', 2) + 0.3, 0, 0, [], 1100)]
+                 (ON('howfoolish') - 0.3, sent_e('howfoolish', 2) + 0.3, 0, 0, [], 1100) if v < 4 else
+                 (ON('years') - 0.3, sent_e('years', 1) + 0.3, 0, 0, [], 1100)]
         if v < 3:
             segs.append((ON('putdown') - 0.3, sent_e('putdown', 1) + hs, 0, 0, []))
         segs += [(ON('gone') - 0.3, sent_e('notgrow', 1) + h2, 0, 0,
@@ -181,6 +185,8 @@ def plan():
     for v in range(9):
         segs = clamp(make(v))
         total = total_of(segs)
+        if os.environ.get('TEASER_DEBUG'):
+            print(v, round(total, 2), [(round(a, 2), round(e - a, 2)) for (a, e, *_r) in segs])
         if total <= 57.5:          # margin under 58 s for the encoder's last frames
             break
     if v == 0 and total < (50.0 if which == '1' else 48.0):
