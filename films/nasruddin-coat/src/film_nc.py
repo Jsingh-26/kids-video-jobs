@@ -1739,8 +1739,9 @@ def d_lead(u, S):
         st, lift, bob = gait(u - t0, per, 0.7)
         out += fig(u, standing('nas_coat', stride=st, lift=lift, mouth='small'), xn, FY + bob, f=1, layer=44, seed=11)
         st2, lift2, bob2 = gait(u - t0 + 0.2, per, 0.7)
-        out += fig(u, standing('host', stride=st2, lift=lift2, near=(60, -150), far=(40, -170), mouth='smile'), xn + 95, FY + bob2,
-                   f=1, layer=42, seed=21)
+        # the host walks a step ahead (clear of him, no overlap), his far hand back on Nasruddin's upper arm
+        out += fig(u, standing('host', stride=st2, lift=lift2, near=(36, -138), far=(-98, -193), mouth='smile'), xn + 135,
+                   FY + bob2, f=1, layer=46, seed=21)
     else:
         out += nas_cushion(u, mouth='small')
         out += host_seated(u, near=(110, -112), mouth='smile')
@@ -1777,7 +1778,7 @@ def lead_cam(S):
             return (1.0, 900, 480)
         k = ss((u - t0) / (t1 - t0))
         xn = xa + (N_SEAT - 40 - xa) * k
-        return (1.0, max(900, min(3300, xn)), 480)
+        return (1.0, max(900, min(3300, xn + 60)), 480)
     return c
 
 
@@ -2119,7 +2120,7 @@ def d_same(u, S):
 
 S22 = hall_scene('same', V('same') - 0.3, dyn=d_same)
 _t22 = S22.L(T('onlycoat'))
-S22._cam = camk([(0.0, (1.15, 900, 500)), (0.9, (1.15, 900, 500)), (_t22 - 0.3, (1.15, 3330, 490)), (S22.L(T('onlycoat_e')) + 2.0, (1.2, 3330, 490))])
+S22._cam = camk([(0.0, (1.15, 900, 500)), (0.9, (1.15, 900, 500)), (_t22 - 0.3, (1.3, 3390, 486)), (S22.L(T('onlycoat_e')) + 2.0, (1.36, 3400, 484))])
 S22.texts = [card('Only the coat was new.', S22.L(T('onlycoat')) + 0.4, size=84, x=960, y=150, dur=1.3)]
 
 

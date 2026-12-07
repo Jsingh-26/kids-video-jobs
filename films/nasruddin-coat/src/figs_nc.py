@@ -600,31 +600,58 @@ def spoon_items(x, y, ang=0.0, L=32, a=1.0, s=1.0):
 
 
 def coat_on_cushion(x, y, L=30, a=1.0, wet=1.0, sleeve_to=None):
-    """the coat sitting up by itself on a cushion: folded upright against the bolster, collar up, fur trim;
-    one sleeve laid along the table with its cuff in the first bowl (sleeve_to: the cuff's place)"""
+    """the coat sitting up by itself on a cushion, like a guest with nobody in it: broad shoulders at a seated man's
+    height, a stand-up fur collar round an EMPTY dark neck opening, the fur front edge down the middle, the far sleeve
+    hanging with its cuff on the cushion, the near sleeve reaching forward and down with its cuff in the first bowl
+    (sleeve_to: the cuff's place). Drawn bigger and higher than a folded coat so it reads at once in the wide pan."""
     out = []
-    body = smooth((x - 34, y - 10), (x - 40, y - 90), (x - 30, y - 160), (x - 6, y - 196), (x + 22, y - 194),
-                  (x + 40, y - 160), (x + 44, y - 90), (x + 50, y - 10))
-    P = np.vstack([body, [(x - 34, y - 10)]])
-    out += [('f', P, 1.0, L), ('w', P, INDIGO, 0.62 * a, L), ('s', P, 2.8, a, L)]
-    col = smooth((x - 30, y - 168), (x - 22, y - 200), (x, y - 210), (x + 26, y - 204), (x + 44, y - 176), (x + 30, y - 186),
-                 (x, y - 194), (x - 20, y - 182), (x - 30, y - 168))
-    out += [('f', np.vstack([col, col[:1]]), 1.0, L + 1), ('w', col, FUR, 0.95 * a, L + 1), ('s', col, 2.0, a, L + 1)]
-    band = smooth((x + 30, y - 196), (x + 38, y - 120), (x + 44, y - 12))
-    B = np.vstack([band, (band + (-14, 0))[::-1]])
-    out += [('f', B, 1.0, L + 1), ('w', B, FUR, 0.95 * a, L + 1), ('s', band + (-14, 0), 1.3, 0.7 * a, L + 1)]
-    for k in range(0, len(band), 3):
+    DARK = (30, 44, 78)
+    top = y - 214                       # shoulder line (a seated man's shoulders are at about y - 200)
+    # the body: square-ish shoulders, falling straight to the cushion, a little wider at the hem
+    back = smooth((x - 8, top - 4), (x - 40, top + 6), (x - 50, top + 40), (x - 50, y - 90), (x - 56, y - 6))
+    front = smooth((x + 24, top - 4), (x + 52, top + 8), (x + 60, top + 44), (x + 58, y - 90), (x + 64, y - 6))
+    body = np.vstack([back, smooth((x - 56, y - 6), (x + 4, y), (x + 64, y - 6)), front[::-1]])
+    out += [('f', body, 1.0, L + 1), ('w', body, INDIGO, 0.64 * a, L + 1), ('s', back, 3.0, a, L + 1),
+            ('s', front, 3.0, a, L + 1), ('s', smooth((x - 56, y - 6), (x + 4, y), (x + 64, y - 6)), 2.6, a, L + 1)]
+    # fold shadow and the fur front edge down the middle
+    out.append(('s', smooth((x - 24, top + 60), (x - 28, y - 60), (x - 30, y - 10)), 1.3, 0.45 * a, L + 1))
+    band = smooth((x + 6, top + 6), (x + 10, top + 80), (x + 12, y - 80), (x + 14, y - 6))
+    B = np.vstack([band, (band + (16, 0))[::-1]])
+    out += [('f', B, 1.0, L + 2), ('w', B, FUR, 0.95 * a, L + 2), ('s', band, 1.4, 0.75 * a, L + 2),
+            ('s', band + (16, 0), 1.4, 0.75 * a, L + 2)]
+    for k in range(1, len(band), 3):
         p = band[k]
-        out.append(('s', seg(p + (-2, 0), p + (-11, 3)), 1.0, 0.45 * a, L + 1))
+        out.append(('s', seg(p + (3, -2), p + (12, 3)), 1.0, 0.45 * a, L + 2))
+    # the stand-up fur collar: a thick ring round an EMPTY neck (dark inside) - nobody is in this coat
+    cx, cy = x + 8, top - 2
+    outer = ellpoly(cx, cy, 44, 20, 40)
+    inner = ellpoly(cx, cy - 2, 28, 11, 32)
+    out += [('f', outer, 1.0, L + 3), ('w', outer, FUR, 0.97 * a, L + 3), ('s', np.vstack([outer, outer[:1]]), 2.2, a, L + 3)]
+    out += [('w', inner, DARK, 0.9 * a, L + 4), ('s', np.vstack([inner, inner[:1]]), 1.8, a, L + 4)]
+    for k in range(10):
+        ang = math.pi * (0.1 + 0.8 * k / 9)
+        p = np.array([cx + 36 * math.cos(ang), cy + 16 * math.sin(ang)])
+        out.append(('s', seg(p + (0, -3), p + (2, 3)), 1.0, 0.45 * a, L + 4))
+    # the other sleeve hangs at its side, its fur cuff resting on the table top in front of the coat
+    def tube(sh, hd, w0, w1, lay, wetk=0.0):
+        sh = np.array(sh, float); hd = np.array(hd, float)
+        d = hd - sh
+        dn = d / (np.hypot(*d) + 1e-9)
+        n = np.array([-dn[1], dn[0]])
+        upper = smooth(sh + n * w0, (sh + hd) / 2 + n * (w0 + w1) / 2, hd + n * w1)
+        lower = smooth(hd - n * w1, (sh + hd) / 2 - n * (w0 + w1) / 2, sh - n * w0)
+        S = np.vstack([upper, lower])
+        res = [('f', S, 1.0, lay), ('w', S, INDIGO, 0.64 * a, lay), ('s', upper, 2.6, a, lay), ('s', lower, 2.6, a, lay)]
+        C = np.array([hd + n * (w1 + 4) - dn * 4, hd + n * (w1 + 6) + dn * 26, hd - n * (w1 + 6) + dn * 26,
+                      hd - n * (w1 + 4) - dn * 4])
+        res += [('f', C, 1.0, lay + 1), ('w', C, FUR, 0.95 * a, lay + 1), ('s', np.vstack([C, C[:1]]), 1.8, a, lay + 1)]
+        if wetk > 0:
+            W = np.array([C[1] * 0.5 + C[0] * 0.5, C[1], C[2], C[3] * 0.5 + C[2] * 0.5])
+            res.append(('w', W, SOUP, 0.85 * wetk * a, lay + 1))
+        return res
+    out += tube((x + 50, top + 26), (x + 64, y - 150), 20, 18, L + 5)
     if sleeve_to is not None:
         sx, sy = sleeve_to
-        top = smooth((x + 36, y - 170), ((x + 36 + sx) / 2, sy - 40), (sx - 6, sy - 26))
-        bot = smooth((sx + 12, sy + 12), ((x + 40 + sx) / 2, sy + 4), (x + 44, y - 120))
-        S = np.vstack([top, bot])
-        out += [('f', S, 1.0, L + 2), ('w', S, INDIGO, 0.62 * a, L + 2), ('s', top, 2.4, a, L + 2), ('s', bot, 2.4, a, L + 2)]
-        C = np.array([(sx - 12, sy - 26), (sx + 4, sy - 28), (sx + 18, sy + 12), (sx + 2, sy + 14)])
-        out += [('f', C, 1.0, L + 3), ('w', C, FUR, 0.95 * a, L + 3), ('s', np.vstack([C, C[:1]]), 1.8, a, L + 3)]
-        if wet > 0:
-            out.append(('w', np.array([(sx - 2, sy - 6), (sx + 12, sy - 8), (sx + 18, sy + 12), (sx + 2, sy + 14)]), SOUP,
-                        0.85 * a, L + 3))
+        # the dipped sleeve: from the shoulder nearer the bowl, forward and DOWN, nearly straight, cuff in the soup
+        out += tube((x - 40, top + 28), (sx + 4, sy - 20), 20, 18, L + 7, wetk=wet)
     return out
