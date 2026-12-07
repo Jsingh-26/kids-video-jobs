@@ -1,6 +1,6 @@
 # The Loyal Mongoose, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it
 # from its YouTube link and post it to Instagram (glowfilmsstudio) at Wed 30 Dec 2026, 7:30 PM IST (weekly cadence).
-# Same build as uploads/mongoose.yml (run RUN_ID, Gemini passed). The description is the Instagram caption.
+# Same build as uploads/mongoose.yml (run 47790629791, Gemini passed). The description is the Instagram caption.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The Loyal Mongoose | Wisdom Tales (Instagram Reel 1)"
 description: |
@@ -27,8 +27,8 @@ made_for_kids: false
 video:
   build_once: uploads/mongoose-reel1.built.json
 expect:
-  duration_s: DUR_S1
+  duration_s: 57.2
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S1
+  sha256: 035fbe76adb2d6582fbb2126e4d86c06a03e07050205bcd105ac782b5e863ee8

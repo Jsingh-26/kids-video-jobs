@@ -1,11 +1,11 @@
 {
  "video": "mongoose-reel1",
- "run_id": RUN_ID,
+ "run_id": 47790629791,
  "artifact": "mongoose-for-review",
- "built_at": "BUILT_AT",
- "source": "Build + Gemini review: mongoose (film, Short 1 and Short 2 passed, round ROUND; made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "built_at": "2026-12-07 10:17 UTC",
+ "source": "Build + Gemini review: mongoose (film, Short 1 and Short 2 passed, round 1; made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
  "film": "out/teaser.mp4",
  "files": {
-  "out/teaser.mp4": "SHA_S1"
+  "out/teaser.mp4": "035fbe76adb2d6582fbb2126e4d86c06a03e07050205bcd105ac782b5e863ee8"
  }
 }

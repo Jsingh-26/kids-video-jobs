@@ -1,6 +1,6 @@
 # The Loyal Mongoose (Wisdom Tales). Read by the Upload to YouTube button (video: mongoose).
 # Drawn and finished on GitHub Actions by "Build + Gemini review: mongoose" (films/mongoose on branch
-# claude/project-thread-xiou06), run RUN_ID; Gemini passed the film and both Shorts (round ROUND). The Upload ships that
+# claude/project-thread-xiou06), run 47790629791; Gemini passed the film and both Shorts (round 1). The Upload ships that
 # exact build (uploads/mongoose.built.json, every sha256 checked). Made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask
 # ("Create videos for 2 more weeks", Dec 6, 2026), for Wed Dec 30, 6:30 PM IST. All ages, not made for kids.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
@@ -37,8 +37,8 @@ captions:
 video:
   build_once: uploads/mongoose.built.json   # no rebuild; the Upload downloads the reviewed build
 expect:
-  duration_s: DUR_FILM
+  duration_s: 215.4
   tolerance_s: 1
   min_height: 1080
   has_audio: true
-  sha256: SHA_FILM
+  sha256: 91a9b6224a625f333379eab9e6d9c0f6b17bd0c0bbc1fec699cefc64cbf6695e

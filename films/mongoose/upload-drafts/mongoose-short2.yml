@@ -1,5 +1,5 @@
 # The Loyal Mongoose, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Thu 31 Dec 2026, 6:30 PM IST
-# (YouTube only under the weekly cadence). Same build as uploads/mongoose.yml (run RUN_ID, Gemini passed).
+# (YouTube only under the weekly cadence). Same build as uploads/mongoose.yml (run 47790629791, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "She saw the stain on its mouth. She did not go in and look. #Shorts"
 description: |
@@ -25,8 +25,8 @@ playlist_name: "Wisdom Tales"
 video:
   build_once: uploads/mongoose-short2.built.json
 expect:
-  duration_s: DUR_S2
+  duration_s: 57.2
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S2
+  sha256: 64889119c68abd5148b897aa79a311d4d90f12df5d9eeb315101e472490a8dd0
