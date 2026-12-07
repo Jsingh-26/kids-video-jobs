@@ -1,5 +1,7 @@
 name: Narration in parts - The Old Man Who Moved Mountains
 run-name: "Narration parts: moving-mountains (${{ github.sha }})"
+# Take 1 lesson: a style note that itself sounds like narration (how to say the names) was read aloud inside p2/p3;
+# keep the style to tone and pace only.
 # Runs when films/moving-mountains/review/voice-request.txt changes on this film's work branch. Reads each part
 # scripts/wisdom-moving-mountains-pN.txt with Gemini TTS (Sulafat, the series voice) one after another in one job
 # (one-piece takes have stopped after the first line on other films), skipping parts already in audio/ unless the
@@ -21,7 +23,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: Sulafat
           TTS_MODEL: gemini-3.1-flash-tts-preview
-          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale from China to listeners of every age. Unhurried pace, soft and thoughtful, with a clear breath of silence after every sentence. No dramatic acting; the spoken lines are plain and level, never mocking. The Foolish Old Man and the Wise Old Man are said as names, three even words. Read exactly the words below and add nothing before or after them:"
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale from China to listeners of every age. Unhurried pace, soft and thoughtful, with a clear breath of silence after every sentence. No dramatic acting; spoken lines plain and level, never mocking. Read exactly the words below and add nothing before or after them:"
         run: |
           redo="$(grep -o 'redo:.*' films/moving-mountains/review/voice-request.txt | cut -d: -f2 || true)"
           for f in $(ls scripts/wisdom-moving-mountains-p*.txt | sort -V); do   # numeric order: p1..p11, so a daily quota cut leaves the first parts

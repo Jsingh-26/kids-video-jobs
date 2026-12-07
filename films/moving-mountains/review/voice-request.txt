@@ -1,1 +1,1 @@
-voice take 1, Dec 7 08:57Z (gemini-3.1-flash-tts-preview, Sulafat)
+voice take 2, Dec 7 09:13Z (gemini-3.1-flash-tts-preview, Sulafat; style note no longer about names; missing p6-p9, p11) redo: 2 3
