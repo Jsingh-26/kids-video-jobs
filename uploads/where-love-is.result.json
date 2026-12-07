@@ -1,0 +1,24 @@
+{
+ "video_id": "MnhFW7mwzRY",
+ "url": "https://youtu.be/MnhFW7mwzRY",
+ "title": "Where Love Is, God Is | Wisdom Tales | A Story by Leo Tolstoy",
+ "privacy": "private",
+ "publish_at": "2026-12-25T18:30:00+05:30",
+ "uploaded_at": "2026-12-07T09:11:54+00:00",
+ "sha256": "1898060ec552904e6aa117db042263fa3d80bf6afde2645d3128ffeb420e4aa1",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/where-love-is.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-25T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-25T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
