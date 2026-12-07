@@ -1,0 +1,44 @@
+# The Loyal Mongoose (Wisdom Tales). Read by the Upload to YouTube button (video: mongoose).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: mongoose" (films/mongoose on branch
+# claude/project-thread-xiou06), run 47790629791; Gemini passed the film and both Shorts (round 1). The Upload ships that
+# exact build (uploads/mongoose.built.json, every sha256 checked). Made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask
+# ("Create videos for 2 more weeks", Dec 6, 2026), for Wed Dec 30, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Loyal Mongoose | Wisdom Tales | A Panchatantra Story"
+description: |
+  In a village in India, a mother takes in a mongoose pup born on the same day as her son, and raises the two side by side. The mongoose sleeps by the cradle and follows the boy everywhere. But it is a wild thing with sharp teeth, and she never quite trusts it.
+
+  One morning she has to fetch water. The baby is asleep. The mongoose is lying by the cradle. She stands at the door for a long moment, and then she goes.
+
+  When she comes back up the path, the mongoose runs out to meet her. There is a dark stain on its mouth.
+
+  What she does next takes one second. What she finds inside the house is where the story really ends.
+
+  A Wisdom Tale for all ages about acting before you look. It is a sad story, gently told: nothing frightening is shown.
+
+  About the story: this is the tale of the Brahmin's wife and the mongoose, from the Panchatantra, Book 5 (Aparikshitakarakam, "ill-considered action"), a collection of Indian stories more than fifteen hundred years old. This film is a retelling in our own words, shortened for the screen. The mother, the mongoose raised with her son, the snake, the water pot and the ending are from the old tale. The well, the gate and the last two sentences are ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata, the Panchatantra and beyond.
+
+  Music: "Promises to Keep" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, panchatantra story, panchatantra stories in english, the loyal mongoose, the brahmin and the mongoose, the mongoose and the baby, mongoose and snake story, mongoose and cobra, think before you act, haste story, indian wisdom story, animated short story, stories with meaning, moral stories for adults, ancient indian stories, ink animation]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-30T18:30:00+05:30"    # Wed 30 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/mongoose.jpg          # from the reviewed build
+captions:
+  - {file: uploads/mongoose.en.srt, language: en, name: English}
+video:
+  build_once: uploads/mongoose.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 215.4
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 91a9b6224a625f333379eab9e6d9c0f6b17bd0c0bbc1fec699cefc64cbf6695e

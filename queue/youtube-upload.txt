@@ -1,2 +1,8 @@
 # Films waiting for "Upload to YouTube", next first: <name of uploads/<name>.yml>
 # Only films that passed Gemini and were okayed. A press with the video box empty uploads the first line; it comes off once uploaded.
+mongoose
+mongoose-reel1
+mongoose-short2
+moving-mountains
+moving-mountains-reel1
+moving-mountains-short2

@@ -1,0 +1,11 @@
+{
+ "video": "mongoose-short2",
+ "run_id": 47790629791,
+ "artifact": "mongoose-for-review",
+ "built_at": "2026-12-07 10:17 UTC",
+ "source": "Build + Gemini review: mongoose (film, Short 1 and Short 2 passed, round 1; made for the weeks of Dec 28 - Jan 10 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "64889119c68abd5148b897aa79a311d4d90f12df5d9eeb315101e472490a8dd0"
+ }
+}
