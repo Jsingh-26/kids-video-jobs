@@ -1,0 +1,15 @@
+Model: gemini-3.6-flash
+
+Here is the quality check for **wisdom-mongoose.wav**:
+
+1. **Mongoose, Cobra, & Cradle pronunciations:** 
+   - 00:05 (`mongoose's`), 00:22, 00:31, 00:57, 01:19, 01:38, 02:20 (`mongoose`) are all spoken with natural, correct stress on the first syllable (**MONG-goose** / **MONG-goose-iz**). 
+   - `cobra` (01:10, 02:35) and `cradle` (00:33, 00:58, 01:16, 02:27) are also pronounced cleanly and naturally.
+
+2. **Script accuracy:** Every word of the text script is spoken verbatim, in exact order, with no additions, omissions, or changes.
+
+3. **Pacing and pauses:** There is a distinct, natural pause/breath of silence following every specified sentence. No sentences run together.
+
+4. **Audio quality & narration tone:** The performance is clean, calm, and gently paced throughout. The climax lines ("She threw the heavy pot. The pot broke. The mongoose lay still.") are delivered in a restrained, flat tone as required. There are no clicks, glitches, clipping, or technical artifacts.
+
+VERDICT: PASS
