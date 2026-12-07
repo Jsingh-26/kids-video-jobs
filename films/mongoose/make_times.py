@@ -89,12 +89,13 @@ if _w.getnchannels() > 1:
     _x = _x.reshape(-1, _w.getnchannels()).mean(1)
 _hop = int(_sr * 0.01)
 _rms = _np.sqrt(_np.convolve(_x ** 2, _np.ones(_hop) / _hop, 'same')[::_hop])
-_quiet = _rms < 0.02 * _np.percentile(_rms, 95)
+_quiet = _rms < 0.05 * _np.percentile(_rms, 95)      # 5 percent: some takes carry a little breath noise in their pauses (Banyan Deer)
 
 
 def in_silence(t):
     i = int(t / 0.01)
-    while i + 15 < len(_quiet) and not _quiet[i:i + 15].all():
+    # 0.25 s of quiet: a 0.18 s dip between "look" and its k-release would have put the hold before the click (Mongoose)
+    while i + 25 < len(_quiet) and not _quiet[i:i + 25].all():
         i += 1
     return round(i * 0.01 + 0.05, 2)
 
@@ -122,8 +123,17 @@ for k, ph, after in KEYS:
     T[k + '_on'] = onset(W[a][1], W[a][2])
 
 
-# silent holds (story plan section 5 notes): only at sentence ends, each placed in measured silence
-T['_gaps'] = sorted([[in_silence(sent_end(T[k + '_e']) + 0.2), g] for k, g in (
+def sent_last_start(t):
+    """where to start looking for the hold's quiet: just inside the last word of the sentence the word ending at t
+    belongs to (Whisper can stretch a last word's end over the pause and into the next line; Banyan Deer)"""
+    b = min(range(len(W)), key=lambda i: abs(W[i][2] - t))
+    while b < len(W) - 1 and not re.search(r'[.?!]["\']?$', W[b][0]):
+        b += 1
+    return max(W[b][1] + 0.12, W[b][2] - 0.25)
+
+
+# silent holds (story plan section 5 notes): only at sentence ends, each placed in the first measured silence
+T['_gaps'] = sorted([[in_silence(sent_last_start(T[k + '_e'])), g] for k, g in (
     ('alone', 2.0), ('sidebyside', 0.5), ('trusted', 0.5), ('went', 1.0), ('snakenot', 0.5), ('still1', 2.0),
     ('slept2', 1.0), ('meet', 0.5), ('feared', 0.5), ('look', 1.5), ('still2', 2.0), ('understood', 2.0), ('held', 0.5),
     ('changed', 2.0), ('carried', 3.0))])
