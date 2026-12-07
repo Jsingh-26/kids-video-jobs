@@ -95,7 +95,7 @@ if _w.getnchannels() > 1:
     _x = _x.reshape(-1, _w.getnchannels()).mean(1)
 _hop = int(_sr * 0.01)
 _rms = _np.sqrt(_np.convolve(_x ** 2, _np.ones(_hop) / _hop, 'same')[::_hop])
-_quiet = _rms < 0.02 * _np.percentile(_rms, 95)
+_quiet = _rms < 0.05 * _np.percentile(_rms, 95)      # 5 percent: some takes carry a little breath noise in their pauses
 
 
 def in_silence(t):
@@ -128,7 +128,17 @@ for k, ph, after in KEYS:
     T[k + '_on'] = onset(W[a][1], W[a][2])
 
 
-T['_gaps'] = sorted([[in_silence(sent_end(T[k + '_e']) + 0.2), g] for k, g in (
+def sent_last_start(t):
+    """start time of the last word of the sentence that the word ending at t belongs to"""
+    b = min(range(len(W)), key=lambda i: abs(W[i][2] - t))
+    while b < len(W) - 1 and not re.search(r'[.?!]["\']?$', W[b][0]):
+        b += 1
+    return max(W[b][1] + 0.12, W[b][2] - 0.25)
+
+
+# the hold starts in the first real quiet after the sentence's last word begins (Whisper can stretch a last word's end
+# over the pause and into the next line; The Banyan Deer: "here?" ran 127.6-129.2 while the next line began at 129.3)
+T['_gaps'] = sorted([[in_silence(sent_last_start(T[k + '_e'])), g] for k, g in (
     ('carry', 2.0), ('around', 0.5), ('foolish', 0.5), ('others', 1.5), ('began', 2.0), ('running', 0.5), ('summer', 1.0),
     ('laughed', 0.5), ('putdown', 1.0), ('notgrow', 2.5), ('noanswer', 1.5), ('never', 0.5), ('carried', 2.5),
     ('road2', 1.0), ('cannot', 0.5), ('notstop', 3.5))] +

@@ -78,8 +78,13 @@ def plan():
                 n -= 1
                 if n == 0 or i == len(_W) - 1:
                     nxt = F.v(_W[i + 1][1]) if i + 1 < len(_W) else 1e9
-                    ENDS.append((F.v(_W[i][2]), nxt))
-                    return F.v(_W[i][2])
+                    # a film hold placed inside Whisper's span of the last word (its end runs late) ends the voice there
+                    e_n = _W[i][2]
+                    for g, _l in F.GAPS:
+                        if _W[i][1] < g < e_n:
+                            e_n = g
+                    ENDS.append((F.v(e_n), nxt))
+                    return F.v(e_n)
             i += 1
 
     def clamp(segs):
