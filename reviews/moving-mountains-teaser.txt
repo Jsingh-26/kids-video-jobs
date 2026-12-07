@@ -1,0 +1,8 @@
+Model: gemini-3-flash-preview
+
+VERDICT: FIX
+
+NOTES:
+1. 0:08: The card "So they began" is missing. According to the story description, the family should begin working (accompanied by this card) before the Wise Old Man arrives. In the current edit, the Wise Old Man arrives immediately after the hook, and the family is not shown until 0:28.
+
+VERDICT: FIX

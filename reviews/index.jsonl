@@ -71,3 +71,6 @@
 {"sha256": "366afb2b99e867923263fe9a0c357ead1c08b377d7a9c6e366381043b25b538b", "out": "reviews/mongoose-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-07 10:07 UTC"}
 {"sha256": "8e7dce2e3b069e7a192087c5c5875517c9121a79d10b5e375325b2148a5b4b09", "out": "reviews/mongoose-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:12 UTC"}
 {"sha256": "cfe304b621ebf8d5f192388353e33632f502657ef8b8a47c3070be2c53be4d3a", "out": "reviews/mongoose-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:17 UTC"}
+{"sha256": "52bc07376a2b5da65b26684da2e63823e315d8530b43ba5beebfed7d425d220f", "out": "reviews/moving-mountains-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-07 10:07 UTC"}
+{"sha256": "cb918859dd170b2dedfa2d33ce3d106a98ccbd96124fd31594bdfca19538b19f", "out": "reviews/moving-mountains-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-07 10:13 UTC"}
+{"sha256": "47ef6ab0b325a1d2a0e17dc6d9ad09a429bd9374834aa02259e187300dc706a3", "out": "reviews/moving-mountains-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:20 UTC"}
