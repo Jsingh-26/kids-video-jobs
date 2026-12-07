@@ -141,19 +141,22 @@ def plan():
         three 0.5 s holds go; then "One morning she had to fetch water from the well."; last, "The baby slept through
         all of it." Never drop "The mother never quite trusted it." or "It was small. The snake was not." If it runs
         under 48 s, "She raised the two side by side." goes in after the second sentence."""
-        hold1 = 2.0 if v < 1 else 1.5
-        h = 0.5 if v < 2 else 0.25
+        # beyond the plan (the real voice runs slower than the plan's 2.6 words/s): card 1's hold 1.0 s (v 5), then the
+        # piece tails 0.3 -> 0.2 s and the short holds 0.25 -> 0.15 s (v 6)
+        hold1 = 2.0 if v < 1 else (1.5 if v < 5 else 1.0)
+        h = 0.5 if v < 2 else (0.25 if v < 6 else 0.15)
+        pd = 0.3 if v < 6 else 0.2
         # the plan: "start where the mother is seated on the step": the yard is still drawing while the sentence is
         # said, so this piece shows the shot's last seconds, slowed, from the moment she sits (sound unchanged)
-        segs = [(ON('longago') - 0.3, sent_e('longago', 1) + 0.3, 0, 0, [], CW, FY,
+        segs = [(ON('longago') - 0.3, sent_e('longago', 1) + pd, 0, 0, [], CW, FY,
                  (SCN['longago'] + F.drawn_by(SOBJ['longago'], (8,)) + 1.2, END_OF('longago') - 0.05)),
-                (ON('veryday') - 0.3, sent_e('veryday', 1) + 0.3, 0, 0, [], CW)]
+                (ON('veryday') - 0.3, sent_e('veryday', 1) + pd, 0, 0, [], CW)]
         if v == -1:
             segs.append((ON('raised') - 0.3, sent_e('raised', 1) + 0.5, 0, 0, [], CW))
         segs.append((ON('wild') - 0.3, sent_e('wild', 2) + h, 0, 0, [], CW))
         if v < 3:
-            segs.append((ON('morning') - 0.3, sent_e('morning', 1) + 0.3, 0, 0, [], CW))
-        segs += [(ON('gone') - 0.3, sent_e('gone', 1) + 0.3, 0, 0, [], CW),
+            segs.append((ON('morning') - 0.3, sent_e('morning', 1) + pd, 0, 0, [], CW))
+        segs += [(ON('gone') - 0.3, sent_e('gone', 1) + pd, 0, 0, [], CW),
                  (ON('rose') - 0.3, sent_e('rose', 3) + h, 0, 0, [], CW),
                  (ON('fought') - 0.3, sent_e('fought', 1) + hold1, 0, 0,
                   CARD('It fought anyway.', V('fought') - (ON('fought') - 0.3) + 0.15), CW, FYC)]
@@ -172,11 +175,16 @@ def plan():
         asleep in the cradle, unharmed."); "She threw the heavy pot." (the pot is then only heard, never seen thrown)."""
         h = 1.0 if v < 1 else 0.5
         hc = 1.0 if v < 2 else 0.5
+        # (v 6 also takes 0.1 s off the tail after "seemed to be true.": on the real voice v 6 came to 57.51 s, and
+        # dropping "She threw the heavy pot." (v 7) for 0.01 s would leave the pot only heard)
         # the hook keeps the gate, the mongoose and the mother (the doorway is left of frame): a 1450 wide made the
         # figures tiny in a thin band (contact sheet, Dec 6); the feared piece starts at film row 60 so the faint
         # imagined head in the sky is whole
-        segs = [(ON('hook') - 0.3, sent_e('hook', 2) + 0.3, 0, 0, [], 1100),
-                (ON('feared') - 0.3, sent_e('feared', 1) + 0.4, 0, 0, [], 1500, 60)]
+        # the hook opened on a bare ground line (the yard draws itself in the film's first seconds, contact sheet Dec 7):
+        # its picture starts once the mother and the mongoose are drawn and washed (shot 1 + 4.3 s), slowed to fit
+        segs = [(ON('hook') - 0.3, sent_e('hook', 2) + 0.3, 0, 0, [], 1100, FY,
+                 (SCN['hook'] + 4.3, sent_e('hook', 2) + 0.3)),
+                (ON('feared') - 0.3, sent_e('feared', 1) + (0.4 if v < 6 else 0.3), 0, 0, [], 1500, 60)]
         if v < 5:
             segs.append((ON('callout') - 0.3, sent_e('callout', 2) + hc, 0, 0,
                          CARD('She did not look.', V('look') - (ON('callout') - 0.3) + 0.4), WIDE, FYC))
