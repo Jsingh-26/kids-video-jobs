@@ -1,3 +1,5 @@
+Model: none, skipped. This exact file already passed in reviews/moving-mountains-film.txt (gemini-3.6-flash, 2026-12-07 10:07 UTC). Run with force to check it again.
+
 Model: gemini-3.6-flash
 
 VERDICT: PASS

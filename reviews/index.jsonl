@@ -74,3 +74,4 @@
 {"sha256": "52bc07376a2b5da65b26684da2e63823e315d8530b43ba5beebfed7d425d220f", "out": "reviews/moving-mountains-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-07 10:07 UTC"}
 {"sha256": "cb918859dd170b2dedfa2d33ce3d106a98ccbd96124fd31594bdfca19538b19f", "out": "reviews/moving-mountains-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-07 10:13 UTC"}
 {"sha256": "47ef6ab0b325a1d2a0e17dc6d9ad09a429bd9374834aa02259e187300dc706a3", "out": "reviews/moving-mountains-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:20 UTC"}
+{"sha256": "c5a410a8a6c13bf6daccd4691ab55fe85cc83e88d3db245a1bf57d2b172489e6", "out": "reviews/moving-mountains-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-07 11:00 UTC"}
