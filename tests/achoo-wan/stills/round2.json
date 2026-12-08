@@ -1,0 +1,8 @@
+[
+ {"name": "achoo-s1-end-a", "model": "klein9", "width": 720, "height": 1280, "seed": 211,
+  "refs": ["tests/achoo-wan/stills/s1-start.jpg"],
+  "prompt": "Keep this whole picture exactly the same: same baby giraffe, same baby meerkat, same fur, colours, light, camera, framing and blurred savanna background. Change only these things: the baby meerkat now lies flat on her tummy asleep on top of the giraffe's head between the two horns, eyes shut, mouth closed, and her long thin tail now hangs down over the giraffe's forehead so its soft fluffy dark tip rests right on the tip of the giraffe's nose. The giraffe's eyes are now wide open, big and round with shiny highlights, looking up at the tail on his nose, and his nose is slightly scrunched. Giraffe's mouth closed. Cute, no teeth."},
+ {"name": "achoo-s1-end-b", "model": "klein9", "width": 720, "height": 1280, "seed": 212,
+  "refs": ["tests/achoo-wan/stills/s1-start.jpg"],
+  "prompt": "Keep this whole picture exactly the same: same baby giraffe, same baby meerkat, same fur, colours, light, camera, framing and blurred savanna background. Change only these things: the baby meerkat now lies flat on her tummy asleep on top of the giraffe's head between the two horns, eyes shut, mouth closed, and her long thin tail now hangs down over the giraffe's forehead so its soft fluffy dark tip rests right on the tip of the giraffe's nose. The giraffe's eyes are now wide open, big and round with shiny highlights, looking up at the tail on his nose, and his nose is slightly scrunched. Giraffe's mouth closed. Cute, no teeth."}
+]
