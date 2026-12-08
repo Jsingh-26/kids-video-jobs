@@ -12,6 +12,7 @@ Env (repository secrets): CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (a "Worker
 import base64, json, os, sys, urllib.error, urllib.request, uuid
 
 MODELS = {'lucid': '@cf/leonardo/lucid-origin', 'klein': '@cf/black-forest-labs/flux-2-klein-4b',
+          'klein9': '@cf/black-forest-labs/flux-2-klein-9b',
           'schnell': '@cf/black-forest-labs/flux-1-schnell'}
 
 
@@ -23,9 +24,13 @@ def call(model, item, acct, token):
             fields[k] = item[k]
     if model == 'schnell':
         fields.pop('width', None); fields.pop('height', None)
-    if model == 'klein':                      # FLUX.2 models take multipart form data
+    if model in ('klein', 'klein9'):          # FLUX.2 models take multipart form data
         b = uuid.uuid4().hex
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
+        for i, ref in enumerate(item.get('refs', [])):   # reference images for edits: input_image_0..3
+            data = open(ref, 'rb').read()
+            body += (f'--{b}\r\nContent-Disposition: form-data; name="input_image_{i}"; filename="{os.path.basename(ref)}"\r\n'
+                     f'Content-Type: image/{"png" if ref.endswith(".png") else "jpeg"}\r\n\r\n').encode() + data + b'\r\n'
         body += f'--{b}--\r\n'.encode()
         ctype = f'multipart/form-data; boundary={b}'
     else:
