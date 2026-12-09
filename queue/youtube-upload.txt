@@ -1,2 +1,10 @@
 # Films waiting for "Upload to YouTube", next first: <name of uploads/<name>.yml>
 # Only films that passed Gemini and were okayed. A press with the video box empty uploads the first line; it comes off once uploaded.
+karna-gold
+karna-gold-reel1
+honi
+honi-reel1
+honi-short2
+nasruddin-coat
+nasruddin-coat-reel1
+nasruddin-coat-short2

@@ -1,0 +1,36 @@
+# Karna's Gold, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at Mon 4 Jan 2027, 7:30 PM IST (weekly cadence).
+# Same build as uploads/karna-gold.yml (run 48268587938, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Karna's Gold | Wisdom Tales (Instagram Reel 1)"
+description: |
+  Krishna raised two mountains of gold, and said to Arjuna: give it all away by sunset.
+
+  Arjuna meant to be fair. He dug out the gold and weighed it. For a widow, this much. For a large family, a little more. For a lazy man, a little less.
+
+  The sun touched the trees. "I cannot finish," he said.
+
+  So Krishna sent for Karna.
+
+  Karna looked at the gold for one breath. Two farmers were walking home along the road. "Those two mountains," he said. "They are yours. Share them as you like."
+
+  Then he bowed, and walked away. He did not look back.
+
+  A folk tale told of the Mahabharata (it is not in Vyasa's text), retold in ink and watercolour in our own words.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #karna #krishna #arjuna #mahabharata #indianfolktale #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/karna-gold-reel1.built.json
+expect:
+  duration_s: 57.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 8bade7309e7857d7e8facec6ba84cfeaf8b2019ca35df27c8bc42df74a7690b5
