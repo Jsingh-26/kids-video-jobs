@@ -1,1 +1,1 @@
-voice take 4, Dec 9 10:50Z: p1 again with the name test winner (TTS text ARjuna; script and captions keep Arjuna); redo: 1
+voice take 5, Dec 9 10:55Z: the other five Arjuna parts with ARjuna in the TTS text (A/B listen confirmed AR-joo-nuh on p1); redo: 2 4 6 9 11
