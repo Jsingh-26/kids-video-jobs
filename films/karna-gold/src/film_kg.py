@@ -507,6 +507,10 @@ def draw_text(D, spec, u, stage='both'):
     xs = np.arange(w, dtype=np.float32)
     ramp = 40.0
     m = np.clip((p * (w + ramp) - xs) / ramp, 0, 1)
+    if spec.get('fade'):       # whole line fades in: a left-to-right wipe showed "I" alone (read as a stray stroke)
+        alpha *= min(1.0, max(0.0, p))
+        m = np.ones_like(m)
+        p = 1.0
     x0 = int(spec['x'] - w / 2) if spec.get('align', 'c') == 'c' else int(spec['x'])
     y0 = int(spec['y'] - h / 2)
     ya, yb = max(0, y0), min(H, y0 + h)
@@ -656,7 +660,7 @@ TINK_CARD = dict(size=100, x=960, y=200)      # cards 1 and 2: same words, same 
 
 
 def card(txt, t0, size=100, x=960, y=200, dur=1.6, t_out=None):
-    return dict(txt=txt, size=size, x=x, y=y, t0=t0, dur=dur, t_out=t_out, bold=True, knock=True)
+    return dict(txt=txt, size=size, x=x, y=y, t0=t0, dur=dur, t_out=t_out, bold=True, knock=True, fade=True)
 
 
 # ================================================================== S0 Glow Films
@@ -1694,7 +1698,7 @@ def d_touched(u, S):
 S12 = valley_scene('touched', V('touched') - 0.3, d_touched, light='sunset')
 _t12 = lambda k: S12.L(T(k))
 S12._cam = camk([(0.0, cam_ground(0.58, 1500)), (_t12('cannot_e') + 2.2, cam_ground(0.61, 1560))])
-S12.texts = [card('I cannot finish.', _t12('cannot') - 0.05, size=96, x=820, y=180, dur=1.3)]
+S12.texts = [card('I cannot finish.', _t12('cannot') - 0.05, size=96, x=820, y=180, dur=0.5)]
 
 
 # ================================================================== S13 "Then rest." He sent for Karna.
@@ -1786,7 +1790,7 @@ def d_those(u, S):
 
 S16 = valley_scene('those', V('those') - 0.3, d_those, light='sunset', cam=cam_ground(1.22, 1400, frac=0.72))
 _t16 = lambda k: S16.L(T(k))
-S16.texts = [card('They are yours.', _t16('yours') - 0.05, size=100, x=1060, y=170, dur=1.3)]
+S16.texts = [card('They are yours.', _t16('yours') - 0.05, size=100, x=1060, y=170, dur=0.5)]
 
 
 # ================================================================== S17 the farmers stood quite still
@@ -1890,7 +1894,7 @@ S21 = valley_scene('andkarna', V('andkarna') - 0.3, d_andkarna, light='dusk', su
 _t21 = lambda k: S21.L(T(k))
 S21._cam = camk([(0.0, cam_ground(0.8, 900)), (_t21('firsttwo'), cam_ground(0.8, 900)),
                  (_t21('nothing') - 0.3, cam_ground(0.8, 3300))])
-S21.texts = [card('Nothing to decide.', _t21('nothing') - 0.05, size=96, x=960, y=200, dur=1.4)]
+S21.texts = [card('Nothing to decide.', _t21('nothing') - 0.05, size=96, x=960, y=200, dur=0.5)]
 
 
 # ================================================================== S22 Arjuna looked at his blistered hands

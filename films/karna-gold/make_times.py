@@ -99,8 +99,23 @@ _quiet = _rms < 0.05 * _np.percentile(_rms, 95)      # 5 percent: some takes car
 
 def in_silence(t):
     i = int(t / 0.01)
-    while i + 15 < len(_quiet) and not _quiet[i:i + 15].all():
-        i += 1
+    while True:
+        while i + 15 < len(_quiet) and not _quiet[i:i + 15].all():
+            i += 1
+        # a final plosive ("like.", "back.") has a silent closure, then its release 0.1-0.3 s later: a hold put in the
+        # closure leaves the release alone after the hold, heard as a click (Gemini, Karna's Gold round 1). If a short
+        # burst (<= 0.15 s) follows within 0.35 s, the hold starts after it.
+        j = i + 15
+        while j < min(len(_quiet), i + 35) and _quiet[j]:
+            j += 1
+        if j >= min(len(_quiet), i + 35):
+            break
+        k = j
+        while k < len(_quiet) and not _quiet[k]:
+            k += 1
+        if k - j > 15:
+            break
+        i = k
     return round(i * 0.01 + 0.05, 2)
 
 
