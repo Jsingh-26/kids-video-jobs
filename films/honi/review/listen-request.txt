@@ -1,0 +1,1 @@
+listen check 1, Dec 9 (full take, 11 parts, gemini-3.1-flash-tts-preview)
