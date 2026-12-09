@@ -90,3 +90,6 @@
 {"sha256": "8de628e0d03b6bc0a26b6b1722990c401ff3f322117006a6ab05e92ae7a3d6fd", "out": "reviews/nasruddin-coat-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 09:31 UTC"}
 {"sha256": "e54c2bad5cb152a1c6dbcd0f08e830e80dbf35e5843c716675910fa96d13cdd2", "out": "reviews/nasruddin-coat-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 09:31 UTC"}
 {"sha256": "d2a6365fe1a809624edfa88868c0a98b35bff73086cb27c01972bbad720014c0", "out": "reviews/nasruddin-coat-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-09 09:32 UTC"}
+{"sha256": "04af4d142b94fbc342c47cdefbba9c0876e7207c1edbf63e2f011d51768926e0", "out": "reviews/karna-gold-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 09:42 UTC"}
+{"sha256": "a2e9049a2aca8480f806b666414e9be72c87de14f0e756e2ee31e49264d4e0b3", "out": "reviews/karna-gold-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 09:42 UTC"}
+{"sha256": "b9b6059db64ab377d083f73783ffda42ab6cc142c302110c6d8d8021f147cfb7", "out": "reviews/karna-gold-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-09 09:43 UTC"}

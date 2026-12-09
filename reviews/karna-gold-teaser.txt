@@ -2,7 +2,6 @@ Model: gemini-3.6-flash
 
 VERDICT: PASS
 
-NOTES:
-none
+NOTES: none
 
 VERDICT: PASS

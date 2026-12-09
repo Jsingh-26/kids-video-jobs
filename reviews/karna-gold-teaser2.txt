@@ -1,7 +1,6 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
 VERDICT: PASS
-
 NOTES: none
 
 VERDICT: PASS
