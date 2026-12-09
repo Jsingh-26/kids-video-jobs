@@ -1,5 +1,6 @@
 # Karna's Gold, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Tue 5 Jan 2027, 6:30 PM IST
-# (YouTube only under the weekly cadence). Same build as uploads/karna-gold.yml (run 48268587938, Gemini passed).
+# (YouTube only under the weekly cadence). With word-for-word captions (trial, Dec 9): run 48278915912, artifact
+# karna-gold-short2-captions-for-review, Gemini passed. The film and Short 1 stay on run 48268587938.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Arjuna asked Krishna: why is Karna the greatest giver? #Shorts"
 description: |
@@ -29,4 +30,4 @@ expect:
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: b74b2a68dde5355b182f7faa90624e7b9aa269790426c381e8db35f62c37fd62
+  sha256: 362fab2ba7a442d005b3aee3d7624c9aa0db2987166b859c8fcb8ed5f8a6f107
