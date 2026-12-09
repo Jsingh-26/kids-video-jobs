@@ -8,5 +8,6 @@ Check, with timestamps (mm:ss):
 5. Is there a clear stop (a short silence) after each of these sentences: "Arjuna called the villagers.", "He meant to be fair.", "before the sun is gone.", "It took him no time at all.", "He did not ask again."?
 6. Any mispronounced word, slurred or clipped word, glitch, click, sudden loudness jump, repeated phrase, or odd change of voice or tone between sections?
 7. Do the spoken lines sound calm and plain: "I give too" and "Why him?" honest, not sulky; "I cannot finish" tired, not ashamed; "They are yours." light and easy, said without a dramatic pause before it; "You never stopped holding it." gentle, not scolding?
+8. The passage from "Those two mountains," he said. "They are yours." to "He did not look back." (around 1:50-2:15): does it sound natural, with no hum, drone, buzz, cut-off word or unnatural jump? Is "farmers" said plural both times ("Two farmers were walking home", "The farmers stood quite still")?
 
 Give the problems as a numbered list with timestamps (or say "none"). Pass only if all three names are right and the words match the script (a missing or added small word you can name is a FIX, so I can fix the captions or the take).
