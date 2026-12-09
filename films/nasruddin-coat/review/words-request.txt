@@ -1,1 +1,1 @@
-words partial, Dec 7 09:38Z: p1-p10 (p11 waits for Dec 8)
+words full, Dec 9 08:13Z: all 13 parts
