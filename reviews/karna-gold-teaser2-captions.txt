@@ -1,0 +1,7 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 0:48 – The caption displays "Nothing to decide.", but the narrator says "So there was nothing to decide." Update the caption text to match the spoken narration word-for-word ("So there was nothing to decide.").
+
+VERDICT: FIX
