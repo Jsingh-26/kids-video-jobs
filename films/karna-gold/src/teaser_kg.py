@@ -153,6 +153,14 @@ def plan():
         on card 3 with a 2.5 s hold). Never cut "That man was Karna.", "You gave well," or "He never thought of it as
         his." Under 49 s: "Arjuna looked at his blistered hands. He did not ask again." goes in before the closing pair."""
         hh = 0.5 if v < 1 else 0.0
+        # with captions the card comes on the word "nothing" itself, so "So there was" is captioned first and the card
+        # carries exactly its own spoken words (Gemini, captions round 1: the card read as a caption missing three words)
+        t_card = V('nothing')
+        if os.environ.get('CAPTIONS', '') == '1':
+            i = min(range(len(_W)), key=lambda k: abs(_W[k][1] - F.T('nothing')))
+            while not _W[i][0].lower().startswith('nothing'):
+                i += 1
+            t_card = F.v(_W[i][1])
         h3 = 2.0 if v < 2 else (1.5 if v < 7 else 1.0)
         if v < 3:
             segs = [(ON('began') - 0.3, sent_e('began', 5) + 0.35 + hh, 0, 0, [], 1000)]
@@ -164,7 +172,7 @@ def plan():
         # beyond the plan (v 5): the answer starts on "Karna gave it to the first two men he saw."
         k0 = 'andkarna' if v < 5 else 'firsttwo'
         segs.append((ON(k0) - 0.3, sent_e(k0, 4 if v < 5 else 3) + (h3 if v < 4 else 2.5 if v < 7 else 2.0), 0, 0,
-                     CARD('Nothing to decide.', V('nothing') - (ON(k0) - 0.3) + 0.05), 1000, FYC))
+                     CARD('Nothing to decide.', t_card - (ON(k0) - 0.3) + 0.05), 1000, FYC))
         if v == -1:
             segs.append((ON('hands') - 0.3, sent_e('hands', 2) + 0.35, 0, 0, [], 900))
         if v < 4:
