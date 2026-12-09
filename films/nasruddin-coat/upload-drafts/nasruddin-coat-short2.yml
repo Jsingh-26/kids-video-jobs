@@ -1,5 +1,5 @@
 # Eat, My Coat!, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Sat 9 Jan 2027, 6:30 PM IST
-# (YouTube only under the weekly cadence). Same build as uploads/nasruddin-coat.yml (run RUN_ID, Gemini passed).
+# (YouTube only under the weekly cadence). Same build as uploads/nasruddin-coat.yml (run 48265676778, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Same man, same feast, two very different welcomes #Shorts"
 description: |
@@ -12,6 +12,7 @@ description: |
   http://creativecommons.org/licenses/by/4.0/
 
   #Shorts #wisdomtales #nasruddin
+tags: [wisdom tales, shorts, nasruddin, nasreddin hodja, glow films]
 category_id: "1"
 language: en
 privacy: private
@@ -22,8 +23,8 @@ playlist_name: "Wisdom Tales"
 video:
   build_once: uploads/nasruddin-coat-short2.built.json
 expect:
-  duration_s: DUR_S2
+  duration_s: 55.4
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S2
+  sha256: 8cd762c0d2c55771423a70e8f955a63cbd5dcf8374b225af053a543a3520c884

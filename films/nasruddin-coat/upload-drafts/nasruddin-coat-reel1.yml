@@ -1,6 +1,6 @@
 # Eat, My Coat!, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it
 # from its YouTube link and post it to Instagram (glowfilmsstudio) at Fri 8 Jan 2027, 7:30 PM IST (weekly cadence).
-# Same build as uploads/nasruddin-coat.yml (run RUN_ID, Gemini passed). The description is the Instagram caption.
+# Same build as uploads/nasruddin-coat.yml (run 48265676778, Gemini passed). The description is the Instagram caption.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Eat, My Coat! | Wisdom Tales (Instagram Reel 1)"
 description: |
@@ -29,8 +29,8 @@ made_for_kids: false
 video:
   build_once: uploads/nasruddin-coat-reel1.built.json
 expect:
-  duration_s: DUR_S1
+  duration_s: 55.0
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S1
+  sha256: 7d72685b3529d700ded02e8c9fc3e72697e88597ba09fcc6de55fc49f33fe074
