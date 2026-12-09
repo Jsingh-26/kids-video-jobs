@@ -95,3 +95,4 @@
 {"sha256": "b9b6059db64ab377d083f73783ffda42ab6cc142c302110c6d8d8021f147cfb7", "out": "reviews/karna-gold-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-09 09:43 UTC"}
 {"sha256": "337e900318f4743e4568344dd885ff2e64ce239931572da0324b1a090d49b852", "out": "reviews/karna-gold-teaser2-captions.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-09 10:05 UTC"}
 {"sha256": "c5e74937d4644947d7515db35bde75af74be7fc27449d1ea11661ad3f3edaac8", "out": "reviews/karna-gold-teaser2-captions.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-09 10:12 UTC"}
+{"sha256": "f90d0aa16b3f3fe97b94d5a26e0d57c97397b4a2025c17b4f39a20e71c1fdaaf", "out": "reviews/karna-gold-teaser2-captions.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-09 10:20 UTC"}
