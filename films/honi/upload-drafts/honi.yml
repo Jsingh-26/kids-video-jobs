@@ -1,6 +1,6 @@
 # Honi and the Carob Tree (Wisdom Tales). Read by the Upload to YouTube button (video: honi).
 # Drawn and finished on GitHub Actions by "Build + Gemini review: honi" (films/honi on branch
-# claude/project-thread-xiou06), run RUN_ID; Gemini passed the film and both Shorts (round ROUND). The Upload ships that exact
+# claude/project-thread-xiou06), run 48259337059; Gemini passed the film and both Shorts (round 1). The Upload ships that exact
 # build (uploads/honi.built.json, every sha256 checked). Made for the week of Jan 4 on Jaspreet's ask ("Create videos for
 # 2 more weeks", Dec 6, 2026), for Wed Jan 6, 2027, 6:30 PM IST. All ages, not made for kids.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
@@ -40,8 +40,8 @@ captions:
 video:
   build_once: uploads/honi.built.json   # no rebuild; the Upload downloads the reviewed build
 expect:
-  duration_s: DUR_FILM
+  duration_s: 225.38
   tolerance_s: 1
   min_height: 1080
   has_audio: true
-  sha256: SHA_FILM
+  sha256: 123920518daa2484ca67d9d8d25cb0781145cd17ecf304df8f5658b4d44a56cf

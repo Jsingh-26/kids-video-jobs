@@ -1,5 +1,5 @@
 # Honi and the Carob Tree, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Thu 7 Jan 2027, 6:30 PM IST
-# (YouTube only under the weekly cadence). Same build as uploads/honi.yml (run RUN_ID, Gemini passed).
+# (YouTube only under the weekly cadence). Same build as uploads/honi.yml (run 48259337059, Gemini passed).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "He laughed at a sapling. Then he slept for 70 years. #Shorts"
 description: |
@@ -21,8 +21,8 @@ playlist_name: "Wisdom Tales"
 video:
   build_once: uploads/honi-short2.built.json
 expect:
-  duration_s: DUR_S2
+  duration_s: 54.3
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: SHA_S2
+  sha256: 1f3aca524264936fc25cb9b6d9887daaee851fc539346dad3088521ee074a46f
