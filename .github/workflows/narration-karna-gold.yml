@@ -21,7 +21,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: Sulafat
           TTS_MODEL: gemini-2.5-flash-preview-tts
-          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale from India to listeners of every age. Unhurried pace, soft and thoughtful, with a clear breath of silence after every sentence. No dramatic acting; spoken lines are quiet and plain. Say Indian names the way an Indian speaker does: Karna is KAR-nuh, two beats, stress on the first, the last vowel short; Krishna is KRISH-nuh; Arjuna is UR-joo-nuh, stress on the first syllable. Read exactly the words below and add nothing before or after them:"
+          TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale from India to listeners of every age. Unhurried pace, soft and thoughtful, with a clear breath of silence after every sentence. No dramatic acting; spoken lines are quiet and plain. Say Indian names the way an Indian speaker does: Karna is KAR-nuh, two beats, stress on the first, the last vowel short; Krishna is KRISH-nuh; Arjuna is AR-joo-nuh, stress on the first syllable. Read exactly the words below and add nothing before or after them:"
         run: |
           redo="$(grep -o 'redo:.*' films/karna-gold/review/voice-request.txt | cut -d: -f2 || true)"
           for f in $(ls scripts/wisdom-karna-gold-p*.txt | sort -V); do   # numeric order: p1..p11, so a daily quota cut leaves the first parts
