@@ -1,1 +1,1 @@
-listen nametest 4, Dec 9 11:48Z: blind, 14 shuffled clips (7 old-take Arjunas, 7 new-take Arjunas; key kept locally)
+listen nametest 5, Dec 9 11:50Z: blind pairs, old vs new take of each Arjuna, order shuffled (key kept locally)

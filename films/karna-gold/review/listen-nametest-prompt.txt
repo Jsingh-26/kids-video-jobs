@@ -1,21 +1,14 @@
-Listen to this audio: fourteen short clips of one woman's voice, each a few words from a story and each followed by two seconds of silence. Every clip contains the name "Arjuna" once.
-Clip 1: starts at about 0:00
-Clip 2: starts at about 0:06
-Clip 3: starts at about 0:12
-Clip 4: starts at about 0:19
-Clip 5: starts at about 0:24
-Clip 6: starts at about 0:29
-Clip 7: starts at about 0:35
-Clip 8: starts at about 0:41
-Clip 9: starts at about 0:49
-Clip 10: starts at about 0:55
-Clip 11: starts at about 1:01
-Clip 12: starts at about 1:07
-Clip 13: starts at about 1:13
-Clip 14: starts at about 1:18
+Listen to this audio: seven pairs of short clips of one woman's voice. In each pair the same few words are said twice: first take A, then (after about one second of silence) take B; then a longer silence before the next pair. Every clip contains the name "Arjuna".
+Pair 1: starts at about 0:00 ("to Arjuna: give it")
+Pair 2: starts at about 0:07 ("question. Arjuna, the great")
+Pair 3: starts at about 0:18 ("too," Arjuna said to")
+Pair 4: starts at about 0:26 ("sets." Arjuna called the")
+Pair 5: starts at about 0:36 ("trees. Arjuna put down")
+Pair 6: starts at about 0:45 ("back. Arjuna stared after")
+Pair 7: starts at about 0:56 ("decide." Arjuna looked at")
 
-Listen only to the name Arjuna. Do not assume how it ought to sound, and do not assume the clips are all alike; judge each clip on its own and report only what you hear.
-For each clip (1 to 14) give: the clip number, which syllable of the name is stressed (louder, longer or higher in pitch): the first ("ar"), the second ("ju") or the third ("na"), the name written with the stressed syllable in capitals (AR-ju-na or ar-JU-na or ar-ju-NA), and how sure you are (clear or unsure).
-Answer as a table with one row per clip.
+Compare only how the name Arjuna is stressed in take A and take B of each pair. Do not assume the two takes differ, and do not assume they are alike.
+For each pair give: in take A, which syllable is stressed (first "ar", second "ju"); the same for take B; then which take puts MORE weight on the first syllable "ar" (louder, longer or higher), A or B, or "same" if you cannot hear a difference; and how sure you are (clear or unsure).
+Answer as a table with one row per pair.
 
-Pass only if you could judge all fourteen clips.
+Pass only if you could judge all seven pairs.
