@@ -1,1 +1,1 @@
-voice take 1, Dec 7 08:53Z (gemini-2.5-flash-preview-tts, Sulafat)
+voice take 2, Dec 9 08:06Z: p11 only (p1-p10 in; p8 = cleaned take 1)
