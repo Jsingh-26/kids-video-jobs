@@ -1,10 +1,7 @@
-Listen to this audio: two clips of the same woman saying the same sentence, "Krishna raised two mountains of gold, and said to Arjuna: give it all away by sunset." Clip 1 starts at 0:00; clip 2 starts after a two-second silence (about 0:10).
+Listen to this audio: four short clips of the same woman's voice, each followed by two seconds of silence. Clip 1 starts at 0:00, clip 2 at about 0:08, clip 3 at about 0:16, clip 4 at about 0:23. Some clips have soft music under the voice. Each clip contains the name "Arjuna" once (clip 1 and clip 3: "The sun touched the trees. Arjuna put down his spade."; clip 2 and clip 4: "...and said to Arjuna: give it all away by sunset.").
 
-Listen only to the name after "said to" (Arjuna). Do not assume how it ought to sound; report only what you hear.
-1. In clip 1, which syllable of the name is stressed (louder, longer or higher): the first ("ar"), the second ("ju") or the third ("na")? Write the name with the stressed syllable in capitals as you hear it.
-2. The same for clip 2.
-3. Is the stress the same in both clips, or different? If different, describe the difference in a sentence.
-4. In each clip, does the name sound like one natural word, said smoothly (no spelled letters, no break inside it)?
-5. Is every word of the sentence said in each clip (note any word that differs)?
+Listen only to the name Arjuna. Do not assume how it ought to sound; report only what you hear, and judge each clip on its own.
+For each clip (1 to 4): give the timestamp of the name, say which syllable of the name is stressed (louder, longer or higher): the first ("ar"), the second ("ju") or the third ("na"), and write the name with the stressed syllable in capitals as you hear it.
+Then say which clips sound the same as each other and which differ.
 
-Pass only if clip 1 clearly has the stress on the first syllable (AR-joo-nuh) and sounds natural.
+Pass only if you could tell the stress clearly in all four clips.
