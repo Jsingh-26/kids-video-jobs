@@ -1,7 +1,9 @@
 Model: gemini-3.6-flash
 
-VERDICT: PASS
+VERDICT: FIX
 
-NOTES: none
+NOTES:
+1. 00:04 - "Arjuna" is pronounced with stress on the second syllable (ar-JOO-na). It must be re-recorded with stress on the first syllable (AR-joo-nuh).
+2. 00:23 - "Arjuna" is pronounced with stress on the second syllable (ar-JOO-na). It must be re-recorded with stress on the first syllable (AR-joo-nuh).
 
-VERDICT: PASS
+VERDICT: FIX

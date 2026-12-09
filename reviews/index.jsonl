@@ -96,3 +96,6 @@
 {"sha256": "337e900318f4743e4568344dd885ff2e64ce239931572da0324b1a090d49b852", "out": "reviews/karna-gold-teaser2-captions.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-09 10:05 UTC"}
 {"sha256": "c5e74937d4644947d7515db35bde75af74be7fc27449d1ea11661ad3f3edaac8", "out": "reviews/karna-gold-teaser2-captions.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-09 10:12 UTC"}
 {"sha256": "f90d0aa16b3f3fe97b94d5a26e0d57c97397b4a2025c17b4f39a20e71c1fdaaf", "out": "reviews/karna-gold-teaser2-captions.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-09 10:20 UTC"}
+{"sha256": "1b5879170955f65f155abec1bb101524268d57abe20acbf495ad105a3d3926d9", "out": "reviews/karna-gold-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-09 11:43 UTC"}
+{"sha256": "72823f23010eb5bc77b0ee845840e164a134c046d57c5ee7722470ef840268d2", "out": "reviews/karna-gold-teaser.txt", "model": "gemini-3.6-flash", "verdict": "FIX", "at": "2026-12-09 11:44 UTC"}
+{"sha256": "23090605f5e9ddd140141a3cd3384a092db088c2003395df0f1eda74f8577b01", "out": "reviews/karna-gold-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 11:44 UTC"}

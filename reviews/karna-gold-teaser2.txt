@@ -1,6 +1,11 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.6-flash
 
 VERDICT: PASS
-NOTES: none
+NOTES:
+none
+
+Pronunciation log:
+- 00:00 "Arjuna": stressed on the first syllable (AR-joo-nuh).
+- 00:13 "Arjuna": stressed on the first syllable (AR-joo-nuh).
 
 VERDICT: PASS
