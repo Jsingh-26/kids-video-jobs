@@ -33,7 +33,9 @@ cp "$here"/src/*.py "$here"/src/*.json "$T"/ && cp -r "$WORK/kg-render/fonts" "$
 for k in 1 2; do
   var="TEASER${k}_OUT"; [ "$k" = 1 ] && var=TEASER_OUT
   out="${!var:-}"; [ -n "$out" ] || continue
-  ( cd "$T" && TEASER_PLAN=$k PYTHONUNBUFFERED=1 python3 teaser_kg.py "$a/final.wav" "$a/bed.wav" "$T/raw$k.mp4" )
+  # CAPTIONS2=1: Short 2 carries the word-for-word captions (Jaspreet chose to keep them, Dec 9 2026)
+  cap=0; [ "$k" = 2 ] && cap="${CAPTIONS2:-0}"
+  ( cd "$T" && TEASER_PLAN=$k CAPTIONS=$cap PYTHONUNBUFFERED=1 python3 teaser_kg.py "$a/final.wav" "$a/bed.wav" "$T/raw$k.mp4" )
   # Shorts loudness for phones and earphones (Glow Films rule, Dec 2): gentle compression, then -16 LUFS, LRA 7, TP -2.4
   ffmpeg -v error -y -i "$T/raw$k.mp4" -c:v copy -af "acompressor=threshold=-24dB:ratio=2:attack=20:release=250,loudnorm=I=-16:TP=-2.4:LRA=7,aresample=48000" \
     -c:a aac -b:a 256k -movflags +faststart "$out"

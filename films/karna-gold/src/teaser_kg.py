@@ -275,11 +275,12 @@ def caption_chunks(a, e, card_t=1e9):
         for c in merged:
             chunks += _split(c)
     # a chunk under 1 s that runs straight into the next (gap < 0.35 s) joins it, up to 7 words on two lines, so no
-    # caption flashes by too fast to read (Gemini, captions round 2 missed "All of it." shown for 0.9 s)
+    # caption flashes by too fast to read (Gemini, captions round 2 missed "All of it." shown for 0.9 s); 0.7 s since
+    # the Dec 9 retake, whose word starts sit on the voice onset (the pause before "Before" measures 0.6 s)
     j = 0
     while j < len(chunks) - 1:
         c, nx = chunks[j], chunks[j + 1]
-        if c[-1][2] - c[0][1] < 1.0 and nx[0][1] - c[-1][2] < 0.35 and len(c) + len(nx) <= 7:
+        if c[-1][2] - c[0][1] < 1.0 and nx[0][1] - c[-1][2] < 0.7 and len(c) + len(nx) <= 7:
             chunks[j:j + 2] = [c + nx]
         else:
             j += 1

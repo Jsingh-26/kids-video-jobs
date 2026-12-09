@@ -37,11 +37,13 @@ jobs:
         env:
           PARTS: ${{ runner.temp }}/render-out
           WORK: ${{ runner.temp }}
+          CAPTIONS2: "1"          # Short 2 (the YouTube Short) with word-for-word captions (Jaspreet kept them, Dec 9)
         run: |
           mkdir -p out
           OUT="$PWD/out/final.mp4" TEASER_OUT="$PWD/out/teaser.mp4" TEASER2_OUT="$PWD/out/teaser2.mp4" bash films/$FILM/build.sh
           ffprobe -v error -show_entries format=duration:stream=width,height -of compact out/final.mp4 out/teaser.mp4 out/teaser2.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
           sha256sum out/final.mp4 out/teaser.mp4 out/teaser2.mp4 uploads/$FILM.jpg uploads/$FILM.en.srt | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in out/final.mp4 out/teaser.mp4 out/teaser2.mp4; do echo "$f $(ffmpeg -nostdin -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E 'I:' | tail -1)"; done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Gemini watches the film and the teaser
         id: review
         env:
@@ -52,7 +54,7 @@ jobs:
           r1=$?
           python3 tools/review_video.py out/teaser.mp4 films/$FILM/review/teaser-prompt.txt reviews/$FILM-teaser.txt
           r2=$?
-          python3 tools/review_video.py out/teaser2.mp4 films/$FILM/review/teaser2-prompt.txt reviews/$FILM-teaser2.txt
+          python3 tools/review_video.py out/teaser2.mp4 films/$FILM/review/teaser2-captions-prompt.txt reviews/$FILM-teaser2.txt
           r3=$?
           echo "film rc=$r1 teaser rc=$r2 teaser2 rc=$r3" | tee -a "$GITHUB_STEP_SUMMARY"
           for f in reviews/$FILM-film.txt reviews/$FILM-teaser.txt reviews/$FILM-teaser2.txt; do

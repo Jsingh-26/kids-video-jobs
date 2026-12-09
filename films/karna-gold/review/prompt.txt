@@ -9,6 +9,7 @@ Watch and listen to the whole video and check:
 4. Sound: narration clear and never buried; music audible but under the voice; effects at sensible moments and levels; nothing jumps out; no clicks, clipping, abrupt cuts or long unintended silence. Every spoken sentence must be heard whole and unbroken: name any place where the voice stops in the middle of a sentence or a word, or a long silent pause falls inside a sentence (held pauses belong only after a sentence has ended; a short breath at a comma is fine). Compare with the attached script, sentence by sentence, and name any word spoken differently from the script.
 5. Sync: on-screen cards appear with the matching narration; captions match the speech.
 6. Branding: Glow Films only at the very start; the title over the pause after the hook; ends with Wisdom Tales and "Subscribe for more".
+7. Names: "Arjuna" must be said AR-joo-nuh, with the stress on the FIRST syllable ("AR" as in "car"), every time (not ar-JOO-na); "Karna" KAR-nuh; "Krishna" KRISH-nuh. Do not assume; for each time "Arjuna" is said, give the timestamp and which syllable you hear stressed. A second-syllable stress is a FIX.
 
 Reply in this form:
 VERDICT: PASS or FIX
