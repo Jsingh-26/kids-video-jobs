@@ -75,3 +75,6 @@
 {"sha256": "cb918859dd170b2dedfa2d33ce3d106a98ccbd96124fd31594bdfca19538b19f", "out": "reviews/moving-mountains-teaser.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-07 10:13 UTC"}
 {"sha256": "47ef6ab0b325a1d2a0e17dc6d9ad09a429bd9374834aa02259e187300dc706a3", "out": "reviews/moving-mountains-teaser2.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-07 10:20 UTC"}
 {"sha256": "c5a410a8a6c13bf6daccd4691ab55fe85cc83e88d3db245a1bf57d2b172489e6", "out": "reviews/moving-mountains-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-07 11:00 UTC"}
+{"sha256": "2ae35598d2e573fb234948460a8b9294f1ef19d0bebf2edaa1c15b42fc45c6aa", "out": "reviews/karna-gold-film.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-09 08:39 UTC"}
+{"sha256": "6315301dc371e28c1c41da89e37d13fc542a7bdb1557c03cbb855d1aea51e6c6", "out": "reviews/karna-gold-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 08:41 UTC"}
+{"sha256": "c6a74c4b391b577a0b15b0e04fd5040d446cfa5ed2e2075b49402ac063d95e6f", "out": "reviews/karna-gold-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-09 08:42 UTC"}
