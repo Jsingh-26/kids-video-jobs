@@ -1,0 +1,17 @@
+Model: gemini-3.6-flash
+
+Here is the evaluation of the audio recording based on your criteria:
+
+1. **"Karna"**: Pronounced correctly as `KAR-nuh` (two beats, stress on the first, short final vowel) across all occurrences (0:21, 1:29, 1:31, 1:41, 2:01, 2:26, 2:28).
+2. **"Arjuna"**: **MISPRONOUNCED**. It is consistently pronounced as **ar-JOO-na** (stress placed on the second syllable `/ɑːrˈdʒuːnə/`) instead of **UR-joo-nuh** (stress on the first syllable) at 0:04, 0:12, 0:24, 0:42, 1:20, 2:09, and 2:38.
+3. **"Krishna"**: Pronounced correctly as `KRISH-nuh` throughout (0:00, 0:25, 0:28, 1:27, 1:35, 2:02, 2:16).
+4. **Script Adherence**: Every word of the script is spoken in order with no additions, omissions, or substitutions. The opening sentence and closing phrase are exact.
+5. **Sentence Pauses**: Clear, natural pauses are present after all listed sentences ("Arjuna called the villagers.", "He meant to be fair.", "before the sun is gone.", "It took him no time at all.", and "He did not ask again.").
+6. **Audio Quality**: Excellent. No glitches, clicks, audio dropouts, or unnatural tone shifts.
+7. **Delivery & Tone**: Calm, plain, and well-acted across all character lines without drama or inappropriate emotion.
+8. **Section 1:50–2:15**: Smooth and natural sound quality. "Farmers" is clearly plural in both instances.
+
+### Required Fixes
+1. **[0:04, 0:12, 0:24, 0:42, 1:20, 2:09, 2:38]**: Re-record "Arjuna" to place stress on the first syllable (**UR-joo-nuh**) instead of the second (**ar-JOO-na**).
+
+VERDICT: FIX
