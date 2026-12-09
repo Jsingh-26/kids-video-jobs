@@ -2,8 +2,10 @@
  "job": "achoo-wan-test",
  "kernel": "kaggle/achoo_wan_test.py",
  "slug": "jsingh2602/kids-achoo-wan-test",
- "status": "running",
+ "status": "failed",
  "gpu": true,
- "updated": "2026-12-08T05:05:46Z",
- "started": "2026-12-08T05:05:46Z"
+ "updated": "2026-12-09T09:08:28Z",
+ "started": "2026-12-08T05:05:46Z",
+ "status_kaggle": "queued",
+ "note": "Pushed Dec 8 05:05 UTC but Kaggle kept it queued for 28 h with GPU quota 30 of 30 h free; reset so the next press pushes a fresh version"
 }
