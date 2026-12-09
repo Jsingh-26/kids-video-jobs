@@ -191,6 +191,134 @@ def plan():
 END = 3.2                    # the end card
 
 
+# ---- word-for-word captions (Short 2 trial, Jaspreet Dec 9 2026: "Try on one Short"). On only with CAPTIONS=1.
+# Kalam Bold ink on a soft paper band, 1-2 lines, 3-6 words a chunk, each chunk on while its words are spoken (from
+# narration.words.json), gone in pauses and holds; none while a quote card shows (the card stands for those words).
+# The band sits in the lower picture, its bottom above the phone's bottom 22% (y 1498), clear of the hook and cards.
+CAPTIONS = os.environ.get('CAPTIONS', '') == '1'
+CAP_SIZE = 70                 # Kalam Bold: cap height ~52 px on 1080x1920
+CAP_BOT = int(os.environ.get('CAP_BOT', '1470'))   # band bottom (tall px); the bottom-22% line is y 1498
+CAP_MAXW = 900                # widest text line before a chunk takes two lines
+CAP_GAP = 0.45                # a pause longer than this between chunks: the caption goes away
+WEAK = {'the', 'a', 'an', 'of', 'to', 'and', 'at', 'in', 'his', 'your', 'who', 'it', 'for', 'was', 'there'}
+_CAPW = []
+
+
+def _cap_words():
+    if not _CAPW:
+        import json as _j, film_kg as F
+        W = _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narration.words.json')))
+        for (w, s, e) in W:
+            for g, _l in F.GAPS:          # a film hold placed inside Whisper's span of a word ends the word there
+                if s < g < e:
+                    e = g
+            txt = re.sub('["“”]', '', w)
+            _CAPW.append((txt, F.v(s), F.v(e) - 0.0))
+    return _CAPW
+
+
+def _split(words):
+    """a clause of more than 6 words -> near-even parts of 3-6 words, never ending a part on a weak word"""
+    n = len(words)
+    if n <= 6 or (n == 7 and any(w[0].endswith(',') for w in words[3:6])):   # a clause + its speech tag: one chunk
+        return [words]
+    k = -(-n // 6)
+    best = None
+    import itertools
+    for cuts in itertools.combinations(range(3, n - 2), k - 1):
+        b = (0,) + cuts + (n,)
+        parts = [words[b[i]:b[i + 1]] for i in range(k)]
+        if any(len(q) < 3 or len(q) > 6 for q in parts):
+            continue
+        cost = max(len(q) for q in parts) - min(len(q) for q in parts)
+        cost += sum(3 for q in parts[:-1] if q[-1][0].lower().strip(',.?!') in WEAK)
+        if best is None or cost < best[0]:
+            best = (cost, parts)
+    return best[1] if best else [words[i:i + 6] for i in range(0, n, 6)]
+
+
+def caption_chunks(a, e, card_t=1e9):
+    """[(text lines, film t_on, film t_off)] for the words spoken inside the piece a..e, before any quote card"""
+    ws = [w for w in _cap_words() if w[1] >= a - 0.05 and w[1] < min(e, card_t - 0.05)]
+    sents, cur = [], []
+    for w in ws:                         # sentences, then clauses at commas / colons
+        cur.append(w)
+        if re.search(r'[.?!]$', w[0]):
+            sents.append(cur); cur = []
+    if cur:
+        sents.append(cur)
+    chunks = []
+    for sn in sents:
+        clauses, c = [], []
+        for w in sn:
+            c.append(w)
+            if re.search(r'[,:;]$', w[0]):
+                clauses.append(c); c = []
+        if c:
+            clauses.append(c)
+        merged = []
+        for c in clauses:                # a short clause joins its neighbour in the same sentence (<= 6 words)
+            # (a two-word speech tag like "he said." may make it 7, on two lines, rather than flash alone)
+            if merged and (len(merged[-1]) < 3 or len(c) < 3) and len(merged[-1]) + len(c) <= (7 if min(len(merged[-1]), len(c)) <= 2 else 6) \
+                    and c[0][1] - merged[-1][-1][2] < 0.8:
+                merged[-1] = merged[-1] + c
+            else:
+                merged.append(c)
+        for c in merged:
+            chunks += _split(c)
+    out = []
+    for i, c in enumerate(chunks):
+        t_on = c[0][1] - 0.05
+        t_off = c[-1][2] + 0.12
+        if i + 1 < len(chunks) and chunks[i + 1][0][1] - c[-1][2] < CAP_GAP:
+            t_off = chunks[i + 1][0][1] - 0.05      # back to back: the next chunk replaces this one
+        txt = ' '.join(w[0] for w in c)
+        out.append((_lines(txt), max(a, t_on), min(e, t_off)))
+    return out
+
+
+def _lines(txt):
+    f = font(CAP_SIZE, True)
+    if f.getlength(txt) <= CAP_MAXW:
+        return [txt]
+    ws = txt.split()
+    best = min(range(1, len(ws)), key=lambda k: abs(f.getlength(' '.join(ws[:k])) - f.getlength(' '.join(ws[k:]))))
+    for k in range(1, len(ws)):          # a break after a comma reads better, when both lines fit
+        if ws[k - 1].endswith(',') and max(f.getlength(' '.join(ws[:k])), f.getlength(' '.join(ws[k:]))) <= CAP_MAXW:
+            best = k
+            break
+    return [' '.join(ws[:best]), ' '.join(ws[best:])]
+
+
+_CAPL = {}
+
+
+def caption_layer(lines):
+    """RGBA: ink lines on a soft, rounded paper band, bottom at CAP_BOT"""
+    key = tuple(lines)
+    if key in _CAPL:
+        return _CAPL[key]
+    f = font(CAP_SIZE, True)
+    lh = int(CAP_SIZE * 1.12)
+    widths = [f.getlength(l) for l in lines]
+    bw = int(max(widths) + 64)
+    bh = int(lh * len(lines) + 34)
+    x0, y1 = (TW - bw) // 2, CAP_BOT
+    y0 = y1 - bh
+    band = Image.new('L', (TW, TH), 0)
+    ImageDraw.Draw(band).rounded_rectangle((x0, y0, x0 + bw, y1), radius=30, fill=255)
+    band = band.filter(ImageFilter.GaussianBlur(5))
+    lay = Image.new('RGBA', (TW, TH), (247, 243, 233, 0))
+    lay.putalpha(band.point(lambda q: int(q * 0.86)))
+    d = ImageDraw.Draw(lay)
+    for i, l in enumerate(lines):
+        cy = y0 + 17 + lh * i + lh / 2
+        l0, t, r, b = d.textbbox((0, 0), l, font=f)
+        d.text((TW / 2 - (r - l0) / 2 - l0, cy - (b - t) / 2 - t + 2), l, font=f, fill=(30, 27, 30, 255))
+    _CAPL[key] = lay
+    return lay
+
+
 def font(size, bold):
     import film_kg as F
     return F.font(size, bold)
@@ -297,6 +425,12 @@ def seg_frames(args):
         sc.texts = []
     path = f'teaser_seg_{idx:02d}.mp4'
     n = nframes(a, e)
+    caps = []
+    if CAPTIONS:
+        # a quote card stands for its words: no caption from the moment a card shows
+        card_t = min([a + t0 for (txt, size, bold, y, t0, t1) in overlays if y >= 500] + [1e9])
+        caps = [(cl, c_on, min(c_off, card_t)) for (cl, c_on, c_off) in caption_chunks(a, e, card_t)]
+        print('captions piece', idx, [(' / '.join(cl), round(c_on - a, 2), round(c_off - a, 2)) for cl, c_on, c_off in caps], flush=True)
     p = subprocess.Popen([FF, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{TW}x{TH}', '-r', str(FPS),
                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', path],
                          stdin=subprocess.PIPE)
@@ -321,6 +455,15 @@ def seg_frames(args):
             A = al[..., 3:4] / 255.0 * mask[..., None]
             base = np.asarray(im, np.float32)
             im = Image.fromarray((base * (1 - A) + al[..., :3] * A).astype(np.uint8))
+        if caps:
+            for (cl, c_on, c_off) in caps:
+                if c_on <= t < c_off:
+                    al = np.asarray(caption_layer(cl), np.float32)
+                    k_c = min(1.0, (t - c_on) / 0.08, (c_off - t) / 0.08)
+                    A = al[..., 3:4] / 255.0 * max(0.0, k_c)
+                    base = np.asarray(im, np.float32)
+                    im = Image.fromarray((base * (1 - A) + al[..., :3] * A).astype(np.uint8))
+                    break
         p.stdin.write(np.asarray(im, np.uint8).tobytes())
     p.stdin.close(); p.wait()
     if p.returncode:

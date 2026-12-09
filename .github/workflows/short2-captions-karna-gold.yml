@@ -1,0 +1,89 @@
+name: Short 2 with captions - Karna's Gold
+run-name: "Short 2 captions + Gemini review: karna-gold (${{ github.sha }})"
+# Trial (Jaspreet, Dec 9 2026: "Try on one Short"): builds ONLY Karna's Gold Short 2 (the YouTube Short) with
+# word-for-word captions (films/karna-gold/build-short2-captions.sh), has Gemini watch it, keeps the exact file with
+# the run (artifact "karna-gold-short2-captions-for-review", 60 days) and adds it to review/karna-gold-files under
+# short2-captions/ (the passing film and Short 1 files of run 48268587938 stay there). The film and Short 1 are not
+# rebuilt. Uploads nothing anywhere.
+on:
+  push:
+    branches: [claude/project-thread-xiou06]
+    paths: [films/karna-gold/review/captions-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: short2-captions-karna-gold
+  cancel-in-progress: true
+jobs:
+  build-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      FILM: karna-gold
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy pillow scipy soundfile pyloudnorm
+      - name: Sound and Short 2 with captions
+        env:
+          WORK: ${{ runner.temp }}
+        run: |
+          mkdir -p out
+          TEASER2_OUT="$PWD/out/teaser2.mp4" bash films/$FILM/build-short2-captions.sh
+          ffprobe -v error -show_entries format=duration:stream=width,height -of compact out/teaser2.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          ffmpeg -nostdin -hide_banner -i out/teaser2.mp4 -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:" | tail -2 | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum out/teaser2.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Gemini watches Short 2
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          set +e
+          python3 tools/review_video.py out/teaser2.mp4 films/$FILM/review/teaser2-captions-prompt.txt reviews/$FILM-teaser2-captions.txt
+          r=$?
+          echo "teaser2 captions rc=$r" | tee -a "$GITHUB_STEP_SUMMARY"
+          f=reviews/$FILM-teaser2-captions.txt
+          [ -f "$f" ] && { echo; echo "### $f"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Keep the file with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: karna-gold-short2-captions-for-review
+          path: out/teaser2.mp4
+          retention-days: 60
+          if-no-files-found: ignore
+      - name: Add the same file to the review branch (short2-captions/)
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f out/teaser2.mp4 ] || exit 0
+          d=$RUNNER_TEMP/handback; rm -rf $d
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b review/$FILM-files "$url" $d
+          rm -rf $d/short2-captions; mkdir -p $d/short2-captions
+          cp out/teaser2.mp4 $d/short2-captions/
+          cd $d/short2-captions
+          sha256sum teaser2.mp4 > SHA256SUMS
+          echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
+          split -b 45m -d -a 2 teaser2.mp4 teaser2.mp4.part; rm teaser2.mp4
+          cd $d
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Short 2 with captions for review: $FILM (run ${{ github.run_id }})"
+          git push -q origin HEAD:review/$FILM-files
+          cat short2-captions/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the review to this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews || true
+          git commit -m "Review: karna-gold Short 2 captions (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 7))
+          done
+          exit 1
