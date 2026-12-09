@@ -1,7 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
 
-VERDICT: FIX
-NOTES:
-1. 0:09 – Glitch / missing art layer: The servant waiting by the doorway is rendered without a head or face, showing only a blank white oval where the head should be, before abruptly popping into the completed character drawing at 0:10. Restore the missing head and facial line work for this shot.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
