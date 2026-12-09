@@ -1,1 +1,1 @@
-listen check 3, Dec 9 10:52Z: p1 re-recorded with ARjuna (other parts still take 1/2)
+listen nametest 2, Dec 9 10:54Z: A/B blind: clip 1 = new p1 (ARjuna), clip 2 = old p1 (take 1)
