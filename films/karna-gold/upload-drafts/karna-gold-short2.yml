@@ -1,0 +1,32 @@
+# Karna's Gold, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Tue 5 Jan 2027, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/karna-gold.yml (run 48268587938, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Arjuna asked Krishna: why is Karna the greatest giver? #Shorts"
+description: |
+  Arjuna, the great archer, kept hearing another man called the greatest giver alive. "I give too," he said to Krishna. "Why him?"
+
+  Krishna turned two hills to gold, and let both men try to give them away. This is what he told Arjuna at the end of the day.
+
+  A folk tale told of the Mahabharata's heroes. It is not found in Vyasa's text. Retold in ink and watercolour in our own words. The full film is on this channel: "Karna's Gold".
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #wisdomtales #karna #krishna #arjuna #mahabharata #shorts
+tags: [wisdom tales, shorts, karna, krishna and arjuna, mahabharata folk tale, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-05T18:30:00+05:30"    # Tue 5 Jan 2027, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/karna-gold-short2.built.json
+expect:
+  duration_s: 55.6
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: b74b2a68dde5355b182f7faa90624e7b9aa269790426c381e8db35f62c37fd62

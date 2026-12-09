@@ -1,0 +1,12 @@
+{
+ "video": "karna-gold",
+ "run_id": 48268587938,
+ "artifact": "karna-gold-for-review",
+ "built_at": "2026-12-09 09:44 UTC",
+ "source": "Build + Gemini review: karna-gold (film, Short 1 and Short 2 passed, round 3; made for the week of Jan 4 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "files": {
+  "out/final.mp4": "b603ba13d0a031fdc79469473a164e29a7313511796b18ce50b08ff27fed33da",
+  "uploads/karna-gold.jpg": "01f10091a1e021ffad799622578fae2969cac61a4ede2eb007a5f3c1f877da47",
+  "uploads/karna-gold.en.srt": "edfc4c953e07ce440c07115aa9867ea9aa8f156dd64f79e68c41d60d46bbf154"
+ }
+}

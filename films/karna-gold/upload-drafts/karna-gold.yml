@@ -1,0 +1,44 @@
+# Karna's Gold (Wisdom Tales). Read by the Upload to YouTube button (video: karna-gold).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: karna-gold" (films/karna-gold on branch
+# claude/project-thread-xiou06), run 48268587938; Gemini passed the film and both Shorts (round 3). The Upload ships that exact
+# build (uploads/karna-gold.built.json, every sha256 checked). Made for the week of Jan 4 on Jaspreet's ask ("Create videos
+# for 2 more weeks", Dec 6, 2026), for Mon Jan 4, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Karna's Gold | Wisdom Tales | A Folk Tale of the Mahabharata"
+description: |
+  Arjuna, the great archer, keeps hearing another man called the greatest giver alive. That man is Karna. "I give too," he says to Krishna. "Why him?"
+
+  Krishna does not answer. He turns two hills to gold and says: give all of it to that village before the sun sets.
+
+  Arjuna means to be fair. He digs, and weighs, and judges who should get how much. He works until his hands blister. At sunset the mountains look no smaller.
+
+  Then Krishna sends for Karna, and gives him the same task with the sun almost gone. What Karna does takes one breath, and it is where the story really ends.
+
+  A Wisdom Tale for all ages about the difference between giving something away and never holding on to it.
+
+  About the story: this is a folk tale told of the Mahabharata's heroes, as it is often told in India today. It is not found in Vyasa's Mahabharata; it grew up around the epic, where Karna is remembered as "Daanveer", the hero of giving. The tale is told in several ways. This film is a retelling in our own words, and its last two sentences are ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, karna story, karna and arjuna, krishna and arjuna, karna the greatest giver, daanveer karna, danveer karna story, mountains of gold story, krishna story, mahabharata folk tale, mahabharata stories in english, indian folk tale, generosity story, animated short story, stories with meaning, moral stories for adults]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-04T18:30:00+05:30"    # Mon 4 Jan 2027, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/karna-gold.jpg          # from the reviewed build
+captions:
+  - {file: uploads/karna-gold.en.srt, language: en, name: English}
+video:
+  build_once: uploads/karna-gold.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 201.1
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: b603ba13d0a031fdc79469473a164e29a7313511796b18ce50b08ff27fed33da
