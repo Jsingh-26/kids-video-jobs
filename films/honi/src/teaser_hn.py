@@ -159,7 +159,9 @@ def plan():
         if v < 1:
             segs = [(ON('slept') - 0.15, sent_e('slept', 5) + (2.0 if long_ else 1.0), 0, 0, [], 560)]
         else:
-            segs = [(ON('slept') - 0.15, sent_e('slept', 3) + 0.35, 0, 0, [], 560),
+            # beyond the plan (real voice, Dec 9: 60.4 s at every plan trim): the fifth trim drops "Thorns grew up
+            # around the rock, and hid him from the road."; the sleep shot still shows the thorns closing in
+            segs = [(ON('slept') - 0.15, sent_e('slept', 3 if v < 5 else 2) + 0.35, 0, 0, [], 560),
                     (ON('summers') - 0.3, sent_e('summers', 1) + 1.0, 0, 0, [], 700)]
         segs.append((ON('woke') - 0.3, sent_e('woke', 1 if v >= 3 else 2) + 0.35, 0, 0, [], 900))
         if v >= 3:      # the beard sentence goes; the picture of the hollow still shows it
