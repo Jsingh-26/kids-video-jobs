@@ -1,0 +1,24 @@
+{
+ "video_id": "JSZAEG4JQRM",
+ "url": "https://youtu.be/JSZAEG4JQRM",
+ "title": "The Loyal Mongoose | Wisdom Tales | A Panchatantra Story",
+ "privacy": "private",
+ "publish_at": "2026-12-30T18:30:00+05:30",
+ "uploaded_at": "2026-12-09T09:04:35+00:00",
+ "sha256": "91a9b6224a625f333379eab9e6d9c0f6b17bd0c0bbc1fec699cefc64cbf6695e",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/mongoose.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-30T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-30T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
