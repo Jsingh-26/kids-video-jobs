@@ -87,12 +87,17 @@ def talking(u, windows, rate=7.0):
 
 # ------------------------------------------------------------------ dynamic figures
 def dynfig(u, t_rev, fig, x, y, layer=20, seed=7, speed=2600, alpha=1.0, xf=False, **kw):
-    """a figure built fresh at scene time u, revealed from t_rev (or fully drawn if t_rev is None)"""
+    """a figure built fresh at scene time u, fully drawn; with t_rev it appears at t_rev in a quick 0.35 s fade
+    (an ink-in stroke by stroke showed blank white heads and bodies for a second: Gemini round 1, Short 2 0:09)"""
+    if t_rev is not None:
+        if u < t_rev:
+            return []
+        alpha *= min(1.0, (u - t_rev) / 0.35)
     sk = Sketch(seed, speed=speed)
     sk.on(layer)
-    sk.at(-100 if t_rev is None else t_rev)
+    sk.at(-100)
     place(sk, fig, x, y, **kw)
-    items = at_time(sk.items, u if t_rev is not None else 1e9)
+    items = at_time(sk.items, 1e9)
     if alpha < 0.999:
         items = fade(items, alpha, keep_occ=xf)
     return items
