@@ -1,7 +1,8 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
 VERDICT: FIX
+
 NOTES:
-1. 0:48 – The caption displays "Nothing to decide.", but the narrator says "So there was nothing to decide." Update the caption text to match the spoken narration word-for-word ("So there was nothing to decide.").
+1. 00:26: The spoken words "All of it" are missing from the on-screen captions between "he said." and "Before the sun sets." Update the captions to include "All of it." when spoken.
 
 VERDICT: FIX
