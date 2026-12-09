@@ -55,7 +55,7 @@ ARM_HANDS.update({
     'scratch': (28, -336),     # the lazy man scratching his head
     'cloth': (104, -168),      # holding out a cloth in both hands, forward and low
     'bowl': (76, -176),        # the boy holding his bowl
-    'palms': (112, -174),      # looking at his own open hands, forward at waist height, elbows low
+    'palms': (120, -158),      # looking at his own open hands, low in front, arm long with a soft bend (round 2: (112, -174) made a square L)
     'spade': (86, -148),       # digging: near hand low on the handle, arm long and low
     'spadeup': (52, -196),     # digging: far hand higher on the handle
     'clasp': (42, -150),       # hands loosely together in front, low

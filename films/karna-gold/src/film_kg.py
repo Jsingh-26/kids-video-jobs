@@ -1654,7 +1654,7 @@ def d_noon(u, S):
         out += spade_items(hand_world(x, BY, S_B, 1, 'spade'), (x + 160, GB + 10), s=1.0, L=60)
     else:
         out += bman(u, 'arjuna', x, f=1, arm='palms', far_arm='palms', prop=False, brow='stern', wrap=True, tilt=0.25)
-        out += spade_items((x + 150, GB - 140), (x + 160, GB + 10), s=1.0, L=30)
+        out += spade_items((x + 225, GB - 140), (x + 235, GB + 10), s=1.0, L=30)   # planted clear of his open hands
     # shadows swing from under the figures to stretch to the right as the sun comes down the left side
     out = [it for it in out if not (it[0] == 'w' and it[2] == SHADOWC)]
     L_ = 30 + 300 * k
