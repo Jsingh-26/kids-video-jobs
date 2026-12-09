@@ -1,1 +1,1 @@
-listen nametest 3, Dec 9 11:46Z: blind check of round 4 Short 1 (run 48288599058) against the old takes: clip 1 old p6, clip 2 Short 1 0:02.6-0:08.6 (new p1), clip 3 Short 1 0:18.3-0:24 (new p6), clip 4 old p1
+listen nametest 4, Dec 9 11:48Z: blind, 14 shuffled clips (7 old-take Arjunas, 7 new-take Arjunas; key kept locally)

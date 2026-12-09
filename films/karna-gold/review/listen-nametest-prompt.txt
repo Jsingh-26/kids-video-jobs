@@ -1,7 +1,21 @@
-Listen to this audio: four short clips of the same woman's voice, each followed by two seconds of silence. Clip 1 starts at 0:00, clip 2 at about 0:08, clip 3 at about 0:16, clip 4 at about 0:23. Some clips have soft music under the voice. Each clip contains the name "Arjuna" once (clip 1 and clip 3: "The sun touched the trees. Arjuna put down his spade."; clip 2 and clip 4: "...and said to Arjuna: give it all away by sunset.").
+Listen to this audio: fourteen short clips of one woman's voice, each a few words from a story and each followed by two seconds of silence. Every clip contains the name "Arjuna" once.
+Clip 1: starts at about 0:00
+Clip 2: starts at about 0:06
+Clip 3: starts at about 0:12
+Clip 4: starts at about 0:19
+Clip 5: starts at about 0:24
+Clip 6: starts at about 0:29
+Clip 7: starts at about 0:35
+Clip 8: starts at about 0:41
+Clip 9: starts at about 0:49
+Clip 10: starts at about 0:55
+Clip 11: starts at about 1:01
+Clip 12: starts at about 1:07
+Clip 13: starts at about 1:13
+Clip 14: starts at about 1:18
 
-Listen only to the name Arjuna. Do not assume how it ought to sound; report only what you hear, and judge each clip on its own.
-For each clip (1 to 4): give the timestamp of the name, say which syllable of the name is stressed (louder, longer or higher): the first ("ar"), the second ("ju") or the third ("na"), and write the name with the stressed syllable in capitals as you hear it.
-Then say which clips sound the same as each other and which differ.
+Listen only to the name Arjuna. Do not assume how it ought to sound, and do not assume the clips are all alike; judge each clip on its own and report only what you hear.
+For each clip (1 to 14) give: the clip number, which syllable of the name is stressed (louder, longer or higher in pitch): the first ("ar"), the second ("ju") or the third ("na"), the name written with the stressed syllable in capitals (AR-ju-na or ar-JU-na or ar-ju-NA), and how sure you are (clear or unsure).
+Answer as a table with one row per clip.
 
-Pass only if you could tell the stress clearly in all four clips.
+Pass only if you could judge all fourteen clips.
