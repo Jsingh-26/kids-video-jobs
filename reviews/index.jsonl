@@ -81,3 +81,6 @@
 {"sha256": "da93a3fec56b6ef5d40d5911f5479c740b5ab5c14085e9cb447c76bebf714c20", "out": "reviews/nasruddin-coat-film.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 08:51 UTC"}
 {"sha256": "40f7bf85debe6bfb4ed412f164108ad3202350ff9298325a12fe5f4a6010d25b", "out": "reviews/nasruddin-coat-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 08:51 UTC"}
 {"sha256": "d6eb0bebc5be1f09b9b1e613967d97a36bb05c16af3d56af6615024e4ef450f3", "out": "reviews/nasruddin-coat-teaser2.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-09 08:53 UTC"}
+{"sha256": "e3267033d769700a1e6cd5d320cf632cb0a962f9f21d4a34cebf8262d4858d95", "out": "reviews/honi-film.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-09 08:51 UTC"}
+{"sha256": "974a699cdd26a782a2ef22e5480fc6bcbb3fc6d36de46cb59f5a9ad2b8393e51", "out": "reviews/honi-teaser.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 08:52 UTC"}
+{"sha256": "9d32e61e4402b47dabb27f121b91cae5c3b9c6bf8a151d1b15452c7ff20953af", "out": "reviews/honi-teaser2.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-09 08:53 UTC"}
