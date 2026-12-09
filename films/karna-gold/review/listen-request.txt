@@ -1,1 +1,1 @@
-listen check 1, Dec 9 08:10Z (full take, 11 parts, gemini-2.5-flash-preview-tts; p8 = cleaned take 1)
+listen check 2, Dec 9 10:42Z: Arjuna test (p1 re-recorded with the respelling; other parts still take 1/2)
