@@ -274,12 +274,23 @@ def caption_chunks(a, e, card_t=1e9):
                 merged.append(c)
         for c in merged:
             chunks += _split(c)
+    # a chunk under 1 s that runs straight into the next (gap < 0.35 s) joins it, up to 7 words on two lines, so no
+    # caption flashes by too fast to read (Gemini, captions round 2 missed "All of it." shown for 0.9 s)
+    j = 0
+    while j < len(chunks) - 1:
+        c, nx = chunks[j], chunks[j + 1]
+        if c[-1][2] - c[0][1] < 1.0 and nx[0][1] - c[-1][2] < 0.35 and len(c) + len(nx) <= 7:
+            chunks[j:j + 2] = [c + nx]
+        else:
+            j += 1
     out = []
     for i, c in enumerate(chunks):
         t_on = c[0][1] - 0.05
         t_off = c[-1][2] + 0.12
         if i + 1 < len(chunks) and chunks[i + 1][0][1] - c[-1][2] < CAP_GAP:
             t_off = chunks[i + 1][0][1] - 0.05      # back to back: the next chunk replaces this one
+        if t_off - t_on < 1.0:            # a short last chunk stays on at least 1 s, never into the next chunk
+            t_off = min(t_on + 1.0, chunks[i + 1][0][1] - 0.05 if i + 1 < len(chunks) else 1e9)
         txt = ' '.join(w[0] for w in c)
         out.append((_lines(txt), max(a, t_on), min(e, t_off)))
     return out
@@ -292,7 +303,7 @@ def _lines(txt):
     ws = txt.split()
     best = min(range(1, len(ws)), key=lambda k: abs(f.getlength(' '.join(ws[:k])) - f.getlength(' '.join(ws[k:]))))
     for k in range(1, len(ws)):          # a break after a comma reads better, when both lines fit
-        if ws[k - 1].endswith(',') and max(f.getlength(' '.join(ws[:k])), f.getlength(' '.join(ws[k:]))) <= CAP_MAXW:
+        if ws[k - 1][-1] in ',.?!' and max(f.getlength(' '.join(ws[:k])), f.getlength(' '.join(ws[k:]))) <= CAP_MAXW:
             best = k
             break
     return [' '.join(ws[:best]), ' '.join(ws[best:])]
