@@ -1,22 +1,13 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-Here is the stress analysis for the name **Arjuna** across all 14 clips in the audio file:
-
-| Clip | Stressed Syllable | Formatted Name | Certainty |
-| :---: | :---: | :---: | :---: |
-| 1 | Second ("ju") | ar-JU-na | Clear |
-| 2 | Second ("ju") | ar-JU-na | Clear |
-| 3 | Second ("ju") | ar-JU-na | Clear |
-| 4 | Second ("ju") | ar-JU-na | Clear |
-| 5 | Second ("ju") | ar-JU-na | Clear |
-| 6 | Second ("ju") | ar-JU-na | Clear |
-| 7 | Second ("ju") | ar-JU-na | Clear |
-| 8 | Second ("ju") | ar-JU-na | Clear |
-| 9 | Second ("ju") | ar-JU-na | Clear |
-| 10 | Second ("ju") | ar-JU-na | Clear |
-| 11 | Second ("ju") | ar-JU-na | Clear |
-| 12 | Second ("ju") | ar-JU-na | Clear |
-| 13 | Second ("ju") | ar-JU-na | Clear |
-| 14 | Second ("ju") | ar-JU-na | Clear |
+| Pair | Take A stress | Take B stress | More weight on "ar" | Confidence |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | second | first | B | clear |
+| 2 | second | first | B | clear |
+| 3 | second | first | B | clear |
+| 4 | second | first | B | clear |
+| 5 | second | first | B | clear |
+| 6 | second | first | B | clear |
+| 7 | second | first | B | clear |
 
 VERDICT: PASS
