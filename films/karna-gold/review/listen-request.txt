@@ -1,1 +1,1 @@
-listen nametest 2, Dec 9 10:54Z: A/B blind: clip 1 = new p1 (ARjuna), clip 2 = old p1 (take 1)
+listen check 4, Dec 9 11:03Z: all six Arjuna parts re-recorded with ARjuna (p1 p2 p4 p6 p9 p11), p3 p5 p7 p8 p10 unchanged
