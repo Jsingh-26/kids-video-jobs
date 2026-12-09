@@ -1,9 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
 VERDICT: FIX
 NOTES:
-1. 01:32 - A stray spade handle asset accidentally appears floating in the sky above the tree on the left; remove this floating graphic element.
-2. 02:10 - An audible click/pop is present in the audio track right after the narration "Share them as you like"; clean up or remove the audio artifact.
-3. 02:23 - An audible click/pop is present in the audio track just before the cut to the two-shot under the tree; clean up or remove the audio artifact.
+1. 01:18 – Arjuna's arm posture shows stiff right-angle arms (elbows raised to shoulder height with forearms hanging straight down); redraw his arms into a more natural resting or viewing pose.
 
 VERDICT: FIX
