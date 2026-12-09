@@ -22,7 +22,11 @@ jobs:
         run: |
           set +e
           cp scripts/wisdom-karna-gold.txt /tmp/script.txt
-          python3 tools/review_video.py audio/wisdom-karna-gold.wav films/karna-gold/review/listen-prompt.txt /tmp/listen/listen.txt /tmp/script.txt
+          if grep -q nametest films/karna-gold/review/listen-request.txt; then
+            python3 tools/review_video.py audio/wisdom-karna-gold-nametest.wav films/karna-gold/review/listen-nametest-prompt.txt /tmp/listen/listen.txt
+          else
+            python3 tools/review_video.py audio/wisdom-karna-gold.wav films/karna-gold/review/listen-prompt.txt /tmp/listen/listen.txt /tmp/script.txt
+          fi
           echo "rc=$?"
           mkdir -p films/karna-gold/review
           cp /tmp/listen/listen.txt films/karna-gold/review/listen.txt 2>/dev/null || echo "no answer (rc above)" > films/karna-gold/review/listen.txt

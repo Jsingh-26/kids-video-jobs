@@ -23,6 +23,11 @@ jobs:
           TTS_MODEL: gemini-2.5-flash-preview-tts
           TTS_STYLE: "Say gently and warmly, like a calm storyteller telling an old tale from India to listeners of every age. Unhurried pace, soft and thoughtful, with a clear breath of silence after every sentence. No dramatic acting; spoken lines are quiet and plain. Say Indian names the way an Indian speaker does: Karna is KAR-nuh, two beats, stress on the first, the last vowel short; Krishna is KRISH-nuh; Arjuna is AR-joo-nuh, stress on the first syllable. Read exactly the words below and add nothing before or after them:"
         run: |
+          # a request line with "nametest" reads only scripts/wisdom-karna-gold-nametest.txt (one request: several
+          # respellings of a name in one take) to audio/wisdom-karna-gold-nametest.wav and records no part
+          if grep -q nametest films/karna-gold/review/voice-request.txt; then
+            python3 tools/tts.py scripts/wisdom-karna-gold-nametest.txt audio/wisdom-karna-gold-nametest.wav; exit 0
+          fi
           redo="$(grep -o 'redo:.*' films/karna-gold/review/voice-request.txt | cut -d: -f2 || true)"
           for f in $(ls scripts/wisdom-karna-gold-p*.txt | sort -V); do   # numeric order: p1..p11, so a daily quota cut leaves the first parts
             i=$(basename "$f" .txt | sed 's/.*-p//')

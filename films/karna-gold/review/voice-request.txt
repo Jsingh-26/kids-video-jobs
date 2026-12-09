@@ -1,1 +1,1 @@
-voice take 3, Dec 9 10:40Z: Arjuna stress test on p1 only (TTS text respelled Arr-joo-nuh; script and captions keep Arjuna); redo: 1
+voice nametest, Dec 9 10:46Z: four respellings of Arjuna in one take (ARjuna, AR-juna, AR-juh-nuh, AHR-joo-nuh); records no part
