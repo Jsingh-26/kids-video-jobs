@@ -1,35 +1,13 @@
 Model: gemini-3.6-flash
 
-Here is the quality check evaluation for **wisdom-karna-gold.wav**:
+Here is the breakdown of the name **Arjuna** across all four clips:
 
-1. **"Karna" Pronunciation:** 
-   * Pronounced correctly as **KAR-nuh** (two beats, stress on the first syllable, short final vowel) across all occurrences (0:21, 1:29, 1:31, 1:41, 2:00, 2:26, 2:27).
+* **Clip 1** (~00:02): Stressed on the **second** syllable (**ju**) — **ar-JU-na**
+* **Clip 2** (~00:09): Stressed on the **second** syllable (**ju**) — **ar-JU-na**
+* **Clip 3** (~00:19): Stressed on the **second** syllable (**ju**) — **ar-JU-na**
+* **Clip 4** (~00:27): Stressed on the **second** syllable (**ju**) — **ar-JU-na**
 
-2. **"Arjuna" Stress & Pronunciation:**
-   * **0:04** — **AR-joo-nuh** (stress on the first syllable)
-   * **0:12** — **AR-joo-nuh** (stress on the first syllable)
-   * **0:24** — **AR-joo-nuh** (stress on the first syllable)
-   * **0:43** — **AR-joo-nuh** (stress on the first syllable)
-   * **1:20** — **AR-joo-nuh** (stress on the first syllable)
-   * **2:09** — **AR-joo-nuh** (stress on the first syllable)
-   * **2:38** — **AR-joo-nuh** (stress on the first syllable)
-
-3. **"Krishna" Pronunciation:** 
-   * Pronounced correctly as **KRISH-nuh** throughout.
-
-4. **Script Accuracy:** 
-   * Complete and accurate match from the opening line through to "For more Wisdom Tales, subscribe." No words added, dropped, or altered.
-
-5. **Sentence Pauses:** 
-   * Clear pauses/silences observed after "Arjuna called the villagers." (0:45), "He meant to be fair." (0:47), "before the sun is gone." (1:40), "It took him no time at all." (2:14), and "He did not ask again." (2:43).
-
-6. **Audio Quality:** 
-   * No glitches, clicks, pops, volume jumps, or audio artifacts detected. 
-
-7. **Tone & Delivery:** 
-   * Spoken lines naturally match the specified tone directions ("I give too" / "Why him?" honest; "I cannot finish" tired; "They are yours." light/easy; "You never stopped holding it." gentle).
-
-8. **Passage Check (1:50–2:15):** 
-   * Sounds clean and natural without hum or buzz. "Farmers" is pronounced as a plural noun in both instances (1:45 and 1:58).
+### Comparison
+All four clips sound consistent with one another, maintaining stress on the second syllable ("ju").
 
 VERDICT: PASS
