@@ -31,6 +31,48 @@ def words(path):
     return out
 
 
+def words_chunked(path, max_len=22.0):
+    """Like words(), but cuts the audio at pauses into pieces under max_len seconds and transcribes each one.
+    Whisper sometimes drops a whole stretch of a long file (it heard it, then skipped ahead); short pieces don't."""
+    from faster_whisper import WhisperModel
+    import numpy as np, subprocess
+    name = os.environ.get("WHISPER_MODEL", "small.en")
+    lang = "en" if name.endswith(".en") else (os.environ.get("STT_LANG") or None)
+    model = WhisperModel(name, device="cpu", compute_type="int8")
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, dtype=np.float32)
+    sr, hop = 16000, 800
+    e = np.array([np.sqrt((audio[k:k + hop] ** 2).mean()) for k in range(0, len(audio), hop)])
+    quiet = e < 0.01
+    cuts, start = [0], 0
+    k = 0
+    while k < len(e):
+        if quiet[k]:
+            j = k
+            while j < len(e) and quiet[j]:
+                j += 1
+            if j - k >= 6 and (k - start) * hop / sr > 6.0:      # a pause of 0.3 s or more, after 6 s of speech
+                mid = (k + j) // 2
+                cuts.append(mid); start = mid
+            k = j
+        else:
+            if (k - start) * hop / sr > max_len:                 # no pause found: cut anyway
+                cuts.append(k); start = k
+            k += 1
+    cuts.append(len(e))
+    out = []
+    for a, b in zip(cuts, cuts[1:]):
+        t0 = a * hop / sr
+        segs, _ = model.transcribe(audio[a * hop:b * hop], language=lang, word_timestamps=True, beam_size=5,
+                                   condition_on_previous_text=False)
+        for s_ in segs:
+            for w in s_.words or []:
+                if w.word.strip():
+                    out.append((w.word.strip(), round(t0 + w.start, 2), round(t0 + w.end, 2)))
+    return out
+
+
 def paragraphs(ws, gap=0.5):
     paras, cur, last = [], [], None
     for w, s, e in ws:

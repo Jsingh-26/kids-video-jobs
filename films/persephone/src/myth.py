@@ -82,30 +82,30 @@ class Timing:
         self.text = {k: open(os.path.join(PARTS_DIR, f'myths-persephone-p{k}.txt')).read().split()
                      for k in range(1, self.n + 1)}
         self.real = False
-        offs = _find(os.path.join(ROOT, 'audio', 'persephone', 'offsets.json'))
+        self.k_real = 0                     # parts p1..k_real use the real voice's word timings
+        RW = []
         words = _find(os.path.join(HERE, 'narration.words.json'))
-        # part offsets in narration time: real when the full voice and its word timings exist
-        self.part_n = {}
-        if offs and words and os.path.exists(os.path.join(ROOT, 'audio', 'myths-persephone.wav')):
-            O = json.load(open(offs))
-            if len(O) == self.n:
-                self.W = json.load(open(words))      # [[word, t0, t1], ...] narration time, script words in order
-                self.real = True
-        if not self.real:
-            # estimate: each part = 0.5 s lead + words / 1.95 + 0.5 s tail, parts joined with 0.45 s breaths
-            self.W = []
-            t = 0.0
-            for k in range(1, self.n + 1):
-                ws = self.text[k]
-                t += 0.5
-                chars = [len(w) + 2.0 for w in ws]
-                per = (len(ws) / 1.95) / sum(chars)
-                for w, c in zip(ws, chars):
-                    d = c * per
-                    end_pause = 0.35 if w[-1] in '.?!' else (0.12 if w[-1] in ',;:' else 0.0)
-                    self.W.append([w, round(t, 3), round(t + d * 0.92, 3)])
-                    t += d + end_pause
-                t += 0.5 + 0.45
+        if words:
+            RW = json.load(open(words))
+            cnt, k = 0, 0
+            while k < self.n and cnt + len(self.text[k + 1]) <= len(RW):
+                cnt += len(self.text[k + 1]); k += 1
+            self.k_real, RW = k, RW[:cnt]
+        self.real = self.k_real == self.n
+        # the rest is estimated: each part = 0.5 s lead + words / 1.95 + 0.5 s tail, joined with 0.45 s breaths
+        self.W = [list(w) for w in RW]
+        t = (RW[-1][2] + 0.5 + 0.45) if RW else 0.0
+        for k in range(self.k_real + 1, self.n + 1):
+            ws = self.text[k]
+            t += 0.5
+            chars = [len(w) + 2.0 for w in ws]
+            per = (len(ws) / 1.95) / sum(chars)
+            for w, c in zip(ws, chars):
+                d = c * per
+                end_pause = 0.35 if w[-1] in '.?!' else (0.12 if w[-1] in ',;:' else 0.0)
+                self.W.append([w, round(t, 3), round(t + d * 0.92, 3)])
+                t += d + end_pause
+            t += 0.5 + 0.45
         # map each part to its word index range
         self.idx = {}
         i = 0
