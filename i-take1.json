@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "4f2a5ffeafaef41b0518b180794aa557",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/i-sky-closeup.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up high in a bright blue sky with soft clouds. A cute baby giraffe's face is turned up, eyes wide and hopeful. A tiny baby meerkat, curled up fast asleep in a little ball, drifts gently down and lands softly on the bridge of his nose; on the landing his nose squashes down, his cheeks bulge and his ears shoot up. She pats his nose once with a tiny paw, snuggles down and curls her tail around herself, still asleep. His eyes go soft and happy, pink blush, a tiny closed-mouth smile. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light, shallow depth of field. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue; no teeth showing.\"}",
+  "response": {
+   "taskId": "4f2a5ffeafaef41b0518b180794aa557",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/4f2a5ffeafaef41b0518b180794aa557_0_1796916303.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/31a14fd2561aa3a5a3345e506a379301_0_1796916344.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    22725
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796916346000,
+  "createTime": 1796916239000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
