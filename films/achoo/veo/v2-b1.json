@@ -1,0 +1,22 @@
+[
+ {
+  "name": "A-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/a-3s2.jpg"
+  ],
+  "prompt": "Close-up, locked camera. The sleeping meerkat's long tail slowly uncurls, tips forward over the front of the giraffe's forehead and slides down between his eyes until its fluffy dark tip rests on the tip of his nose. The tail stays one unbroken line from her body to his nose. His eyes open and cross to look at the tip. His nostrils twitch, his head tips back in one small jerk, then he presses his lips shut and his cheeks puff out round. His eyes roll up to check the sleeping meerkat, then he slowly lets the air out through his nose. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head. The giraffe's mouth stays closed, no teeth, no tongue. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "B-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/K1.jpg"
+  ],
+  "prompt": "Close-up, locked camera. The fluffy tail tip on the giraffe's nose wags once. His eyes go wide and cross to look at it. He pushes his closed lips forward and blows upward. The tail swings up like a pendulum from the meerkat's body until it stands straight up above her, hangs for a moment, then drops back and slaps down across the bridge of his nose; his nose squashes on the hit. His eyes pop wide and both ears shoot straight up. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head. The giraffe's mouth stays closed, no teeth, no tongue. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ }
+]
