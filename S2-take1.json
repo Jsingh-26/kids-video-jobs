@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "2ca6e76c9e011ad88fd356df4aabb9d1",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/v3-s1-end.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up, locked camera. The giraffe's eyes slowly cross to stare at the fluffy tail tip resting on his nose. His nostrils twitch. He holds his breath: his cheeks swell out round and huge like balloons, eyes very wide, trembling. Then only one tiny puff of air escapes from his nose and the tail tip flutters. His cheeks go back to normal and he closes his eyes with a proud little closed smile. The tail stays resting in one line from the meerkat's body down to the tip of his nose the whole time. Same camera, same framing, same savanna background and light as the first frame. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. There is only one meerkat, the small one lying asleep on top of his head with her eyes closed, and she stays lying there asleep the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "2ca6e76c9e011ad88fd356df4aabb9d1",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/2ca6e76c9e011ad88fd356df4aabb9d1_0_1796933804.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/89e12932bbf11c094a7d0cf79789513d_0_1796933846.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    11445
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796933847000,
+  "createTime": 1796933724000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
