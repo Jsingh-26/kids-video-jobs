@@ -115,7 +115,7 @@ def make(S):
     pic_top = 500 if S['sub'] else 470
     tmp = os.path.join(D, S['name'] + '.raw.mp4')
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                            '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', tmp],
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', tmp],
                            stdin=subprocess.PIPE)
     facts = {}
     for i, fr in enumerate(frames(os.path.join(D, 'film.mp4'), t0, dur)):
