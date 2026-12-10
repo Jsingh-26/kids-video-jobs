@@ -1,0 +1,30 @@
+[
+ {
+  "name": "c-grok",
+  "model": "grok-imagine/image-to-video",
+  "prompt": "Wide shot, the camera slowly tilts up with him. A cute baby giraffe stands with all four hooves planted on the savanna grass, a tiny baby meerkat asleep on top of his head. He gets an idea and stretches his neck up and up, the neck growing smoothly to three times its length like rubber, lifting his head past the acacia treetop until his head is high above the canopy against the blue sky. The meerkat stays asleep on his head the whole time. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light, shallow depth of field. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue; no teeth showing.",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/c-wide-start.jpg"
+  ],
+  "input": {
+   "mode": "normal",
+   "duration": "6",
+   "resolution": "720p",
+   "aspect_ratio": "9:16"
+  }
+ },
+ {
+  "name": "c-wan",
+  "model": "wan/2-6-flash-image-to-video",
+  "prompt": "Wide shot, the camera slowly tilts up with him. A cute baby giraffe stands with all four hooves planted on the savanna grass, a tiny baby meerkat asleep on top of his head. He gets an idea and stretches his neck up and up, the neck growing smoothly to three times its length like rubber, lifting his head past the acacia treetop until his head is high above the canopy against the blue sky. The meerkat stays asleep on his head the whole time. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light, shallow depth of field. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue; no teeth showing.",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/c-wide-start.jpg"
+  ],
+  "input": {
+   "duration": "5",
+   "resolution": "720p",
+   "audio": false,
+   "multi_shots": false
+  }
+ }
+]
