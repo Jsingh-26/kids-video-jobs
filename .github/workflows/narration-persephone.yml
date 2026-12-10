@@ -37,8 +37,9 @@ jobs:
             if [ -f "$o" ] && ! echo " $redo " | grep -q " $i "; then continue; fi
             rc=0; python3 tools/tts.py "$f" "$o.new" > log.txt 2>&1 || rc=$?; cat log.txt
             if [ $rc = 0 ] && [ -s "$o.new" ]; then mv "$o.new" "$o"; echo "p$i recorded"; else rm -f "$o.new"; echo "::warning::part $i failed"; fi
-            if grep -q 'HTTP 429' log.txt; then echo "::warning::daily voice quota reached at part $i"; break; fi
-            sleep 6
+            # a 429 that tts.py rode out was the per-minute limit; only a part that still failed on 429 means the day is used up
+            if [ $rc != 0 ] && grep -q 'HTTP 429' log.txt; then echo "::warning::daily voice quota reached at part $i"; break; fi
+            sleep 12
           done
       - name: Check and join
         if: always()
