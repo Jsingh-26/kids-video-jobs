@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut ACHOO! from the Veo clips: trims, the Glow Films mark, the GIFFY end card, Veo's own sound evened out,
+"""Cut ACHOO! (v2 edit list edl-v2.json: clip, in, out, speed, optional "rev") from the Veo clips: trims, the Glow Films mark, the GIFFY end card, Veo's own sound evened out,
 a soft music bed, and Reel loudness (-15 LUFS, true peak under -2 dBTP).
   python3 build.py CLIPDIR OUT.mp4 MUSIC.mp3 THEME.flac
 """
@@ -8,7 +8,7 @@ import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 clips, out, music, theme = sys.argv[1:5]
 # (clip, in, out) in seconds: shot order of the story document
-EDL = json.load(open(os.path.join(HERE, 'edl.json')))
+EDL = json.load(open(os.path.join(HERE, os.environ.get('EDL', 'edl.json'))))
 FONT = os.path.join(HERE, 'Caveat-Bold.ttf')
 
 
@@ -18,14 +18,18 @@ def sh(*c):
 
 tmp = tempfile.mkdtemp()
 parts = []
-for i, (name, a, b) in enumerate(EDL):
+for i, row in enumerate(EDL):
+    name, a, b = row[:3]
+    speed = row[3] if len(row) > 3 else 1.0
+    rev = len(row) > 4 and row[4] == 'rev'
     p = f'{tmp}/p{i:02d}.mp4'
-    vf = 'scale=1080:1920,fps=24,format=yuv420p'
+    vf = ('reverse,' if rev else '') + (f'setpts=PTS/{speed},' if speed != 1.0 else '') + 'scale=1080:1920,fps=24,format=yuv420p'
+    af = ('areverse,' if rev else '') + (f'atempo={speed},' if speed != 1.0 else '')
     if i == 0:   # "Glow Films" mark, top left, first 1.2 s
         vf += (f",drawtext=fontfile={FONT}:text='Glow Films':fontsize=88:fontcolor=white:borderw=5:"
                f"bordercolor=0x22150F:x=60:y=260:enable='lt(t,1.2)'")
     sh('ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-to', str(b), '-i', f'{clips}/{name}.mp4', '-vf', vf,
-       '-af', 'loudnorm=I=-22:TP=-4:LRA=11,aresample=48000,afade=t=in:d=0.05',
+       '-af', af + 'loudnorm=I=-22:TP=-4:LRA=11,aresample=48000,afade=t=in:d=0.03',
        '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', p)
     parts.append(p)
 
