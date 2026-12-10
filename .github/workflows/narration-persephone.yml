@@ -1,0 +1,99 @@
+name: Narration in parts - Myths in Ink (Persephone)
+run-name: "Narration parts: persephone (${{ github.sha }})"
+# Myths in Ink film 1. Runs when films/persephone/review/voice-request.txt changes on this branch. Reads each part
+# scripts/myths-persephone-pN.txt with Gemini TTS (voice Charon, chosen by audition Dec 10; one model for the whole film),
+# skipping parts already in audio/ unless the request says "redo: N M", stops at the first daily-quota answer (429),
+# joins the parts in order (full file only when every part is in), and commits.
+on:
+  push:
+    branches: [claude/project-thread-tftl92]
+    paths: [films/persephone/review/voice-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: narration-persephone
+  cancel-in-progress: false
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the parts
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          TTS_VOICE: Charon
+          TTS_MODEL: gemini-3.1-flash-tts-preview
+          TTS_STYLE: "Read as a thoughtful documentary narrator for grown-up listeners: warm, clear, intelligent and unhurried, like a fine radio essay. Natural pauses between sentences. No dramatic acting:"
+        run: |
+          req=films/persephone/review/voice-request.txt
+          redo="$(tail -1 $req | grep -o 'redo:[0-9 ]*' | cut -d: -f2 || true)"
+          only="$(tail -1 $req | grep -o 'only:[0-9 -]*' | cut -d: -f2 || true)"
+          mkdir -p audio/persephone
+          for f in $(ls scripts/myths-persephone-p*.txt | sort -V); do
+            i=$(basename "$f" .txt | sed 's/.*-p//')
+            if [ -n "$only" ]; then a=${only%-*}; b=${only#*-}; a=$(echo $a); b=$(echo $b); { [ "$i" -lt "$a" ] || [ "$i" -gt "$b" ]; } && continue; fi
+            o=audio/persephone/p$i.wav
+            if [ -f "$o" ] && ! echo " $redo " | grep -q " $i "; then continue; fi
+            python3 tools/tts.py "$f" "$o.new" > log.txt 2>&1; rc=$?; cat log.txt
+            if [ $rc = 0 ] && [ -s "$o.new" ]; then mv "$o.new" "$o"; echo "p$i recorded"; else rm -f "$o.new"; echo "::warning::part $i failed"; fi
+            if grep -q 'HTTP 429' log.txt; then echo "::warning::daily voice quota reached at part $i"; break; fi
+            sleep 6
+          done
+      - name: Check and join
+        run: |
+          pip install -q numpy
+          python3 - <<'PY'
+          import glob, re, wave, os
+          import numpy as np
+          n = len(glob.glob('scripts/myths-persephone-p*.txt'))
+          have = sorted(int(re.search(r'/p(\d+)\.wav$', f).group(1)) for f in glob.glob('audio/persephone/p*.wav'))
+          print('parts in:', have, 'of', n)
+          rep = []
+          for i in have:
+              w = wave.open(f'audio/persephone/p{i}.wav'); r = w.getframerate()
+              a = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float)
+              hop = int(0.05 * r); e = np.array([np.sqrt((a[k:k+hop]**2).mean())/32768 for k in range(0, len(a), hop)])
+              loud = np.where(e > 0.01)[0]; end = (loud[-1] + 1) * 0.05 if len(loud) else 0
+              words = len(open(f'scripts/myths-persephone-p{i}.txt').read().split())
+              # longest silence inside the speech
+              run = mx = 0
+              for v in e[: loud[-1] if len(loud) else 0]:
+                  run = run + 1 if v < 0.01 else 0; mx = max(mx, run)
+              flag = 'CHECK' if (end < words / 3.2 or mx * 0.05 > 2.5) else ''
+              rep.append(f'p{i} dur {len(a)/r:.2f} speech_end {end:.2f} words {words} longest_gap {mx*0.05:.2f} {flag}')
+          open('audio/persephone/check.txt', 'w').write('\n'.join(rep) + '\n'); print('\n'.join(rep))
+          k = 0
+          while k + 1 in have: k += 1
+          name = 'audio/myths-persephone.wav' if k == n else 'audio/myths-persephone-partial.wav'
+          if k == 0: raise SystemExit(0)
+          if k == n and os.path.exists('audio/myths-persephone-partial.wav'): os.remove('audio/myths-persephone-partial.wav')
+          out = wave.open(name, 'wb'); offs = []
+          t = 0.0
+          for j in range(1, k + 1):
+              w = wave.open(f'audio/persephone/p{j}.wav'); p = w.getparams(); a = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, p.nchannels)
+              r = p.framerate; hop = int(0.05 * r)
+              e = np.array([np.sqrt((a[q:q+hop].astype(float)**2).mean())/32768 for q in range(0, len(a), hop)])
+              keep, run = np.ones(len(e), bool), 0
+              for q in range(len(e)):
+                  run = run + 1 if e[q] < 0.01 else 0
+                  if run > 28: keep[q] = False
+              a = np.concatenate([a[q*hop:(q+1)*hop] for q in range(len(e)) if keep[q]])
+              if j == 1: out.setparams(p)
+              offs.append((j, round(t, 3), round(len(a)/r, 3)))
+              out.writeframes(a.tobytes()); t += len(a)/r
+              if j < k:
+                  out.writeframes(b'\0' * p.sampwidth * p.nchannels * int(0.45 * r)); t += 0.45
+          out.close()
+          import json; json.dump(offs, open('audio/persephone/offsets.json', 'w'))
+          print('joined p1..p%d into %s, %.1f s' % (k, name, t))
+          PY
+          echo gemini-3.1-flash-tts-preview Charon > audio/persephone/model.txt
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Narration parts: myths-persephone" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
