@@ -1,1 +1,2 @@
 round 4, Dec 9 11:09Z: Arjuna said AR-joo-nuh (p1 p2 p4 p6 p9 p11 re-recorded with the respelling ARjuna in the TTS text), new timings; Short 2 built with the word-for-word captions in this run
+round 5, Dec 10: film + Short 1 + captioned Short 2 on Arjuna take 3 (first-syllable stress moved in place with Praat PSOLA on all 7; timings remapped)
