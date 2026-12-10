@@ -1,16 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3.5-flash
 
 VERDICT: PASS
-
 NOTES: none
-
-Pronunciation verification for "Arjuna" (required check):
-- 0:08 – FIRST syllable stressed (AR-joo-nuh)
-- 0:17 – FIRST syllable stressed (AR-joo-nuh)
-- 0:31 – FIRST syllable stressed (AR-joo-nuh)
-- 0:51 – FIRST syllable stressed (AR-joo-nuh)
-- 1:28 – FIRST syllable stressed (AR-joo-nuh)
-- 2:24 – FIRST syllable stressed (AR-joo-nuh)
-- 2:56 – FIRST syllable stressed (AR-joo-nuh)
 
 VERDICT: PASS
