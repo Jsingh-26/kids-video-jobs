@@ -1,0 +1,52 @@
+name: Gemini review only - Myths in Ink (Persephone)
+run-name: "Review only: persephone (${{ github.sha }})"
+# Runs when films/persephone/review/review-request.txt changes on this branch. Takes the last build's files from branch
+# review/persephone-files, cuts the clips named in the request (lines "clip: NAME START END PART0 PART1", film seconds)
+# and the Shorts named ("short: N"), has Gemini watch them with the film's prompts, and commits the answers to reviews/.
+on:
+  push:
+    branches: [claude/project-thread-tftl92]
+    paths: [films/persephone/review/review-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: review-persephone
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Files of the last build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          git fetch -q --depth 1 origin review/persephone-files
+          mkdir -p hb && git --work-tree=hb checkout FETCH_HEAD -- . && git reset -q
+          cd hb && for f in film short1 short2 short3; do cat $f.mp4.part* > $f.mp4 2>/dev/null || true; done; sha256sum -c SHA256SUMS 2>&1 | head; cat SOURCE
+      - name: Gemini watches
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          set +e
+          mkdir -p reviews clips
+          req=films/persephone/review/review-request.txt
+          grep '^clip:' $req | while read _ name a b p0 p1; do
+            ffmpeg -v error -y -ss $a -i hb/film.mp4 -t $(python3 -c "print($b-$a)") -vf scale=1280:720 -c:v libx264 -preset fast -crf 26 -c:a aac -b:a 128k clips/$name.mp4
+            { echo "Script for this part of the film (parts $p0-$p1), as read:"; echo; for p in $(seq $p0 $p1); do cat scripts/myths-persephone-p$p.txt; echo; done; } > clips/$name.txt
+            FORCE=true python3 tools/review_video.py clips/$name.mp4 films/persephone/review/film-prompt.txt reviews/persephone-$name.txt clips/$name.txt
+            echo "$name rc=$?"; cat reviews/persephone-$name.txt
+          done
+          grep '^short:' $req | while read _ k; do
+            FORCE=true python3 tools/review_video.py hb/short$k.mp4 films/persephone/review/short-prompt.txt reviews/persephone-short$k.txt
+            echo "short$k rc=$?"; cat reviews/persephone-short$k.txt
+          done
+          exit 0
+      - name: Commit the reviews
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/persephone-* || true
+          git commit -m "Review only: persephone (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 7)); done

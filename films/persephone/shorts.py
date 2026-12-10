@@ -49,8 +49,14 @@ WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'ca
               'book', 'desk', 'frieze', 'title', 'leaf', 'table', 'roundel')
 
 
+# shots whose drawing spreads across the whole frame (roundels in a row, a procession): show them whole
+WIDE_SHOTS = ('039 ', '601 ', '602 ')
+
+
 def layout(shot):
     nm = shot.name.lower()
+    if nm.startswith(WIDE_SHOTS):
+        return ('wide', 960)
     if any(w in nm for w in WIDE_WORDS):
         return ('wide', 960)
     return ('tall', 960)

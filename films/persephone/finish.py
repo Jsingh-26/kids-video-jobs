@@ -156,7 +156,7 @@ with open(os.path.join(OUT, 'chunks.txt'), 'w') as fh:
 run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', os.path.join(OUT, 'chunks.txt'), '-c', 'copy',
     os.path.join(OUT, 'picture.mp4'))
 run('ffmpeg', '-v', 'error', '-y', '-i', os.path.join(OUT, 'picture.mp4'), '-i', os.path.join(OUT, 'mix.wav'),
-    '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-tune', 'animation', '-crf', '20',
+    '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-tune', 'animation', '-crf', '24',
     '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
     os.path.join(OUT, 'film.mp4'))
 os.remove(os.path.join(OUT, 'picture.mp4'))
