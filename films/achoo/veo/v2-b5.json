@@ -1,0 +1,12 @@
+[
+ {
+  "name": "J-take2",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/H0.jpg"
+  ],
+  "prompt": "Close-up, locked camera, blue sky. The plain cream giraffe opens his eyes, looking a little sad, ears drooping. On top of his head the tiny spotted meerkat, still fast asleep and lying down, snuggles closer and gives his head two soft little pats with her paw. The giraffe's ears lift slowly and he smiles softly with his mouth closed, eyes warm. Then the sleeping meerkat's nose scrunches and she gives one tiny sneeze, still asleep and lying on his head. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. There is only one meerkat, the small one lying asleep on top of his head, and she stays lying there the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ }
+]
