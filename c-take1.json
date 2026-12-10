@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "2c2bb28291ec363e2425bcde71f63991",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/c-wide-start.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Wide shot, the camera slowly tilts up with him. A cute baby giraffe stands with all four hooves planted on the savanna grass, a tiny baby meerkat asleep on top of his head. He gets an idea and stretches his neck up and up, the neck growing smoothly to three times its length like rubber, lifting his head past the acacia treetop until his head is high above the canopy against the blue sky. The meerkat stays asleep on his head the whole time. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light, shallow depth of field. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue; no teeth showing.\"}",
+  "response": {
+   "taskId": "2c2bb28291ec363e2425bcde71f63991",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/2c2bb28291ec363e2425bcde71f63991_0_1796916142.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/d45a080348429921c1d67acf170dcf1e_0_1796916191.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    12400
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796916193000,
+  "createTime": 1796916078000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
