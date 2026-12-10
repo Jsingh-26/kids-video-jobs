@@ -1,0 +1,12 @@
+[
+ {
+  "name": "S3-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/v3-s2-end.jpg"
+  ],
+  "prompt": "Close-up, locked camera. The giraffe rests with eyes closed and a proud little closed smile, the fluffy tail tip on his nose. The tail tip wags once. His eyes pop wide open. With his lips pressed tightly shut, he sneezes hard through his nose: his head jerks forward and a huge cloud of golden dust blasts out of his nostrils and quickly fills the whole picture, until everything is hidden behind swirling golden dust. Same camera, same framing, same savanna background and light as the first frame. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. There is only one meerkat, the small one lying asleep on top of his head with her eyes closed, and she stays lying there asleep the whole time. Throughout the whole shot the giraffe's lips stay pressed tightly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ }
+]
