@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "28c40c5f6c03ff04f83bd41dc8bc8920",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/a-3s2.jpg\",\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/K1.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up, locked camera. The baby giraffe dozes with eyes closed. The sleeping meerkat's long tail slowly uncurls, tips forward over the front of his forehead and slides down between his eyes until its fluffy dark tip rests on the tip of his nose; his nose dips a little under it. The tail stays one unbroken line from her body to his nose. His eyes slowly open wide and cross to look at the fluffy tip, and his ears lift. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "28c40c5f6c03ff04f83bd41dc8bc8920",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/28c40c5f6c03ff04f83bd41dc8bc8920_0_1796931901.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/d61774d9f617cd5b55fe560551918128_0_1796931978.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    45311
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796931979000,
+  "createTime": 1796931834000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

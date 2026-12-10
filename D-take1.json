@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "4c9755768b1ef25a5ab4bf0f8bc4cd8f",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/K2.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up high in the sky. The giraffe smiles proudly with eyes closed and breathes out slowly through his nose. The fluffy tail tip on his nose wags once. He opens his eyes, looks down cross-eyed at the tail tip, then looks at the camera with worried raised brows. His head jerks back a little three times, each a bit bigger, then his cheeks puff out round and huge, eyes very wide, trembling. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "4c9755768b1ef25a5ab4bf0f8bc4cd8f",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/4c9755768b1ef25a5ab4bf0f8bc4cd8f_0_1796931894.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/27ef2afe9cab491aee7e75af0fc66640_0_1796931935.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    51552
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796931937000,
+  "createTime": 1796931834000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
