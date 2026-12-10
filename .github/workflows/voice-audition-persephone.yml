@@ -1,0 +1,42 @@
+name: Voice audition - Myths in Ink (Persephone)
+run-name: "Voice audition: persephone (${{ github.sha }})"
+# Myths in Ink film 1. One Gemini TTS take of the same part per voice, then Gemini listens and compares.
+on:
+  push:
+    branches: [claude/project-thread-tftl92]
+    paths: [films/persephone/review/audition-request.txt]
+permissions:
+  contents: write
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Takes
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          TTS_MODEL: gemini-3.1-flash-tts-preview
+          TTS_STYLE: "Read as a thoughtful documentary narrator for grown-up listeners: warm, clear, intelligent and unhurried, like a fine radio essay. Natural pauses between sentences. No dramatic acting:"
+        run: |
+          mkdir -p audio/audition-persephone
+          for v in $(grep -o 'voices:.*' films/persephone/review/audition-request.txt | cut -d: -f2); do
+            TTS_VOICE=$v python3 tools/tts.py films/persephone/review/audition.txt audio/audition-persephone/$v.wav || echo "::warning::$v failed"
+            sleep 5
+          done
+          ls -la audio/audition-persephone
+      - name: Gemini compares
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          takes=""; for f in audio/audition-persephone/*.wav; do takes="$takes $(basename $f .wav)=$f"; done
+          COMPARE_BRIEF="$(cat films/persephone/review/audition-brief.txt)" python3 tools/compare_voices.py films/persephone/review/audition.txt audio/audition-persephone/compare.txt $takes || true
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Voice audition: persephone" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
