@@ -122,9 +122,13 @@ class Timing:
         return n + LEAD + sum(g for (at, g) in self.gaps if n > at)
 
     def card_start(self, k):
-        """film time where the chapter card before part k starts"""
+        """film time where the chapter card before part k (a chapter's first part) starts: the narration pauses for it"""
         at = self.W[self.idx[k][0]][1] - 0.2
-        return self.v(at) - CARD_GAP + 0.0 if False else self.v(at - 1e-6)
+        return self.v(at - 1e-6)
+
+    def card_end(self, k):
+        """film time where that chapter card ends and the chapter's own pictures begin (0.2 s before its first word)"""
+        return self.card_start(k) + CARD_GAP
 
     def ps(self, k):
         return self.v(self.W[self.idx[k][0]][1])
@@ -237,7 +241,10 @@ def film():
                 if e.name == m:
                     continue
                 raise
-            shots += mod.shots(T)
+            ss_ = mod.shots(T)
+            for x in ss_:
+                x.module = m
+            shots += ss_
         shots.sort(key=lambda s: s.start)
         for a, b in zip(shots, shots[1:]):
             a.end = b.start
