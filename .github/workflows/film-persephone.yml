@@ -1,0 +1,143 @@
+name: Build and Gemini review - Myths in Ink (Persephone)
+run-name: "Build + Gemini review: persephone (${{ github.sha }})"
+# Myths in Ink film 1. Runs when films/persephone/review/build-request.txt changes on this branch. Draws the ~25-minute
+# film in parallel chunks (render.py), adds the voice and a ducked music bed, captions and chapters (finish.py), cuts
+# the three vertical Shorts (shorts.py) and the thumbnail (src/thumb.py), has Gemini watch every chapter and every Short,
+# commits the answers to reviews/, keeps the exact files with the run (artifact "persephone-for-review", 60 days) and
+# hands the same files back on branch review/persephone-files (pieces under 50 MB). Uploads nothing anywhere.
+on:
+  push:
+    branches: [claude/project-thread-tftl92]
+    paths: [films/persephone/review/build-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: film-persephone
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.p.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pillow
+      - id: p
+        run: |
+          cd films/persephone
+          python3 render.py info | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(grep -o 'chunks: *[0-9]*' review/build-request.txt | tail -1 | grep -o '[0-9]*' || true)
+          echo "chunks=$(python3 render.py plan ${n:-12})" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy pillow
+      - name: Draw frames ${{ matrix.chunk.f0 }}-${{ matrix.chunk.f1 }}
+        run: |
+          cd films/persephone
+          i=$(printf '%03d' ${{ matrix.chunk.i }})
+          mkdir -p $RUNNER_TEMP/chunks
+          python3 render.py chunk ${{ matrix.chunk.f0 }} ${{ matrix.chunk.f1 }} $RUNNER_TEMP/chunks/chunk_$i.mp4 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persephone-chunk-${{ matrix.chunk.i }}
+          path: ${{ runner.temp }}/chunks/
+          retention-days: 2
+  finish:
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy pillow scipy soundfile pyloudnorm
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: persephone-chunk-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/chunks
+      - name: Sound, captions, chapters, Shorts, thumbnail
+        run: |
+          ls $RUNNER_TEMP/chunks
+          cd films/persephone
+          python3 finish.py $RUNNER_TEMP/chunks $GITHUB_WORKSPACE/out
+          python3 shorts.py $GITHUB_WORKSPACE/out
+          cd src && python3 thumb.py $GITHUB_WORKSPACE/out/thumbnail.jpg && cd ..
+          cd $GITHUB_WORKSPACE/out
+          ffprobe -v error -show_entries format=duration:stream=width,height -of compact film.mp4 short1.mp4 short2.mp4 short3.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in film.mp4 short1.mp4 short2.mp4 short3.mp4; do ffmpeg -nostdin -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3 | sed "s/^/$f /"; done | tee -a "$GITHUB_STEP_SUMMARY"
+          cat chapters.txt >> "$GITHUB_STEP_SUMMARY"
+          sha256sum film.mp4 short1.mp4 short2.mp4 short3.mp4 thumbnail.jpg captions.en.srt | tee SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Gemini watches every chapter and every Short
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          set +e
+          mkdir -p reviews
+          for c in out/clips/*.mp4; do
+            n=$(basename $c .mp4)
+            case $n in *-novoice) echo "$n: voice not recorded yet, not reviewed" | tee -a "$GITHUB_STEP_SUMMARY"; continue;; esac
+            python3 tools/review_video.py $c films/persephone/review/film-prompt.txt reviews/persephone-$n.txt ${c%.mp4}.txt
+            echo "$n rc=$?" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          for k in 1 2 3; do
+            if ! python3 -c "import json,sys;sys.exit(0 if json.load(open('out/shorts.json'))[$k-1]['voiced'] else 1)"; then echo "short$k: voice not recorded yet, not reviewed" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
+            python3 tools/review_video.py out/short$k.mp4 films/persephone/review/short-prompt.txt reviews/persephone-short$k.txt out/short$k.txt
+            echo "short$k rc=$?" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          for f in reviews/persephone-*.txt; do { echo; echo "### $f"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; done
+          exit 0
+      - name: Keep the files with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: persephone-for-review
+          path: |
+            out/film.mp4
+            out/short1.mp4
+            out/short2.mp4
+            out/short3.mp4
+            out/thumbnail.jpg
+            out/thumbnail.png
+            out/captions.en.srt
+            out/chapters.txt
+            out/shorts.json
+            out/SHA256SUMS
+          retention-days: 60
+          if-no-files-found: ignore
+      - name: Hand the same files back for review
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f out/film.mp4 ] || exit 0
+          d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d
+          cp out/film.mp4 out/short1.mp4 out/short2.mp4 out/short3.mp4 out/thumbnail.jpg out/captions.en.srt out/chapters.txt out/shorts.json out/SHA256SUMS $d/
+          cd $d
+          echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
+          for f in film.mp4 short1.mp4 short2.mp4 short3.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done
+          git init -q -b review/persephone-files
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Files for review: persephone (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/persephone-files
+      - name: Commit the reviews
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/persephone-* || true
+          git commit -m "Review: persephone (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 7)); done

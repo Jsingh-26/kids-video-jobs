@@ -29,6 +29,21 @@ for op, a0, a1, b0, b1 in sm.get_opcodes():
             W[a0 + i] = [SCRIPT[a0 + i], round(st + (en - st) * i / (a1 - a0), 2), round(st + (en - st) * (i + 1) / (a1 - a0), 2)]
     if op != 'equal':
         print(op, ' '.join(SCRIPT[a0:a1]), '<-', ' '.join(w[0] for w in WH[b0:b1]))
+# repair: Whisper sometimes drops a part's first words (it heard '1914.' and skipped 'After the Hymn'), and the
+# alignment then spreads them over the previous part's tail; words timed before their own part began are re-spread
+# from just after the part's start to the part's first correctly timed word
+for p, st, du in offs:
+    idx = [i for i in range(len(W)) if PART[i] == p]
+    bad_i = [i for i in idx if W[i][1] < st + 0.05]
+    if bad_i:
+        good = [i for i in idx if i not in bad_i]
+        nxt = W[good[0]][1] if good else st + du
+        a = st + 0.3
+        n = len(bad_i)
+        for j, i in enumerate(bad_i):
+            W[i][1] = round(a + (nxt - a) * j / n, 2)
+            W[i][2] = round(a + (nxt - a) * (j + 0.9) / n, 2)
+        print(f'p{p}: re-spread {n} word(s) after the part start')
 # sanity: each part's first word must fall inside that part's span in the join
 bad = 0
 for p, st, du in offs:

@@ -1,0 +1,190 @@
+"""The three vertical Shorts of Myths in Ink film 1, cut from the finished film (no new drawing).
+
+  python3 shorts.py FILM_OUT_DIR      (the folder finish.py wrote: film.mp4, voice_stem.wav, music_stem.wav)
+Writes short1.mp4, short2.mp4, short3.mp4 (1080x1920, under 60 s) and shorts.json (ranges and layout facts).
+Layout on the 1080x1920 frame: hook text in the top band (y 250-400), the film's picture in the middle (a centre crop for
+drawn scenes, the whole width for cards and maps), the spoken words as large captions under the picture (y 1380-1490),
+all inside the phone's safe area (12% top, 22% bottom); a 3 s end card.
+"""
+import json, os, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'src'))
+import myth
+
+D = sys.argv[1]
+T = myth.timing()
+F = myth.film()
+SR = 48000
+FPS = 24
+W, H = 1080, 1920
+PAPER = (241, 230, 208)
+INK = (43, 29, 20)
+RED = (158, 27, 50)
+FD = os.path.join(HERE, 'fonts')
+
+
+def font(name, size, bold=False):
+    f = ImageFont.truetype(os.path.join(FD, name), size)
+    if bold:
+        try:
+            f.set_variation_by_name('SemiBold')
+        except Exception:
+            pass
+    return f
+
+
+SHORTS = [
+    dict(name='short1', hook=['SIX SEEDS?', 'NOT IN GREEK.'], sub=None, t0=T.ps(52) - 0.3, t1=T.pe(54) + 0.6, last_part=54,
+         title='Persephone didn\'t eat six pomegranate seeds'),
+    dict(name='short2', hook=['IT WASN\'T', 'A LOVE STORY'], sub='The Homeric Hymn to Demeter, c. 650-550 BCE',
+         t0=T.ps(18) - 0.3, t1=T.pe(19) + 0.6, last_part=19, title='The oldest Persephone myth isn\'t about Persephone'),
+    dict(name='short3', hook=['THE SECRET', 'NOBODY EVER TOLD'], sub=None, t0=T.ps(58) - 0.3,
+         t1=T.sent_end(60, 2) + 0.6, last_part=60, title='The best-kept secret of the ancient world'),
+]
+END = 3.0
+WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'calendar', 'tree', 'ticks', 'lines',
+              'book', 'desk', 'frieze', 'title', 'leaf', 'table', 'roundel')
+
+
+def layout(shot):
+    nm = shot.name.lower()
+    if any(w in nm for w in WIDE_WORDS):
+        return ('wide', 960)
+    return ('tall', 960)
+
+
+def words_between(a, b):
+    return [(w[0], T.v(w[1]), T.v(w[2])) for w in T.W if a <= T.v(w[1]) < b]
+
+
+def caption_groups(ws):
+    out, cur = [], []
+    for w in ws:
+        cur.append(w)
+        txt = ' '.join(x[0] for x in cur)
+        if len(cur) >= 5 or w[0][-1] in '.?!,;:' or len(txt) > 24:
+            out.append(cur); cur = []
+    if cur:
+        out.append(cur)
+    return [(' '.join(x[0] for x in g), g[0][1], g[-1][2]) for g in out]
+
+
+def frames(path, t0, dur):
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{t0:.3f}', '-i', path, '-t', f'{dur:.3f}', '-f', 'rawvideo',
+                          '-pix_fmt', 'rgb24', '-r', str(FPS), '-'], stdout=subprocess.PIPE)
+    n = 1920 * 1080 * 3
+    while True:
+        b = p.stdout.read(n)
+        if len(b) < n:
+            break
+        yield np.frombuffer(b, np.uint8).reshape(1080, 1920, 3)
+    p.wait()
+
+
+def soft_mask(w, h, edge=26):
+    m = np.ones((h, w), np.float32)
+    r = np.linspace(0, 1, edge, dtype=np.float32)
+    m[:edge] *= r[:, None]; m[-edge:] *= r[::-1, None]
+    m[:, :edge] *= r[None, :]; m[:, -edge:] *= r[None, ::-1]
+    return m
+
+
+def centered(d, y, txt, f, fill):
+    w = d.textlength(txt, font=f)
+    d.text(((W - w) / 2, y), txt, font=f, fill=fill)
+
+
+def make(S):
+    t0, t1 = S['t0'], S['t1']
+    dur = t1 - t0
+    caps = caption_groups(words_between(t0, t1))
+    fh, fsub, fcap = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34), font('EBGaramond[wght].ttf', 58, True)
+    fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
+    base = Image.new('RGB', (W, H), PAPER)
+    d = ImageDraw.Draw(base)
+    centered(d, 245, S['hook'][0], fh, INK)
+    centered(d, 325, S['hook'][1], fh, INK)
+    d.line([(W / 2 - 60, 425), (W / 2 + 60, 425)], fill=RED, width=4)
+    if S['sub']:
+        centered(d, 440, S['sub'], fsub, INK)
+    d.text((W - 40 - d.textlength('Myths in Ink', font=fsub), 1520), 'Myths in Ink', font=fsub, fill=(120, 100, 80))
+    base_arr = np.asarray(base, np.float32)
+    pic_top = 500 if S['sub'] else 470
+    tmp = os.path.join(D, S['name'] + '.raw.mp4')
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', tmp],
+                           stdin=subprocess.PIPE)
+    facts = {}
+    for i, fr in enumerate(frames(os.path.join(D, 'film.mp4'), t0, dur)):
+        t = t0 + i / FPS
+        shot = myth.shot_at(t)
+        kind, cx = layout(shot)
+        img = base_arr.copy()
+        if kind == 'wide':
+            pic = np.asarray(Image.fromarray(fr).resize((1080, 608), Image.LANCZOS), np.float32)
+            y0 = pic_top + 140
+        else:
+            cw = 1250
+            x0 = int(min(1920 - cw, max(0, cx - cw / 2)))
+            pic = np.asarray(Image.fromarray(fr[:, x0:x0 + cw]).resize((1080, 933), Image.LANCZOS), np.float32)
+            y0 = pic_top
+        h = pic.shape[0]
+        m = soft_mask(1080, h)[..., None]
+        img[y0:y0 + h] = img[y0:y0 + h] * (1 - m) + pic * m
+        facts[kind] = (y0, y0 + h)
+        im = Image.fromarray(img.astype(np.uint8))
+        dd = ImageDraw.Draw(im)
+        for txt, a, b in caps:
+            if a - 0.05 <= t <= b + 0.15:
+                tw = dd.textlength(txt, font=fcap)
+                dd.rounded_rectangle([(W - tw) / 2 - 22, 1398, (W + tw) / 2 + 22, 1478], 14, fill=(250, 244, 230))
+                dd.text(((W - tw) / 2, 1402), txt, font=fcap, fill=INK)
+                break
+        enc.stdin.write(np.asarray(im, np.uint8).tobytes())
+    # end card
+    end = Image.new('RGB', (W, H), PAPER)
+    de = ImageDraw.Draw(end)
+    centered(de, 700, 'Full film:', fend1, INK)
+    centered(de, 770, 'Persephone and Hades,', fend1, INK)
+    centered(de, 830, 'the oldest version', fend1, INK)
+    de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
+    centered(de, 975, 'Myths in Ink', fend2, INK)
+    e = np.asarray(end, np.uint8).tobytes()
+    for _ in range(int(END * FPS)):
+        enc.stdin.write(e)
+    enc.stdin.close(); enc.wait()
+    # sound: voice + music from the film's stems, music carries on under the end card and fades out
+    import soundfile as sf
+    v, _ = sf.read(os.path.join(D, 'voice_stem.wav'), dtype='float32')
+    mu, _ = sf.read(os.path.join(D, 'music_stem.wav'), dtype='float32')
+    a0, a1 = int(t0 * SR), int(t1 * SR)
+    n = a1 - a0 + int(END * SR)
+    vv = np.zeros(n, np.float32); seg = v[a0:a1]; vv[:len(seg)] = seg
+    mm = mu[a0:a0 + n].copy()
+    if len(mm) < n:
+        mm = np.concatenate([mm, np.zeros((n - len(mm), 2), np.float32)])
+    tail = np.ones(n, np.float32); k = a1 - a0
+    tail[k:] = 10 ** (6 / 20) * np.linspace(1, 0, n - k)          # music lifts a little, then fades out on the end card
+    fi = int(0.6 * SR); tail[:fi] *= np.linspace(0, 1, fi)
+    out = mm * tail[:, None] + vv[:, None]
+    fo = int(0.12 * SR); out[k - fo:k, :] *= 1  # voice already ends in a pause
+    wav = os.path.join(D, S['name'] + '.wav')
+    sf.write(wav, out, SR, subtype='FLOAT')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+                    '-af', 'acompressor=threshold=-24dB:ratio=2:attack=20:release=250,loudnorm=I=-16:TP=-2.4:LRA=7,aresample=48000',
+                    '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
+                    os.path.join(D, S['name'] + '.mp4')], check=True)
+    os.remove(tmp); os.remove(wav)
+    open(os.path.join(D, S['name'] + '.txt'), 'w').write('Narration of this Short, as read:\n\n' + ' '.join(w[0] for w in words_between(t0, t1)) + '\n')
+    voiced = T.k_real >= S['last_part']
+    return dict(name=S['name'], title=S['title'], voiced=voiced, film_from=round(t0, 2), film_to=round(t1, 2),
+                seconds=round(dur + END, 2), hook=S['hook'], layout=facts)
+
+
+if __name__ == '__main__':
+    info = [make(S) for S in SHORTS]
+    json.dump(info, open(os.path.join(D, 'shorts.json'), 'w'), indent=1)
+    print(json.dumps(info, indent=1))
