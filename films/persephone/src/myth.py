@@ -66,7 +66,7 @@ def drift(z0, c0, z1, c1, dur):
 
 # ------------------------------------------------------------------ timing
 PARTS_DIR = os.path.join(ROOT, 'scripts')
-CHAPTERS = {6: 'I', 12: 'II', 20: 'III', 34: 'IV', 47: 'V', 58: 'VI'}   # first part of each chapter
+CHAPTERS = {6: "I", 12: "II", 20: "III", 34: "IV", 47: "V", 57: "VI"}   # first part of each chapter
 CARD_GAP = 4.5          # film seconds of chapter card inserted before a chapter's first part
 END_CARD = 8.0
 LEAD = 1.2              # film seconds before the first word
