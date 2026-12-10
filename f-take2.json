@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "3e244ed8ceb7df2abf591972b85c6002",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/a-6s3.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up, very slow push in. A cute baby giraffe with a tiny baby meerkat asleep on top of his head and her fluffy tail on his nose. He glances up at her and gives a tiny nod. Then a huge sneeze builds in three bigger and bigger steps, with his MOUTH KEPT TIGHTLY CLOSED the whole time: each step his head rears further back, his cheeks swell bigger and rounder like balloons, his eyes get huge, his ears press flat back, and he trembles at the very top, frozen. Then only a tiny puff of air comes out of his nose, and both of his ears pop straight out sideways like wings and wobble. He blinks, then smiles proudly with eyes closed and mouth closed. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue. He never opens his mouth; no teeth, no tongue.\"}",
+  "response": {
+   "taskId": "3e244ed8ceb7df2abf591972b85c6002",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/3e244ed8ceb7df2abf591972b85c6002_0_1796916547.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/f57067e0eccf477be0da32ed40b4eeaf_0_1796916589.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    70830
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796916590000,
+  "createTime": 1796916481000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

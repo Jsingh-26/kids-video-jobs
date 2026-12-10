@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "90b53c855c3f88f9e8d0d0a7bf933cfb",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/c-end.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"A cute baby giraffe has stretched his neck very tall so his head is high above the acacia tree, a tiny baby meerkat asleep on top of his head. He smiles proudly with eyes closed. The meerkat's long fluffy tail swings down and lands on the tip of his nose; his eyes open and slide down to look at the tail, then he looks at the camera with worried raised brows as a sneeze builds, his cheeks puffing up, mouth tightly shut. He gulps the sneeze down, and his long neck drops down fast like an elevator, the camera following down, until his head lands right on top of his shoulders with a soft squash and a little puff of dust; the meerkat bounces up an inch and settles back down, still asleep. He ends with no neck at all, eyes wide, the tail back on his nose. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue. No teeth showing.\"}",
+  "response": {
+   "taskId": "90b53c855c3f88f9e8d0d0a7bf933cfb",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/90b53c855c3f88f9e8d0d0a7bf933cfb_0_1796916545.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/00ce0d762bb0964cec6b588cc86da768_0_1796916586.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    15235
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796916587000,
+  "createTime": 1796916481000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
