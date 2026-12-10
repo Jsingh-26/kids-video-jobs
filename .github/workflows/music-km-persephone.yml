@@ -1,0 +1,97 @@
+name: Kevin MacLeod tracks - Myths in Ink (Persephone)
+run-name: "KM track: persephone (${{ github.sha }})"
+# Runs when films/persephone/review/music-request.txt changes on this film's work branch. The request names one
+# incompetech.com piece by its exact title ("title: Snow Drop") and the repo name ("name: km-snow-drop"). The job reads
+# incompetech's own catalogue (pieces.json), keeps the piece's record and the text of its incompetech page (so the
+# licence line can be checked), downloads the MP3 from incompetech, splits it like the other music/km-* files and
+# commits music/<name>.mp3.part*, music/<name>.source.txt. It also writes a short list of soft ancient/mysterious/somber pieces to
+# films/persephone/review/music-candidates.txt in case the named piece is missing. Nothing else is touched.
+on:
+  push:
+    branches: [claude/project-thread-tftl92]
+    paths: [films/persephone/review/music-request.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch from incompetech
+        run: |
+          python3 - <<'PY'
+          import html, json, re, urllib.parse, urllib.request
+          UA = {'User-Agent': 'Mozilla/5.0 (glow-films music fetch)'}
+          req = open('films/persephone/review/music-request.txt').read()
+          pairs = list(zip([x.strip() for x in re.findall(r'^title:\s*(.+)$', req, re.M)],
+                           [x.strip() for x in re.findall(r'^name:\s*(\S+)$', req, re.M)]))
+          log = []
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
+          pieces = []
+          for u in ['https://incompetech.com/music/royalty-free/pieces.json',
+                    'https://incompetech.com/music/royalty-free/pieces.json?']:
+              try:
+                  pieces = json.loads(get(u)); log.append(f'catalogue {u}: {len(pieces)} pieces'); break
+              except Exception as e:
+                  log.append(f'catalogue {u}: {e}')
+          def norm(s): return re.sub(r'[^a-z0-9]', '', (s or '').lower())
+          cands = []
+          for p in pieces:
+              blob = ' '.join(str(p.get(k, '')) for k in ('title', 'feel', 'instruments', 'genre', 'description')).lower()
+              if any(w in blob for w in ('somber', 'mysterious', 'calming', 'dark', 'ancient', 'greek', 'harp', 'lyre', 'meditat', 'sad', 'epic')) and not any(w in blob for w in ('drum', 'rock', 'electronic', 'electronica', 'synth', 'hip', 'funk', 'jazz', 'techno', 'dance', 'pop', 'comedy', 'polka', 'holiday')):
+                  cands.append(f"{p.get('title')} | feel: {p.get('feel')} | instr: {p.get('instruments')} | len: {p.get('length')} | bpm: {p.get('bpm')} | isrc: {p.get('isrc')} | file: {p.get('filename')}")
+          open('films/persephone/review/music-candidates.txt', 'w').write('\n'.join(cands) + '\n')
+          log.append(f'{len(cands)} candidates written')
+          for title, name in pairs:
+            hit = [p for p in pieces if norm(p.get('title')) == norm(title)]
+            if not hit:
+              log.append(f'NOT FOUND in catalogue: {title!r}')
+            else:
+              p = hit[0]; log.append('record: ' + json.dumps(p, ensure_ascii=False))
+              fn = p.get('filename') or (p['title'] + '.mp3')
+              mp3 = get('https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + urllib.parse.quote(fn))
+              log.append(f'mp3 {fn}: {len(mp3)} bytes')
+              page_txt = ''
+              for u in [f"https://incompetech.com/music/royalty-free/index.html?isrc={p.get('isrc')}",
+                        'https://incompetech.com/music/royalty-free/licenses/']:
+                  try:
+                      t = get(u).decode('utf-8', 'replace')
+                      t = re.sub(r'(?is)<(script|style).*?</\1>', ' ', t)
+                      t = html.unescape(re.sub(r'<[^>]+>', ' ', t)); t = re.sub(r'\s+', ' ', t).strip()
+                      page_txt += f'\n--- {u}\n{t[:6000]}\n'
+                      lic = re.findall(r'[^.]{0,120}(?:Creative Commons|Attribution 4\.0|CC BY)[^.]{0,120}', t)
+                      log.append(f'page {u}: licence mentions: {lic[:6]}')
+                  except Exception as e:
+                      log.append(f'page {u}: {e}')
+              import os
+              for k in range(0, len(mp3), 3000000):
+                  open(f'music/{name}.mp3.part{k // 3000000}', 'wb').write(mp3[k:k + 3000000])
+              open(f'music/{name}.source.txt', 'w').write(
+                  f"Title: {p.get('title')}\nComposer: Kevin MacLeod (incompetech.com)\nDownloaded from: "
+                  f"https://incompetech.com/music/royalty-free/mp3-royaltyfree/{urllib.parse.quote(fn)}\n"
+                  f"Catalogue record: {json.dumps(p, ensure_ascii=False)}\n{page_txt}")
+          # the licence wording: incompetech's FAQ and the scripts its licence page loads (the credit generator)
+          lic_txt = ''
+          for u in ['https://incompetech.com/music/royalty-free/faq.html', 'https://incompetech.com/music/royalty-free/licenses/']:
+              try:
+                  raw = get(u).decode('utf-8', 'replace')
+                  srcs = [urllib.parse.urljoin(u, x) for x in re.findall(r'<script[^>]+src="([^"]+)"', raw)]
+                  for body, where in [(raw, u)] + [(get(x).decode('utf-8', 'replace'), x) for x in srcs[:8]]:
+                      for m in re.findall(r'.{0,160}(?:By Attribution|Attribution 4\.0|creativecommons\.org/licenses/by)[^<]{0,200}', body):
+                          lic_txt += f'{where}: {html.unescape(re.sub(r"<[^>]+>", " ", m)).strip()}\n'
+              except Exception as e:
+                  lic_txt += f'{u}: {e}\n'
+          open('films/persephone/review/music-licence.txt', 'w').write(lic_txt or 'no licence wording found\n')
+          log.append('licence lines: %d' % lic_txt.count('\n'))
+          print('\n'.join(log))
+          open('films/persephone/review/music-log.txt', 'w').write('\n'.join(log) + '\n')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music/ films/persephone/review/music-log.txt films/persephone/review/music-candidates.txt films/persephone/review/music-licence.txt
+          git commit -m "Music fetch: persephone" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
