@@ -5,6 +5,7 @@
 JOBS.json: [{"name": "s1-take1", "prompt": "...", "images": ["https://.../first.jpg", "https://.../last.jpg"],
              "model": "veo3_lite", "resolution": "1080p", "aspect": "9:16"}, ...]
 Two images = first and last frame; one image = start frame only. Images must be public URLs.
+An entry with "task": "<taskId>" only downloads that earlier clip again (spends nothing).
 Each clip's MP4 is saved as OUTDIR/<name>.mp4, with OUTDIR/<name>.json holding kie.ai's answer.
 Env: KIE_API_KEY (repository secret KIE_API). Prints the credit balance before and after.
 """
@@ -49,6 +50,8 @@ def main():
     print('BALANCE_BEFORE', balance(), flush=True)
     tasks = {}
     for j in jobs:
+        if j.get('task'):                       # fetch an earlier clip again: no new generation, nothing spent
+            tasks[j['name']] = j['task']; continue
         imgs = j.get('images', [])
         body = {'prompt': j['prompt'], 'model': j.get('model', 'veo3_lite'),
                 'aspectRatio': j.get('aspect', '9:16'), 'aspect_ratio': j.get('aspect', '9:16'),
@@ -82,7 +85,8 @@ def main():
             if flag != 1:
                 failed += 1
                 continue
-            urls = urls_in(data.get('response') or data)
+            resp = data.get('response') or {}
+            urls = (resp.get('resultUrls') or []) + urls_in(resp.get('fullResultUrls')) + urls_in(data)   # resultUrls = asked resolution
             if not urls:
                 failed += 1; print('NO_URL', name, flush=True); continue
             got = False
