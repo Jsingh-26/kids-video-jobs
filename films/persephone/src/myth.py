@@ -1,0 +1,264 @@
+"""Myths in Ink: the film framework (timing, shots, camera, frames). Film 1: Persephone and Hades.
+
+Timeline
+  Narration time n: seconds in audio/myths-persephone.wav (the joined voice parts).
+  Film time t: n plus silent gaps the film inserts (chapter cards, the end card): t = v(n).
+  TM.ps(k)            film time where voice part k starts (first word)
+  TM.pe(k)            film time where part k's last word ends
+  TM.w(k, phrase)     film time of the first word of `phrase` inside part k (k=None: search the whole script)
+  TM.we(k, phrase)    film time of the END of the last word of `phrase`
+  TM.sent_end(k, n)   film time where the n-th sentence (1-based) of part k ends
+  Until the real voice is in, word times are estimated from each part's word count (about 1.95 words/s),
+  so every shot must be written with these functions, never with fixed seconds.
+
+Shots
+  A shot is Shot(start, draw=..., ...). draw(S) is called once with a ShotCtx and fills a Sketch at shot-local
+  times (0 = the shot's first frame) and may set S.cam (tuple or function of u), S.dyn (function u -> items),
+  S.night (float or function). A shot runs until the next shot's start. Shots meet on clean cuts.
+  Chapter modules (ch_*.py) define  def shots(TM): return [Shot(...), ...]
+"""
+import json, math, os, re
+import numpy as np
+import ink2
+from ink2 import W, H, Sketch, at_time, render_items, compose
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+FPS = 24
+
+
+def _find(*cands):
+    for c in cands:
+        if os.path.exists(c):
+            return c
+    return None
+
+
+# ------------------------------------------------------------------ easing
+def ss(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def lerp(a, b, k):
+    if isinstance(a, tuple):
+        return tuple(x + (y - x) * k for x, y in zip(a, b))
+    return a + (b - a) * k
+
+
+def env(u, keys):
+    """keys: [(t, value)], eased between keys"""
+    if u <= keys[0][0]:
+        return keys[0][1]
+    for (t0, a), (t1, b) in zip(keys, keys[1:]):
+        if u <= t1:
+            return lerp(a, b, ss((u - t0) / max(1e-6, t1 - t0)))
+    return keys[-1][1]
+
+
+def drift(z0, c0, z1, c1, dur):
+    """a camera move over the whole shot: from zoom z0 at centre c0 to z1 at c1 (eased, slow start and end)"""
+    def cam(u):
+        k = ss(u / max(1e-6, dur)) * 0.85 + 0.15 * min(1, max(0, u / max(1e-6, dur)))
+        return (z0 + (z1 - z0) * k, c0[0] + (c1[0] - c0[0]) * k, c0[1] + (c1[1] - c0[1]) * k)
+    return cam
+
+
+# ------------------------------------------------------------------ timing
+PARTS_DIR = os.path.join(ROOT, 'scripts')
+CHAPTERS = {6: 'I', 12: 'II', 20: 'III', 34: 'IV', 47: 'V', 58: 'VI'}   # first part of each chapter
+CARD_GAP = 4.5          # film seconds of chapter card inserted before a chapter's first part
+END_CARD = 8.0
+LEAD = 1.2              # film seconds before the first word
+
+
+def _norm(w):
+    return re.sub(r"[^a-z0-9']", '', w.lower().replace('’', "'"))
+
+
+class Timing:
+    def __init__(self):
+        self.n = len([f for f in os.listdir(PARTS_DIR) if re.match(r'myths-persephone-p\d+\.txt$', f)])
+        self.text = {k: open(os.path.join(PARTS_DIR, f'myths-persephone-p{k}.txt')).read().split()
+                     for k in range(1, self.n + 1)}
+        self.real = False
+        offs = _find(os.path.join(ROOT, 'audio', 'persephone', 'offsets.json'))
+        words = _find(os.path.join(HERE, 'narration.words.json'))
+        # part offsets in narration time: real when the full voice and its word timings exist
+        self.part_n = {}
+        if offs and words and os.path.exists(os.path.join(ROOT, 'audio', 'myths-persephone.wav')):
+            O = json.load(open(offs))
+            if len(O) == self.n:
+                self.W = json.load(open(words))      # [[word, t0, t1], ...] narration time, script words in order
+                self.real = True
+        if not self.real:
+            # estimate: each part = 0.5 s lead + words / 1.95 + 0.5 s tail, parts joined with 0.45 s breaths
+            self.W = []
+            t = 0.0
+            for k in range(1, self.n + 1):
+                ws = self.text[k]
+                t += 0.5
+                chars = [len(w) + 2.0 for w in ws]
+                per = (len(ws) / 1.95) / sum(chars)
+                for w, c in zip(ws, chars):
+                    d = c * per
+                    end_pause = 0.35 if w[-1] in '.?!' else (0.12 if w[-1] in ',;:' else 0.0)
+                    self.W.append([w, round(t, 3), round(t + d * 0.92, 3)])
+                    t += d + end_pause
+                t += 0.5 + 0.45
+        # map each part to its word index range
+        self.idx = {}
+        i = 0
+        for k in range(1, self.n + 1):
+            self.idx[k] = (i, i + len(self.text[k]))
+            i += len(self.text[k])
+        assert i == len(self.W), (i, len(self.W))
+        self.gaps = [(self.W[self.idx[k][0]][1] - 0.2, CARD_GAP) for k in sorted(CHAPTERS)]
+        self.narr_end = self.W[-1][2]
+        self.DUR = self.v(self.narr_end) + 1.0 + END_CARD
+
+    def v(self, n):
+        """narration time -> film time"""
+        return n + LEAD + sum(g for (at, g) in self.gaps if n > at)
+
+    def card_start(self, k):
+        """film time where the chapter card before part k starts"""
+        at = self.W[self.idx[k][0]][1] - 0.2
+        return self.v(at) - CARD_GAP + 0.0 if False else self.v(at - 1e-6)
+
+    def ps(self, k):
+        return self.v(self.W[self.idx[k][0]][1])
+
+    def pe(self, k):
+        return self.v(self.W[self.idx[k][1] - 1][2])
+
+    def _seek(self, k, phrase, after=None):
+        seq = [_norm(x) for x in phrase.split()]
+        a, b = self.idx[k] if k else (0, len(self.W))
+        for i in range(a, b - len(seq) + 1):
+            if after is not None and self.v(self.W[i][1]) < after:
+                continue
+            if [_norm(self.W[i + j][0]) for j in range(len(seq))] == seq:
+                return i, i + len(seq) - 1
+        raise KeyError(f'phrase not found in p{k}: {phrase}')
+
+    def w(self, k, phrase, after=None):
+        return self.v(self.W[self._seek(k, phrase, after)[0]][1])
+
+    def we(self, k, phrase, after=None):
+        return self.v(self.W[self._seek(k, phrase, after)[1]][2])
+
+    def sent_end(self, k, n):
+        a, b = self.idx[k]
+        c = 0
+        for i in range(a, b):
+            if self.W[i][0][-1] in '.?!' or self.W[i][0].endswith('."') or self.W[i][0].endswith('?"'):
+                c += 1
+                if c == n:
+                    return self.v(self.W[i][2])
+        return self.pe(k)
+
+    def words_in(self, t0, t1):
+        """script words spoken between film times t0 and t1 (for captions)"""
+        return [w for w in self.W if t0 <= self.v(w[1]) < t1]
+
+
+TM = None
+
+
+def timing():
+    global TM
+    if TM is None:
+        TM = Timing()
+    return TM
+
+
+# ------------------------------------------------------------------ shots
+class ShotCtx:
+    def __init__(self, shot, dur):
+        self.shot = shot
+        self.dur = dur
+        self.sk = Sketch(shot.seed, speed=shot.speed)
+        self.cam = (1.0, W / 2, H / 2)
+        self.dyn = None
+        self.night = 0.0
+
+    def t(self, film_time):
+        """film time -> this shot's local time"""
+        return film_time - self.shot.start
+
+
+class Shot:
+    def __init__(self, start, draw, name='', seed=7, speed=1500.0):
+        self.start = float(start)
+        self.draw = draw
+        self.name = name
+        self.seed = seed
+        self.speed = speed
+        self.end = None
+        self._ctx = None
+
+    def build(self):
+        if self._ctx is None:
+            S = ShotCtx(self, (self.end or self.start + 5) - self.start)
+            self.draw(S)
+            self._ctx = S
+        return self._ctx
+
+    def items(self, u):
+        S = self.build()
+        its = at_time(S.sk.items, u)
+        if S.dyn is not None:
+            its = its + list(S.dyn(u))
+        cam = S.cam(u) if callable(S.cam) else S.cam
+        night = S.night(u) if callable(S.night) else S.night
+        return its, cam, night
+
+    def frame(self, u):
+        its, cam, night = self.items(u)
+        D, WF, R, LT = render_items(its, cam)
+        return compose(D, WF, R, LT, night=night)
+
+
+FILM = None
+
+
+def film():
+    """all shots of the film in order, each ending where the next starts"""
+    global FILM
+    if FILM is None:
+        import importlib
+        T = timing()
+        shots = []
+        for m in MODULES:
+            try:
+                mod = importlib.import_module(m)
+            except ModuleNotFoundError as e:
+                if e.name == m:
+                    continue
+                raise
+            shots += mod.shots(T)
+        shots.sort(key=lambda s: s.start)
+        for a, b in zip(shots, shots[1:]):
+            a.end = b.start
+        if shots:
+            shots[-1].end = T.DUR
+        FILM = shots
+    return FILM
+
+
+MODULES = ['ch0', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'chend']
+
+
+def shot_at(t):
+    F = film()
+    k = 0
+    for i, s in enumerate(F):
+        if s.start <= t + 1e-9:
+            k = i
+    return F[k]
+
+
+def frame_at(t):
+    s = shot_at(t)
+    return s.frame(t - s.start)
