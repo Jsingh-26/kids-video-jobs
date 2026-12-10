@@ -5,8 +5,4 @@ VERDICT: PASS
 NOTES:
 none
 
-Pronunciation checks for "Arjuna":
-- 00:00: Stress is on the first syllable ("AR-joo-nuh").
-- 00:13: Stress is on the first syllable ("AR-joo-nuh").
-
 VERDICT: PASS
