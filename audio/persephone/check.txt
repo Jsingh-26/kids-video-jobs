@@ -9,3 +9,9 @@ p8 dur 15.72 speech_end 15.20 words 35 longest_gap 1.30
 p9 dur 17.76 speech_end 17.30 words 35 longest_gap 1.10 
 p10 dur 17.92 speech_end 17.60 words 37 longest_gap 0.70 
 p11 dur 17.20 speech_end 16.85 words 35 longest_gap 1.15 
+p12 dur 19.72 speech_end 19.20 words 38 longest_gap 0.85 
+p13 dur 21.16 speech_end 20.65 words 39 longest_gap 1.05 
+p14 dur 22.28 speech_end 21.90 words 40 longest_gap 1.30 
+p15 dur 15.72 speech_end 15.30 words 40 longest_gap 0.70 
+p16 dur 18.36 speech_end 17.90 words 37 longest_gap 0.90 
+p17 dur 21.00 speech_end 20.60 words 41 longest_gap 1.50 
