@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "2be294714f0f4c852e63978617a6f35a",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/H0.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up, locked camera, blue sky. The plain cream giraffe looks a little sad, ears drooping. The sleeping spotted meerkat on his head reaches out one little paw and hugs his horn knob like a teddy bear, patting it twice, still asleep. The giraffe's ears lift and he smiles softly with eyes warm. Then the meerkat's own fluffy tail tip tickles her own nose; her nose scrunches and she gives one tiny sneeze, still asleep. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "2be294714f0f4c852e63978617a6f35a",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/2be294714f0f4c852e63978617a6f35a_0_1796932402.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/00db6860ca374819a3a80f4813f8dea3_0_1796932443.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    36238
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796932445000,
+  "createTime": 1796932343000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

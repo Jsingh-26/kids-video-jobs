@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "40172613244b31d831343c21f65388e3",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/A2-5s8.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up. The giraffe rests with eyes closed, content, the fluffy tail tip on his nose. The tail tip wags once. His eyes pop wide open and he sneezes hard: his whole head snaps forward toward the camera with his lips in a tiny round o, and a big puff of golden dust bursts out and fills the picture. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. The giraffe's lips stay pressed together except for one tiny round o no bigger than his nostril; never any teeth. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "40172613244b31d831343c21f65388e3",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/40172613244b31d831343c21f65388e3_0_1796932429.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/2156408fd1b82d63488621c579c37392_0_1796932472.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    76555
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796932473000,
+  "createTime": 1796932343000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

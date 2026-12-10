@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "8f6541b0cef418ce0ff21b9e9e4b61fe",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/K1.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up, locked camera, his head stays upright. The fluffy tail tip rests on the giraffe's nose. He glances up at the sleeping meerkat, then gives the camera a tiny nod. His cheeks puff out bigger in three pumps, each one larger, his eyes wider each time, until he trembles and freezes. Then his lips make a tiny round o and one tiny puff of air comes out; the tail tip on his nose flutters. His cheeks go back to normal, he blinks twice and closes his eyes in a proud little smile. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. The giraffe's lips stay pressed together except for one tiny round o no bigger than his nostril; never any teeth. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "8f6541b0cef418ce0ff21b9e9e4b61fe",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/8f6541b0cef418ce0ff21b9e9e4b61fe_0_1796932541.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/8209d1094528744149ca4e0beda452b2_0_1796932584.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    24600
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796932585000,
+  "createTime": 1796932343000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

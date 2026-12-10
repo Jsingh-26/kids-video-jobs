@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "1b33a63c3069ae8c3bd9b5d3c812e166",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/G0.jpg\",\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/G1b.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Medium shot, locked camera, blue sky. The giraffe holds still with eyes squeezed shut right after a big sneeze. The brown spots on his neck peel off one row at a time, starting at the bottom of his neck and moving up to his face, like stickers, and float up into a little cloud above his head, leaving plain cream fur behind. The cloud of spots hovers for a moment, then the spots drop one by one onto the sleeping meerkat and stick to her fur. Her tail flops down. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "1b33a63c3069ae8c3bd9b5d3c812e166",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/1b33a63c3069ae8c3bd9b5d3c812e166_0_1796932442.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/9c7b914dec0e8abf87d3460eca4e42f5_0_1796932485.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    84760
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796932486000,
+  "createTime": 1796932343000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

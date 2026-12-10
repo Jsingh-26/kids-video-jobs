@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "e6fbee9df56153d5e3b14625eab35e08",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/H0.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Close-up, locked camera, blue sky. One small round brown spot pops off the sleeping meerkat's back, arcs down and lands on the very tip of the plain cream giraffe's nose with a tiny bump. His eyes cross to stare at the brown spot on his nose. His nostril twitches. He slowly looks at the camera with worried raised brows and his head tips back in two tiny jerks. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "e6fbee9df56153d5e3b14625eab35e08",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/e6fbee9df56153d5e3b14625eab35e08_0_1796932474.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/16fbcc2514e42fa4ab8a31e003302c5d_0_1796932507.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    19546
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796932509000,
+  "createTime": 1796932344000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "bcb7c9656bf53e0c98a0e9e42c3b97c9",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/I0.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"Wide shot, locked camera. The plain cream giraffe with no spots looks down along his own bare neck and legs. His eyes pop wide and his ears shoot up. His knees bend softly together and he shrinks a little, blushing. He peeks up toward the sleeping meerkat on his head, and his ears droop. He stays plain cream with no spots the whole time. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.\"}",
+  "response": {
+   "taskId": "bcb7c9656bf53e0c98a0e9e42c3b97c9",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/bcb7c9656bf53e0c98a0e9e42c3b97c9_0_1796932425.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/175937c44591de58b395cb5095117511_0_1796932486.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    23780
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796932487000,
+  "createTime": 1796932343000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
