@@ -1,0 +1,32 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "fc1523776d7bb5984fc15b2af8d57333",
+  "paramJson": "{\"duration\":8,\"enableTranslation\":false,\"callBackUrl\":\"https://example.com/kie-callback\",\"generationType\":\"FIRST_AND_LAST_FRAMES_2_VIDEO\",\"imageUrls\":[\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/tests/achoo-wan/stills/s1-start.jpg\",\"https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/tests/achoo-wan/stills/s1-end.jpg\"],\"aspectRatio\":\"9:16\",\"model\":\"veo3_lite\",\"enableFallback\":false,\"resolution\":\"1080p\",\"prompt\":\"High-end 3D animated feature film shot, Ice Age and Pixar style, realistic soft fur, warm golden afternoon light, shallow depth of field. Close-up of a cute baby giraffe's face, eyes gently closed, content. A tiny fluffy baby meerkat sits on top of his head between his two horns and finishes a big squeaky yawn, then flops forward flat onto her tummy, already asleep. Her long thin tail swings down over his forehead and lands softly on the tip of his nose. The baby giraffe's eyes snap wide open in surprise and look at the tail on his nose; his nose twitches. Slow gentle push in. Smooth natural animation, the two characters stay exactly the same, no new animals. No dialogue, no text.\"}",
+  "response": {
+   "taskId": "fc1523776d7bb5984fc15b2af8d57333",
+   "resolution": "1080p",
+   "originUrls": [
+    "https://tempfile.aiquickdraw.com/v/fc1523776d7bb5984fc15b2af8d57333_0_1796915763.mp4"
+   ],
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/v/4713912d5dff4989cdb184f102e1a7f1_0_1796915805.mp4"
+   ],
+   "fullResultUrls": null,
+   "full_result_urls": null,
+   "hasAudioList": [
+    true
+   ],
+   "seeds": [
+    70128
+   ]
+  },
+  "successFlag": 1,
+  "fallbackFlag": false,
+  "completeTime": 1796915806000,
+  "createTime": 1796915697000,
+  "errorCode": null,
+  "errorMessage": ""
+ }
+}
