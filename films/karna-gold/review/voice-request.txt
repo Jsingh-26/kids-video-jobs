@@ -1,1 +1,1 @@
-voice take 5, Dec 9 10:55Z: the other five Arjuna parts with ARjuna in the TTS text (A/B listen confirmed AR-joo-nuh on p1); redo: 2 4 6 9 11
+arjtest 1, Dec 10 15:20Z: the 7 Arjuna sentences in four respellings (a Arjun-uh, b ARR-jun-uh, c Arjuna + IPA style, d Arjun) for splicing; arjtest: a b c d

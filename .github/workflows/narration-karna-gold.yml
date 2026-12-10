@@ -25,6 +25,17 @@ jobs:
         run: |
           # a request line with "nametest" reads only scripts/wisdom-karna-gold-nametest.txt (one request: several
           # respellings of a name in one take) to audio/wisdom-karna-gold-nametest.wav and records no part
+          # a request line "arjtest: a b c" reads scripts/wisdom-karna-gold-arjtest-<x>.txt for each listed x to
+          # audio/wisdom-karna-gold-arjtest-<x>.wav (one TTS request each; style from ...-arjtest-<x>.style if present)
+          # and records no part
+          if grep -q 'arjtest:' films/karna-gold/review/voice-request.txt; then
+            for x in $(grep -o 'arjtest:.*' films/karna-gold/review/voice-request.txt | cut -d: -f2); do
+              st="$TTS_STYLE"; [ -f scripts/wisdom-karna-gold-arjtest-$x.style ] && st="$(cat scripts/wisdom-karna-gold-arjtest-$x.style)"
+              TTS_STYLE="$st" python3 tools/tts.py scripts/wisdom-karna-gold-arjtest-$x.txt audio/wisdom-karna-gold-arjtest-$x.wav || echo "::warning::arjtest $x failed"
+              sleep 5
+            done
+            exit 0
+          fi
           if grep -q nametest films/karna-gold/review/voice-request.txt; then
             python3 tools/tts.py scripts/wisdom-karna-gold-nametest.txt audio/wisdom-karna-gold-nametest.wav; exit 0
           fi
