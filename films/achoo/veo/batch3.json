@@ -1,0 +1,22 @@
+[
+ {
+  "name": "de-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/c-end.jpg"
+  ],
+  "prompt": "A cute baby giraffe has stretched his neck very tall so his head is high above the acacia tree, a tiny baby meerkat asleep on top of his head. He smiles proudly with eyes closed. The meerkat's long fluffy tail swings down and lands on the tip of his nose; his eyes open and slide down to look at the tail, then he looks at the camera with worried raised brows as a sneeze builds, his cheeks puffing up, mouth tightly shut. He gulps the sneeze down, and his long neck drops down fast like an elevator, the camera following down, until his head lands right on top of his shoulders with a soft squash and a little puff of dust; the meerkat bounces up an inch and settles back down, still asleep. He ends with no neck at all, eyes wide, the tail back on his nose. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue. No teeth showing.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "f-take2",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/a-6s3.jpg"
+  ],
+  "prompt": "Close-up, very slow push in. A cute baby giraffe with a tiny baby meerkat asleep on top of his head and her fluffy tail on his nose. He glances up at her and gives a tiny nod. Then a huge sneeze builds in three bigger and bigger steps, with his MOUTH KEPT TIGHTLY CLOSED the whole time: each step his head rears further back, his cheeks swell bigger and rounder like balloons, his eyes get huge, his ears press flat back, and he trembles at the very top, frozen. Then only a tiny puff of air comes out of his nose, and both of his ears pop straight out sideways like wings and wobble. He blinks, then smiles proudly with eyes closed and mouth closed. High-end 3D animated feature film shot in the style of Ice Age and Pixar, realistic soft fur, warm golden afternoon light. Smooth natural cartoon acting; the baby giraffe and the baby meerkat keep exactly the same look throughout; no new animals or objects; no text; no dialogue. He never opens his mouth; no teeth, no tongue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ }
+]
