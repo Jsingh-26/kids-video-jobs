@@ -29,7 +29,14 @@ jobs:
           import json
           from whisper_stt import words_chunked as words
           import os
-          part = 'partial' in open('../films/karna-gold/review/words-request.txt').read().splitlines()[-1]
+          last = open('../films/karna-gold/review/words-request.txt').read().splitlines()[-1]
+          if 'arjtest:' in last:   # test takes only: words of audio/wisdom-karna-gold-arjtest-<x>.wav -> review/arjtest-<x>.words.json
+              for x in last.split('arjtest:')[1].split():
+                  ws = words('../audio/wisdom-karna-gold-arjtest-%s.wav' % x)
+                  json.dump(ws, open('../films/karna-gold/review/arjtest-%s.words.json' % x, 'w'))
+                  print(x, ' '.join(w[0] for w in ws))
+              raise SystemExit(0)
+          part = 'partial' in last
           src = '../audio/wisdom-karna-gold' + ('-partial' if part else '') + '.wav'
           ws = words(src)
           json.dump(ws, open('../films/karna-gold/src/narration.whisper' + ('.partial' if part else '') + '.json', 'w'))
@@ -39,6 +46,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add films/karna-gold/src/narration.whisper*.json
+          git add films/karna-gold/src/narration.whisper*.json films/karna-gold/review/arjtest-*.words.json 2>/dev/null || git add films/karna-gold/src/narration.whisper*.json
           git commit -m "Word timings: wisdom-karna-gold" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
