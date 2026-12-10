@@ -1,0 +1,24 @@
+{
+ "video_id": "Z1vm8Y0z44s",
+ "url": "https://youtu.be/Z1vm8Y0z44s",
+ "title": "Honi and the Carob Tree | Wisdom Tales | A Jewish Story from the Talmud",
+ "privacy": "private",
+ "publish_at": "2027-01-06T18:30:00+05:30",
+ "uploaded_at": "2026-12-10T15:03:00+00:00",
+ "sha256": "123920518daa2484ca67d9d8d25cb0781145cd17ecf304df8f5658b4d44a56cf",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/honi.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2027-01-06T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2027-01-06T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
