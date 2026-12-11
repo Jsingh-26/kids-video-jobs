@@ -58,6 +58,7 @@ SHORTS = [
          t1=T.sent_end(60, 2) + 0.6, last_part=60, title='The best-kept secret of the ancient world'),
 ]
 END = 3.0
+COVER = 1.2          # seconds the finished first picture shows before the live drawing
 WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'calendar', 'tree', 'ticks', 'lines',
               'book', 'desk', 'frieze', 'title', 'leaf', 'table', 'roundel')
 
@@ -120,7 +121,7 @@ def make(S):
     t0, t1 = S['t0'], S['t1']
     dur = t1 - t0
     caps = caption_groups(words_between(t0, t1))
-    fh, fsub, fcap = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34), font('EBGaramond[wght].ttf', 58, True)
+    fh, fsub, fcap = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34), font('EBGaramond[wght].ttf', 74, True)
     fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
     base = Image.new('RGB', (W, H), PAPER)
     d = ImageDraw.Draw(base)
@@ -137,8 +138,15 @@ def make(S):
                             '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', tmp],
                            stdin=subprocess.PIPE)
     facts = {}
+    # cover: a Short's first second shows its first picture finished (a scroller decides in that second); the live
+    # drawing takes over at COVER
+    first = myth.shot_at(t0 + 0.4)
+    t_cov = min(t1 - 0.5, (first.end or t0 + 6) - 0.25)
+    cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2))
     for i, fr in enumerate(frames(os.path.join(D, 'film.mp4'), t0, dur)):
         t = t0 + i / FPS
+        if i < int(COVER * FPS):
+            fr, t = cover, t_cov
         shot = myth.shot_at(t)
         kind, cx = layout(shot)
         img = base_arr.copy()
@@ -158,9 +166,13 @@ def make(S):
         dd = ImageDraw.Draw(im)
         for txt, a, b in caps:
             if a - 0.05 <= t <= b + 0.15:
-                tw = dd.textlength(txt, font=fcap)
-                dd.rounded_rectangle([(W - tw) / 2 - 22, 1398, (W + tw) / 2 + 22, 1478], 14, fill=(250, 244, 230))
-                dd.text(((W - tw) / 2, 1402), txt, font=fcap, fill=INK)
+                fc = fcap
+                tw = dd.textlength(txt, font=fc)
+                if tw > 990:                       # a long group: shrink to fit rather than run off the frame
+                    fc = font('EBGaramond[wght].ttf', int(74 * 990 / tw), True)
+                    tw = dd.textlength(txt, font=fc)
+                dd.rounded_rectangle([(W - tw) / 2 - 26, 1392, (W + tw) / 2 + 26, 1494], 16, fill=(250, 244, 230))
+                dd.text(((W - tw) / 2, 1396), txt, font=fc, fill=INK)
                 break
         enc.stdin.write(np.asarray(im, np.uint8).tobytes())
     # end card

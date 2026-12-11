@@ -56,9 +56,9 @@ CHAPTERS
 {chapters}
 
 SOURCES
-Homeric Hymn 2, to Demeter (c. 650-550 BCE). Quoted in the translation of Hugh G. Evelyn-White (1914): lines 2-3, 8, 77-78, 371-372, 411-413, 480.
+Homeric Hymn 2, to Demeter (c. 650-550 BCE). Quoted in the translation of Hugh G. Evelyn-White (1914): lines 2-3, 8, 77-78, 83-87, 371-374, 411-413, 480-482; also cited: 208-210 (the kykeon), 445-447 (a third of the year).
 https://www.theoi.com/Text/HomericHymns1.html
-Ovid, Metamorphoses 5.341-661. Quoted in the translation of Brookes More (1922): line 5.395. Seven seeds: 5.534-538. The year divided equally: 5.564-567.
+Ovid, Metamorphoses 5.341-661. Quoted in the translation of Brookes More (1922): line 5.395. Seven seeds: 5.534-538. The year divided equally: 5.564-571.
 https://www.theoi.com/Text/OvidMetamorphoses5.html
 Ovid, Fasti 4.393-620 (paraphrased). Three seeds: 4.607-608. Six months: 4.613-614.
 https://www.theoi.com/Text/OvidFasti4.html
