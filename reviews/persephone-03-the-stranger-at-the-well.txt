@@ -1,0 +1,9 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 1:11 – On the quote card, the citation in the bottom right flashes a partial text fragment ("Home.") before abruptly snapping to the full attribution ("Homeric Hymn to Demeter 83-87 / tr. Hugh G. Evelyn-White") at 1:12. Clean up the text reveal so the citation renders smoothly without the glitch.
+2. 2:41 – The subtitle text beneath "kykeon" is cut off mid-word, displaying "barley meal, water and m". Correct the text string so it reads "barley meal, water and mint".
+3. 2:51 – When introducing Demophon, a stray line and truncated label ("Demo") appear above the character, followed by "Demophon" rendering below it, before the upper fragment disappears at 2:53. Remove the stray line and duplicate text artifact so only "Demophon" displays.
+
+VERDICT: FIX
