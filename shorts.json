@@ -1,0 +1,68 @@
+[
+ {
+  "name": "short1",
+  "title": "Persephone didn't eat six pomegranate seeds",
+  "voiced": false,
+  "film_from": 1045.15,
+  "film_to": 1101.96,
+  "seconds": 59.82,
+  "hook": [
+   "SIX SEEDS?",
+   "NOT IN GREEK."
+  ],
+  "layout": {
+   "wide": [
+    610,
+    1218
+   ],
+   "tall": [
+    470,
+    1403
+   ]
+  }
+ },
+ {
+  "name": "short2",
+  "title": "The oldest Persephone myth isn't about Persephone",
+  "voiced": true,
+  "film_from": 328.77,
+  "film_to": 366.91,
+  "seconds": 41.14,
+  "hook": [
+   "IT WASN'T",
+   "A LOVE STORY"
+  ],
+  "layout": {
+   "wide": [
+    640,
+    1248
+   ],
+   "tall": [
+    500,
+    1433
+   ]
+  }
+ },
+ {
+  "name": "short3",
+  "title": "The best-kept secret of the ancient world",
+  "voiced": false,
+  "film_from": 1175.24,
+  "film_to": 1230.4,
+  "seconds": 58.16,
+  "hook": [
+   "THE SECRET",
+   "NOBODY EVER TOLD"
+  ],
+  "layout": {
+   "wide": [
+    610,
+    1218
+   ],
+   "tall": [
+    470,
+    1403
+   ]
+  }
+ }
+]
