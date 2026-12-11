@@ -144,7 +144,7 @@ mix = music + voice[:, None]
 mixw = os.path.join(OUT, 'mix_raw.wav')
 import soundfile as sf
 sf.write(mixw, mix, SR, subtype='FLOAT')
-run('ffmpeg', '-v', 'error', '-y', '-i', mixw, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
+run('ffmpeg', '-v', 'error', '-y', '-i', mixw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000',
     '-c:a', 'pcm_s16le', os.path.join(OUT, 'mix.wav'))
 os.remove(mixw)
 
