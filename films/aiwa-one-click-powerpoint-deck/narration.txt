@@ -9,7 +9,7 @@
 [b09] You use AI one time, to write the script. You don't need to read code to follow along. You need to copy, paste and click.
 [b10] This is the data. The company is made up. It is called Quillmoor Outfitters, an outdoor gear retailer. There is one tab, named Sales, with six columns.
 [b11] Week, Region, Revenue, Orders, Returns and Target. One row per region, per week. Four regions and twelve weeks, so forty eight rows.
-[b12] Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column. If your data lives in another tool, like Jira or Salesforce, a future video pulls it straight in. Stay subscribed for that one.
+[b12] Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column.
 [b13] Note your tab name and your column names, exactly as they appear. The prompt needs them.
 [b14] Now open Claude and describe the report. Here is the prompt I used. It is in the free template, so you don't need to pause and type it out.
 [b15] It starts with the data. The tab name, the columns in order, and what one row means. Claude can't see your sheet, so this part has to be exact.
@@ -34,7 +34,7 @@
 [b33b] Last, Google lists what the script may do: work with this one sheet, and show that small window. Tick Select all, then click Continue.
 [b34] You only do that once. After you allow it, click Build Monday deck again.
 [b35] A small window opens. It reads the sheet, builds forty eight rows into slides, and a few seconds later the file is in your Downloads folder.
-[b36] The file name carries the company and the week, so next week's deck won't overwrite this one.
+[b36] The file name carries the company and the week, so next week's deck won't overwrite this one. And the same button will make Word, Excel and PDF files too. That's the next video.
 [b37] Open it in PowerPoint. The cover has the company name and the week, the seventh of December, taken from the latest date in the sheet.
 [b38] Slide two, the week at a glance. Revenue of about two hundred thousand dollars, down two point six percent on last week. Two thousand three hundred and seven orders. Average order, eighty six dollars sixty six.
 [b39] Slide three, revenue by region against target. East, North and West are ahead. South is behind, about thirty four thousand dollars against a target of thirty seven thousand.
@@ -49,8 +49,8 @@
 [b48] Claude sent back the updated file. The change is small. A function that used to assume up is good now takes one extra flag, called lower is better.
 [b49] Paste, save, build again. Now it's red. That is how you maintain this. You describe the change in plain words, and you paste what comes back.
 [b50] So what does next Monday look like? Add the new week's rows to the sheet. Here, four rows.
-[b51] Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover. Sending it to your team by email, with no click at all, is coming in a future video.
+[b51] Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover.
 [b52] No AI ran, and nothing was charged. The script did the same job on new data. That is the idea behind every workflow on this channel. Build it once with AI, then run it for free.
 [b53] Two honest limits. It needs an internet connection, because the slide library loads from the web. And it follows your columns. If you rename or reorder them, ask Claude to update the script.
 [b54] The free template has the sample sheet, both script files and the prompt. The link is in the description. Fill in the short form, and it arrives by email.
-[b55] If this saved you a Monday morning, stay subscribed. In the next video, the same button gives you Word, Excel and PDF. Built once with AI, then free to run.
+[b55] If this saved you a Monday morning, stay subscribed. Next video, on January first: Word, Excel and PDF in One Click. Built once with AI, then free to run.

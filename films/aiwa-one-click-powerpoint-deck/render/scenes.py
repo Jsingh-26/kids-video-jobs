@@ -50,7 +50,7 @@ def title_card(t, dur, p, b):
              outline=TEAL + (int(255 * sa2),))
         ny = 850
     if p.get('next_up'):
-        na = fade_in(t, key_time(b['narration'], 'In the next video', dur), 0.5)
+        na = fade_in(t, key_time(b['narration'], 'Next video', dur), 0.5)
         pill(d, cx, ny, p['next_up'], F('s', 34), NAVY + (int(255 * na),), AMBER + (int(255 * na),), anchor='c')
     if p.get('lower_third'):
         la = fade_in(t, 1.6, 0.5)

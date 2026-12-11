@@ -8,8 +8,10 @@ thumbnail. The demo kit (Apps Script files, sample data) is the free template; t
 `render/assets/slides/` were rendered from it with PptxGenJS 3.12.0 + LibreOffice. Credits: CREDITS.md.
 
 ## Links to other videos (Dec 11)
-- b12 and b51 carry "future video" lines with an amber pill (params.hook in beats.json): Jira or Salesforce data, and emailing the report.
-- b55 says "stay subscribed" and names the next video, Word, Excel and PDF in One Click. The right half of the last 20 s is empty for the YouTube end screen.
+- Follows the plan doc's Link plan cell for video 1: b36 (deck downloads) says the same button makes Word, Excel and
+  PDF in the next video, with an amber pill (params.hook in beats.json); b55 says "stay subscribed" and "Next video, on
+  January first: Word, Excel and PDF in One Click". The right half of the last 20 s is empty for the end screen
+  (Subscribe + series playlist until video 2 is live).
 - Description has UP NEXT and the series playlist "Office Files From Your Sheets" (created at upload).
 - Packaging tips (Dec 11, his "Do both"): thumbnail shows the finished deck with "MONDAY DECK, DONE." (thumb.py; the
   old "SHEET TO DECK" one is thumb_v1.py, option B); b01 ends with the promise after the deck is shown; b04 says the

@@ -250,13 +250,9 @@
      "Headers in row 1",
      "One row per record",
      "Real dates"
-    ],
-    "hook": {
-     "text": "Coming in a future video: pull data in from Jira or Salesforce",
-     "at": "If your data lives"
-    }
+    ]
    },
-   "narration": "Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column. If your data lives in another tool, like Jira or Salesforce, a future video pulls it straight in. Stay subscribed for that one.",
+   "narration": "Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column.",
    "pause_after": 0.4
   },
   {
@@ -649,9 +645,14 @@
     "highlight_parts": [
      "Quillmoor_Outfitters",
      "2026-12-07"
-    ]
+    ],
+    "hook": {
+     "text": "Next video: Word, Excel and PDF in One Click",
+     "at": "And the same button",
+     "y": 580
+    }
    },
-   "narration": "The file name carries the company and the week, so next week's deck won't overwrite this one.",
+   "narration": "The file name carries the company and the week, so next week's deck won't overwrite this one. And the same button will make Word, Excel and PDF files too. That's the next video.",
    "pause_after": 0.6
   },
   {
@@ -946,14 +947,9 @@
     ],
     "then": "dialog_with_download_chip",
     "timer_overlay": "about 30 seconds",
-    "download_chip": "Quillmoor_Outfitters_Weekly_2026-12-14.pptx",
-    "hook": {
-     "text": "Coming in a future video: email it to your team automatically",
-     "at": "Sending it to your team",
-     "y": 860
-    }
+    "download_chip": "Quillmoor_Outfitters_Weekly_2026-12-14.pptx"
    },
-   "narration": "Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover. Sending it to your team by email, with no click at all, is coming in a future video.",
+   "narration": "Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover.",
    "pause_after": 0.4
   },
   {
@@ -1013,9 +1009,9 @@
     "show_logo": true,
     "subscribe_prompt": true,
     "end_screen_safe_area": true,
-    "next_up": "Next video: Word, Excel and PDF in One Click"
+    "next_up": "Next video, Jan 1: Word, Excel and PDF in One Click"
    },
-   "narration": "If this saved you a Monday morning, stay subscribed. In the next video, the same button gives you Word, Excel and PDF. Built once with AI, then free to run.",
+   "narration": "If this saved you a Monday morning, stay subscribed. Next video, on January first: Word, Excel and PDF in One Click. Built once with AI, then free to run.",
    "pause_after": 1.0
   }
  ],
