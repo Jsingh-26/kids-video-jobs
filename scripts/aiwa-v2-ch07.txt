@@ -1,0 +1,29 @@
+Go back to the same chat. From here, every change is one sentence. Let's start small.
+
+Ask for an average. On the trend chart, add a third line, the four week average of revenue.
+
+Claude sends back the updated file. Paste it over the old one, save, and build again. That's the whole loop, every time.
+
+And there's the average, smoothing out the weekly bumps. It's still a real chart, so the new line is editable too.
+
+Next, ask for a new chart. Add a slide with a bar chart of return rate by region, editable in PowerPoint.
+
+You said bar chart, you get a bar chart. You said editable, so its data opens just like the first one.
+
+Now ask for a picture. Add a scorecard image. One card per region, showing percent of target. Green at a hundred or more, amber from ninety, red below.
+
+The script draws that scorecard from your numbers, on every run. Three regions in green. South is at ninety one percent, so it's amber.
+
+Notice the difference. This one is a picture. You can move it and resize it, but you can't edit the numbers inside. Ask for an image, you get an image. Ask for a chart, you get a chart.
+
+Now something that's only yours. I keep a second tab, called Actions. An action, an owner, a due date and a status.
+
+So I ask. Add a slide called Open actions, from my Actions tab. Leave out anything that's done, and show overdue dates in red.
+
+This time Claude changed both files, because the script now reads a new tab. Paste both, build, and there's my action list. A real table, with the overdue date in red.
+
+One more. Add a section called Region deep dive. A divider slide, then one slide for every region, with its own trend against target.
+
+Six slides became fourteen. And I didn't write a line of code. I described what I wanted, five times.
+
+That's the part to take away. A number, a chart, a picture, a table, a whole section. If it's in your sheet, you can ask for it in your deck. Keep changing the prompt until the deck fits the way you report.

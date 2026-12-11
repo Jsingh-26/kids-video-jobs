@@ -1,0 +1,5 @@
+Here's the whole idea. Your numbers live in a Google Sheet. Every Google Sheet has a free scripting tool built in, called Apps Script. We're building this from scratch in there.
+
+Claude writes two small files, once. You paste them in. After that, a menu in your sheet builds the deck right in your browser and downloads it. No AI, no add-on, nothing to install.
+
+You need a free Google account, and about fifteen minutes for the first setup. And there's a free template at the end, with the sheet, both files and every prompt I use.

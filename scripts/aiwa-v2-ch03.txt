@@ -1,0 +1,15 @@
+First, the data. This is a made-up company, Quillmoor Outfitters. One tab, called Sales. One row per region, per week. Six columns.
+
+And you don't have to type this in by hand every week. Here are four ways to fill a sheet.
+
+One. Paste it in, or use File, Import, to bring in a CSV or Excel export. Simple. But it's manual.
+
+Two. If the numbers already sit in another Google Sheet, one formula pulls them across. It's called import range. Allow access once, and it keeps itself up to date.
+
+Three. If your data is in a warehouse like BigQuery, a short Apps Script can run your query and write the result into the sheet. Turn on the BigQuery service, and you'll need a Google Cloud project. I'm not running this one today, but this is all the code it takes.
+
+Four. If your system can only export a file, a short script can pick up the newest CSV from a Drive folder. And any of these scripts can run on a timer, every morning before you start.
+
+Your data lives somewhere else? Ask Claude once. My data is in this system. How do I get it into a Google Sheet automatically? Then you can stop copying it by hand.
+
+Whichever way it arrives, end up with one tidy table. Headers in row one, one row per record. Note the tab name and the column names. The prompt needs them.

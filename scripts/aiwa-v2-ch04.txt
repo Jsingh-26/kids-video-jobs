@@ -1,0 +1,9 @@
+Now open Claude and describe the deck you want. This is my prompt. It's in the template, so don't pause to copy it.
+
+It has three parts. First, what the data looks like. The tab, the columns, and what one row means.
+
+Second, the slides I want, in plain words. A cover. Four headline numbers. A column chart. A trend line. A table. A summary.
+
+Third, the rules. Every chart must be a real, editable PowerPoint chart. Add a menu to my sheet. And no AI when it runs.
+
+Send it. Claude answers with two files, called Code and Deck Builder, plus the steps to install them. Hold on to one idea. Every line in that prompt becomes something in the deck.

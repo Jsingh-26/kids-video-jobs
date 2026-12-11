@@ -1,0 +1,13 @@
+This is a weekly sales deck. Charts, a scorecard, an action list. Nobody built it by hand. It came out of a Google Sheet, from one click.
+
+And it's a real PowerPoint file. Open a chart, and the numbers behind it are right there to edit.
+
+Now, you already know Claude can make a PowerPoint for you. But did you know Claude can build a workflow that makes your decks without Claude?
+
+No AI runs when you click. So you're not spending your AI subscription, or your morning, on the same deck every week.
+
+Weekly, monthly, whatever you rebuild on a schedule, this works. Today's example is a weekly sales deck. And the real lesson is how to keep changing the prompt until the deck is yours.
+
+Let's build it.
+
+Welcome to AI Workflows Academy. Today: the One Click PowerPoint Deck.

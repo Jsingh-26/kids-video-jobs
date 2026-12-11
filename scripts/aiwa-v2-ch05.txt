@@ -1,0 +1,17 @@
+Back in the sheet. Extensions, Apps Script. An editor opens in a new tab, attached to this sheet.
+
+Select what's there, delete it, and paste the first file. Near the top, change the company name and the tab name to yours.
+
+Then the second file. Click plus, choose HTML, and name it Deck Builder, one word. Paste, and click save. That's all the code you'll touch.
+
+Go back to the sheet, and reload the page once. This is where people get stuck. After the reload, there's a new menu, called Reports.
+
+Click Build Monday deck. The first time only, Google asks for permission. Click OK, and pick your account.
+
+Next you'll see a warning that Google hasn't verified this app. Google shows that for any script it hasn't reviewed, including one you just pasted in yourself. Click Advanced, then the link to go to your project.
+
+It asks to work with this one spreadsheet, and to show a small window. Allow it. Only do this for code you put there yourself.
+
+Now click the menu again. A small window reads the sheet, builds the slides, and a few seconds later the deck is in your downloads.
+
+And the same button can also make Word, Excel and PDF files. That's the next video.
