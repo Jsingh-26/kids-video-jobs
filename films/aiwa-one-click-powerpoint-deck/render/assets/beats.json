@@ -19,7 +19,7 @@
     "end_on": 3,
     "overlay_text": "Built from a Google Sheet. One click."
    },
-   "narration": "This is a six slide PowerPoint deck. A weekly sales review, with charts, a table and a short summary. Nobody built it by hand. It came out of a Google Sheet, from one menu click.",
+   "narration": "This is a six slide PowerPoint deck. A weekly sales review, with charts, a table and a short summary. Nobody built it by hand. It came out of a Google Sheet, from one menu click. By the end of this video, you'll have one too.",
    "pause_after": 0.3
   },
   {
@@ -90,10 +90,10 @@
     "title": "One Click PowerPoint Deck",
     "subtitle": "Built in Google Apps Script. Written once by Claude. $0 after setup.",
     "show_logo": true,
-    "lower_third": "Coming up: the exact prompt, and the step where most people get stuck",
+    "lower_third": "Coming up: the exact prompt, the step where people get stuck, and a free template",
     "preview_strip": true
    },
-   "narration": "In the next ten minutes you'll build the same thing in Google Apps Script, for your own report. You'll get the exact prompt, and I'll show you the one step where most people get stuck.",
+   "narration": "Here's the plan. You'll build the same thing in Google Apps Script, for your own report. You'll get the exact prompt, and I'll show you the one step where most people get stuck. And at the end, there's a free template with all of it.",
    "pause_after": 0.6
   },
   {

@@ -11,3 +11,6 @@ thumbnail. The demo kit (Apps Script files, sample data) is the free template; t
 - b12 and b51 carry "future video" lines with an amber pill (params.hook in beats.json): Jira or Salesforce data, and emailing the report.
 - b55 says "stay subscribed" and names the next video, Word, Excel and PDF in One Click. The right half of the last 20 s is empty for the YouTube end screen.
 - Description has UP NEXT and the series playlist "Office Files From Your Sheets" (created at upload).
+- Packaging tips (Dec 11, his "Do both"): thumbnail shows the finished deck with "MONDAY DECK, DONE." (thumb.py; the
+  old "SHEET TO DECK" one is thumb_v1.py, option B); b01 ends with the promise after the deck is shown; b04 says the
+  free template comes at the end.

@@ -1,7 +1,7 @@
-[b01] This is a six slide PowerPoint deck. A weekly sales review, with charts, a table and a short summary. Nobody built it by hand. It came out of a Google Sheet, from one menu click.
+[b01] This is a six slide PowerPoint deck. A weekly sales review, with charts, a table and a short summary. Nobody built it by hand. It came out of a Google Sheet, from one menu click. By the end of this video, you'll have one too.
 [b02] And these are not screenshots. Right click a chart, choose Edit Data, and the numbers are right there. Every chart, table and text box is a real PowerPoint object you can change.
 [b03] Claude wrote the Google Apps Script behind it, once. After that, no AI runs at all. Every Monday you add the new rows, click, and the deck downloads. The cost is zero dollars.
-[b04] In the next ten minutes you'll build the same thing in Google Apps Script, for your own report. You'll get the exact prompt, and I'll show you the one step where most people get stuck.
+[b04] Here's the plan. You'll build the same thing in Google Apps Script, for your own report. You'll get the exact prompt, and I'll show you the one step where most people get stuck. And at the end, there's a free template with all of it.
 [b05] If you rebuild the same report every week, you know the routine. Export the numbers, paste charts into slides, fix the formatting, and repeat. That routine is what we're replacing.
 [b06] Here is the whole setup. Your data stays in a Google Sheet. A small script, written in Apps Script, reads it. Apps Script is built into every Google Sheet, and it is free.
 [b07] The script opens a small window in your browser. A free, open source library called P P T X Gen J S builds the slides there, and your browser downloads the finished file.
