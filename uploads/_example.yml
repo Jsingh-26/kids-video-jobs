@@ -1,8 +1,9 @@
 # Copy to uploads/<name>.yml for each video. The Upload to YouTube button reads it.
 # Glow Films defaults (Channel Studio): made for kids per series (below), one playlist per series,
 # credit lines in the description, captions as an .srt (not burned in).
-channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Glow Films. Myths in Ink: UCmFg7Fl_y1umOrv4Q94gjEA (its own key).
-                                           # The button refuses any other channel.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw      # Required. Glow Films. Myths in Ink: UCmFg7Fl_y1umOrv4Q94gjEA (its own key).
+                                           # AI Workflows Academy: UCmX3JNyhsnruBFRfSEl28gA, only in files named
+                                           # aiwa-<name>.yml, made_for_kids false. The button refuses anything else.
 title: "The Flower Thief | Jelly and Beam"
 description: |
   One short paragraph about the story.

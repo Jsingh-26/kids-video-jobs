@@ -57,15 +57,18 @@ repository settings.
 
 ## YouTube upload: one-time setup
 
-The button uploads to two channels, each with its own key: **Glow Films** (secrets `YT_CLIENT_ID`,
-`YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`) and **Myths in Ink** (secrets `YT_MYTHS_CLIENT_ID`,
-`YT_MYTHS_CLIENT_SECRET`, `YT_MYTHS_REFRESH_TOKEN`). A film's `channel_id` in `uploads/<name>.yml` picks the
-channel (Glow Films when it is missing); the film is sent only with that channel's key, and only after the key
-reports that same channel id. Both films share one queue and one press. **Check YouTube keys**
+The button uploads to three channels, each with its own key: **Glow Films** (secrets `YT_CLIENT_ID`,
+`YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`), **Myths in Ink** (secrets `YT_MYTHS_CLIENT_ID`,
+`YT_MYTHS_CLIENT_SECRET`, `YT_MYTHS_REFRESH_TOKEN`) and **AI Workflows Academy** (secrets `YT_AIWA_CLIENT_ID`,
+`YT_AIWA_CLIENT_SECRET`, `YT_AIWA_REFRESH_TOKEN`). A film's `channel_id` in `uploads/<name>.yml` picks the
+channel, and the line is required (a file without it stops); the film is sent only with that channel's key,
+and only after the key reports that same channel id. AI Workflows Academy tutorials are fenced off twice
+more: their files must be named `aiwa-<name>.yml` (and an `aiwa-` file must name that channel), and they are
+never made for kids. All films share one queue and one press. **Check YouTube keys**
 (`youtube-keys.yml`) shows whether each key works and which channel it reports; it uploads nothing.
 
 To link Myths in Ink, do steps 2 to 4 below with `--channel myths-in-ink` at the end of the command and pick
-the Myths in Ink channel when Google asks; the Glow Films key is left as it is. The same Desktop app client
+the Myths in Ink channel when Google asks (AI Workflows Academy: `--channel ai-workflows-academy`); the Glow Films key is left as it is. The same Desktop app client
 JSON works for both channels. (Google's phone sign-in with a code, which would avoid the computer, refuses
 this Desktop app client: tested Dec 11, 2026, "Invalid client type".)
 
