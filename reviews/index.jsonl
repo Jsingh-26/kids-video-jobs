@@ -31,3 +31,4 @@
 {"sha256": "d6a605b90470d7a216ad82babf264f58be28f24b07b5465ce58081fb55694886", "out": "reviews/yaksha-listen2.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-05 18:05 UTC"}
 {"sha256": "3f3b1489a7145f807e89853453dbe26de563fe6089e3849b39beb4ec2dc0782d", "out": "reviews/yaksha-name-test.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 18:10 UTC"}
 {"sha256": "bdeda9172fc1f2ef0c1d459ad4731ab5c1c182643abfa76e38a0043c94462a9e", "out": "reviews/yaksha-listen3.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-05 18:14 UTC"}
+{"sha256": "d84ee79df15234057cdba0cb1cac662d449c1622a0a373e8cce1618e30b348a8", "out": "reviews/aiwa-deck-v3-smoothness.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-11 18:56 UTC"}
