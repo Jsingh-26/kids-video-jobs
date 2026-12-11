@@ -7,8 +7,8 @@ the snare (p14-p15), the abduction (p16: the ground gapes, the immortal horses b
 the turn to Demeter (p19).
 
 Every action is timed from the voice with TM.w / TM.ps (never fixed seconds), so it follows the real narration.
-Helpers made here (the kit lacks them): ch2_tree (a family tree whose names ink as they are spoken), ch2_team / ch2_car
-(a chariot whose horses stand clearly apart so their legs never tangle), ch2_clip_above (hides the part of moving items
+Helpers made here (the kit lacks them): ch2_tree (a family tree whose names ink as they are spoken), ch2_car
+(the kit's chariot and pair with driver and passenger both inside the car), ch2_clip_above (hides the part of moving items
 below a curve: the chariot rising out of the chasm behind its near lip), ch2_scale_items (the chasm gaping open),
 ch2_cry (the thin red line of the cry), ch2_roundel (the three emblems of p18).
 """
@@ -18,6 +18,7 @@ import ink2
 from ink2 import seg, poly, arc, ell, ellpoly, smooth, quad, rot, at_time, Sketch, GLOW
 import myth
 from myth import Shot, drift, env, ss, lerp
+from ch0 import ch0_retime
 import cards
 import sets
 import cast
@@ -64,7 +65,30 @@ def ch2_quote(sk, lines, ref, tr, t0, dur):
     i0 = len(sk.items)
     r = cards.quote_card(sk, lines, ref, tr, t0=t0 - 0.21 * dur, dur=dur)     # the words start at t0
     myth.predrawn(sk, i0, i0 + _border_items())
+    # the reference and translator lines read on a phone: at least 36 / 34 px, the pair kept apart
+    xr, yb = r['ref_xy']
+    for i in range(i0, len(sk.items)):
+        it = sk.items[i]
+        if it[0] == 't' and it[1]['size'] < 36 and abs(it[1]['x'] - xr) < 1:
+            pay = dict(it[1])
+            if abs(pay['y'] - yb) < 1:
+                pay['size'] = max(pay['size'], 34)
+            else:
+                pay['size'] = max(pay['size'], 36)
+                pay['y'] = yb - 46
+            sk.items[i] = (it[0], pay) + tuple(it[2:])
     return r
+
+
+def ch2_note(sk, txt, x, y, size=40, t0=None, dur=0.9, point=None, a=0.9, anchor='lm'):
+    """a margin annotation in the film's italic serif (not the casual hand), optional pointer stroke to `point`"""
+    sk.at(t0)
+    i0 = len(sk.items)
+    cards._text(sk, txt, x, y, size=max(size, 38), font='serif_i', anchor=anchor, a=a)
+    if point is not None:
+        bx = x - 10 if anchor[0] == 'l' else x + 10
+        sk.add(quad((bx, y - 4), ((bx + point[0]) / 2, (y + point[1]) / 2 + 14), point), w=1.3, a=0.7 * a, wob=0.3)
+    cards._fit(sk, i0, t0, dur)
 
 
 def ch2_drop_in(sk, i0, rects):
@@ -190,7 +214,7 @@ def d023_manuscript(TM):
         sk.on(0)
         i0 = len(sk.items)
         cards.manuscript_leaf(sk, 760, 540, s=1.1, t0=0.0, dur=3.6, ang=-0.06)
-        myth.predrawn(sk, i0, lead=1.6)          # the leaf's outline at once, the whole page within 1.6 s
+        ch0_retime(sk, i0, None, -0.35, 1.0)    # the leaf's outline is there at the cut, the whole page within 1 s
         # the caption on the sentence that names the manuscript
         t_cap = S.t(TM.w(12, 'Moscow')) - 0.6
         sk.on(20)
@@ -207,6 +231,14 @@ def d024_attica(TM):
         dur = max(2.4, (t_el - 0.15) / 0.74)
         i0 = len(sk.items)
         M = cards.map_card(sk, 'attica', t0=0.0, dur=dur, road=None, labels=True)
+        # the frame and the coast are up at the cut, land and sea wash in; the names keep their cues
+        its = sk.items
+        iw = next(i for i in range(i0, len(its)) if its[i][0] == 'w')
+        isea = next(i for i in range(iw, len(its)) if its[i][0] == 's')
+        ik = next(i for i in range(isea, len(its)) if its[i][0] != 's')
+        ch0_retime(sk, i0, iw, -0.35, 0.3)
+        ch0_retime(sk, iw, isea, 0.1, 0.7)
+        ch0_retime(sk, isea, ik, 0.2, 0.9)
         # the push in to Athens and Eleusis would cut the small title cartouche and scale bar at the frame's left
         # edge; the map names Attica large anyway
         px0, py0, px1, py1 = M['panel']
@@ -218,7 +250,7 @@ def d024_attica(TM):
         cards._dotted(sk, road, red=False, dur=1.6, w=3.6)
         mid = road[len(road) // 2]
         sk.at(S.t(TM.w(12, "a day's walk")) + 1.2)
-        cards._mlabel(sk, "about 21 km, a day's walk", mid[0] + 175, mid[1] - 46, size=36, caps=False, a=0.9, dur=0.8)
+        cards._mlabel(sk, "about 21 km, a day's walk", mid[0] + 175, mid[1] - 46, size=38, caps=False, a=0.9, dur=0.8)
         ax, ay = M['pts']['athens']
         ex, ey = M['pts']['eleusis']
         ta = S.t(TM.w(12, 'Athens'))
@@ -328,7 +360,7 @@ def d026_tree_gave(TM):
         t_m = S.t(TM.w(13, 'Her mother'))
         dx, dy = TREE['demeter']
         sk.on(8)
-        cards.margin_note(sk, 'knew nothing', dx + 10, dy + 72, size=40, t0=t_m + 0.4, dur=0.9)
+        ch2_note(sk, 'knew nothing', dx + 10, dy + 80, size=40, t0=t_m + 0.4, dur=0.9)
         S.cam = _cam_keys([(0.0, (1.06, 880, 600)), (t_f + 1.6, (1.08, 860, 610)),
                            (t_m + 0.2, (1.1, 1080, 590)), (S.dur, (1.14, 1150, 585))])
     return draw
@@ -351,7 +383,7 @@ def d028_meadow(TM):
 
     def draw(S):
         sk = S.sk
-        A = _meadow(sk, pre=False, t0=0.0, dur=1.7)       # big forms within the first second
+        A = _meadow(sk, pre=False, t0=-0.3, dur=1.6)      # big forms at the cut, the whole meadow within 1.3 s
         g = A['ground']
         cam_x = lambda u: 880 + (1560 - 880) * ss(u / S.dur)
         S.cam = lambda u: (1.0, cam_x(u), 540)
@@ -413,54 +445,24 @@ def d029_narcissus(TM):
     return draw
 
 
-# ======================================================================= the chariot (clear legs)
-TEAM4 = [(96, -30, 0.8), (64, -20, 1.0), (32, -10, 1.2), (0, 0, 1.55)]      # far .. near: dx, dy, tone
-TEAM2 = [(46, -16, 0.95), (0, 0, 1.55)]
-
-
-def ch2_car(sk, x, y, s=1.0, f=1, phase=0.0, gait='gallop', team=4, gold=True, horse_col=DARK, driver=None,
+# ======================================================================= the chariot
+def ch2_car(sk, x, y, s=1.0, f=1, phase=0.0, gait='gallop', team=2, gold=True, horse_col=DARK, driver=None,
             passenger=None, layer=50, reins=True, lift=0.0):
-    """a chariot like cast.chariot, but its horses gallop in step and stand clearly apart in depth (heads stepped,
-    far ones paler), so sixteen legs read as a team and never as a tangle. (x, y) ground under the hub.
-    lift raises the horses' forehands a little (leaping out of the chasm). Layers layer .. layer + 50."""
-    X = lambda P: cast._map(np.asarray(P, float), x, y, s, f)
-    out = {'mouths': []}
-    offs = TEAM4 if team >= 4 else TEAM2
-    hx0 = 166
-    for i, (dx, dy, tone) in enumerate(offs):
-        H_ = cast.horse(phase % 1.0, gait, col=horse_col, tone=tone, head_up=0.03 * i - 0.04 + lift)
-        hx, hy = x + f * (hx0 + 104 + dx) * s, y + dy * s
-        sk.on(layer + 4 + 4 * i)
-        place(sk, H_, hx, hy, s, f)
-        out['mouths'].append(tuple(cast._map(np.array(H_.anchors['mouth']), hx, hy, s, f)))
-        if i == len(offs) - 2:
-            sk.on(layer + 4 + 4 * i + 2)
-            yk = cast._map(np.array(H_.anchors['yoke']), hx, hy, s, f)
-            p0 = X([(56, -70)])[0]
-            sk.add(smooth(tuple(p0), tuple((p0 + yk) / 2 + np.array([0, 10 * s])), tuple(yk)), w=3.0 * s ** 0.6)
+    """the kit's chariot and its pair of horses (cast.chariot: the far horse out of step with the near one), with
+    the driver and a passenger placed here so both stand inside the car (the passenger in the driver's arm, in front
+    of him) and the reins running from the driver's hands to the mouths. (x, y) ground under the hub. lift is kept
+    for callers (the kit's team carries its own head positions). Layers layer .. layer + 50."""
+    out = cast.chariot(sk, x, y, s, f, team=2, gold=gold, phase=phase, gait=gait, horse_col=horse_col,
+                       wheel_rot=-phase * 11 * TAU / 6 * f, layer=layer, driver=None, passenger=None, reins=False)
     if driver is not None:
-        dxd = -24 if passenger is not None else -6
+        dxd = -40 if passenger is not None else -6
         sk.on(layer + 24)
         cast.put(sk, driver, x + f * dxd * s, y - 66 * s, s, f)
         out['hands'] = [tuple(cast._map(np.array(driver.anchors[k]), x + f * dxd * s, y - 66 * s, s, f))
                         for k in ('hand_n', 'hand_f') if k in driver.anchors]
     if passenger is not None:
         sk.on(layer + 34)
-        cast.put(sk, passenger, x + f * 72 * s, y - 76 * s, s, f)
-    sk.on(layer + 44)
-    side = smooth((-44, -66), (-50, -100), (-40, -124), (0, -130), (40, -142), (58, -160), (64, -120), (56, -66))
-    rail = smooth((58, -160), (50, -180), (24, -178), (-10, -160), (-34, -136), (-40, -124))
-    Xs = X(np.vstack([side, [(-44, -66)]]))
-    sk.occ(Xs)
-    sk.add(X(side), w=2.6 * s ** 0.6)
-    sk.add(X(rail), w=2.4 * s ** 0.6)
-    sk.add(X(seg((-48, -66), (62, -66))), w=3.0 * s ** 0.6)
-    sk.wash(Xs, GOLDW if gold else cast.WOOD, 0.55)
-    for k in range(3):
-        sk.add(X(smooth((-32 + 26 * k, -72), (-24 + 28 * k, -100), (-14 + 30 * k, -124 - 6 * k))), w=1.2 * s ** 0.6, a=0.5)
-    sk.on(layer + 46)
-    cast._wheel(sk, X, s, gold, -phase * 11 * TAU / 6 * f, False)
-    out['car'] = tuple(X([(0, -66)])[0])
+        cast.put(sk, passenger, x + f * 50 * s, y - 72 * s, s, f)      # inside the car box, in his arm
     if reins and driver is not None and out.get('hands'):
         sk.on(layer + 48)
         h = np.array(out['hands'][0 if passenger is None else -1])
@@ -489,9 +491,17 @@ def d030_cutaway(TM):
         _ink(sk, -50, 1, lambda: cast.narcissus(sk, nx, gy, s=0.85, blooms=100, seed=8), layer=20)
         t_z = S.t(TM.w(15, 'will of Zeus'))
         t_l = S.t(TM.w(15, 'lord of the dead'))
-        # the hand of Zeus, far above, pointing down at the flower
-        _ink(sk, t_z - 0.3, 1.3, lambda: cast.big_hand(sk, nx + 330, 40, s=1.0, pose='point', ang=2.47, L=250, sleeve='chiton'),
-             layer=40)
+        # Zeus, small and far above on his cloud throne, points down at the flower; a dotted line of his will runs
+        # from his finger to the bloom
+        zx, zy, zs = nx + 510, 128, 0.55
+        ZF = cast.zeus('point_down', expr='stern', arm_n=cast._A((128, -98), 'point', wrist=0.1, sleeve='bare'))
+        _fig(sk, ZF, zx, zy, zs, -1, layer=40, t0=t_z - 0.45, dur=1.1)
+        _ink(sk, t_z - 0.5, 0.6, lambda: sets.cloud(sk, zx - 6, zy + 46, 0.7, a=0.75, wa=0.4), layer=36)
+        hx, hy = cast.anchor(ZF, 'hand_n', zx, zy, zs, -1)
+        sk.on(46)
+        sk.at(t_z + 0.5)
+        cards._dotted(sk, smooth((hx - 8, hy + 4), (hx - 90, hy + 70), (nx + 40, gy - 300)), red=False, dash=9, gap=9,
+                      w=1.8, dur=0.9)
         # the root runs down into the dark, to the lord of the dead
         rng = np.random.default_rng(4)
         pts = [(nx, gy + 22)]
@@ -509,7 +519,7 @@ def d030_cutaway(TM):
         sk.at(t_l + 0.6)
         sk.on(50)
         _fig(sk, cast.hades('enthroned', expr='calm'), nx + 140, gy + 1380, 0.95, -1, layer=50, t0=t_l + 0.4, dur=1.4)
-        S.cam = _cam_keys([(0.0, (1.45, nx - 60, 420)), (t_z - 0.8, (1.5, nx - 40, 410)), (t_z + 0.6, (1.12, 1120, 320)),
+        S.cam = _cam_keys([(0.0, (1.45, nx - 60, 420)), (t_z - 0.8, (1.5, nx - 40, 410)), (t_z + 0.6, (1.06, 1000, 330)),
                            (t_l - 0.6, (1.1, 1040, 470)), (t_l + 1.6, (1.0, 1040, 1560)), (S.dur, (1.04, 1040, 1590))])
         cam = S.cam
         S.night = lambda u: A['night_at'](cam(u)[2]) * 0.92
@@ -525,7 +535,7 @@ def d031_quote(TM):
         sk.on(0)
         q0 = S.t(TM.w(15, 'a snare'))
         ch2_quote(sk, ['a snare for the bloom-like girl'], 'Homeric Hymn to Demeter 8', 'Hugh G. Evelyn-White',
-                  t0=0.0, dur=max(2.4, min(4.0, q0 + 2.2)))
+                  t0=-0.1, dur=max(2.2, min(2.8, q0 + 1.6)))
         S.cam = drift(1.0, (960, 540), 1.025, (960, 534), S.dur)
     return draw
 
@@ -860,14 +870,14 @@ def d038_forty(TM):
         sk = S.sk
         sk.on(0)
         _ticks_title(sk, -50)
-        _ticks(sk, 0.0, 1.5)
+        _ticks(sk, -0.45, 0.9)                   # the grid is up within half a second of the cut
         t_f = S.t(TM.w(18, 'first forty'))
         sk.on(1)
         _tick_span(sk, 0, 38, OCHRE, 0.55, t_f, 0.5)
         sk.on(5)
         x, y = _tick_xy(38)
-        cards.margin_note(sk, 'lines 1-39: the meadow, the snare, the cry', 270, 300 + 15 * 38 + 70, size=40,
-                          t0=t_f + 0.5, dur=1.0, point=(x - 30, y + 30))
+        ch2_note(sk, 'lines 1-39: the meadow, the snare, the cry', 270, 300 + 15 * 38 + 70, size=40,
+                 t0=t_f + 0.5, dur=1.0)
         S.cam = drift(1.0, (960, 560), 1.08, (900, 540), S.dur)
     return draw
 
@@ -913,13 +923,13 @@ def d039_emblems(TM):
         def zh():
             _fig(sk, cast.bust('zeus', 'calm', 'profile'), 300, ys + r - 10, 0.42, 1, layer=10, t0=t1 - 0.15, dur=0.8)
             _fig(sk, cast.bust('hades', 'calm', 'profile'), 540, ys + r - 10, 0.42, -1, layer=20, t0=t1 + 0.25, dur=0.8)
-        ch2_roundel(sk, 420, ys, r, t1 - 0.2, zh, 'a father’s bargain', t1 + 0.5, 10, t_ring=0.0)
+        ch2_roundel(sk, 420, ys, r, t1 - 0.2, zh, 'a father’s bargain', t1 + 0.5, 10, t_ring=-0.55)
         ch2_roundel(sk, 960, ys, r, t2 - 0.2,
                     lambda: _ink(sk, t2 - 0.15, 1.2, lambda: cast.narcissus(sk, 960, ys + 170, s=0.95, blooms=100, seed=8),
-                                 layer=40), 'a trap', t2 + 0.9, 40, t_ring=0.2)
+                                 layer=40), 'a trap', t2 + 0.9, 40, t_ring=-0.45)
         ch2_roundel(sk, 1500, ys, r, t3 - 0.2,
                     lambda: _fig(sk, cast.bust('persephone', 'fear', 'profile'), 1490, ys + r - 10, 0.5, 1, layer=70,
-                                 t0=t3 - 0.15, dur=0.9), 'unwilling', t3 + 1.2, 70, t_ring=0.4)
+                                 t0=t3 - 0.15, dur=0.9), 'unwilling', t3 + 1.2, 70, t_ring=-0.35)
         S.cam = _cam_keys([(0.0, (1.12, 620, 520)), (t2 - 0.4, (1.1, 700, 520)), (t3 - 0.2, (1.02, 960, 530)),
                            (S.dur, (1.0, 960, 540))])
     return draw
@@ -949,7 +959,7 @@ def d041_unseen(TM):
         sk.on(2)
         _tick_span(sk, 39, 341, UMBERW, 0.36, t_n - 0.2, 1.6)
         sk.on(5)
-        cards.margin_note(sk, 'lines 40-342: Persephone unseen', 270, 300 + 15 * 38 + 70, size=40, t0=t_n + 1.2, dur=1.2)
+        ch2_note(sk, 'lines 40-342: Persephone unseen', 270, 300 + 15 * 38 + 70, size=40, t0=t_n + 1.2, dur=1.2)
         S.cam = drift(1.08, (900, 540), 1.0, (960, 560), S.dur)
     return draw
 

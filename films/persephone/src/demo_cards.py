@@ -275,7 +275,39 @@ def timing():
         print(f'{nm}: {(time.time() - t0) / 3:.3f} s/frame, items={len(s_.items)}')
 
 
-SHEETS = dict(cards=s_cards, strip=s_strip, maps=s_maps, diagrams=s_diagrams, timeline=s_timeline, inking=s_inking,
+def s_round2():
+    """fix round 2: the chapter card's first frame (border already there), notes in Garamond italic that step off a
+    line they would sit on, the light shapes, the bust plinth names and spine lettering at reference size"""
+    t = []
+    sk = Sketch(5)
+    C.chapter_card(sk, 'IV', C.CHAPTERS['IV'], t0=0.1, dur=1.9, border_pre=True)
+    t.append(('chapter_card(border_pre=True) at its first frame (0.0 s)', frame(sk, u=0.0)))
+    t.append(('... and at 0.9 s', frame(sk, u=0.9)))
+    sk = Sketch(6)
+    sk.on(1)
+    sk.add(C.seg((200, 352), (1700, 352)), w=2.2)
+    sk.add(C.seg((200, 352), (200, 470)), w=2.2)
+    C.margin_note(sk, 'Ovid, Metamorphoses:', 446, 352, size=42, t0=0.5)
+    C.margin_note(sk, 'knew nothing', 1300, 640, point=(1180, 560), t0=0.5)
+    sk.add(C.smooth((1100, 560), (1180, 560), (1240, 540)), w=2.0)
+    sk.on(2)
+    C.ink_tag(sk, 300, 800, 'Metamorphoses, Book 5', note='later', t0=0.5)
+    t.append(('margin_note on a line: moved clear (serif italic, >= 40); ink_tag note', frame(sk)))
+    sk = Sketch(7)
+    C.roman_bust(sk, 460, 1000, s=1.28, who='ovid', t0=0)
+    C.roman_bust(sk, 1000, 1000, s=1.0, who='cicero', f=-1, t0=0)
+    C.book_volume(sk, 1560, 1000, s=1.25, t0=0)
+    t.append(('roman_bust plinth names (>= 34), book_volume spine lettering', frame(sk)))
+    for shape in ('shaft', 'band', 'rect', 'oval'):
+        sk = Sketch(8)
+        sk.on(1)
+        sk.add(C.seg((0, 760), (1920, 760)), w=3)
+        C.soft_light(sk, 960, 640, 900, 520, shape=shape, a=0.85, dur=0.1)
+        t.append((f'soft_light(shape={shape!r}) at night 0.7', frame(sk, night=0.7)))
+    sheet('09_round2_notes_lights', t)
+
+
+SHEETS = dict(round2=s_round2, cards=s_cards, strip=s_strip, maps=s_maps, diagrams=s_diagrams, timeline=s_timeline, inking=s_inking,
               desk=s_desk, objects=s_objects, timing=timing)
 
 if __name__ == '__main__':

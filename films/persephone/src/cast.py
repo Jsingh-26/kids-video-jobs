@@ -800,7 +800,7 @@ def _up_runs(P, cy, margin):
 
 
 def _arm(F, sp, X, side, hand, kind='relaxed', sleeve='short', col=LINEN, skin=SKIN, prefer='down', wrist=0.0,
-         lo=None, wa=0.42, aim=None, free=False, sleeve_a=None):
+         lo=None, wa=0.42, aim=None, free=False, sleeve_a=None, sh_off=None):
     """an arm from the (posed) shoulder to `hand` (the wrist, in posed, pre-lean coords). side 'n' near, 'f' far.
     The elbow is found by a natural two-bone solve (_arm_solve): it hangs below the shoulder-hand line
     (prefer='down'), a raised arm keeps a soft bend, and a pose that would give a square elbow has its wrist moved
@@ -813,6 +813,8 @@ def _arm(F, sp, X, side, hand, kind='relaxed', sleeve='short', col=LINEN, skin=S
         return None, 0.0
     sh = SHOULDER_N if side == 'n' else SHOULDER_F
     sh = sh + np.array([0, (sp.seat_dy or 0.0) + (sp.dy or 0.0)])
+    if sh_off is not None:
+        sh = sh + np.asarray(sh_off, float)
     S = X.bend(np.array([sh], float))[0]
     kk = sp.arm_k or 1.0
     H0 = np.asarray(hand, float)
@@ -992,9 +994,19 @@ def _rig(sp):
         dsl = sp.sleeve or 'short'
         if side == 'f' and dsl == 'short':
             dsl = 'bare'
+        lo_, sh_off = a.get('lo'), None
+        if (side == 'f' and a['hand'] is not None and a['hand'][0] < SHOULDER_F[0] - 24 and lo_ is None
+                and (sp.veil in ('long', 'short', 'hood') or sp.hair == 'long') and not sp.flying):
+            # a far arm reaching back: it leaves the body at the back of the shoulder (as on the vases), not out of
+            # the middle of the back below a veil or a fall of hair. The joint moves to the back contour and, when
+            # a veil or long hair hangs down the back, the arm is drawn over it (fix round 2, the reveal at 9:56).
+            sh_off = (-12.0, 6.0)
+            # over the body and the mantle, under the hair and the veil: it comes out from under the veil's back
+            # edge at shoulder height
+            lo_ = 2.5 if sp.hair == 'long' and not sp.veil else 3.5
         grip, ang = _arm(F, sp, X, side, a['hand'], a.get('kind', 'relaxed'), a.get('sleeve', dsl),
                          a.get('col', col if sp.sleeve != 'cloak' else col2), skin, a.get('prefer', 'down'),
-                         a.get('wrist', 0.0), lo=a.get('lo'), aim=a.get('aim'), free=a.get('free', False))
+                         a.get('wrist', 0.0), lo=lo_, aim=a.get('aim'), free=a.get('free', False), sh_off=sh_off)
         F.anchors['hand_' + side] = tuple(grip)
         F.anchors['ang_' + side] = ang
         h = sp.get('hold_' + side)
@@ -1031,6 +1043,7 @@ def _head_and_hair(F, sp, X, hc, skin):
     F.wash(neck, skin, 0.36, g='ground', lo=2)
     n0 = len(F.parts)
     hd = _head(F, hc[0], hc[1], r, hf, kind, sp.expr or 'calm', lo=2, g='head', skin=skin)
+    n_hair = len(F.parts)
     if sp.hair:
         _hair(F, hd, sp.hair, col=sp.hair_col or HAIRD, lo=3, ribbon=sp.ribbon or OCHRE)
     if sp.beard:
@@ -1057,7 +1070,8 @@ def _head_and_hair(F, sp, X, hc, skin):
     if sp.petasos:
         _petasos(F, hd, lo=4)
     # head parts are built in the 'head' group: transform them now (tilt + bend + lean)
-    for p in F.parts[n0:]:
+    for i_, p in enumerate(F.parts[n0:]):
+        p['hb'] = 1 if n0 + i_ < n_hair else 2      # 1 head and face, 2 hair / beard / veil / crown
         if p['g'] in ('head',):
             p['P'] = X(p['P'], 'head')
             p['g'] = 'ground'
@@ -1069,9 +1083,12 @@ def _head_and_hair(F, sp, X, hc, skin):
         D = smooth((2, -222 + o_), (-12, -222 + o_), (-20, -200 + o_), (-24, -170 + o_), (-26, -146 + o_), (-14, -140 + o_),
                    (-10, -170 + o_), (-4, -204 + o_), (2, -222 + o_))
         D = X(D, 'upper')
+        n_d = len(F.parts)
         F.occ(D, g='ground', lo=4)
         F.s(D, w=2.3, g='ground', lo=4)
         F.wash(D, vc, sp.veil_a or 0.5, g='ground', lo=4)
+        for p in F.parts[n_d:]:
+            p['hb'] = 2
 
 
 def col_or(c, d):
@@ -2196,12 +2213,95 @@ def anchor(fig, name, x, y, s=1.0, f=1):
     return tuple(_map(np.array(fig.anchors[name], float), x, y, s, f))
 
 
+def _place_ordered(sk, fig, x, y, s=1.0, f=1, bow=0.0, waist=-150, pivot=(8, -150), tilt=0.0, neck=(10, -258),
+                   water=None, wash=True, timed=True, wash_delay=0.0, occ_ramp=True):
+    """figs.place with a drawing order that reads at once (fix round 2: no bald mannequins).
+    Two pens work at once from the cursor: one draws the head's silhouette with its hair, veil and crown (parts tagged
+    hb, heavy lines first) and then the face's fine lines; the other draws the body's main contours (a >= 0.75) and
+    then its fine lines (folds, strands). Hair / veil / skin washes come in as soon as the head silhouette is down, the
+    body's washes as soon as its contours are. The cursor still advances by the full inking time of figs.place, so
+    code that sequences after put() keeps its timing."""
+    t_start = sk.t
+    base = sk.layer
+    Pb = np.array(pivot, float)
+    parts = []
+    for p in fig.parts:
+        P = p['P']
+        if p['g'] == 'head' and tilt:
+            P = rot(P, neck, tilt)
+        if p['g'] != 'ground':
+            P = figs._bend(P, waist, bow, Pb)
+        P = np.stack([x + f * P[:, 0] * s, y + P[:, 1] * s], 1)
+        parts.append((p, P, base + p['lo']))
+    def wcut(h):
+        ws = [p['w'] for p, _, _ in parts if p['k'] == 's' and p.get('hb') == h and p['a'] >= 0.75]
+        return 0.6 * max(ws) if ws else 0.0
+    wc = {1: wcut(1), 2: wcut(2)}
+    # blocks: 0 head silhouette, 1 head fine, 2 hair silhouette, 3 hair fine, 4 body main, 5 body fine
+    blocks = ([], [], [], [], [], [])
+    for p, P, L in parts:
+        hb = p.get('hb') or 0
+        if hb:
+            hb = 1 if hb == 1 else 2
+            b0 = 0 if hb == 1 else 2
+            if p['k'] == 's':
+                b = b0 if (p['a'] >= 0.75 and p['w'] >= wc[hb]) else b0 + 1
+            else:
+                b = b0
+        elif p['k'] == 's':
+            b = 4 if p['a'] >= 0.75 else 5
+        else:
+            b = 4
+        blocks[b].append((p, P, L))
+    total = 0.0
+    tb = [t_start] * 6
+    deferred = []
+    for pen in ((0, 1), (2, 3), (4, 5)):
+        sk.t = t_start
+        for b in pen:
+            for p, P, L in blocks[b]:
+                if p['k'] == 's':
+                    pieces = [P] if water is None else clip_below(P, water)
+                    for Q in pieces:
+                        t_ = sk.t
+                        sk.layer = L
+                        sk.add(Q, w=p['w'] * s ** 0.6, a=p['a'], speed=p['speed'])
+                        total += sk.t - t_
+                else:
+                    if water is not None:
+                        P = clip_poly_below(P, water)
+                        if P is None:
+                            continue
+                    deferred.append((b, p, P, L))
+            tb[b] = sk.t
+    t_end = t_start + total
+    t_head = max(tb[0], tb[2])
+    t_body = tb[4] if blocks[4] else t_head
+    for b, p, P, L in deferred:
+        hb = b < 4
+        te = t_head if hb else t_body
+        if p['k'] == 'f':
+            sk.items.append(('f', P, 1.0, L, t_start, max(0.05, te - t_start) if occ_ramp else 0.01))
+        elif p['k'] == 'k':
+            sk.items.append(('k', P, p['a'], L, te, 0.3))
+        elif p['k'] == 'w' and wash:
+            sk.items.append(('w', P, tuple(p['col']), p['a'], L, te + wash_delay, 0.35 if hb else 0.6))
+    sk.layer = base
+    sk.t = t_end
+    return t_end
+
+
 def put(sk, fig, x, y, s=1.0, f=1, **kw):
     """figs.place plus the figure's red accents (the seed in Hades' palm) on the near-hand layer.
-    Returns the end time like place."""
+    Figures built by the rig or bust() ink head and hair first, then the main contours, then fine lines (see
+    _place_ordered); pass order=False for figs.place's plain order. Returns the end time like place."""
     t0 = sk.t
     base = sk.layer
-    t = place(sk, fig, x, y, s, f, **kw)
+    order = kw.pop('order', True)
+    if order and any(p.get('hb') for p in fig.parts):
+        t = _place_ordered(sk, fig, x, y, s, f, **kw)
+    else:
+        t = place(sk, fig, x, y, s, f, **kw)
     for P in getattr(fig, 'anchors', {}).get('red', []):
         sk.items.append(('q', _map(P, x, y, s, f), 1.0, base + 7, t, 0.4))
     return t
@@ -2929,10 +3029,12 @@ def bust(who='persephone', expr='calm', angle='profile', crown=False, gesture=No
                         a=0.5, g=g, lo=2)
 
     # ------------------------------------------------ head (lo 3..)
+    n_h = len(F.parts)
     if tq:
         hd = _bust_three_quarter_head(F, hc, r, W_['kind'], expr, skin, lo=3, eye_dir=eye_dir)
     else:
         hd = _bust_profile_head(F, hc, r, 1, W_['kind'], expr, skin, lo=3, eye_dir=eye_dir)
+    n_hair = len(F.parts)
     hst = W_.get('hair')
     if vstyle and hst == 'bun':
         hst = 'veiled'
@@ -2970,6 +3072,8 @@ def bust(who='persephone', expr='calm', angle='profile', crown=False, gesture=No
         _crown(F, hd, 'laurel', lo=6, g='ground', lw=r * 0.03)
     elif cr:
         _crown(F, hd, cr, lo=6, g='ground', lw=r * 0.03)
+    for i_, p in enumerate(F.parts[n_h:]):
+        p['hb'] = 1 if n_h + i_ < n_hair else 2     # head and hair / veil / crown ink together (see _place_ordered)
     F.anchors['head'] = tuple(hc)
     F.anchors['eye'] = tuple(hd['H'](0.66 if not tq else 0.3, -0.06))
     F.anchors['mouth'] = tuple(hd['H'](0.9 if not tq else 0.38, 0.49))
@@ -3308,8 +3412,10 @@ def _quad_leg(F, sh, a, flex, Q, fore, col, lo, tone=1.0, lw=2.2, plant=False, t
 # a standing horse's four legs: (upper angle, flex) for hind far, hind near, fore far, fore near; two stances so a
 # pair never stands as copies (one hind leg resting, the fore legs a little apart)
 STANCES = [
-    [(-0.04, 0.10), (-0.20, 0.0), (-0.02, 0.0), (0.12, 0.0)],
-    [(-0.22, 0.0), (0.0, 0.22), (0.14, 0.0), (-0.03, 0.06)],
+    # weight on three legs, the near hind resting on the toe of its hoof (hock bent), fore legs a little apart
+    [(-0.06, 0.12), (0.10, 0.55), (-0.06, 0.04), (0.16, 0.06)],
+    # the far fore leg lifted, pawing; the hind legs set wide (one under the belly, one back)
+    [(-0.26, 0.06), (0.06, 0.14), (0.34, 1.05), (-0.04, 0.08)],
 ]
 
 
@@ -3551,18 +3657,21 @@ def chariot(sk, x, y, s=1.0, f=1, team=2, gold=True, phase=0.0, gait='stand', ho
     # overlapping horses read as one horse copied): the far horse stands back and up a little, its stride out of step
     # (gallop) or its stance different (standing), its head carried differently. team=0: no horses.
     n = 2 if team >= 2 else (1 if team == 1 else 0)
-    offs = [(40, -16, 0.17, 0.8, 1, 0.07), (0, 0, 0.0, 1.0, 0, -0.03)][-n:] if n else []
+    # far horse: a touch smaller and set back and up (depth), its stride a third of a cycle out of step with the
+    # near one, its head carried high (the near one's nose tucked), mane blown differently: two horses, not a copy
+    offs = [(46, -18, 0.36, 0.8, 1, 0.30, 0.95, 0.45), (0, 0, 0.0, 1.0, 0, -0.10, 1.0, 0.0)][-n:] if n else []
     hx0 = 166
-    for i, (dx, dy, dp, tone, stc, hu) in enumerate(offs):
-        H_ = horse((phase + dp * (1 if gait != 'stand' else 0)) % 1.0, gait, col=hc, tone=tone, head_up=hu,
-                   stance=stc)
+    for i, (dx, dy, dp, tone, stc, hu, hs_, mp_) in enumerate(offs):
+        ph_ = (phase + dp * (1 if gait != 'stand' else 0)) % 1.0
+        H_ = horse(ph_, gait, col=hc, tone=tone, head_up=hu, stance=stc, mane_phase=(ph_ + mp_) % 1.0)
         sk.on(L + 4 + 4 * i)
-        place(sk, H_, x + f * (hx0 + 104 + dx) * s, y + dy * s, s, f)
-        out['mouths'].append(tuple(_map(np.array(H_.anchors['mouth']), x + f * (hx0 + 104 + dx) * s, y + dy * s, s, f)))
+        hx_, hy_ = x + f * (hx0 + 104 + dx) * s, y + dy * s
+        place(sk, H_, hx_, hy_, s * hs_, f)
+        out['mouths'].append(tuple(_map(np.array(H_.anchors['mouth']), hx_, hy_, s * hs_, f)))
         if i == max(0, n - 2):
             # the pole and yoke run between the near pair
             sk.on(L + 4 + 4 * i + 2)
-            yk = _map(np.array(H_.anchors['yoke']), x + f * (hx0 + 104 + dx) * s, y + dy * s, s, f)
+            yk = _map(np.array(H_.anchors['yoke']), hx_, hy_, s * hs_, f)
             p0 = X([(56, -70)])[0]
             sk.add(smooth(tuple(p0), tuple((p0 + yk) / 2 + np.array([0, 10 * s])), tuple(yk)), w=3.0 * s ** 0.6)
             sk.add(smooth(tuple(p0 + np.array([0, 5 * s])), tuple((p0 + yk) / 2 + np.array([0, 15 * s])),
@@ -3607,10 +3716,16 @@ def chariot(sk, x, y, s=1.0, f=1, team=2, gold=True, phase=0.0, gait='stand', ho
     out['car'] = tuple(X([(0, -66)])[0])
     # --- reins from the driver's hands to the mouths
     if reins and driver is not None and 'hands' in out:
+        # one pair of reins in each fist: the near hand holds the near horse's, the far hand the far horse's; each
+        # rein leaves from inside the fist (not from a point in the air ahead of it)
         sk.on(L + 48)
-        h = np.array(out['hands'][0 if passenger is None else -1])
-        for m in out['mouths']:
+        hs = [np.array(h_) for h_ in out['hands']]
+        nm = len(out['mouths'])
+        for j, m in enumerate(out['mouths']):
             m = np.array(m)
+            h = hs[0] if (j == nm - 1 or len(hs) == 1) else hs[-1]
+            d = m - h
+            h = h + d / max(1e-6, np.hypot(*d)) * 4 * s       # start just inside the fist's front edge
             sag = np.array([0, 16 * s])
             sk.add(smooth(tuple(h), tuple((h + m) / 2 + sag), tuple(m)), w=1.2 * s ** 0.6, a=0.85)
     return out

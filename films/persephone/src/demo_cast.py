@@ -324,7 +324,40 @@ def time_busiest():
     return min(best)
 
 
-SHEETS = dict(figures=sheet_figures, busts=sheet_busts, props=sheet_props, motion=sheet_motion, night=sheet_night,
+def sheet_drawin():
+    """fix round 2: how a figure inks in (head and hair first, with the main contours; fine lines last), every 0.1 s
+    of a 1.2 s inking, and the Sun's team: two different horses, reins in both fists"""
+    from ink2 import at_time
+    sk = Sketch(11)
+    title(sk, 'Draw-in (each figure squeezed into 1.2 s, frames every 0.1 s) and the Sun\'s chariot', 40, 30, 24)
+    figs_ = [cast.persephone('stand'), cast.demeter('stand'), cast.hades('stand'),
+             cast.demeter('radiant', arm_n=_A((78, -134), 'open', wrist=-0.35), arm_f=_A((-48, -138), 'open', wrist=0.35))]
+    its = []
+    for r, F in enumerate(figs_[:3]):
+        for k in range(7):
+            s2 = Sketch(20 + r)
+            s2.on(10)
+            cast.put(s2, F, 0, 0, 0.62, 1)
+            s2.squeeze(0, 0.0, 1.2)
+            u = 0.1 * (k + 1)
+            for it in at_time(s2.items, u):
+                P = it[1]
+                if isinstance(P, np.ndarray):
+                    P = P + np.array([110 + k * 150, 250 + r * 190])
+                its.append((it[0], P) + tuple(it[2:]))
+            label(sk, '%.1f s' % u, 110 + k * 150, 275 + r * 190, 16)
+    sk.on(5)
+    cast.put(sk, figs_[3], 1220, 650, 0.95, 1)
+    label(sk, 'revealed: far arm from the back of the shoulder', 1260, 675, 16)
+    sk.on(100)
+    cast.chariot(sk, 1500, 1040, s=0.95, f=-1, team=2, gait='stand', horse_col=GOLDW, driver=cast.helios('rein_in'),
+                 layer=100)
+    dyn = cast.chariot_dyn(0.15, 140, 1040, s=0.95, f=1, team=2, gait='gallop', horse_col=GOLDW,
+                           driver=cast.helios('drive'), layer=200)
+    save(render(sk, list(its) + list(dyn)), 'drawin_chariot.png')
+
+
+SHEETS = dict(drawin=sheet_drawin, figures=sheet_figures, busts=sheet_busts, props=sheet_props, motion=sheet_motion, night=sheet_night,
               time=time_busiest)
 
 if __name__ == '__main__':

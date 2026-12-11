@@ -733,12 +733,30 @@ def parallax_items(items, shifts):
     return out
 
 
-def _glow(sk, x, y, r, a=0.8):
-    """a pool of light with a gentle falloff: three stacked glows (on this layer and the next two; light ignores layers)"""
+def _light_shape(shape, x, y, rx, ry):
+    if shape == 'oval':
+        return ellpoly(x, y, rx, ry, 30)
+    if shape == 'room':
+        # the light of a hearth or an opening filling a room: a wide, soft-cornered field, not a spotlight
+        w, h = rx * 1.45, ry * 0.95
+        rr = min(w, h) * 0.55
+        return np.vstack([arc(x + w - rr, y - h + rr, rr, rr, 270, 360, 8), arc(x + w - rr, y + h - rr, rr, rr, 0, 90, 8),
+                          arc(x - w + rr, y + h - rr, rr, rr, 90, 180, 8), arc(x - w + rr, y - h + rr, rr, rr, 180, 270, 8)])
+    if shape == 'band':
+        return np.array([(x - rx * 3, y - ry * 0.6), (x + rx * 3, y - ry * 0.6), (x + rx * 3, y + ry * 0.6),
+                         (x - rx * 3, y + ry * 0.6)], float)
+    raise ValueError('light shape: ' + shape)
+
+
+def _glow(sk, x, y, r, a=0.8, shape=None):
+    """a pool of light with a gentle falloff: three stacked glows (on this layer and the next two; light ignores layers).
+    shape: 'oval' (a lamp's small pool) | 'room' (a wide soft field: a hearth or an opening lighting the room) | 'band'.
+    Default (fix round 2, no spotlight ovals): 'room' for big lights (r >= 380), 'oval' for small ones."""
+    shape = shape or ('room' if r >= 380 else 'oval')
     L = sk.layer
     for k, (f, fa) in enumerate([(1.35, 0.35), (1.0, 0.45), (0.6, 0.55)]):
         sk.on(L + k)
-        sk.glow(ellpoly(x, y, r * f, r * f * 0.85, 30), a=1 - (1 - a) ** fa if a < 1 else a * fa, dur=0.8)
+        sk.glow(_light_shape(shape, x, y, r * f, r * f * 0.85), a=1 - (1 - a) ** fa if a < 1 else a * fa, dur=0.8)
     sk.on(L)
 
 

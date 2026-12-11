@@ -272,8 +272,8 @@ def _p57(TM, t0):
             tt += d
         sk.at(t_l2)
         xr, yb = cards.CARD_RECT[2] - 90, cards.CARD_RECT[3] - 100
-        cards._text(sk, 'Homeric Hymn to Demeter 480–482', xr, yb - 40, size=34, font='serif_i', anchor='rm', dur=0.5)
-        cards._text(sk, 'tr. Hugh G. Evelyn-White', xr, yb, size=30, font='serif_i', anchor='rm', a=0.85, dur=0.4)
+        cards._text(sk, 'Homeric Hymn to Demeter 480–482', xr, yb - 46, size=40, font='serif_i', anchor='rm', dur=0.5)
+        cards._text(sk, 'tr. Hugh G. Evelyn-White', xr, yb, size=36, font='serif_i', anchor='rm', a=0.85, dur=0.4)
         S.cam = drift(1.0, (960, 540), 1.02, (960, 535), S.dur)
 
     def gloom(S):
@@ -561,7 +561,7 @@ def _secret(TM):
         cards._text(sk, 'to die', 640, 430, size=84, font='serif_i', dur=0.5)
         cards._text(sk, 'with a better hope', 640, 540, size=84, font='serif_i', dur=1.0)
         cards.red_rule(sk, 640, 618, w=110, dur=0.35)
-        ch6_caption(sk, 'Cicero, an initiate', x=130, y=930, size=42, sub='On the Laws 2.36', t0=0.4, dur=1.0)
+        ch6_caption(sk, 'Cicero, an initiate', x=130, y=915, size=48, sub='On the Laws 2.36', t0=0.4, dur=1.0)
         S.cam = drift(1.0, (960, 540), 1.05, (930, 530), S.dur)
         ch6_pin(S)
 
@@ -593,8 +593,8 @@ def _end_of_rites(TM):
             r, c = divmod(i, 3)
             xa, ya = x0 + c * cw, y0 + r * ch
             sk.at(0.25 + 0.06 * i)
-            cards.label(sk, m, xa + cw / 2, ya + ch / 2 - 36, size=38, dur=0.25)
-            cards._text(sk, eq, xa + cw / 2, ya + ch / 2 + 8, size=31, font='serif_i', a=0.85, dur=0.2)
+            cards.label(sk, m, xa + cw / 2, ya + ch / 2 - 42, size=38, dur=0.25)
+            cards._text(sk, eq, xa + cw / 2, ya + ch / 2 + 6, size=38, font='serif_i', a=0.88, dur=0.2)
             cells[m] = (xa, ya, xa + cw, ya + ch)
         for k, (m, note, ph) in enumerate((('Boedromion', 'Greater Mysteries · early autumn', 'Boedromion'),
                                             ('Anthesterion', "Lesser Mysteries · winter's end", "winter's end"))):
@@ -603,24 +603,42 @@ def _end_of_rites(TM):
             sk.at(tt)
             sk.wash(cards._rect(xa + 4, ya + 4, xb - 4, yb_ - 4), OCHRE, a=0.5, dur=0.6)
             sk.add(cards._close(cards._rect(xa + 10, ya + 10, xb - 10, yb_ - 10)), w=1.4, a=0.9, dur=0.4)
-            cards._text(sk, note, (xa + xb) / 2, ya + ch / 2 + 50, size=31, font='serif', dur=0.5)
+            cards._text(sk, note, (xa + xb) / 2, ya + ch / 2 + 52, size=cards.fit_size(note, 38, cw - 40, 'serif'),
+                        font='serif', dur=0.5)
         S.cam = ch5.ch5_safe_cam(drift(1.0, (960, 540), 1.02, (965, 545), S.dur), sk.items, S.dur)
 
     def j_ear(S):
+        """the last vision as one hostile witness told it: an ear of grain held up in the dark hall. No round
+        spotlight: a broad level band of lamplight crosses the room at the height of the ear; the stalk is there at the
+        cut, the ear itself inks in on its words, and the band brightens as it is shown"""
         sk = S.sk
         t_ear = S.t(TM.w(61, 'an ear of grain'))
         t_per = S.t(TM.w(61, 'Perhaps'))
         sk.on(10)
-        cards.wheat_ear(sk, 1000, 1040, s=1.0, ang=-0.05, t0=0.1, dur=max(3.0, t_ear + 1.0), length=780, seed=9)
-        ch6_caption(sk, 'Hippolytus, Refutation of All Heresies 5.8', x=130, y=930, size=40,
-                      sub='c. 230 CE: “an ear of grain, reaped in silence” (paraphrase)', t0=0.6, dur=1.6, lift=0.35)
+        i0 = len(sk.items)
+        t_e0 = max(0.4, t_ear - 0.9)
+        A = cards.wheat_ear(sk, 1000, 1060, s=1.7, ang=-0.05, t0=t_e0, dur=1.8, length=500, seed=9)
+        # the stalk and its leaf stand in the dark from the first frame; only the ear itself is drawn on the words
+        n_pre = 0
+        for it in sk.items[i0:]:
+            if it[0] == 's' and n_pre < 2:
+                n_pre += 1
+            else:
+                break
+        myth.predrawn(sk, i0, i0 + n_pre)
+        ex0, ey0, ex1, ey1 = A['ear']
+        yc = (ey0 + ey1) / 2
+        ch6_caption(sk, 'Hippolytus, Refutation of All Heresies 5.8', x=130, y=920, size=46,
+                    sub='c. 230 CE · an ear of grain, shown in silence', t0=0.6, dur=1.4, lift=0.35)
         S.night = 0.62
 
         def dyn(u):
-            k = env(u, [(0, 0.0), (1.2, 0.0), (max(2.0, t_ear), 0.9), (t_per, 0.9), (t_per + 1.6, 0.62)])
+            k = env(u, [(0, 0.3), (max(0.5, t_e0), 0.35), (max(1.0, t_ear + 0.4), 0.9), (t_per, 0.9),
+                        (t_per + 1.6, 0.6)])
             out = []
-            for j, (f_, a_) in enumerate(((1.6, 0.22), (1.25, 0.3), (0.95, 0.38), (0.65, 0.5))):
-                out.append(('w', ellpoly(1010, 620, 240 * f_, 400 * f_, 40), GLOW, k * a_ / 0.5 * 0.55, 2 + j))
+            for j, (h, a_) in enumerate(((560, 0.2), (400, 0.28), (270, 0.36), (160, 0.46))):
+                R = np.array([(-300, yc - h / 2), (2220, yc - h / 2 - 30), (2220, yc + h / 2 - 30), (-300, yc + h / 2)])
+                out.append(('w', R, GLOW, k * a_ * 1.1, 2 + j))
             return out
         S.dyn = dyn
         S.cam = drift(1.0, (960, 560), 1.1, (985, 530), S.dur)
@@ -724,8 +742,13 @@ def _what_for(TM):
         an = sets.set_fields(sk, 'jars', t0=0.0, dur=1.5, layer=0)
         sun = an['sun']
         tw_ = S.t(TM.w(64, 'Others keep'))
-        cards.margin_note(sk, 'summer?', sun[0] + 110, sun[1] + 20, size=44, t0=max(1.0, S.t(TM.w(64, 'dry Greek'))), dur=0.8)
-        cards.margin_note(sk, 'winter?', sun[0] - 470, sun[1] + 60, size=44, t0=max(1.5, tw_ + 0.2), dur=0.8)
+        # the two readings as italic serif notes (the film's lettering, not a casual hand)
+        sk.on(100)
+        sk.at(max(1.0, S.t(TM.w(64, 'dry Greek'))))
+        cards._text(sk, 'summer?', sun[0] + 110, sun[1] + 20, size=52, font='serif_i', anchor='lm', dur=0.6)
+        sk.at(max(1.5, tw_ + 0.2))
+        cards._text(sk, 'winter?', sun[0] - 470, sun[1] + 60, size=52, font='serif_i', anchor='lm', dur=0.6)
+        sk.on(0)
 
         def dyn(u):
             k = env(u, [(0, 0.0), (tw_ - 0.2, 0.0), (tw_ + 1.6, 1.0)])
@@ -813,7 +836,8 @@ def _mother(TM):
         sk = S.sk
         fr = sets.set_frieze(sk, 'band', pre=True, **FR)      # the frieze the viewer knows (Chapter V)
         t_ = lambda ph: S.t(TM.w(65, ph))
-        T = dict(father=max(0.1, t_('fathers') - 0.7), mother=max(0.6, t_('a bride') - 0.3),
+        # the bride's father is there from the cut (the frieze is never an empty band while the voice runs)
+        T = dict(father=0.05, mother=max(0.6, t_('a bride') - 0.3),
                  cart=max(1.0, t_('a bride') + 0.2), house=max(1.4, t_("husband's") - 0.5))
         i0 = len(sk.items)
         frieze_all(sk, fr, T, False)
@@ -969,9 +993,19 @@ def _close(TM):
         sk.wash(panel, STONE, a=0.5, dur=0.6)
         sk.add(cards._close(panel), w=3.0, dur=0.35)
         sk.add(cards._close(cards._rect(280, 150, 1640, 960)), w=1.4, a=0.8, dur=0.3)
-        ch6_put(sk, cast.bust('demeter', expr='calm', angle='profile'), 640, 960, 1.05, 1, t0=0.15, dur=1.0, layer=20)
-        ch6_put(sk, cast.bust('persephone', expr='calm', angle='profile', crown=True), 1290, 960, 1.05, -1, t0=0.6,
-                dur=1.0, layer=40)
+        # both carved figures inked fast and washed with colour (never a bare white figure beside a coloured one):
+        # Persephone's chiton takes a warmer cream wash than her usual pale linen, so the pair read as one painted relief
+        ch6_put(sk, cast.bust('demeter', expr='calm', angle='profile'), 640, 960, 1.05, 1, t0=0.1, dur=0.8, layer=20)
+        who = cast.WHO['persephone']
+        keep = who.get('col')
+        who['col'] = (220, 184, 136)
+        try:
+            Bp = cast.bust('persephone', expr='calm', angle='profile', crown=True)
+        finally:
+            who['col'] = keep
+        ch6_put(sk, Bp, 1290, 960, 1.05, -1, t0=0.3, dur=0.8, layer=40)
+        # lines and washes together: the painted relief is whole within about half a second of the cut
+        myth.predrawn(sk, 0, lead=0.55)
         S.cam = drift(1.0, (960, 560), 1.05, (960, 540), S.dur)
 
     def z_last(S):

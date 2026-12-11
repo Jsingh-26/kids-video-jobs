@@ -30,6 +30,7 @@ from ink2 import (W, H, Sketch, seg, poly, arc, ell, ellpoly, quad, smooth, rot,
                   GLOW)
 import myth
 from myth import Shot, drift, env
+from ch0 import ch0_retime
 import cards
 import cast
 import sets
@@ -542,17 +543,22 @@ def s017(TM):
     def draw(S):
         sk = S.sk
         t_six = S.t(TM.w(9, 'Six seeds'))
-        dur = max(2.5, (t_six - 0.2) / 0.62)
+        t_mon = S.t(TM.w(9, 'six months'))
         i0 = len(sk.items)
-        cards.versions_wheel(sk, 'halves', t0=0.2, dur=dur, cx=960, cy=505, r=250, card=False, labels=True,
+        cards.versions_wheel(sk, 'halves', t0=0.2, dur=3.0, cx=960, cy=505, r=250, card=False, labels=True,
                              caption_='The familiar version: 6 seeds = 6 months', seeds=6)
-        # the wheel's first strokes (its rim) are up within half a second of the cut
-        its = sk.items[i0:]
-        beg = min(it[-2] for it in its)
-        end = max(it[-2] + it[-1] for it in its)
-        cut = beg + 0.18 * (end - beg)
-        sk.items[i0:] = [it[:-2] + (-0.25 + 0.6 * (it[-2] - beg) / max(1e-6, cut - beg), min(it[-1], 0.5))
-                         if it[-2] < cut else it for it in its]
+        # the wheel (rim, ticks, the dividing line, the lower half's wash) is up at the cut; the six seeds are laid on
+        # 'Six seeds', the halves named on 'six months'
+        its = sk.items
+        iw = next(i for i in range(i0, len(its)) if its[i][0] == 'w')
+        iq = next(i for i in range(iw, len(its)) if its[i][0] == 'q')
+        it_ = next(i for i in range(iq, len(its)) if its[i][0] == 't')
+        ch0_retime(sk, i0, iw, -0.35, 0.3)
+        ch0_retime(sk, iw, iq, 0.0, 0.6)
+        ch0_retime(sk, iq, it_, max(0.2, t_six - 0.05), max(1.2, t_six + 1.1))
+        ch0_retime(sk, it_, it_ + 2, max(1.4, t_mon + 0.05), max(2.0, t_mon + 0.7))
+        ic = it_ + 2                                    # the caption: under the wheel once the seeds are laid
+        its[ic] = its[ic][:-2] + (min(t_mon - 0.6, t_six + 1.3), 0.6)
         S.cam = drift(1.0, (960, 540), 1.08, (960, 528), S.dur)
         win = ch1_window()
         ch1_with_window(S, win)
@@ -592,8 +598,10 @@ def s018(TM):
         sk.on(1)
         sk.at(0.0)
         sk.wash(cards._rect(-200, SUR, 958, 1300), DARK, a=0.25, dur=1.0)
+        # the page is printed when we turn to it (the hall was seen in 016): only the queen inks, on her words
+        myth.predrawn(sk, 0)
         ch1_put(sk, cast.persephone('enthroned', crown=True, expr='calm'), 470, FL + 4, 1.18, f=1, layer=20,
-                t=max(1.0, t_q - 0.2))
+                t=min(0.3, t_q - 0.2))
         # --- right: spring, the mother and daughter together
         sk.on(0)
         sk.at(t_r - 0.6)
@@ -874,7 +882,11 @@ def ch1_tag(sk, x, y, txt, t_tag, t_txt):
     for i in range(i0, len(sk.items)):
         it = sk.items[i]
         if it[0] == 't':
-            sk.items[i] = it[:-2] + (t_txt + 0.7 * k, 0.6 if k == 0 else 0.4)
+            pay = dict(it[1])
+            if pay.get('font') == 'hand':           # the 'later' note in the film's italic serif, not the casual hand
+                pay['font'] = 'serif_i'
+                pay['size'] = max(pay['size'], 38)
+            sk.items[i] = (it[0], pay) + tuple(it[2:-2]) + (t_txt + 0.7 * k, 0.6 if k == 0 else 0.4)
             k += 1
     # the note's pointer stroke is the last stroke: draw it with the note
     for i in range(len(sk.items) - 1, i0, -1):

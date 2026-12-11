@@ -212,13 +212,13 @@ def ch5_tl_lines(sk, x, lines, times, y=TY, leader_t=None):
     sk.at(times[0] if leader_t is None else leader_t)
     sk.add(seg((x, y - 20), (x, y1)), w=1.4, a=0.8, dur=0.2)
     n = len(lines)
-    ys = [y1 - 34 - 48 * (n - 1 - k) for k in range(n)]
+    ys = [y1 - 38 - 54 * (n - 1 - k) for k in range(n)]
     for k, (ln_, yy, tt) in enumerate(zip(lines, ys, times)):
         sk.at(tt)
         if k == 0:
-            C._text(sk, ln_, x, yy, size=44, font='serif', dur=0.3 + 0.02 * len(ln_))
+            C._text(sk, ln_, x, yy, size=52, font='serif', dur=0.3 + 0.02 * len(ln_))
         else:
-            C._text(sk, ln_, x, yy, size=33, font='serif_i', a=0.9, dur=0.2 + 0.015 * len(ln_))
+            C._text(sk, ln_, x, yy, size=40, font='serif_i', a=0.9, dur=0.2 + 0.015 * len(ln_))
 
 
 def ch5_tl_base(sk, upto='hymn'):
@@ -376,8 +376,10 @@ def ch5_count_table(sk, TM, S):
     sk.at(min(0.1, t(TM.ps(52))))
     q = 'How many pomegranate seeds did Persephone eat?'
     C._text(sk, q, 960, 172, size=56, font='serif_i', dur=max(1.0, t(TM.we(52, 'Persephone eat')) - t(TM.ps(52)) - 0.3))
-    # header and the row rules, ruled while the question is asked (the frame is never a bare border for long)
+    # header and the row rules: the table the viewer has seen is there, ruled and headed, at the cut (only the question
+    # and then the rows' contents ink in on the words)
     th = min(t(TM.we(52, 'Persephone eat')) - 0.3, t(TM.ps(52)) + 0.5)
+    i_grid = len(sk.items)
     sk.at(th)
     for x, txt in zip((COLS[0] + 20, COLS[1] + 20, COLS[2] + 20), ('Source', 'Seeds', 'Time below')):
         C.label(sk, txt, x, HT - 32, size=34, anchor='lm', a=0.85, dur=0.25)
@@ -390,6 +392,7 @@ def ch5_count_table(sk, TM, S):
         yb = _row_y(k)[1]
         sk.items.append(('s', sk.wobble(seg((COLS[0], yb), (COLS[3], yb)), 0.2), 1.2, 0.6, sk.layer, th + 0.35 + 0.12 * k,
                          0.5))
+    myth.predrawn(sk, i_grid)
     rows = []
 
     def row(k, src, sub, t_src, t_sub, n, t_seeds0, t_seeds1, t_num, below, t_below, ghost=False):
@@ -399,7 +402,7 @@ def ch5_count_table(sk, TM, S):
             sk.at(t_src)
             C._text(sk, src, COLS[0] + 20, ym - 18, size=52, font='serif', anchor='lm', dur=0.5)
             sk.at(t_sub)
-            C._text(sk, sub, COLS[0] + 22, ym + 36, size=34, font='serif_i', anchor='lm', a=0.82, dur=0.4)
+            C._text(sk, sub, COLS[0] + 22, ym + 38, size=40, font='serif_i', anchor='lm', a=0.85, dur=0.4)
         sp = 58
         for j in range(n):
             tj = t_seeds0 + (t_seeds1 - t_seeds0) * (j / (n - 1) if n > 1 else 0.0)
@@ -434,7 +437,7 @@ def ch5_count_table(sk, TM, S):
     blank = (COLS[0] + 10, ya + 14, COLS[1] - 20, yb - 14)
     C._dashed_rect(sk, blank, dur=0.6)
     sk.at(t4 + 0.3)
-    C._text(sk, 'no ancient source', COLS[0] + 34, ym - 20, size=38, font='serif_i', anchor='lm', a=0.75, dur=0.5)
+    C._text(sk, 'no ancient source', COLS[0] + 34, ym - 22, size=40, font='serif_i', anchor='lm', a=0.78, dur=0.5)
     row(3, '', '', t4, t4, 6, t_six, t_six + 0.9, t_six + 0.2, None, None, ghost=True)
     return dict(rows=rows, blank=blank, ym4=ym, t=(t1, t2, t3, t4))
 
@@ -494,11 +497,41 @@ def shots(TM):
         C.tl_span(sk, 'hymn', 'ovid', 'some six hundred years', t0=u_six, dur=max(1.0, u_hymn - u_six))
         ch5_tl_tick(sk, XO, u_rome)
         ch5_tl_lines(sk, XO, ['Ovid', 'Rome, c. 8 CE'], [u_ovid + 0.1, u_rome + 0.1], leader_t=u_rome)
-        # start on the Hymn, pan as the line runs on; end on the whole stretch, Hymn to Ovid, every
-        # letter inside the safe area (ch5_safe_cam keeps it so whatever the kit's lettering sizes)
+        # 'worth stopping': a pause mark (two short upright strokes) beside the Hymn's bar, inked on the words;
+        # 'where the versions part': the line beyond the Hymn splits into strands that fan apart (dynamic: they
+        # fade as the single line runs on to Ovid and the span is measured)
+        xe = C.TL_X(-500)
+        u_stop = max(0.3, t(TM.w(47, 'worth stopping')))
+        stops = [(np.array([(xe + dx, TY - 26), (xe + dx + 2, TY + 26)], float), u_stop + 0.12 * j)
+                 for j, dx in enumerate((26, 40))]
+        strands = []
+        for k_, (dy, ln_) in enumerate(((-58, 380), (-24, 470), (30, 430), (66, 340))):
+            P = smooth((xe + 52, TY), (xe + 52 + ln_ * 0.35, TY + dy * 0.25), (xe + 52 + ln_ * 0.7, TY + dy * 0.8),
+                       (xe + 52 + ln_, TY + dy))
+            strands.append((P, u_part + 0.12 * k_))
+        u_fade = u_six - 0.2
+
+        def dyn(u):
+            out = []
+            for P, t0_ in stops:          # the pause mark, gone once the line runs on past it
+                if t0_ <= u < u_part + 1.6:
+                    f = min(1.0, (u - t0_) / 0.2)
+                    a = min(1.0, (u_part + 1.6 - u) / 0.5)
+                    out.append(('s', ink2.cut(P, f) if f < 1 else P, 2.4, a, 5))
+            for P, t0_ in strands:
+                if u < t0_:
+                    continue
+                f = min(1.0, (u - t0_) / 0.9)
+                a = 0.75 * max(0.0, 1.0 - (u - u_fade) / 0.7) if u > u_fade else 0.75
+                if a > 0.01:
+                    out.append(('s', ink2.cut(P, f) if f < 1 else P, 1.6, a, 5))
+            return out
+        S.dyn = dyn
+        # open on the Hymn with the Ovid side of the card still to come; drift right as the narrator stops on it,
+        # pan with the line; end on the whole stretch, Hymn to Ovid, every letter inside the safe area
         mid = (XH + XO) / 2
         # (zoom never above 1 and no vertical move: the timeline's meander bands stay whole, never a cut strip)
-        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, XH + 330, 540)), (u_part, (1.0, XH + 360, 540)),
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, XH + 180, 540)), (u_part, (1.0, XH + 420, 540)),
                                    (u_hymn + 0.3, (1.0, mid, 540)), (S.dur, (1.0, mid + 20, 540))]),
                              sk.items, S.dur)
         S.night = 0.0
@@ -519,7 +552,8 @@ def shots(TM):
         sk.on(20)
         C.ink_tag(sk, 1400, y1 + 56, 'Metamorphoses, Book 5', t0=u_mt + 0.05, dur=0.9)
         C.ink_tag(sk, 1400, y2 + 56, 'Fasti, Book 4', t0=u_f + 0.05, dur=0.8)
-        C.margin_note(sk, 'his calendar poem', 1430, y2 + 136, size=32, t0=u_c + 0.5, dur=0.7)
+        sk.at(u_c + 0.5)
+        C._text(sk, 'his calendar poem', 1430, y2 + 146, size=44, font='serif_i', anchor='lm', a=0.92, dur=0.6)
         sk.on(0)
         S.cam = ch5_safe_cam(_cam([(0.0, (1.1, 760, 600)), (u_c, (1.03, 1100, 590)), (S.dur, (1.0, 1130, 580))]),
                              sk.items, S.dur)
@@ -584,7 +618,9 @@ def shots(TM):
         u_no = t(TM.w(48, 'no longer'))
         u_bg = t(TM.w(48, "father's bargain"))
         sk.on(40)
-        C.margin_note(sk, 'Ovid, Metamorphoses:', 446, 352, size=42, t0=u_m + 0.1, dur=0.8)
+        # a heading to the left of Cronus and Rhea, well clear of the tree's lines
+        sk.at(u_m + 0.1)
+        C._text(sk, 'Ovid, Metamorphoses:', 636, 262, size=44, font='serif_i', anchor='rm', a=0.95, dur=0.6)
         # strike the red line and its word
         m = R[len(R) // 2]
         sk.at(u_no + 0.1)
@@ -646,7 +682,7 @@ def shots(TM):
 
     def d_frieze1(S):
         sk, t = S.sk, S.t
-        fr = St.set_frieze(sk, 'band', t0=0.0, x0=-700, width=3700, layer=0, dur=1.0)
+        fr = St.set_frieze(sk, 'band', t0=0.0, x0=-700, width=3700, layer=0, dur=0.7)
         sc = fr['scale']
         base = fr['base']
         u_v = t(TM.w(48, 'Venus'))
@@ -756,7 +792,7 @@ def shots(TM):
 
     def d_garden(S):
         sk, t = S.sk, S.t
-        fr = St.set_frieze(sk, 'garden', t0=0.0, x0=-500, width=3000, layer=0, dur=1.0)
+        fr = St.set_frieze(sk, 'garden', pre=True, x0=-500, width=3000, layer=0)    # the frieze seen a moment ago
         sc, base, FL = fr['scale'], fr['base'], fr['fig_layer']
         xp = TX - 380
         xa = TX + 380
@@ -791,7 +827,7 @@ def shots(TM):
             rng = np.random.default_rng(70 + j)
             C._aril(sk, x0s + j * gap, ys + 6 * math.sin(j * 0.9), 0.55, rng, ang=rng.uniform(-0.4, 0.4))
         sk.at(u_7 + 0.05)
-        C._text(sk, 'seven', x0s + gap * 3, ys + 48, size=34, font='hand', a=0.95, dur=0.4)
+        C._text(sk, 'seven', x0s + gap * 3, ys + 54, size=40, font='serif_i', a=0.95, dur=0.4)
         sk.on(0)
 
         # Ascalaphus, drawn live so his outline can be redrawn into the owl
@@ -856,19 +892,21 @@ def shots(TM):
         u_sf = t(TM.w(51, 'So far as'))
         u_six = t(TM.w(51, 'the six months begin'))
         sk.at(max(0.3, u_m + 0.05))
-        C._text(sk, 'six months with her mother', WCX, WCY - WR - 52, size=38, font='serif_i', dur=0.7)
+        C._text(sk, 'six months with her mother', WCX, WCY - WR - 56, size=46, font='serif_i', dur=0.7)
         sk.at(u_h + 0.05)
-        C._text(sk, 'six with her husband', WCX, WCY + WR + 66, size=38, font='serif_i', dur=0.6)
+        C._text(sk, 'six with her husband', WCX, WCY + WR + 70, size=46, font='serif_i', dur=0.6)
         sk.at(u_sf)
-        C._text(sk, 'Ovid, Metamorphoses 5.564–571; Fasti 4.613–614', C.CARD_RECT[2] - 70, C.CARD_RECT[3] - 92,
-                size=27, font='serif_i', anchor='rm', a=0.85, dur=0.5)
+        C._text(sk, 'Ovid, Metamorphoses 5.564–571', C.CARD_RECT[2] - 70, C.CARD_RECT[3] - 136,
+                size=38, font='serif_i', anchor='rm', a=0.85, dur=0.4)
+        C._text(sk, 'Fasti 4.613–614', C.CARD_RECT[2] - 70, C.CARD_RECT[3] - 90,
+                size=38, font='serif_i', anchor='rm', a=0.85, dur=0.3)
         # the six months of the dark half numbered as they 'begin'
         sk.on(20)
         for k in range(6):
             a = math.radians(15 + 30 * k)
             sk.at(u_six + 0.1 + 0.18 * k)
-            C._text(sk, str(k + 1), WCX + WR * 0.74 * math.cos(a), WCY + WR * 0.74 * math.sin(a), size=34,
-                    font='hand', a=0.95, dur=0.15)
+            C._text(sk, str(k + 1), WCX + WR * 0.74 * math.cos(a), WCY + WR * 0.74 * math.sin(a), size=42,
+                    font='serif_i', a=0.95, dur=0.15)
         sk.on(0)
 
         # the year in halves from the first frame (the cut lands on 'in halves'): the two halves wash in as the
@@ -889,7 +927,8 @@ def shots(TM):
         u_match = t(TM.w(53, 'to match'))
         u_6m = t(TM.w(53, "Ovid's six months"))
         sk.on(30)
-        C.margin_note(sk, 'much later', COLS[0] + 34, ym4 + 28, size=36, t0=u_later + 0.05, dur=0.6)
+        sk.at(u_later + 0.05)
+        C._text(sk, 'much later', COLS[0] + 34, ym4 + 30, size=40, font='serif_i', anchor='lm', dur=0.5)
         # Ovid's two halves carried down to the six: a bracket and arrow from the 'half' cells to the last row
         ya2 = (_row_y(1)[0] + _row_y(1)[1]) / 2
         ya3 = (_row_y(2)[0] + _row_y(2)[1]) / 2
@@ -920,7 +959,7 @@ def shots(TM):
     def d_hawthorne(S):
         sk, t = S.sk, S.t
         bx, by, bw, bh = 640, 540, 440, 580
-        C.book_cover(sk, bx, by, bw, bh, (), style='victorian', col=WINE, t0=0.0, dur=1.0)
+        C.book_cover(sk, bx, by, bw, bh, (), style='victorian', col=WINE, t0=0.0, dur=0.7)
         u_cb = t(TM.w(53, "a children's book"))
         u_53 = t(TM.w(53, 'eighteen fifty-three'))
         u_nh = t(TM.w(53, 'Nathaniel'))
@@ -931,11 +970,11 @@ def shots(TM):
         C._text(sk, 'Tanglewood', ox, oy - 22, size=34, font='serif_b', dur=0.4)
         C._text(sk, 'Tales', ox, oy + 22, size=34, font='serif_b', dur=0.3)
         sk.at(u_nh + 0.05)
-        C._text(sk, 'Nathaniel Hawthorne', ox, by + bh / 2 - bw * 0.11 - 30, size=28, font='serif_i', dur=0.4)
+        C._text(sk, 'Nathaniel Hawthorne', ox, by + bh / 2 - bw * 0.11 - 30, size=30, font='serif_i', dur=0.4)
         # the lettering at the right
         xr = 1060
         sk.at(u_cb + 0.05)
-        C._text(sk, "a children's book", xr, 380, size=40, font='hand', anchor='lm', a=0.92, dur=0.6)
+        C._text(sk, "a children's book", xr, 380, size=48, font='serif_i', anchor='lm', a=0.92, dur=0.6)
         sk.at(u_53 + 0.05)
         C._text(sk, '1853', xr, 480, size=72, font='serif', anchor='lm', dur=0.5)
         C.red_rule(sk, xr + 70, 532, w=110, t0=u_53 + 0.4, dur=0.3)
@@ -960,8 +999,8 @@ def shots(TM):
         xm = (rx0 + rx1) / 2 - 40
         sk.on(10)
         sk.at(0.4)
-        C._text(sk, 'six seeds', xs_, ly0 + 40, size=34, font='hand', a=0.9, dur=0.5)
-        C._text(sk, 'six months', xm, ry0 + 40, size=34, font='hand', a=0.9, dur=0.5)
+        C._text(sk, 'six seeds', xs_, ly0 + 44, size=42, font='serif_i', a=0.92, dur=0.5)
+        C._text(sk, 'six months', xm, ry0 + 44, size=42, font='serif_i', a=0.92, dur=0.5)
         seeds, appear = [], []
         rng = np.random.default_rng(31)
         for k, y in enumerate(ys):
@@ -1006,10 +1045,10 @@ def shots(TM):
         u_th = t(TM.w(54, 'a third of every year'))
         u_ev = t(TM.w(54, 'for ever'))
         sk.at(u_one + 0.05)
-        C._text(sk, 'one seed', WCX, WCY - WR - 52, size=38, font='serif_i', dur=0.5)
+        C._text(sk, 'one seed', WCX, WCY - WR - 56, size=46, font='serif_i', dur=0.5)
         sk.at(u_th + 0.1)
-        C._text(sk, 'a third of every year', WCX, WCY + WR + 66, size=38, font='serif_i', dur=0.6)
-        C._text(sk, 'Hymn to Demeter 372; 445–447', C.CARD_RECT[2] - 70, C.CARD_RECT[3] - 92, size=27,
+        C._text(sk, 'a third of every year', WCX, WCY + WR + 70, size=46, font='serif_i', dur=0.6)
+        C._text(sk, 'Hymn to Demeter 372; 445–447', C.CARD_RECT[2] - 70, C.CARD_RECT[3] - 92, size=38,
                 font='serif_i', anchor='rm', a=0.85, dur=0.4)
         rng = np.random.default_rng(77)
         base_shape = C._aril_shape(0, 0, 1.5, rng, 0.0)
@@ -1055,19 +1094,22 @@ def shots(TM):
         St.frieze_figure(sk, 'dis_consoling', XC + 30, fr=fr, t0=0.0)
         _fit(sk, i0, u_dry + 0.4, u_dry + 1.4)
         sk.on(0)
-        C.tl_line(sk, XC + 40, XW + 160, t0=u_hw - 0.6, dur=1.0)
+        # the line runs on toward Hawthorne as soon as Claudian's sentence ends (no still hold before the next name)
+        u_cs = t(TM.we(55, 'courtly speech'))
+        u_cf = max(u_dry + 1.5, t(TM.w(55, 'and comfort her')))
+        C.tl_line(sk, XC + 40, XW + 160, t0=u_cf, dur=max(1.0, u_hw - u_cf - 0.1))
         ch5_tl_tick(sk, XW, u_hw + 0.05)
         ch5_tl_lines(sk, XW, ['Hawthorne', '1853', 'Tanglewood Tales'], [u_hw + 0.1, u_hw + 0.25, u_hw + 0.4],
                      leader_t=u_hw + 0.05)
         sk.at(u_q + 0.05)
-        C._text(sk, '“some very good qualities”', XW, TY + 150, size=42, font='serif_i', dur=0.9)
-        C._text(sk, 'Proserpina, of the king', XW, TY + 204, size=33, font='serif_i', a=0.85, dur=0.4)
+        C._text(sk, '“some very good qualities”', XW, TY + 150, size=50, font='serif_i', dur=0.9)
+        C._text(sk, 'Proserpina, of the king', XW, TY + 210, size=40, font='serif_i', a=0.85, dur=0.4)
         # from Ovid on to Claudian, close on the vignette, then back to hold Ovid, Claudian and Hawthorne together;
         # ch5_safe_cam keeps every word (and the vignette) inside the safe area
         # (zoom never above 1 and no vertical move: the timeline's meander bands stay whole, never a cut strip)
         S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 2330, 540)), (0.6, (1.0, 2330, 540)),
                                    (u_400 + 0.4, (1.0, XC - 200, 540)),
-                                   (u_dry + 0.2, (1.0, XC - 60, 540)), (u_hw - 0.7, (1.0, XC - 40, 540)),
+                                   (u_dry + 0.2, (1.0, XC - 60, 540)), (u_cf, (1.0, XC - 50, 540)), (u_hw - 0.2, (1.0, XC + 120, 540)),
                                    (u_hw + 0.6, (1.0, (XO + XW) / 2 + 80, 540)), (S.dur, (1.0, (XO + XW) / 2 + 90, 540))]),
                              sk.items, S.dur, extra=[(u_dry - 0.3, (vx - vw / 2, vy0, vx + vw / 2, vy1))])
     sh(TM.ps(55) - 0.25, d_soften, '121-122 Hades softens: Claudian c. 400, Hawthorne 1853', 65)

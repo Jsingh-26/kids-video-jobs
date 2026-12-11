@@ -26,7 +26,7 @@ from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKY
 
 
 # =================================================================== helpers
-def ch3_build(fig, x, y, s=1.0, f=1, layer=20, t0=-100.0, dur=None, seed=7, speed=2600.0):
+def ch3_build(fig, x, y, s=1.0, f=1, layer=20, t0=-100.0, dur=None, seed=7, speed=2600.0, fill_at=None):
     """the items of a placed figure (with its red accents), inked from shot time t0 (squeezed into dur seconds when
     given); t0 < 0 gives the complete figure. Use the list with ch3_show in S.dyn so a pose can snap to another."""
     sk = Sketch(seed, speed=speed)
@@ -36,7 +36,8 @@ def ch3_build(fig, x, y, s=1.0, f=1, layer=20, t0=-100.0, dur=None, seed=7, spee
     if dur is not None and t0 >= 0:
         sk.squeeze(0, t0, t0 + dur)
     if t0 >= 0:     # inking in: the figure's paper (occluders) is down at once, so nothing shows through its lines
-        sk.items = [it[:-2] + (t0, 0.05) if it[0] == 'f' else it for it in sk.items]
+        tf = t0 if fill_at is None else fill_at     # (over a set still inking, land them later: no blank silhouette)
+        sk.items = [it[:-2] + (tf, 0.25 if fill_at is not None else 0.05) if it[0] == 'f' else it for it in sk.items]
     return sk.items
 
 
@@ -225,6 +226,30 @@ def ch3_bowl_contents(sk, x, y, s, what, t0, layer=40):
                     sk.wash(leaf, cast.LEAF, 0.65, dur=0.4)
 
 
+def ch3_mint_laid(sk, x, y, s, t0=-100.0, layer=40):
+    """cut sprigs of mint lying in the side-view bowl of cast.bowl(x, y, s): stems flat across the surface, one tip
+    hanging over the rim (a cut herb in a drink, not a plant growing in a pot)"""
+    sk.on(layer).at(t0)
+    P = lambda pts: np.stack([x + np.asarray(pts, float)[:, 0] * s, y + np.asarray(pts, float)[:, 1] * s], 1)
+    for k, (x0_, y0_, x1_, y1_, droop) in enumerate(((-42, -49, 18, -47, 0.0), (-6, -45, 50, -50, 0.0),
+                                                       (22, -47, 74, -36, 1.0))):
+        st, en = np.array([x0_, y0_]), np.array([x1_, y1_])
+        d = (en - st) / np.hypot(*(en - st))
+        sk.add(P(smooth(tuple(st), tuple((st + en) / 2 + (0, -1.5)), tuple(en))), w=1.8)
+        n = np.array([-d[1], d[0]])
+        for j in range(4):
+            q = st + (en - st) * (0.18 + 0.24 * j)
+            for sg in (-1, 1):
+                if sg < 0 and droop == 0.0:      # leaves lying flat: the near ones fan out on the surface, foreshortened
+                    nn = -n * 0.45
+                else:
+                    nn = n * sg * (0.45 if droop == 0.0 else 0.9)
+                leaf = P(smooth(tuple(q), tuple(q + nn * 7 + d * 3), tuple(q + nn * 9 + d * 9), tuple(q + d * 6), tuple(q)))
+                sk.occ(leaf, dur=0.05)
+                sk.add(leaf, w=1.3, dur=0.05)
+                sk.wash(leaf, cast.LEAF, 0.7, dur=0.2)
+
+
 def ch3_table(sk, x0, x1, y, t0=-100.0, layer=30, legs=True):
     """a plain wooden table seen from the side (plank top at y)"""
     sk.on(layer).at(t0)
@@ -251,6 +276,65 @@ def ch3_open_arms(form='goddess', **kw):
 # natural alarm poses (the owner's rule: no square elbows): hands to the mouth with the elbows down and in
 CH3_HANDS_MOUTH = dict(arm_n=_A((30, -208), 'open', wrist=0.1), arm_f=_A((20, -206), 'open', wrist=-0.1))
 CH3_GIRL_DAZZLED = dict(arm_n=_A((32, -214), 'open', wrist=0.15), arm_f=_A((22, -210), 'open', wrist=-0.1))
+
+
+def ch3_held_torch(sk, grip, top, fore_ang, s=1.0, layer=30, skin=None, flip=1, fore_len=520):
+    """a torch held in a close-up: the far forearm rises from below the frame (elbow out of shot) along fore_ang
+    (radians, the direction from elbow to wrist) to a fist closed round the shaft at `grip`; the shaft runs from
+    below the frame up through the fist to its head at `top`. Drawn into sk, there from the shot's first frame.
+    Returns the flame base (x, y)."""
+    from figs import Fig
+    skin = skin or cast.SKIN
+    G, T = np.asarray(grip, float), np.asarray(top, float)
+    sh = (T - G) / np.hypot(*(T - G))                      # along the shaft, upward
+    B = G - sh * 600 * s                                   # the shaft's foot, out of frame below the fist
+    F = Fig()
+    F.anchors = {}
+    g = 'ground'
+    nrm = np.array([-sh[1], sh[0]]) * 8 * s
+
+    def shaft_piece(P0, P1, lo):
+        Q = np.array([P0 + nrm, P1 + nrm * 0.8, P1 - nrm * 0.8, P0 - nrm])
+        F.occ(Q, g=g, lo=lo)
+        F.wash(Q, cast.WOOD, 0.55, g=g, lo=lo)
+        F.s(np.array([P0 + nrm, P1 + nrm * 0.8]), w=3.0, g=g, lo=lo)
+        F.s(np.array([P0 - nrm, P1 - nrm * 0.8]), w=3.0, g=g, lo=lo)
+    shaft_piece(B, T, 0)
+    F.s(ell(T[0], T[1] + 4, 16 * s, 6 * s), w=2.4, g=g, lo=0)
+    d = np.array([math.cos(fore_ang), math.sin(fore_ang)])
+    L = 165 * s
+    W = G - d * 0.40 * L                                   # the knuckles sit on the shaft
+    E = W - d * fore_len * s
+    A, Bo, _ = cast._limb_outline([tuple(E), tuple(E + (W - E) * 0.55), tuple(W)], [60 * s, 54 * s, 40 * s], step=5.0)
+    O = np.vstack([A, Bo[::-1]])
+    F.occ(O, g=g, lo=4)
+    F.wash(O, skin, 0.42, g=g, lo=4)
+    F.s(A, w=3.2, g=g, lo=4)
+    F.s(Bo, w=3.2, g=g, lo=4)
+    cast._big_hand(F, W, fore_ang, L=L, pose='fist', flip=flip, lo=6, skin=skin, w=2.8)
+    shaft_piece(G + sh * 0.13 * L, T, 14)          # the shaft again above the fist
+    sk.on(layer).at(-100)
+    cast.put(sk, F, 0, 0, 1.0, 1)
+    return (float(T[0]), float(T[1]))
+
+
+def ch3_planted_torch(sk, base, top, layer=12):
+    """a torch planted upright in the roadside earth, its foot held in a small cairn of stones (the nine nights of
+    045): it stands on its own, so no hand is missing. Returns the flame base (x, y) of its head."""
+    (bx, by), (px_, py_) = base, top
+    sk.on(layer).at(-50)
+    sk.add(seg((bx - 7, by - 20), (px_ - 7, py_ + 30)), w=3.0)
+    sk.add(seg((bx + 7, by - 20), (px_ + 7, py_ + 30)), w=3.0)
+    sk.wash(np.array([(bx - 7, by - 20), (px_ - 7, py_ + 30), (px_ + 7, py_ + 30), (bx + 7, by - 20)]), cast.WOOD, 0.55)
+    sk.add(ell(px_, py_ + 34, 15, 6), w=2.4)
+    for k, (dx, dy, r_) in enumerate(((0, -22, 26), (22, -4, 24), (-46, 4, 34), (44, 6, 32), (-14, 18, 30))):
+        sk.on(layer + 1 + k)       # back to front, one layer each, so each stone hides the ones behind it
+        st = ellpoly(bx + dx, by + dy, r_, r_ * 0.66, 14)
+        sk.occ(st)
+        sk.add(np.vstack([st, st[:1]]), w=2.4)
+        sk.wash(st, UMBERW, 0.6)
+        sk.add(arc(bx + dx - r_ * 0.2, by + dy - r_ * 0.15, r_ * 0.5, r_ * 0.3, 190, 300, 8), w=1.2, a=0.5)
+    return (px_, py_)
 
 
 def ch3_glow(x, y, r, a=0.6, L=5, ry=None):
@@ -317,6 +401,17 @@ def _clamped(draw, xr):
         draw(S)
         ch3_clamp(S, xr[0], xr[1])
     return d
+
+
+def ch3_quote_card(sk, lines, ref, translator, t0, dur, highlight=None, size=72):
+    """cards.quote_card with its footnote set larger, for phones: the reference at 42 and the translator at 38
+    (the kit's own footnote is left empty)"""
+    q = cards.quote_card(sk, lines, ' ', None, t0=t0, dur=dur, highlight=highlight, size=size)
+    xr, yb = q['ref_xy']
+    tt = t0 + dur * 0.80
+    cards._text(sk.at(tt), ref, xr, yb - 50, size=42, font='serif_i', anchor='rm', a=0.95, dur=0.5)
+    cards._text(sk.at(tt + 0.3), 'tr. ' + translator, xr, yb, size=38, font='serif_i', anchor='rm', a=0.88, dur=0.4)
+    return q
 
 
 def ch3_card_border_first(sk, i0):
@@ -388,17 +483,22 @@ def ch3_kylix_top(x, y, r=120, layer=30, seed=6):
 
 def ch3_bowl_top(sk, x, y, r, t0, t_barley, t_water, t_mint, layer=34):
     """the kykeon mixed in a wide bowl seen from straight above: the bowl inks at t0, then barley meal, water, mint"""
-    sk.on(layer).at(t0)
+    # the rim and the body are inked first (lines over the table); the clay colour then soaks in under them, so the
+    # bowl never shows as a blank paper disc
+    sk.on(layer + 1).at(t0)
+    sk.add(ell(x, y, r, r), w=3.4, dur=0.35)
+    sk.add(ell(x, y, r - 22, r - 22), w=1.8, a=0.75, dur=0.3)
+    sk.add(arc(x, y, r - 60, r - 64, 120, 240, 16), w=1.3, a=0.45, dur=0.15)      # the curve of the bowl's inside
+    sk.on(layer).at(t0 + 0.25)
     sk.wash(ellpoly(x + 18, y + 22, r * 1.04, r, 40), DARK, 0.16, dur=0.4)
     sk.occ(ellpoly(x, y, r, r, 48), dur=0.3)
-    sk.add(ell(x, y, r, r), w=3.4, dur=0.5)
-    sk.add(ell(x, y, r - 22, r - 22), w=1.8, a=0.75, dur=0.4)
+    sk.wash(ellpoly(x, y, r, r, 48), TERRA, 0.22, dur=0.5)
     for a0, a1 in ((-8, 188), (172, 368)):      # two overlapping half rings (one closed ring leaves a seam)
         aa = np.radians(np.linspace(a0, a1, 30))
         outer = np.stack([x + r * np.cos(aa), y + r * np.sin(aa)], 1)
         inner = np.stack([x + (r - 22) * np.cos(aa), y + (r - 22) * np.sin(aa)], 1)
         sk.wash(np.vstack([outer, inner[::-1]]), TERRA, 0.3, dur=0.5)
-    sk.wash(ellpoly(x, y, r - 22, r - 22, 48), CREAMW, 0.4, dur=0.4)
+    sk.wash(ellpoly(x - 30, y - 30, r * 0.62, r * 0.55, 30), DARK, 0.06, dur=0.4)      # the inside's shade
     rng = np.random.default_rng(9)
     sk.on(layer + 2).at(t_barley)
     for k in range(70):
@@ -605,11 +705,9 @@ def shots(TM):
         B0 = ch3_bust('hecate', bx, by, bs, 1, 20, expr='closed')
         piv = np.array([bx + 0.0, by - 420 * bs])
         B = ch3_items_tf(B0, lambda P: rot(P, piv, -0.035))
-        tx, ty = 1210, 420
-        sk.on(12).at(-50)
-        sk.add(seg((tx + 40, 1120), (tx, ty + 30)), w=6.0)
-        sk.add(seg((tx + 46, 1120), (tx + 7, ty + 30)), w=2.0, a=0.5)
-        sk.add(ell(tx + 2, ty + 34, 16, 7), w=2.4)
+        # her torch in her far hand: the forearm comes up from below the frame in front of her, the fist on the shaft
+        tx, ty = ch3_held_torch(sk, (1085, 880), (1150, 440), math.radians(-55), s=1.28, layer=30, flip=1)
+        ty -= 30
         S.dyn = lambda u: ch3_phases(u, [(0, A), (t_see, B)]) + cast.flame(u, tx, ty + 30, s=1.6, layer=40, light=0.7,
                                                                          glow_r=300, seed=4)
         S.cam = drift(1.0, (960, 560), 1.06, (930, 560), S.dur)
@@ -674,7 +772,7 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         i0 = len(sk.items)
-        q = cards.quote_card(sk, ['None other of the deathless gods is to blame,', 'but only cloud-gathering Zeus'],
+        q = ch3_quote_card(sk, ['None other of the deathless gods is to blame,', 'but only cloud-gathering Zeus'],
                              'Homeric Hymn to Demeter 77-78', 'Hugh G. Evelyn-White', t0=0.05,
                              dur=max(2.2, min(2.8, S.dur - 2.0)), highlight='Zeus', size=72)
         ch3_card_border_first(sk, i0)
@@ -706,12 +804,12 @@ def shots(TM):
         sets.column(sk, cx - 230, cy + 230, 520, r=24, wa=0.3)
         sets.column(sk, cx + 250, cy + 230, 520, r=24, wa=0.3)
         lamp = sets.tripod_lamp(sk, cx - 120, cy + 230, s=0.9)
+        i_hall = len(sk.items)
         sk.on(10)
         Fh = cast.hades('enthroned', expr='calm')
-        sk.at(0.5)
+        sk.at(0.0)
         cast.put(sk, Fh, cx + 30, cy + 230, 1.32, 1)
-        i_hall = 0
-        sk.squeeze(i_hall, 0.0, 1.1)
+        i_h1 = len(sk.items)
         # paper outside the roundel, and its ink rings
         sk.on(60).at(0.0)
         sk.occ(sets._holed(np.array([(-400, -300), (2400, -300), (2400, 1400), (-400, 1400)]), (cx, cy), r, r), dur=0.01)
@@ -719,11 +817,10 @@ def shots(TM):
         sk.add(ell(cx, cy, r + 16, r + 16, -90, 4), w=1.6, dur=0.8)
         # Demeter, outside the roundel, unmoved
         sk.on(70).at(0.3)
-        i_bust = len(sk.items)
         Bd = cast.bust('demeter', expr='grief', angle='profile', seed=5)
         cast.put(sk, Bd, 1500, 1130, 1.1, -1)
-        myth.predrawn(sk, i_bust, lead=1.4)
-        S.dyn = lambda u: cast.flame(u, lamp[0], lamp[1], s=0.8, layer=12, light=0.0, seed=2) if u > 1.0 else []
+        myth.predrawn(sk, 0, None)       # a cut-in roundel: the whole picture is there at the cut
+        S.dyn = lambda u: cast.flame(u, lamp[0], lamp[1], s=0.8, layer=12, light=0.0, seed=2)
         S.cam = drift(1.0, (960, 540), 1.04, (980, 540), S.dur)
         S.night = 0.0
     out.append(Shot(cut(23, 'The lord of the dead'), d_roundel, name='050 roundel: no unfitting husband', seed=311))
@@ -733,8 +830,8 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         i0 = len(sk.items)
-        cards.quote_card(sk, ['Aidoneus, the Ruler of Many,', 'is no unfitting husband', 'among the deathless gods for your child'],
-                         'Homeric Hymn to Demeter 83-87', 'Hugh G. Evelyn-White', t0=0.05,
+        ch3_quote_card(sk, ['Aidoneus, the Ruler of Many,', 'is no unfitting husband', 'among the deathless gods for your child'],
+                       'Homeric Hymn to Demeter 83-87', 'Hugh G. Evelyn-White', t0=0.05,
                          dur=max(2.2, min(2.8, S.dur - 1.8)), highlight='unfitting', size=72)
         ch3_card_border_first(sk, i0)
         S.cam = drift(1.0, (960, 540), 1.02, (960, 544), S.dur)
@@ -791,12 +888,11 @@ def shots(TM):
         ch3_items_into(sk, ch3_bust('demeter', 930, 1190, 1.3, 1, 20, t0=0.05, dur=1.1, expr='stern',
                                     angle='three_quarter'))
         t_sav = S.t(w(24, 'more savage'))
-        tors = [(470, 470, -0.08), (1450, 450, 0.08)]
-        sk.on(12).at(-50)
-        for x, y, tl in tors:
-            sk.add(seg((x - tl * 700, 1120), (x, y + 30)), w=6.0)
-            sk.add(seg((x - tl * 700 + 6, 1120), (x + 6, y + 30)), w=2.0, a=0.5)
-            sk.add(ell(x, y + 34, 15, 6), w=2.4)
+        # one torch in her own fist (her far hand, up from below the frame), the other planted in the roadside
+        # earth behind her in a cairn of stones, as on the nine nights (045)
+        hx_, hy_ = ch3_held_torch(sk, (1262, 900), (1340, 470), math.radians(-52), s=1.3, layer=30, flip=1)
+        px_, py_ = ch3_planted_torch(sk, (510, 985), (470, 500))
+        tors = [(px_, py_, 0.0), (hx_, hy_ - 30, 0.0)]
         gk = lambda u: 1.0 + 0.7 * ss((u - t_sav + 0.6) / 1.4)
 
         def dyn(u):
@@ -988,9 +1084,10 @@ def shots(TM):
         gr = an['ground']
         t_ref = S.t(w(27, 'will not take'))
         sk.at(1.2)
-        ch3_static(sk, cast.matron('speak'), 900, gr(900) + 4, 1.6, 1, 20, t0=0.0, dur=0.9)
+        sk.items.extend(ch3_build(cast.matron('speak'), 900, gr(900) + 4, 1.6, 1, 20, t0=0.0, dur=0.9, fill_at=0.75))
         nx = 1610
-        A = ch3_build(cast.demeter('stand', form='nurse', expr='down'), nx, gr(nx) + 4, 1.6, -1, 40, t0=0.1, dur=0.9)
+        A = ch3_build(cast.demeter('stand', form='nurse', expr='down'), nx, gr(nx) + 4, 1.6, -1, 40, t0=0.1, dur=0.9,
+                      fill_at=0.8)
         B = ch3_build(cast.demeter('refuse', form='nurse', expr='down', arm_n=_A((70, -196), 'palm_out')),
                       nx, gr(nx) + 4, 1.6, -1, 40)
         S.dyn = lambda u: ch3_phases(u, [(0, A), (t_ref, B)])
@@ -1022,30 +1119,34 @@ def shots(TM):
         S.night = 0.0
     out.append(Shot(cut(27, 'She sits on'), d_stool, name='059 a low stool, the veil before her face', seed=321))
 
-    # 060 ...silent, without food or drink, until a servant named Iambe begins to joke: over the stranger's shoulder
-    # (her veiled head large in the right foreground), Iambe comes in and starts her clowning.
+    # 060 ...silent, without food or drink, until a servant named Iambe begins to joke: a two-shot at one scale, the
+    # veiled stranger on her stool (as 059 left her), an untouched cup by her feet; Iambe comes in across the room
+    # and starts her clowning in front of her.
     def d_iambe_in(S):
         sk = S.sk
         an = sets.set_house(sk, 'day', pre=True, layer=0)
         gr = an['ground']
+        seat = an['stool']
+        NS = 1.5
+        Fv = ch3_strip_seat(cast.demeter('sit_stool_veil', form='nurse'))
+        vx, vy = ch3_seated_at(Fv, seat, NS, -1)
+        ch3_static(sk, Fv, vx, vy, NS, -1, 40)
         sk.at(-50)
-        cast.bowl(sk, 1030, gr(1030) + 30, s=1.3, layer=60)
-        cast.cup(sk, 1130, gr(1130) + 34, s=1.4, kind='skyphos', layer=60)
-        ch3_items_into(sk, ch3_bust('nurse', 1560, 1230, 1.32, -1, 80, expr='down'))
-        t_in = S.t(w(27, 'a servant named')) - 2.2
+        cast.cup(sk, 1478, gr(1478) + 34, s=1.4, kind='skyphos', layer=60)
+        t_in = S.t(w(27, 'a servant named')) - 2.0
         t_joke = S.t(w(27, 'begins to joke'))
-        xe = 700
-        xf = lambda u: -160 + (xe + 160) * min(1.0, max(0.0, (u - t_in) / (t_joke - t_in)))
+        xe, ye = 1030, 1000      # she stops in front of the hearth, on the stranger's own floor line
+        xf = lambda u: 360 + (xe - 360) * min(1.0, max(0.0, (u - t_in) / (t_joke - t_in)))
 
         def dyn(u):
             if u < t_in:
                 return []
             if u < t_joke:
-                return cast.dynfig(u, cast.girl, xf, lambda uu: gr(xf(uu)) + 4, s=1.6, f=1, layer=20, walk=1.0,
+                return cast.dynfig(u, cast.girl, xf, ye, s=NS, f=1, layer=20, walk=1.0,
                                    pose='walk', role='iambe', variant=2)
-            return cast.dynfig(u, cast.girl, xe, gr(xe) + 4, s=1.6, f=1, layer=20, pose='joke', role='iambe', variant=2)
+            return cast.dynfig(u, cast.girl, xe, ye, s=NS, f=1, layer=20, pose='joke', role='iambe', variant=2)
         S.dyn = dyn
-        S.cam = drift(1.0, (960, 540), 1.05, (930, 545), S.dur)
+        S.cam = drift(1.34, (1170, 700), 1.4, (1185, 710), S.dur)
         S.night = 0.0
     out.append(Shot(cut(27, 'without food or drink'), d_iambe_in, name='060 Iambe begins to joke', seed=322))
 
@@ -1093,9 +1194,9 @@ def shots(TM):
         def dyn(u):
             its = []
             if u >= t_wine - 0.3:
-                dy = 700 * cin(u) + 760 * cout(u)
+                dy = 840 * cin(u) + 760 * cout(u)
                 dx = 160 * cout(u)
-                if dy < 900:
+                if dy < 820:
                     its += [(it[0], np.asarray(it[1]) + (dx, dy)) + tuple(it[2:]) if it[0] != 't' else it
                             for it in at_time(cup_its, u)]
             if t_ref - 0.35 <= u < t_ask:
@@ -1112,23 +1213,27 @@ def shots(TM):
     # 063 Remember that drink. The Greeks called it kykeon, and it returns.
     def d_kykeon(S):
         sk = S.sk
-        sets.set_house(sk, 'day', pre=True, layer=0)
-        ch3_table(sk, 200, 1720, 800, t0=-100, layer=12)
-        bx, by, bs = 960, 802, 3.3
+        an = sets.set_house(sk, 'day', pre=True, layer=0)
+        # the table stands to the right of the hearth, in front of the stool, clear of the fire pit
+        ch3_table(sk, 1220, 1840, 820, t0=-100, layer=12)
+        bx, by, bs = 1520, 822, 3.0
         sk.at(-100)
-        cast.bowl(sk, bx, by, s=bs, contents='kykeon', layer=30)
+        cast.bowl(sk, bx, by, s=bs, contents='water', layer=30)
+        ch3_bowl_contents(sk, bx, by, bs, 'barley', -100, layer=38)
+        ch3_mint_laid(sk, bx, by, bs, -100, layer=40)
         t_name = S.t(w(28, 'The Greeks called it'))
+        tx = 880       # over the plain wall, between the pillar and the lamp niche
         sk.on(70)
         sk.at(t_name + 0.3)
-        sk.text('kykeon', 1080, 190, size=100, font='serif_i', dur=1.0)
+        sk.text('kykeon', tx, 210, size=100, font='serif_i', dur=1.0)
         sk.on(71)
-        cards.red_rule(sk, 1080, 246, w=90, t0=t_name + 1.2, dur=0.35)
+        cards.red_rule(sk, tx, 266, w=90, t0=t_name + 1.2, dur=0.35)
         sk.on(72).at(t_name + 1.4)
-        sk.text('barley meal, water and mint', 1080, 300, size=42, font='serif_i', dur=0.9, a=0.9)
+        sk.text('barley meal, water and mint', tx, 326, size=46, font='serif_i', dur=0.6, a=0.92)
         sk.on(73).at(t_name + 2.2)
-        sk.text('Hymn to Demeter 208-210', 1740, 990, size=32, font='serif_i', anchor='rm', dur=0.6, a=0.85)
-        S.dyn = lambda u: sets.smoke_items(bx - 60, by - 220, u, h=300, k=0.7, L=60, n=3, a=0.35, w=1.6, drift=0.1, seed=3)
-        S.cam = drift(1.0, (960, 560), 1.08, (960, 540), S.dur)
+        sk.text('Hymn to Demeter 208-210', 200, 985, size=38, font='serif_i', anchor='lm', dur=0.5, a=0.9)   # clear floor
+        S.dyn = lambda u: sets.smoke_items(bx - 40, by - 200, u, h=260, k=0.7, L=60, n=3, a=0.35, w=1.6, drift=0.1, seed=3)
+        S.cam = drift(1.0, (960, 560), 1.06, (1000, 545), S.dur)
         S.night = 0.0
     out.append(Shot(cut(28, 'Remember that drink'), d_kykeon, name='063 remember that drink: kykeon', seed=325))
 
@@ -1279,7 +1384,7 @@ def shots(TM):
         cast.infant(sk, 960, 752, s=5.6, ang=-0.02, layer=30)
         t_d = S.t(w(30, 'deathless'))
         sk.on(6).at(t_d)
-        cast.radiance(sk, 960, 700, r0=200, r1=640, n=30, s=1.0, a=0.6, layer=6, glow=0.5)
+        cast.radiance(sk, 960, 700, r0=200, r1=640, n=30, s=1.0, a=0.6, layer=6, glow=0.0)
 
         def dyn(u):
             its = []
@@ -1287,7 +1392,9 @@ def shots(TM):
                 its += cast.flame(u, x, 800, s=1.0, size=2.6, layer=20, light=0.0, seed=i, tongues=5)
             for i, x in enumerate((760, 1160)):
                 its += cast.flame(u, x, 850, s=1.0, size=1.7, layer=40, light=0.0, seed=i + 5, tongues=3)
-            its.append(ch3_glow(960, 720, 560, 0.75, L=8, ry=330))
+            # the firelight lies as a long low band across the floor (no spotlight oval), brightest at the hearth
+            its.append(('w', ellpoly(960, 800, 1500, 250, 40), GLOW, 0.55, 8))
+            its.append(ch3_glow(960, 760, 420, 0.4, L=8, ry=170))
             return its
         S.dyn = dyn
         S.cam = drift(1.0, (960, 600), 1.08, (960, 640), S.dur)
@@ -1368,7 +1475,8 @@ def shots(TM):
         sk = S.sk
         house_night_base(S)
         ch3_items_into(sk, ch3_bust('nurse', 760, 1170, 1.3, 1, 40, t0=0.05, dur=0.9, expr='stern'))
-        S.dyn = lambda u: [ch3_glow(780, 640, 520, 0.7, L=12, ry=480)]
+        # lit from below by the hearth (a light rising from the bottom of the frame, not a spotlight oval)
+        S.dyn = lambda u: [('w', ellpoly(760, 1240, 1250, 720, 40), GLOW, 0.7, 12)]
         S.cam = drift(1.0, (960, 560), 1.08, (900, 580), S.dur)
         S.night = 0.7
     out.append(Shot(cut(31, 'Witless mortals'), d_witless, name='072 witless mortals', seed=335))
@@ -1413,7 +1521,7 @@ def shots(TM):
         sk.items.extend(ch3_prop(cast.infant, hx - 20, gr(hx) + 60, s=3.0, layer=44))
         mx = an['door'][0]
         ch3_static(sk, cast.matron('hands_to_face', **CH3_HANDS_MOUTH), mx - 10, gr(mx) + 4, 1.6, -1, 60)
-        ch3_static(sk, cast.girl('shield_eyes', role='daughter', variant=1, **CH3_GIRL_DAZZLED), 1340, gr(1340) + 4, 1.6, -1, 70)
+        ch3_static(sk, cast.girl('shield_eyes', role='daughter', variant=1, **CH3_GIRL_DAZZLED), 1196, gr(1196) + 18, 1.6, -1, 70)    # clear of the stool
         cx, cy = nx + 20, gr(nx) - 300
         flash = lambda u: env(u, [(t_fl - 0.3, 0.0), (t_fl, 1.0), (t_fl + 0.5, 0.75), (S.dur, 0.6)])
 
@@ -1466,8 +1574,12 @@ def shots(TM):
         sk = S.sk
         an, gr, (hx, hy) = house_night_base(S)
         t_up = S.t(w(33, 'leaves it out'))
-        A = ch3_build(cast.girl('stand', role='daughter', variant=0, expr='down'), hx + 200, gr(hx) + 4, 1.6, -1, 40)
-        B = ch3_build(cast.girl('hold_infant', role='daughter', variant=0), hx + 200, gr(hx) + 4, 1.6, -1, 40)
+        # his sister, dressed as a girl of the household (a head cloth over her hair, a dark madder dress and an
+        # olive wrap) so she cannot be read as Persephone (bare bun, cream chiton)
+        sis = dict(role='daughter', variant=3, hair='sakkos', hair_col=(84, 60, 46), ribbon=OLIVE,
+                   col=(160, 104, 84), col_a=0.55, col2=OLIVE, border=False)
+        A = ch3_build(cast.girl('stand', expr='down', **sis), hx + 200, gr(hx) + 4, 1.6, -1, 40)
+        B = ch3_build(cast.girl('hold_infant', **sis), hx + 200, gr(hx) + 4, 1.6, -1, 40)
         Inf = ch3_prop(cast.infant, hx + 60, gr(hx) + 60, s=3.0, layer=44)
         S.dyn = lambda u: (an['dyn']['fire'](u, 0.2) + an['dyn']['smoke'](u, 0.5)
                            + ch3_phases(u, [(-1, A + Inf), (t_up, B)]))
@@ -1518,10 +1630,7 @@ def shots(TM):
         sk = S.sk
         sets.set_night_road(sk, 'night', pre=True, layer=0)
         ch3_items_into(sk, ch3_bust('demeter', 820, 1190, 1.3, 1, 20, t0=0.05, dur=1.0, expr='down', angle='profile'))
-        tx, ty = 1330, 480
-        sk.on(12).at(-50)
-        sk.add(seg((tx + 60, 1120), (tx, ty + 30)), w=6.0)
-        sk.add(ell(tx + 2, ty + 34, 15, 6), w=2.4)
+        tx, ty = ch3_planted_torch(sk, (1370, 990), (1330, 480))     # planted by the road, standing on its own
         S.dyn = lambda u: cast.flame(u, tx, ty + 30, s=1.5, layer=40, light=0.55, glow_r=200, seed=9)
         S.cam = drift(1.0, (960, 560), 1.07, (920, 570), S.dur)
         S.night = 0.72

@@ -97,6 +97,21 @@ def cards_soft(items):
     return myth.soften_fades(items)
 
 
+def ch0_retime(sk, i0, i1, a, b):
+    """re-time sk.items[i0:i1] so they ink between shot times a and b, keeping their order (b - a may be tiny: the
+    main forms of a card are up at the cut and only the named element inks on its word)"""
+    items = sk.items
+    i1 = len(items) if i1 is None else i1
+    if i1 <= i0:
+        return
+    beg = min(it[-2] for it in items[i0:i1])
+    end = max(it[-2] + it[-1] for it in items[i0:i1])
+    k = (b - a) / max(1e-6, end - beg)
+    for j in range(i0, i1):
+        t0, d = items[j][-2], items[j][-1]
+        items[j] = items[j][:-2] + (a + (t0 - beg) * k, max(0.02, d * k))
+
+
 def ch0_cam(keys):
     """camera from keys [(u, (z, cx, cy))] (eased between keys)"""
     def cam(u):
@@ -113,10 +128,38 @@ def s001(TM):
     def draw(S):
         sk = S.sk
         # strokes are already under way on the first frame: the opening frame shows the fruit being inked
-        cards.desk(sk, 'dark', t0=-1.6, dur=7.6)
+        # the light is a slanting shaft from high right (a window over the desk), not an oval spotlight
+        ch0_shaft(sk, (1070, 620))
+        sk.on(10)
+        cards.pomegranate_split(sk, 980, 660, s=1.45, t0=-1.6, dur=7.6, glow=0.0)
         S.night = 0.68
         S.cam = drift(1.0, (960, 545), 1.38, (915, 590), S.dur)
     return Shot(0.0, draw, name='001 the split pomegranate (opening frame)', seed=101)
+
+
+def ch0_shaft(sk, c, ang=0.5, widths=(700, 520, 350), alphas=(0.26, 0.24, 0.26)):
+    """a shaft of light falling from the upper right onto point c (three nested slanted bands, soft edged by the
+    night renderer's light blur): the opening's light, shaped unlike a spotlight oval"""
+    cx, cy = c
+    d = np.array([math.sin(ang), -math.cos(ang)])         # unit vector from the fruit up toward the window (up-right)
+    n = np.array([-d[1], d[0]])
+    L0, L1 = 520, 2200
+    for k, (w, a) in enumerate(zip(widths, alphas)):
+        sk.on(k)
+        sk.at(-1.0)
+        p0 = np.array([cx, cy]) - d * L0
+        p1 = np.array([cx, cy]) + d * L1
+        w1 = w * 1.35                                      # the shaft widens a little toward the window
+        P = [p0 + n * w * 0.5, p1 + n * w1 * 0.5, p1 - n * w1 * 0.5, p0 - n * w * 0.5]
+        sk.glow(np.array(P), a=a, dur=0.5)
+
+
+def ch0_band(sk, y, halfs=(250, 170, 105), alphas=(0.3, 0.32, 0.36)):
+    """a level band of lamplight across the whole table (edges run off both sides of the frame)"""
+    for k, (h, a) in enumerate(zip(halfs, alphas)):
+        sk.on(k)
+        sk.at(-0.5)
+        sk.glow(cards._rect(-900, y - h, 2900, y + h), a=a, dur=0.6)
 
 
 # ------------------------------------------------------------------ 002 six seeds, then one
@@ -129,10 +172,7 @@ def s002(TM):
         t_lay = 0.1
         t_one = S.t(TM.w(1, 'It says one'))
         # a soft light on the table under the row
-        for k, (rx, ry) in enumerate(((760, 330), (620, 250), (480, 190))):
-            sk.on(k)
-            sk.at(-0.5)
-            sk.glow(ellpoly(X0 + 2.5 * GAP, Y + 40, rx, ry, 40), a=0.32 + 0.06 * k, dur=0.6)
+        ch0_band(sk, Y + 40)
         sk.on(10)
         seeds = cards.seed_row(sk, X0, Y, n=6, gap=GAP, s=1.35, t0=t_lay, dur=3.0, red_mask=[False] * 6, ticks=False,
                                ghost_a=0.35)
@@ -152,7 +192,7 @@ def s002(TM):
                 if u < appear[k]:
                     continue
                 g = 0.0 if k == 0 else min(1.0, max(0.0, (u - t_one - 0.15) / 1.3))
-                pay = dict(txt=str(k + 1), x=X0 + k * GAP, y=Y + 122, size=42, font='hand', anchor='mm', red=False,
+                pay = dict(txt=str(k + 1), x=X0 + k * GAP, y=Y + 122, size=44, font='serif_i', anchor='mm', red=False,
                            track=0)
                 out.append(('t', pay, 0.9 * (1 - 0.65 * g), min(1.0, (u - appear[k]) / 0.25), 31 + k / 100.0))
             return ch0_safe_text(out, S.cam(u))
@@ -284,15 +324,20 @@ def s005(TM):
         sk = S.sk
         t_twice = S.t(TM.w(3, 'twice'))
         t_first = S.t(TM.w(3, 'First, briefly'))
+        t_pers = S.t(TM.w(3, 'Persephone'))
+        # the picture book is on the desk at the cut (framed close); the girl inks on her name, the papyrus on
+        # 'twice' as the camera pulls back to show both tellings, the king on 'First, briefly'
         sk.on(0)
-        bk = cards.picture_book(sk, 600, 560, s=1.0, t0=-0.35, dur=1.3)
+        bk = cards.picture_book(sk, 600, 560, s=1.0, t0=-0.5, dur=0.8)
         sk.on(4)
-        ch0_page_doodles(sk, bk['left'], 'girl', t_first + 0.4, 2.6)
-        ch0_page_doodles(sk, bk['right'], 'king', t_first + 1.6, 2.2)
+        ch0_page_doodles(sk, bk['left'], 'girl', min(0.25, t_pers - 0.3), 1.5)
+        ch0_page_doodles(sk, bk['right'], 'king', max(t_twice + 1.2, t_first + 0.1), 2.0)
         sk.on(0)
-        cards.papyrus_roll(sk, 1500, 560, s=1.0, open_w=560, t0=max(1.0, t_twice - 0.8), dur=1.8)
-        S.cam = ch0_cam([(0.0, (1.0, 1050, 560)), (t_first - 0.2, (1.02, 1040, 560)),
-                         (t_first + 2.2, (1.42, 640, 575)), (S.dur, (1.5, 620, 580))])
+        t_pap = max(0.5, t_twice - 0.45)
+        cards.papyrus_roll(sk, 1500, 560, s=1.0, open_w=560, t0=t_pap, dur=1.3)
+        S.cam = ch0_cam([(0.0, (1.34, 610, 565)), (max(0.4, t_twice - 0.5), (1.32, 630, 565)),
+                         (t_twice + 1.0, (1.0, 965, 560)), (max(t_twice + 1.6, t_first + 0.2), (1.0, 960, 560)),
+                         (max(t_twice + 3.6, t_first + 2.2), (1.42, 640, 575)), (S.dur, (1.5, 620, 580))])
     return Shot(t_start, draw, name='005 the two tellings: picture book and papyrus', seed=105)
 
 
@@ -303,13 +348,18 @@ def s006(TM):
     def draw(S):
         sk = S.sk
         tE = S.t(TM.w(3, 'Homeric Hymn'))
-        dur = max(2.5, (tE - 0.15) / 0.74)
         i0 = len(sk.items)
-        cards.hymn_title_card(sk, t0=0.15, dur=dur)
-        i1 = next(i for i in range(i0, len(sk.items)) if sk.items[i][0] == 't')
-        myth.predrawn(sk, i0, i1, lead=0.9)
-        for i in range(i0, i1):
-            sk.items[i] = sk.items[i][:-2] + (sk.items[i][-2] - 0.25, sk.items[i][-1])
+        cards.hymn_title_card(sk, t0=0.0, dur=4.0)
+        its = sk.items
+        ig = next(i for i in range(i0, len(its)) if its[i][0] == 't')            # the Greek title
+        ie = next(i for i in range(ig + 1, len(its)) if its[i][0] == 't')        # the English title
+        # the card's frame is there at the cut; the Greek letters write themselves from the first frame, slowly;
+        # the red rule, then the English title on 'Homeric Hymn'
+        myth.predrawn(sk, i0, ig)
+        tg1 = max(1.3, min(2.0, tE - 0.4))
+        its[ig] = its[ig][:-2] + (0.0, tg1)
+        ch0_retime(sk, ig + 1, ie, tg1 + 0.05, tg1 + 0.4)
+        its[ie] = its[ie][:-2] + (max(tg1 + 0.45, tE - 0.2), 0.9)
         sk.at(max(tE + 1.0, S.t(TM.w(3, 'the oldest full'))))
         cards._text(sk, 'the oldest full telling that survives', 960, 716, size=44, font='serif_i', a=0.88, dur=1.2)
         S.cam = drift(1.0, (960, 540), 1.07, (960, 548), S.dur)
@@ -356,8 +406,9 @@ def s007(TM):
 
     def draw(S):
         sk = S.sk
-        ch0_timeline_base(sk, -0.3, 1.3)
-        ch0_hymn_mark(sk, dict(bar=1.2, name=1.5, lines=S.t(TM.w(4, 'four hundred')) + 0.3,
+        # the frieze and the axis are up within a third of a second of the cut; the Hymn's marker at once
+        ch0_timeline_base(sk, -0.5, 0.8)
+        ch0_hymn_mark(sk, dict(bar=0.3, name=0.55, lines=S.t(TM.w(4, 'four hundred')) + 0.3,
                                date=S.t(TM.w(4, 'composed in the seventh')) + 0.5,
                                author=S.t(TM.w(4, 'Its author'))))
         S.cam = drift(1.1, (900, 520), 1.12, (1010, 520), S.dur)
@@ -388,7 +439,7 @@ def s008(TM):
     def draw(S):
         sk = S.sk
         XV, YV = 1160, 985
-        cards.book_volume(sk, XV, YV, s=1.25, t0=-0.3, dur=1.5)
+        cards.book_volume(sk, XV, YV, s=1.25, t0=-0.45, dur=0.95)
         tsk = Sketch(8)
         tsk.on(60)
         cards.caption(tsk, 'Lines quoted: tr. Hugh G. Evelyn-White, 1914', x=1810, y=990, size=40, t0=1.4, dur=1.6, anchor='rm')
@@ -403,8 +454,22 @@ def s010(TM):
 
     def draw(S):
         sk = S.sk
-        M = cards.map_card(sk, 'greece', t0=-0.3, dur=2.6, eleusis_red=True)
+        i0 = len(sk.items)
+        M = cards.map_card(sk, 'greece', t0=0.0, dur=2.6, eleusis_red=True)
         ex, ey = M['pts']['eleusis']
+        # the frame and the coasts are up at the cut; land and sea wash in; Eleusis (named on the first word) and
+        # its red dot first, then the other names
+        its = sk.items
+        iw = next(i for i in range(i0, len(its)) if its[i][0] == 'w')
+        isea = next(i for i in range(iw, len(its)) if its[i][0] == 's')
+        ik = next(i for i in range(isea, len(its)) if its[i][0] == 'k')
+        ch0_retime(sk, i0, iw, -0.35, 0.3)
+        ch0_retime(sk, iw, isea, 0.1, 0.7)
+        ch0_retime(sk, isea, ik, 0.2, 0.9)
+        ch0_retime(sk, ik, None, 0.9, 1.9)
+        el = [i for i in range(ik, len(its)) if its[i][0] == 't' and its[i][1]['txt'] == 'ELEUSIS']
+        for i in el + [i - 1 for i in el] + list(range(ik, ik + 4)):
+            its[i] = its[i][:-2] + (0.45 + 0.05 * (i - ik if i < ik + 4 else 4), its[i][-1])
         S.cam = ch0_cam([(0.0, (1.0, 960, 540)), (3.2, (1.0, 960, 540)), (S.dur, (2.0, ex + 30, ey + 12))])
         ch0_dyn_items(S)
     return Shot(t_start, draw, name='010 map of Greece: Eleusis', seed=110)

@@ -7,7 +7,7 @@ the meander border sits about 60 px inside the frame edge and every element inks
 
 Conventions
   - English only on quote cards (plus the reference and translator); the one Greek exception is the Hymn's title
-    (hymn_title_card).  Lettering: EB Garamond ('serif', 'serif_i', 'serif_b'); Kalam ('hand') only for small notes.
+    (hymn_title_card).  Lettering: EB Garamond ('serif', 'serif_i', 'serif_b') throughout (notes too).
   - Every card: a Greek-key (meander) border that inks in from the left, and one short red rule (sk.red).
   - References sit lower right like a footnote, in small italic.
   - Accent red only for: seeds / the cut fruit, card rules, the Sacred Way, the underline of the word for seed,
@@ -22,7 +22,7 @@ Public API (all return a dict of anchors unless noted)
     label(sk, txt, x, y, size=38, ...)        small capitals (upper case, tracked; never below LBL_MIN = 38)
     caption(sk, txt, x=110, y=990, ...)       lower-third label with a short ink rule ('Eleusis',
                                               'Homeric Hymn to Demeter, lines 1-3', 'One manuscript. Moscow, 1777.')
-    margin_note(sk, txt, x, y, ...)           hand-lettered note (Kalam) with a pointer stroke
+    margin_note(sk, txt, x, y, ...)           annotation in EB Garamond italic (>= 40) on a paper halo, optional pointer
     quote_strip(sk, line, ref, t0, dur, y=930, lift=0.0)   one-line quote across the lower third over a picture
   Cards
     chapter_card(sk, numeral, title, t0=0, dur=2.5);  chapter_shot(start, end, numeral, title) -> myth.Shot
@@ -50,6 +50,9 @@ from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKY
 CARD_RECT = (62, 54, 1858, 1026)        # the meander border on a full-frame card
 # minimum lettering sizes at 1080p (font size): quotes, labels / names, references / glosses
 Q_MIN, LBL_MIN, REF_MIN = 66, 38, 28
+SUB_MIN = 34      # italic second lines / glosses / references inside the kit (fix round 2: never under REF_MIN + 6;
+                  # italic Garamond's small x-height made 30 px lettering read as ~14 px on a phone)
+NOTE_FONT = 'serif_i'   # annotations (margin notes, tag notes): EB Garamond italic, not the casual hand font
 SAFE = (96, 54, 1824, 1026)             # the 5% title-safe area of the screen
 _TXT = [0]
 
@@ -211,10 +214,10 @@ def caption(sk, txt, x=110, y=990, size=40, t0=None, dur=None, font='serif_i', a
     if safe:
         wq = tw(txt, size, font)
         if sub:
-            wq = max(wq, tw(sub, max(REF_MIN, size * 0.72), 'serif_i'))
+            wq = max(wq, tw(sub, max(SUB_MIN, size * 0.72), 'serif_i'))
         xl = x if anchor[0] == 'l' else (x - wq if anchor[0] == 'r' else x - wq / 2)
         x += max(0.0, SAFE[0] - xl) - max(0.0, xl + wq - SAFE[2])
-        ybot = y + size * 0.5 + (size * 1.05 + max(REF_MIN, size * 0.72) * 0.5 if sub else 0)
+        ybot = y + size * 0.5 + (size * 1.05 + max(SUB_MIN, size * 0.72) * 0.5 if sub else 0)
         y += max(0.0, SAFE[1] + size * 1.2 - y) - max(0.0, ybot - SAFE[3])
     T0 = _t(sk, t0)
     i0 = len(sk.items)
@@ -227,41 +230,94 @@ def caption(sk, txt, x=110, y=990, size=40, t0=None, dur=None, font='serif_i', a
         sk.add(seg((xa, y - size * 0.95), (xa + min(90, wtxt * 0.4), y - size * 0.95)), w=1.4, a=0.85 * a, wob=0.2)
     _text(sk, txt, x, y, size=size, font=font, anchor=anchor, a=a)
     if sub:
-        _text(sk, sub, x, y + size * 1.05, size=max(REF_MIN, size * 0.72), font='serif_i', anchor=anchor, a=0.85 * a)
+        _text(sk, sub, x, y + size * 1.08, size=max(SUB_MIN, size * 0.72), font='serif_i', anchor=anchor, a=0.85 * a)
     _fit(sk, i0, T0, dur)
     return dict(x=x, y=y, w=wtxt)
 
 
-def margin_note(sk, txt, x, y, size=38, t0=None, dur=None, point=None, a=0.9, anchor='lm'):
-    """a hand-lettered note in the margin (Kalam), with an optional pointer stroke to `point` (size >= LBL_MIN)"""
-    size = max(size, LBL_MIN)
+def margin_note(sk, txt, x, y, size=42, t0=None, dur=None, point=None, a=0.9, anchor='lm', font=None, halo=True,
+                pad=12):
+    """an annotation in the margin: EB Garamond italic (font=NOTE_FONT; pass font='hand' only if a scene really wants
+    a handwritten note), size >= 40, with an optional pointer stroke to `point`. halo=True lays a little paper under
+    the words (pad px round them) so a line of the drawing never runs into the lettering (fix round 2: a label jammed
+    against a tree line at 16:03)."""
+    font = font or NOTE_FONT
+    size = max(size, LBL_MIN + 2)
     T0 = _t(sk, t0)
     i0 = len(sk.items)
-    _text(sk, txt, x, y, size=size, font='hand', anchor=anchor, a=a)
+    x, y = _clear_spot(sk, txt, x, y, size, font, anchor, pad=max(pad, 14))
+    if halo:
+        _halo(sk, txt, x, y, size, font, anchor, 0.0, pad=pad)
+    _text(sk, txt, x, y, size=size, font=font, anchor=anchor, a=a)
     if point is not None:
-        bx = x - 8 if anchor[0] == 'l' else x + 8
-        sk.add(quad((bx, y + 4), ((bx + point[0]) / 2, y + 30), point), w=1.3, a=0.7 * a, wob=0.3)
+        b = text_box(dict(txt=txt, x=x, y=y, size=size, font=font, anchor=anchor, track=0))
+        # the pointer leaves from the end of the words nearest the target, clear of the lettering
+        bx = b[0] - 8 if point[0] < (b[0] + b[2]) / 2 else b[2] + 8
+        by = min(max(point[1], b[1]), b[3])
+        sk.add(quad((bx, by), ((bx + point[0]) / 2, (by + point[1]) / 2 + 26), point), w=1.3, a=0.7 * a, wob=0.3)
     _fit(sk, i0, T0, dur)
     return dict(x=x, y=y)
 
 
+def _clear_spot(sk, txt, x, y, size, font, anchor, pad=14, reach=110):
+    """(x, y) moved up or down (the least, at most `reach` px, inside the title-safe area) so the lettering's box,
+    grown by pad, touches no line already in the sketch: an annotation never sits on a drawn line"""
+    b = text_box(dict(txt=txt, x=x, y=y, size=size, font=font, anchor=anchor, track=0))
+    pts = [np.asarray(it[1], float) for it in sk.items if it[0] in ('s', 'r') and len(it[1]) > 1]
+    if not pts:
+        return x, y
+    P = np.vstack(pts)
+    P = P[(P[:, 0] > b[0] - pad - 4) & (P[:, 0] < b[2] + pad + 4)]
+
+    def hits(dy):
+        y0, y1 = b[1] + dy - pad, b[3] + dy + pad
+        if y0 < SAFE[1] or y1 > SAFE[3]:
+            return 10 ** 6
+        return int(np.count_nonzero((P[:, 1] > y0) & (P[:, 1] < y1)))
+    if hits(0) == 0:
+        return x, y
+    best = (hits(0), 0)
+    for k in range(1, reach // 6 + 1):
+        for dy in (-6 * k, 6 * k):
+            h = hits(dy)
+            if h == 0:
+                return x, y + dy
+            if h < best[0]:
+                best = (h, dy)
+    return x, y + best[1]
+
+
 # =================================================================== chapter card
-def chapter_card(sk, numeral, title, t0=0.0, dur=2.5, rect=CARD_RECT):
+def chapter_card(sk, numeral, title, t0=0.0, dur=2.5, rect=CARD_RECT, border_pre=False):
     """Roman numeral, red rule, title in spaced capitals, inside the meander border (fully drawn by t0 + dur).
+    border_pre=True: the border is already drawn on the shot's first frame and only the lettering inks in (from t0,
+    numeral, rule, title in quick order), so the card never opens on blank paper.
     Returns {'inner', 'title_y', 'numeral_y', 'rule_y'}."""
     T0 = _t(sk, t0)
     i0 = len(sk.items)
-    meander_border(sk, rect, T0, dur * 0.62)
     cx = (rect[0] + rect[2]) / 2
     ny, ry, ty = 440, 512, 600
-    sk.at(T0 + dur * 0.32)
-    _text(sk, numeral, cx, ny, size=66, font='serif', track=10, dur=0.25 + 0.08 * len(numeral))
-    red_rule(sk, cx, ry, w=110, t0=T0 + dur * 0.45, dur=0.35)
     T = title.upper()
     size = fit_size(T, 70, 1480, 'serif', 0.16)
-    sk.at(T0 + dur * 0.55)
-    _text(sk, T, cx, ty, size=size, font='serif', track=size * 0.16, dur=dur * 0.40)
-    _fit(sk, i0, T0, dur, stretch=False)
+    if border_pre:
+        meander_border(sk, rect, T0, 0.5)
+        for k in range(i0, len(sk.items)):
+            sk.items[k] = sk.items[k][:-2] + (-1.0, 0.0)
+        i1 = len(sk.items)
+        sk.at(T0)
+        _text(sk, numeral, cx, ny, size=66, font='serif', track=10, dur=0.2 + 0.06 * len(numeral))
+        red_rule(sk, cx, ry, w=110, t0=T0 + dur * 0.22, dur=0.3)
+        sk.at(T0 + dur * 0.32)
+        _text(sk, T, cx, ty, size=size, font='serif', track=size * 0.16, dur=dur * 0.45)
+        _fit(sk, i1, T0, dur, stretch=False)
+    else:
+        meander_border(sk, rect, T0, dur * 0.62)
+        sk.at(T0 + dur * 0.32)
+        _text(sk, numeral, cx, ny, size=66, font='serif', track=10, dur=0.25 + 0.08 * len(numeral))
+        red_rule(sk, cx, ry, w=110, t0=T0 + dur * 0.45, dur=0.35)
+        sk.at(T0 + dur * 0.55)
+        _text(sk, T, cx, ty, size=size, font='serif', track=size * 0.16, dur=dur * 0.40)
+        _fit(sk, i0, T0, dur, stretch=False)
     return dict(inner=(rect[0] + 32, rect[1] + 32, rect[2] - 32, rect[3] - 32), title_y=ty, numeral_y=ny, rule_y=ry)
 
 
@@ -270,12 +326,13 @@ CHAPTERS = {'I': 'The Story We Tell', 'II': 'A Snare for the Girl', 'III': 'The 
 
 
 def chapter_shot(start, end, numeral, title=None, seed=5):
-    """a myth.Shot that inks the chapter card from 0.15 s and pushes in slowly (cards last ~4.5 s)"""
+    """a myth.Shot: the chapter card's border is there on the first frame; numeral, rule and title ink in from 0.1 s
+    while the camera pushes in slowly (cards last ~4.5 s)"""
     import myth
     title = title or CHAPTERS[numeral]
 
     def draw(S):
-        chapter_card(S.sk, numeral, title, t0=0.15, dur=2.5)
+        chapter_card(S.sk, numeral, title, t0=0.1, dur=1.9, border_pre=True)
         S.cam = myth.drift(1.0, (960, 540), 1.045, (960, 532), S.dur)
         S.night = 0.0
 
@@ -365,12 +422,12 @@ def quote_card(sk, english_lines, ref, translator=None, t0=0.0, dur=4.0, highlig
         sk.red(seg((hl[0] - 2, hl[2]), (hl[1] + 2, hl[2] + 1.5)), w=3.4, dur=0.45, wob=0.3)
     sk.at(T0 + dur * 0.80)
     xr, yb = rect[2] - 70, rect[3] - 92
-    _text(sk, ref, xr, yb - (40 if translator else 0), size=34, font='serif_i', anchor='rm', a=0.95, dur=dur * 0.1)
+    _text(sk, ref, xr, yb - (44 if translator else 0), size=max(36, SUB_MIN), font='serif_i', anchor='rm', a=0.95, dur=dur * 0.1)
     if translator:
-        _text(sk, 'tr. ' + translator if not translator.startswith('tr.') else translator, xr, yb, size=REF_MIN + 2,
+        _text(sk, 'tr. ' + translator if not translator.startswith('tr.') else translator, xr, yb, size=SUB_MIN,
               font='serif_i', anchor='rm', a=0.85, dur=dur * 0.08)
     if note:
-        _text(sk, note, rect[0] + 70, yb, size=REF_MIN + 2, font='serif_i', anchor='lm', a=0.85, dur=dur * 0.08)
+        _text(sk, note, rect[0] + 70, yb, size=SUB_MIN, font='serif_i', anchor='lm', a=0.85, dur=dur * 0.08)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(lines=out, highlight=hl, ref_xy=(xr, yb), rule_y=yr)
 
@@ -391,7 +448,7 @@ def quote_strip(sk, line, ref, t0=0.0, dur=2.5, y=930, x0=96, x1=1824, lift=0.0,
     lines = _wrap_lines(_quote_lines(line, quotes), size, (x1 - x0) - 140)
     size = max(Q_MIN, min(fit_size(l, size, (x1 - x0) - 140, 'serif_i') for l in lines))
     lh = size * 1.25
-    rs = REF_MIN + 2
+    rs = SUB_MIN
     if full:
         sk.occ(_rect(-400, -400, 2320, 1480), dur=0.3)
         if lift > 0:
@@ -1052,10 +1109,10 @@ def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis
         sk.add(seg((bx, by), (bx + 2 * L5, by)), w=1.6, a=0.85, wob=0.1)
         for k in range(3):
             sk.add(seg((bx + k * L5, by - 6), (bx + k * L5, by + 6)), w=1.4, a=0.85, wob=0.1)
-        _halo(sk, '0', bx, by + 24, REF_MIN)
-        _text(sk, '0', bx, by + 24, size=REF_MIN, font='serif', a=0.8, dur=0.1)
-        _halo(sk, '10 km', bx + 2 * L5 + 20, by + 24, REF_MIN)
-        _text(sk, '10 km', bx + 2 * L5 + 20, by + 24, size=REF_MIN, font='serif', a=0.8, dur=0.1)
+        _halo(sk, '0', bx, by + 24, SUB_MIN)
+        _text(sk, '0', bx, by + 24, size=SUB_MIN, font='serif', a=0.8, dur=0.1)
+        _halo(sk, '10 km', bx + 2 * L5 + 20, by + 24, SUB_MIN)
+        _text(sk, '10 km', bx + 2 * L5 + 20, by + 24, size=SUB_MIN, font='serif', a=0.8, dur=0.1)
     elif view == 'sicily':
         hx, hy = pts['henna']
         _dot(sk, hx, hy, r=6)
@@ -1175,7 +1232,7 @@ def family_tree(sk, t0=0.0, dur=5.0, rect=CARD_RECT, border=True):
     px, py = pos['persephone']
     sk.add(seg((px, yz + 46), (px, py - 34)), w=1.8)
     label(sk, 'Persephone', px, py, size=sz + 4, dur=0.35)
-    _text(sk, 'Kore, “the Maiden”', px, py + 50, size=30, font='serif_i', a=0.9, dur=0.3)
+    _text(sk, 'Kore, “the Maiden”', px, py + 52, size=SUB_MIN, font='serif_i', a=0.9, dur=0.3)
     # the red line: from under Zeus, down past Persephone, round and up to Hades
     zx, zy = pos['zeus']
     hx, hy = pos['hades']
@@ -1281,7 +1338,7 @@ def tl_mark(sk, key, t0=None, dur=1.2, y=TL_Y, red=False):
         if k == 0:
             _text(sk, ln, ax, yy, size=40, font='serif', anchor=anc, dur=0.3 + 0.02 * len(ln))
         else:
-            _text(sk, ln, ax, yy, size=30, font='serif_i', anchor=anc, a=0.9, dur=0.2 + 0.015 * len(ln))
+            _text(sk, ln, ax, yy, size=SUB_MIN, font='serif_i', anchor=anc, a=0.9, dur=0.2 + 0.015 * len(ln))
     if red:
         red_rule(sk, x, y + 36, w=70, dur=0.3, lw=2.8)
     _fit(sk, i0, T0, dur, stretch=False)
@@ -1381,7 +1438,7 @@ def calendar_strip(sk, t0=0.0, dur=5.0, x0=200, y=540, cw=300, ch=230, marked=Tr
         sk.at(tt + 0.05)
         # month names in title case at label size (spaced capitals that large would not fit a cell)
         _text(sk, m, xa + cw / 2, y - 24, size=msz, font='serif', dur=0.3)
-        _text(sk, eq, xa + cw / 2, y + 34, size=REF_MIN + 4, font='serif_i', a=0.85, dur=0.2)
+        _text(sk, eq, xa + cw / 2, y + 36, size=SUB_MIN, font='serif_i', a=0.85, dur=0.2)
         cells[m] = (xa, yt, xa + cw, yb)
     sk.items.append(('s', sk.wobble(seg((x1, yt), (x1, yb)), 0.2), 1.8, 1.0, sk.layer, T0 + dur * 0.45, 0.15))
     _text(sk, 'the Athenian year', x0, yt - 48, size=LBL_MIN + 2, font='serif_i', anchor='lm', a=0.9, dur=0.3)
@@ -1397,7 +1454,7 @@ def calendar_strip(sk, t0=0.0, dur=5.0, x0=200, y=540, cw=300, ch=230, marked=Tr
             sk.add(_close(_rect(xa + 10, ya + 10, xb - 10, yb_ - 10)), w=1.4, a=0.9)
             sk.add(seg(((xa + xb) / 2, yb_ + 8), ((xa + xb) / 2, yb_ + 50)), w=1.4)
             _text(sk, note, (xa + xb) / 2, yb_ + 86, size=42, font='serif', dur=0.4)
-            _text(sk, sub, (xa + xb) / 2, yb_ + 132, size=REF_MIN + 4, font='serif_i', a=0.85, dur=0.3)
+            _text(sk, sub, (xa + xb) / 2, yb_ + 134, size=SUB_MIN, font='serif_i', a=0.85, dur=0.3)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(cells=cells, mark_t=mark_t, width=x1 + 200)
 
@@ -1503,7 +1560,7 @@ def versions_wheel(sk, mode='thirds', t0=0.0, dur=4.0, cx=960, cy=520, r=290, ca
         sk.at(T0 + dur * 0.82)
         _text(sk, caption_, cx, cy + r + 118, size=fit_size(caption_, 44, 1500), font='serif', dur=0.4)
     if ref:
-        _text(sk, ref, CARD_RECT[2] - 70, CARD_RECT[3] - 92, size=REF_MIN + 2, font='serif_i', anchor='rm', a=0.85, dur=0.3)
+        _text(sk, ref, CARD_RECT[2] - 70, CARD_RECT[3] - 92, size=SUB_MIN, font='serif_i', anchor='rm', a=0.85, dur=0.3)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(below=g['below'], above=g['above'], centre=(cx, cy), r=r, wash_t=wt)
 
@@ -1558,10 +1615,10 @@ def versions_table(sk, t0=0.0, dur=5.0, rows_revealed=4, card=True, blank_last=T
             blank = (cols[0] + 10, ya + 16, cols[1] - 20, yb - 16)
             _dashed_rect(sk, blank, dur=per * 0.2)
             _text(sk, src, cols[0] + 30, ym - 14, size=42, font='serif_i', anchor='lm', dur=per * 0.15)
-            _text(sk, sub, cols[0] + 32, ym + 32, size=REF_MIN + 2, font='serif_i', anchor='lm', a=0.8, dur=per * 0.12)
+            _text(sk, sub, cols[0] + 32, ym + 34, size=SUB_MIN + 2, font='serif_i', anchor='lm', a=0.8, dur=per * 0.12)
         else:
             _text(sk, src, cols[0] + 20, ym - 14, size=42, font='serif', anchor='lm', dur=per * 0.2)
-            _text(sk, sub, cols[0] + 22, ym + 32, size=REF_MIN + 2, font='serif_i', anchor='lm', a=0.8, dur=per * 0.1)
+            _text(sk, sub, cols[0] + 22, ym + 34, size=SUB_MIN + 2, font='serif_i', anchor='lm', a=0.8, dur=per * 0.1)
         # seeds counted out
         rng = np.random.default_rng(40 + k)
         sp = 50
@@ -1642,7 +1699,7 @@ def seed_row(sk, x, y, n=6, gap=110, s=1.0, t0=None, dur=2.0, red_mask=None, tic
         out.append(dict(c=(cx, y), poly=P, ang=ang, s=s * 1.6))
         if ticks:
             sk.add(seg((cx, y + 52 * s), (cx, y + 66 * s)), w=1.5, a=0.8, wob=0.1)
-            _text(sk, str(k + 1), cx, y + 92 * s, size=30 * s, font='hand', a=0.85, dur=0.15)
+            _text(sk, str(k + 1), cx, y + 94 * s, size=max(SUB_MIN, 32 * s), font='serif', a=0.85, dur=0.15)
     _fit(sk, i0, T0, dur, stretch=False)
     return out
 
@@ -1736,7 +1793,37 @@ def _pack_arils(sk, cx, cy, rx, ry, rng, ang=0.0, n_ch=6, core=0.18, size=1.0, t
     return [P for P, _ in polys]
 
 
-def pomegranate_split(sk, x, y, s=1.0, t0=None, dur=4.0, loose=4, glow=0.0, seed=7):
+def light_poly(shape, x, y, w, h, ang=0.32):
+    """the outline of a patch of light centred on (x, y), w x h: shape
+      'shaft'  a slanting beam from above the frame (a high window) that widens onto (x, y), ending in a soft pool
+      'band'   a level band of light right across the frame (a table lit from the side), h tall
+      'rect'   a soft rounded rectangle (a lit page, a doorway's light)
+      'oval'   the old spotlight ellipse (use sparingly)"""
+    if shape == 'oval':
+        return ellpoly(x, y, w / 2, h / 2, 40)
+    if shape == 'rect':
+        return _rrect(x - w / 2, y - h / 2, x + w / 2, y + h / 2, min(w, h) * 0.22, 6)[:-1]
+    if shape == 'band':
+        return np.array([(-400, y - h / 2), (2320, y - h / 2 - 30), (2320, y + h / 2 + 30), (-400, y + h / 2)], float)
+    if shape == 'shaft':
+        top = -300.0
+        yb = y + h / 2
+        dx = math.tan(ang) * (yb - top)
+        return np.vstack([np.array([(x - dx - w * 0.22, top), (x - dx + w * 0.22, top)]),
+                          arc(x, yb - h * 0.25, w / 2, h * 0.25, 0, 180, 18)])
+    raise ValueError('light shape: ' + shape)
+
+
+def soft_light(sk, x, y, w, h, shape='shaft', a=0.8, dur=1.2, delay=0.0, steps=4, ang=0.32):
+    """a patch of light at night (GLOW), soft-edged by stacking `steps` shrinking copies of light_poly(shape, ...)
+    (default a slanting shaft, not a spotlight oval: fix round 2). Lights ignore layers."""
+    for k in range(steps):
+        f = 1.0 - 0.16 * k
+        sk.glow(light_poly(shape, x, y + (h * 0.08 * k if shape == 'shaft' else 0), w * f, h * f, ang),
+                a=a * (0.3 + 0.08 * k), dur=dur, delay=delay + 0.15 * k)
+
+
+def pomegranate_split(sk, x, y, s=1.0, t0=None, dur=4.0, loose=4, glow=0.0, seed=7, glow_shape='shaft'):
     """A split pomegranate on the table: the front half shows its cut face packed with red arils; the back half lies
     rind-up with its crown, a sliver of cut face showing; a few loose seeds. (x, y) = the table point under the fruit.
     glow > 0 lifts the night around the fruit (opening frame).  Returns {'face': (cx, cy, rx, ry), 'crown': (x, y),
@@ -1746,9 +1833,13 @@ def pomegranate_split(sk, x, y, s=1.0, t0=None, dur=4.0, loose=4, glow=0.0, seed
     rng = np.random.default_rng(seed)
     L0 = sk.layer
     if glow > 0:
-        for k, (rx_, ry_) in enumerate(((520, 380), (420, 300), (330, 230), (250, 170))):
-            sk.glow(ellpoly(x + 30 * s, y - 100 * s, rx_ * s, ry_ * s, 40), a=glow * (0.3 + 0.08 * k), dur=1.2,
-                    delay=0.15 * k)
+        if glow_shape == 'oval':
+            for k, (rx_, ry_) in enumerate(((520, 380), (420, 300), (330, 230), (250, 170))):
+                sk.glow(ellpoly(x + 30 * s, y - 100 * s, rx_ * s, ry_ * s, 40), a=glow * (0.3 + 0.08 * k), dur=1.2,
+                        delay=0.15 * k)
+        else:
+            # light falls on the fruit from a high window (a slanting shaft), or lies across the table (band)
+            soft_light(sk, x + 30 * s, y - 100 * s, 1000 * s, 700 * s, shape=glow_shape, a=glow, dur=1.2)
     # --- back half (rind up, crown), behind
     bx, by = x + 150 * s, y - 150 * s
     _shadow(sk, bx + 20 * s, by + 70 * s, 160 * s, 34 * s, a=0.25)
@@ -2020,7 +2111,7 @@ def book_cover(sk, x, y, w, h, lines=(), style='plain', col=OLIVE, t0=None, dur=
             yy = y - h * 0.06 + (k - (len(L) - 1) / 2) * sz * 1.25
             _text(sk, ln, x + w * 0.02, yy, size=fit_size(ln, sz, w * 0.48, 'serif_b'), font='serif_b', dur=0.3)
         if sub:
-            _text(sk, sub, x + w * 0.02, y1 - m - 30, size=0.05 * w, font='serif_i', dur=0.3)
+            _text(sk, sub, x + w * 0.02, y1 - m - 30, size=max(SUB_MIN, 0.05 * w), font='serif_i', dur=0.3)
     else:
         sk.add(seg((x0 + w * 0.16, y0 + h * 0.14), (x1 - w * 0.08, y0 + h * 0.14)), w=1.6)
         sk.add(seg((x0 + w * 0.16, y0 + h * 0.62), (x1 - w * 0.08, y0 + h * 0.62)), w=1.6)
@@ -2031,7 +2122,7 @@ def book_cover(sk, x, y, w, h, lines=(), style='plain', col=OLIVE, t0=None, dur=
             _text(sk, ln, x0 + w * 0.18, yy, size=fit_size(ln, sz, w * 0.74, 'serif'), font='serif', anchor='lm',
                   dur=0.3)
         if sub:
-            _text(sk, sub, x0 + w * 0.18, y0 + h * 0.72, size=0.05 * w, font='serif_i', anchor='lm', dur=0.3)
+            _text(sk, sub, x0 + w * 0.18, y0 + h * 0.72, size=max(SUB_MIN, 0.05 * w), font='serif_i', anchor='lm', dur=0.3)
     _fit(sk, i0, T0, dur)
     return dict(cover=(x0, y0, x1, y1))
 
@@ -2065,13 +2156,14 @@ def book_volume(sk, x, y, s=1.0, lines=('HOMERIC', 'HYMNS'), mid=('EVELYN-', 'WH
     sk.add(_close(_rect(x0 + 14 * s, py0, x1 - 14 * s, py1)), w=1.3)
     sk.occ(_rect(x0 + 16 * s, py0 + 2, x1 - 16 * s, py1 - 2), dur=0.2)
     sk.wash(_rect(x0 + 16 * s, py0 + 2, x1 - 16 * s, py1 - 2), OCHRE, a=0.35)
-    sz = 20 * s
+    # spine lettering as large as the spine allows (fix round 2: it read as specks on a phone)
+    sz = 27 * s
     for k, ln in enumerate(lines):
-        _text(sk, ln, x, py0 + 38 * s + k * 34 * s, size=fit_size(ln, sz, sw - 40 * s), font='serif_b', dur=0.2)
+        _text(sk, ln, x, py0 + 44 * s + k * 52 * s, size=fit_size(ln, sz, sw - 46 * s), font='serif_b', dur=0.2)
     for k, ln in enumerate(mid):
-        _text(sk, ln, x, py1 + 50 * s + k * 28 * s, size=fit_size(ln, sz * 0.8, sw - 30 * s), font='serif', dur=0.2)
+        _text(sk, ln, x, py1 + 56 * s + k * 36 * s, size=fit_size(ln, sz * 0.9, sw - 30 * s), font='serif', dur=0.2)
     if foot:
-        _text(sk, foot, x, y - 100 * s, size=sz * 0.9, font='serif', dur=0.2)
+        _text(sk, foot, x, y - 104 * s, size=fit_size(foot, sz * 1.1, sw - 20 * s), font='serif', dur=0.2)
     _fit(sk, i0, T0, dur)
     return dict(spine=(x0, yt, x1, y), label=(x0 + 14 * s, py0, x1 - 14 * s, py1))
 
@@ -2179,7 +2271,7 @@ def papyrus_roll(sk, x, y, s=1.0, open_w=0.0, t0=None, dur=2.5, tag=None, seed=6
             tx, ty = ax + 40 * s, ay + 70 * s
             sk.add(quad((ax, ay), (ax + 30 * s, ay + 20 * s), (tx, ty - 26 * s)), w=1.1, a=0.85)
             if tag:
-                tw_ = tw(tag, 28 * s, 'serif_i') + 36 * s
+                tw_ = tw(tag, max(SUB_MIN, 28 * s), 'serif_i') + 36 * s
             else:
                 tw_ = 90 * s
             P = np.array([(tx - 16 * s, ty - 26 * s), (tx + tw_, ty - 26 * s), (tx + tw_, ty + 20 * s),
@@ -2188,7 +2280,7 @@ def papyrus_roll(sk, x, y, s=1.0, open_w=0.0, t0=None, dur=2.5, tag=None, seed=6
             sk.add(_close(P), w=1.6)
             sk.wash(P, LINEN, a=0.5)
             if tag:
-                _text(sk, tag, tx + 4 * s, ty - 2 * s, size=28 * s, font='serif_i', anchor='lm', dur=0.4)
+                _text(sk, tag, tx + 4 * s, ty - 2 * s, size=max(SUB_MIN, 28 * s), font='serif_i', anchor='lm', dur=0.4)
             tagp = (tx, ty)
     _fit(sk, i0, T0, dur)
     return dict(roll=(x, y), tag=tagp, sheet=sheet)
@@ -2274,7 +2366,8 @@ def ink_tag(sk, x, y, txt, note=None, t0=None, dur=1.5, s=1.0, strike=False):
     it; strike=True strikes the text through. (x, y) = the tag's eyelet.  Returns {'rect'}."""
     T0 = _t(sk, t0)
     i0 = len(sk.items)
-    w = tw(txt, 34 * s, 'serif_i') + 60 * s
+    tsz = max(LBL_MIN, 36 * s)
+    w = tw(txt, tsz, 'serif_i') + 60 * s
     h = 62 * s
     P = np.array([(x, y), (x + 22 * s, y - h / 2), (x + w, y - h / 2), (x + w, y + h / 2), (x + 22 * s, y + h / 2)])
     _shadow(sk, x + w / 2 + 6, y + h / 2 + 6, w * 0.5, 7 * s, a=0.15)
@@ -2284,11 +2377,12 @@ def ink_tag(sk, x, y, txt, note=None, t0=None, dur=1.5, s=1.0, strike=False):
     sk.add(ell(x + 16 * s, y, 5 * s, 5 * s, 0, 8), w=1.2)
     sk.add(smooth((x + 12 * s, y), (x - 30 * s, y - 20 * s), (x - 70 * s, y - 6 * s), (x - 110 * s, y - 30 * s)), w=1.1,
            a=0.8)
-    _text(sk, txt, x + 40 * s, y, size=34 * s, font='serif_i', anchor='lm', dur=0.5)
+    _text(sk, txt, x + 40 * s, y, size=tsz, font='serif_i', anchor='lm', dur=0.5)
     if strike:
         sk.add(seg((x + 36 * s, y + 2 * s), (x + w - 14 * s, y - 2 * s)), w=2.0)
     if note:
-        _text(sk, note, x + w + 24 * s, y + h * 0.55, size=32 * s, font='hand', anchor='lm', a=0.9, dur=0.4)
+        _text(sk, note, x + w + 24 * s, y + h * 0.55, size=max(LBL_MIN + 2, 38 * s), font=NOTE_FONT, anchor='lm', a=0.9,
+              dur=0.4)
         sk.add(quad((x + w + 18 * s, y + h * 0.55), (x + w + 4 * s, y + h * 0.3), (x + w - 8 * s, y + 6 * s)), w=1.1,
                a=0.75)
     _fit(sk, i0, T0, dur)
@@ -2445,7 +2539,21 @@ def roman_bust(sk, x, y, s=1.0, who='ovid', f=1, t0=None, dur=3.0, label_=True):
     sk.hatch(T(np.array([(-150, -228), (-130, -196), (-90, -168), (-110, -220)])), ang=70 if f > 0 else 110,
              sp=7 * s, w=1.0, a=0.35, total=0.3)
     if label_ and who in ('ovid', 'cicero'):
-        _text(sk, who.upper(), x, y - 34 * s, size=17 * s, font='serif', track=4 * s, a=0.85, dur=0.3)
+        # the name on a small bronze plaque set on the socle, at reference size at least (fix round 2: the old
+        # lettering on the moulding read 22 px for OVID, 27 px for CICERO)
+        bsz = max(SUB_MIN, 23 * s)
+        tr = bsz * 0.12
+        nm = who.upper()
+        wq = tw(nm, bsz, 'serif', tr)
+        yc = y - 30 * s
+        pl = _rect(x - wq / 2 - 14, yc - bsz * 0.62, x + wq / 2 + 14, yc + bsz * 0.62)
+        L0 = sk.layer
+        sk.on(math.floor(L0) + 0.4)
+        sk.occ(pl, dur=0.15)
+        sk.wash(pl, OCHRE, a=0.35, dur=0.4)
+        sk.add(_close(pl), w=1.5, a=0.9, wob=0.15)
+        sk.on(L0)
+        _text(sk, nm, x, yc + bsz * 0.04, size=bsz, font='serif', track=tr, a=0.9, dur=0.3)
     _fit(sk, i0, T0, dur)
     return dict(head=(x, y - 400 * s), socle=(x, y))
 
@@ -2477,9 +2585,10 @@ def picture_book_frame(sk, t0=0.0, rect=(150, 70, 1770, 1012), dur=1.6, s=1.0):
 
 
 # =================================================================== the desk
-def desk(sk, variant='wide', t0=0.0, dur=6.0, seed=1):
+def desk(sk, variant='wide', t0=0.0, dur=6.0, seed=1, glow_shape='shaft'):
     """The paper table (S14) seen from above and in front.  Variants:
-      'dark'     the opening: a split pomegranate alone (use night 0.6-0.7; the fruit's glow lifts it)
+      'dark'     the opening: a split pomegranate alone (use night 0.6-0.7; light falls on it in a slanting shaft;
+                 glow_shape='band' | 'rect' | 'oval' for another light, see light_poly)
       'wide'     the whole table: balance, book pile, manuscript leaf, picture book, pomegranate, papyrus, wheat, seeds
       'tellings' an open picture book (left) and an unrolled papyrus (right) - the two tellings (shot 005)
       'top'      an open picture book from above with blank pages (seeds are placed on it; shots 016, 118)
@@ -2492,7 +2601,7 @@ def desk(sk, variant='wide', t0=0.0, dur=6.0, seed=1):
     A = {}
     L0 = sk.layer
     if variant == 'dark':
-        A['pom'] = pomegranate_split(sk, 980, 660, s=1.45, t0=T0, dur=dur, glow=0.75)
+        A['pom'] = pomegranate_split(sk, 980, 660, s=1.45, t0=T0, dur=dur, glow=0.75, glow_shape=glow_shape)
     elif variant == 'wide':
         sk.on(L0)
         A['balance'] = balance(sk, 270, 560, s=0.78, tilt=-0.0, t0=T0, dur=dur * 0.3)
@@ -2533,7 +2642,7 @@ def opening_title(sk, t0=0.0, x=96, y=950, dur=2.0, lift=0.0):
     if lift > 0:
         sk.glow(_rect(x - 40, y - 60, x + 470, y + 70), a=lift, dur=0.8)
     _text(sk, 'Persephone and Hades', x, y, size=44, font='serif_i', anchor='lm', dur=1.0)
-    _text(sk, 'the oldest version', x + 2, y + 46, size=31, font='serif_i', anchor='lm', a=0.88, dur=0.7)
+    _text(sk, 'the oldest version', x + 2, y + 48, size=SUB_MIN, font='serif_i', anchor='lm', a=0.88, dur=0.7)
     _fit(sk, i0, T0, dur)
     return dict(x=x, y=y)
 
@@ -2556,8 +2665,8 @@ def end_card(sk, t0=0.0, dur=3.0, rect=(1080, 120, 1830, 560), lift=0.0, layer=9
     _text(sk, 'Myths in Ink', cx, y0 + 160, size=86, font='serif', dur=dur * 0.3)
     red_rule(sk, cx, y0 + 228, w=100, dur=0.3)
     _text(sk, 'the old stories, told whole', cx, y0 + 288, size=42, font='serif_i', dur=dur * 0.2)
-    _text(sk, 'Sources and line numbers', cx, y1 - 104, size=REF_MIN + 4, font='serif_i', a=0.85, dur=dur * 0.08)
-    _text(sk, 'are in the description.', cx, y1 - 66, size=REF_MIN + 4, font='serif_i', a=0.85, dur=dur * 0.08)
+    _text(sk, 'Sources and line numbers', cx, y1 - 106, size=SUB_MIN, font='serif_i', a=0.85, dur=dur * 0.08)
+    _text(sk, 'are in the description.', cx, y1 - 66, size=SUB_MIN, font='serif_i', a=0.85, dur=dur * 0.08)
     sk.on(L0)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(panel=rect, clear=(1080, 600, 1840, 1030))
