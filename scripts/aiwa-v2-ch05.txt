@@ -14,4 +14,4 @@ It asks to work with this one spreadsheet, and to show a small window. Allow it.
 
 Now click the menu again. A small window reads the sheet, builds the slides, and a few seconds later the deck is in your downloads.
 
-And the same button can also make Word, Excel and PDF files. That's the next video.
+And the same idea also works for Word, Excel and PDF files. That's the next video.

@@ -1,4 +1,4 @@
-The free template has the sample sheet, both script files, and every prompt from this video. The link is in the description. Fill in the short form, and it arrives by email. And in the next video, we'll set up a free Google tool called clasp, so code goes from your computer straight into Apps Script, with no more copy and paste.
+The free template is linked in the description. One click makes your own copy of the sample sheet, with both script files already inside, and every prompt from this video. And in the next video, we'll set up a free Google tool called clasp, so code goes from your computer straight into Apps Script, with no more copy and paste.
 
 Build it once with AI. Run it for free. Next video, January first: Word, Excel and PDF in One Click.
 
