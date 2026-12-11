@@ -1305,7 +1305,7 @@ def _foliage(sk, cx, cy, rx, ry, s, a=1.0, leaves=10):
     pts = []
     for i in range(m):
         t = 2 * math.pi * i / m
-        rr = 1 + (0.09 if i % 2 else -0.05) + rng.uniform(-0.05, 0.05)
+        rr = 1 + (0.13 if i % 2 else -0.07) + rng.uniform(-0.05, 0.05)     # lobed: no long straight side
         pts.append((cx + math.cos(t) * rx * rr, cy + math.sin(t) * ry * rr))
     Q = smooth(*(pts + pts[:3]), n=5)
     Q = Q[:5 * m + 1]
@@ -2283,12 +2283,16 @@ def set_well(sk, variant='day', t0=0.0, pre=False, x0=0, width=1920, layer=0, sp
     sky(sk, x0 - 200, x1 + 200, 0, hor, SKYW, 0.4)
     cloud(sk, x0 + W * 0.55, 140, 0.9, a=0.5)
     cloud(sk, x0 + W * 0.85, 220, 0.7, a=0.5)
-    sea(sk, x0 + W * 0.45, x1 + 200, hor, 600, a=0.55, wa=0.26)
-    ridge(sk, [(x0 + W * 0.5, 540), (x0 + W * 0.7, 470), (x0 + W * 0.9, 500), (x1 + 200, 480)], STONE, 0.24, w=2.4, base=hor + 6, shade=0.2, a=0.7)
+    # the bay runs the whole width behind the hills: the land in front (occluding) gives it its coastline, so it never
+    # ends in a hard edge in the open
+    sea(sk, x0 - 200, x1 + 200, hor, 668, a=0.55, wa=0.26)
+    ridge(sk, [(x0 - 200, 506), (x0 + W * 0.2, 494), (x0 + W * 0.5, 540), (x0 + W * 0.7, 470), (x0 + W * 0.9, 500),
+               (x1 + 200, 480)], STONE, 0.24, w=2.4, base=hor + 6, shade=0.2, a=0.7)
     R.L(1)
     # the town on its hill (right, far)
-    hill = [(x0 + W * 0.35, 640), (x0 + W * 0.55, 560), (x0 + W * 0.68, 470), (x0 + W * 0.8, 462), (x0 + W * 0.92, 520), (x1 + 200, 600)]
-    ridge(sk, hill, OLIVE, 0.28, w=3.0, base=700, shade=0.35)
+    hill = [(x0 + W * 0.28, 700), (x0 + W * 0.42, 632), (x0 + W * 0.55, 560), (x0 + W * 0.68, 470), (x0 + W * 0.8, 462),
+            (x0 + W * 0.92, 520), (x1 + 200, 600)]       # rising from behind the meadow's edge, not from the open grass
+    ridge(sk, hill, OLIVE, 0.28, w=3.0, base=720, shade=0.35)
     town(sk, x0 + W * 0.6, x0 + W * 0.95, 560, n=12, s=0.6, seed=seed)
     ridge(sk, [(x0 - 200, 520), (x0 + W * 0.1, 470), (x0 + W * 0.3, 540), (x0 + W * 0.45, 600)], OLIVE, 0.3, w=3.2, base=700, shade=0.4)
     R.L(2)
@@ -2351,15 +2355,24 @@ def set_well(sk, variant='day', t0=0.0, pre=False, x0=0, width=1920, layer=0, sp
     inner = ellpoly(wx, top_y + 4, wr * 0.8, wr * 0.19, 30)
     wash(sk, shape, STONE, 0.42)
     wash(sk, inner, DARK, 0.7, k=1)
-    # rope frame: two posts, a cross-beam, a wheel, the rope and a jar
+    # rope frame: two posts, a cross-beam, a wheel, the rope and a jar. Posts, beam and wheel are solid (occluding):
+    # the hills and the town's slope pass behind them, never through them
+    beam = rect(wx - wr + 2, top_y - 236, wx + wr - 2, top_y - 218)
     for d in (-1, 1):
         px = wx + d * (wr - 20)
-        pen(sk, seg((px, top_y + 12), (px + d * 6, top_y - 230)), 3.0)
+        post = seg((px, top_y + 12), (px + d * 6, top_y - 230))
+        sk.occ(strip(post, 9))
+        pen(sk, post, 3.0)
+        wash(sk, strip(post, 9), UMBERW, 0.35)
+    sk.occ(beam)
+    sk.occ(ellpoly(wx, top_y - 206, 22, 22, 20))
     pen(sk, seg((wx - wr + 4, top_y - 226), (wx + wr - 4, top_y - 226)), 3.0)
+    ln(sk, seg((wx - wr + 4, top_y - 236), (wx + wr - 4, top_y - 236)), w=1.6, a=0.8)
+    ln(sk, seg((wx - wr + 4, top_y - 218), (wx + wr - 4, top_y - 218)), w=1.6, a=0.8)
     ln(sk, ell(wx, top_y - 206, 22, 22, over=0), w=2.0)
     ln(sk, seg((wx + 20, top_y - 206), (wx + 20, top_y - 40)), w=1.4)
     ln(sk, seg((wx - 20, top_y - 206), (wx - 34, top_y + 10)), w=1.4, a=0.8)
-    wash(sk, np.vstack([seg((wx - wr, top_y - 236), (wx + wr, top_y - 236)), seg((wx + wr, top_y - 218), (wx - wr, top_y - 218))]), UMBERW, 0.4)
+    wash(sk, beam, UMBERW, 0.4)
     # a water jar set down beside it
     jx = wx + wr + 60
     jar = np.vstack([smooth((jx - 14, wy + 10), (jx - 38, wy - 30), (jx - 30, wy - 70), (jx - 12, wy - 86)),
@@ -3407,6 +3420,64 @@ def _head(sk, x, y, s, f=1, beard=False, hair='bun', helmet=False, L2=None, fema
         _incise(sk, seg((x - f * r * 0.7, y - r * 0.7), (x + f * r * 0.6, y - r * 0.95)), w=1.6, L=L2)
 
 
+def _fr_limb(sk, pts, w0, w1, a=1.0):
+    """a tapered black-figure limb (a filled shape, thick at the top, slim at the end) through pts"""
+    S = smooth(*[tuple(p) for p in pts])
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(S, axis=0).T))])
+    t = d / max(1e-6, d[-1])
+    wv = (w0 + (w1 - w0) * t) / 2.0
+    T = np.gradient(S, axis=0)
+    T = T / (np.hypot(T[:, 0], T[:, 1])[:, None] + 1e-9)
+    N = np.stack([-T[:, 1], T[:, 0]], 1)
+    A, B = S + N * wv[:, None], S - N * wv[:, None]
+    end = S[-1] + T[-1] * wv[-1] * 0.6
+    sk.inkfill(np.vstack([A, [end], B[::-1]]), a=a, dur=0.25)
+
+
+# one black-figure horse: (body outline, legs) in local coords facing +x, the band's base at y = 0
+_FR_HORSE = [(-104, -164), (-100, -184), (-84, -198), (-40, -204), (20, -206), (40, -212), (62, -240), (80, -272),
+             (94, -292), (96, -314), (106, -298), (118, -290), (134, -264), (144, -248), (138, -236), (122, -238),
+             (106, -248), (94, -234), (86, -208), (84, -180), (76, -156), (62, -136), (10, -128), (-50, -130),
+             (-86, -140)]
+_FR_LEGS = {
+    # (fore near, fore far, hind near, hind far): each a list of joint points, hoof last
+    # chariot horses at full stretch as the painters drew them: fore legs raised and reaching, hind legs driving
+    # off the ground line
+    'gallop_a': ([(70, -150), (100, -124), (114, -96), (130, -88)], [(58, -146), (90, -140), (118, -128), (138, -122)],
+                 [(-82, -150), (-96, -110), (-118, -60), (-126, -4)], [(-68, -146), (-74, -104), (-94, -58), (-96, -4)]),
+    'gallop_b': ([(66, -150), (96, -136), (120, -114), (136, -108)], [(58, -146), (80, -112), (80, -80), (96, -70)],
+                 [(-80, -150), (-90, -104), (-104, -58), (-108, -4)], [(-68, -146), (-84, -108), (-112, -72), (-130, -54)]),
+    'walk': ([(64, -150), (72, -96), (68, -50), (74, -4)], [(54, -146), (46, -96), (48, -50), (40, -4)],
+             [(-82, -150), (-76, -100), (-94, -54), (-88, -4)], [(-68, -146), (-58, -100), (-72, -52), (-62, -4)]),
+}
+
+
+def _fr_horse(sk, H, sc, gait='gallop_a', L2=None, mule=False, incise=True, far=False):
+    """a black-figure horse (or mule) at the local->frame map H: the body and head as one silhouette, jointed legs
+    (forearm thick, cannon slim, a hoof), a flowing tail; incised eye, mane, shoulder and harness lines"""
+    legs = _FR_LEGS[gait]
+    for k_, L in enumerate(legs):
+        _fr_limb(sk, [H(*q) for q in L], 17 * sc if k_ in (0, 1) else 19 * sc, 7 * sc)
+    body = smooth(*[H(*q) for q in _FR_HORSE + _FR_HORSE[:1]], n=4)
+    sk.inkfill(body, a=1.0)
+    if mule:
+        sk.inkfill(np.array([H(100, -296), H(96, -336), H(110, -300)]), a=1.0)       # the long ear
+    tail = smooth(H(-102, -180), H(-128, -184), H(-150, -160), H(-158, -126), H(-148, -132), H(-136, -152), H(-112, -164))
+    sk.inkfill(tail, a=1.0)
+    if incise:
+        _incise(sk, ell(*H(118, -276), 4 * sc, 3 * sc, over=0), w=1.5, L=L2)                 # eye
+        _incise(sk, smooth(H(92, -286), H(70, -252), H(50, -222)), w=1.5, L=L2)              # mane edge
+        for j in range(4):
+            _incise(sk, seg(H(86 - j * 9, -280 + j * 14), H(74 - j * 9, -276 + j * 14)), w=1.2, L=L2)
+        _incise(sk, smooth(H(78, -186), H(66, -160), H(70, -140)), w=1.4, L=L2)              # shoulder
+        _incise(sk, smooth(H(-70, -192), H(-88, -166), H(-80, -144)), w=1.4, L=L2)          # haunch
+        _incise(sk, smooth(H(40, -208), H(70, -190), H(84, -170)), w=1.6, L=L2)              # breast band
+        _incise(sk, smooth(H(110, -292), H(124, -258), H(138, -244)), w=1.2, L=L2)          # bridle
+    if far:
+        # the far horse's neck line stays readable where the near horse overlaps it
+        _incise(sk, smooth(H(60, -232), H(82, -196), H(84, -170)), w=1.8, L=L2)
+
+
 def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
     """a black-figure silhouette in the frieze, standing on y (default: the band's base line), facing +x*f.
     kinds: 'venus' (a goddess, arm out instructing), 'cupid' (a winged boy drawing his bow), 'jupiter' (enthroned with
@@ -3504,35 +3575,19 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         out['hand'] = P(54, -250)
         out['head'] = P(-14, -310)
     elif kind in ('dis_chariot', 'wedding'):
-        # horses (four, overlapped) or one mule, then the car with its wheel
-        n_h = 4 if kind == 'dis_chariot' else 1
-        HB = [(-95, -170), (-70, -195), (-20, -198), (30, -205), (48, -250), (68, -286), (64, -302), (78, -290), (95, -283),
-              (124, -252), (120, -240), (98, -236), (78, -212), (66, -172), (55, -140), (10, -128), (-60, -130), (-98, -150)]
-        for i in range(n_h):
-            ox_, oy_ = 150 + i * 30, -i * 10 + (i % 2) * 4
+        # a pair of horses (far one set back and up, its stride different) or one mule, then the car with its wheel
+        if kind == 'dis_chariot':
+            team = [((196, -18), 'gallop_b', True), ((150, 0), 'gallop_a', False)]
+        else:
+            team = [((150, 0), 'walk', False)]
+        mouths = []
+        for (ox_, oy_), gait, far in team:
             def H(dx, dy, ox_=ox_, oy_=oy_):
                 return P(dx + ox_, dy + oy_)
-            body = smooth(*[H(*q) for q in HB + HB[:1]], n=4)
-            sk.inkfill(body, a=1.0)
-            gal = 1 if kind == 'dis_chariot' else 0
-            if gal:
-                _limb(sk, [H(52, -142), H(88, -126), H(104, -92), H(118, -86)], 8 * sc)
-                _limb(sk, [H(40, -140), H(70, -110), H(72, -70), H(84, -62)], 8 * sc)
-            else:
-                _limb(sk, [H(50, -140), H(56, -80), H(52, -4)], 8 * sc)
-                _limb(sk, [H(36, -140), H(30, -80), H(36, -4)], 8 * sc)
-            _limb(sk, [H(-80, -140), H(-74, -96), H(-96, -50), H(-92, -4)], 8 * sc)
-            _limb(sk, [H(-66, -136), H(-56, -94), H(-74, -48), H(-66, -4)], 8 * sc)
-            _limb(sk, [H(-96, -166), H(-124, -140), H(-128, -96)], 7 * sc)
-            if i == n_h - 1 or n_h == 1:
-                _incise(sk, ell(*H(96, -266), 4 * sc, 3 * sc, over=0), w=1.5, L=L2)
-                _incise(sk, smooth(H(80, -280), H(60, -246), H(46, -212)), w=1.5, L=L2)
-                _incise(sk, smooth(H(50, -150), H(30, -160), H(0, -158)), w=1.5, L=L2)
-                for j in range(4):
-                    _incise(sk, seg(H(52 + j * 6, -270 + j * 12), H(38 + j * 6, -262 + j * 12)), w=1.3, L=L2)
-            if i < n_h - 1:
-                _incise(sk, smooth(H(84, -214), H(70, -176), H(60, -142)), w=1.6, L=L2)
-        sk.add(np.array([P(0, -130), P(120 + 30 * (n_h - 1), -150 - 10 * (n_h - 1) / 2)]), w=5 * sc, a=1.0, wob=0.05)
+            _fr_horse(sk, H, sc, gait, L2=L2, mule=kind == 'wedding', far=far)
+            mouths.append(H(140, -242))
+        yoke = P(150 + 40, -206)
+        sk.add(np.array([P(0, -130), yoke]), w=5 * sc, a=1.0, wob=0.05)
         # the car
         car = np.array([P(-80, -110), P(10, -110), P(14, -180), P(-6, -184), P(-20, -130), P(-80, -126)])
         sk.inkfill(car, a=1.0)
@@ -3546,9 +3601,10 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
             sk.inkfill(np.array([P(-50, -290), P(-10, -294), P(0, -120), P(-64, -120)]), a=1.0)
             _limb(sk, [P(-30, -310), P(-30, -290)], 13 * sc)
             _head(sk, *P(-24, -326), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
-            _limb(sk, [P(-10, -270), P(50, -236), P(120, -230)], 10 * sc)
-            for j in range(4):
-                sk.add(np.array([P(120, -230), P(240 + j * 30, -262 - j * 8)]), w=1.6, a=1.0, wob=0.05)
+            _limb(sk, [P(-10, -270), P(46, -232), P(110, -224)], 10 * sc)
+            for m in mouths:
+                sk.add(smooth(P(110, -224), ((P(110, -224)[0] + m[0]) / 2, (P(110, -224)[1] + m[1]) / 2 + 10 * sc), m),
+                       w=1.6, a=1.0, wob=0.05)
             # Proserpina held at his side, leaning back
             sk.inkfill(np.array([P(-110, -280), P(-80, -284), P(-56, -160), P(-120, -150)]), a=1.0)
             sk.inkfill(np.array([P(-120, -170), P(-60, -170), P(-40, -120), P(-130, -116)]), a=1.0)

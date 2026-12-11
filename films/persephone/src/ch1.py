@@ -28,6 +28,7 @@ import numpy as np
 import ink2
 from ink2 import (W, H, Sketch, seg, poly, arc, ell, ellpoly, quad, smooth, rot, at_time, clip_below, clip_poly_below,
                   GLOW)
+import myth
 from myth import Shot, drift, env
 import cards
 import cast
@@ -135,6 +136,24 @@ def ch1_ink_then_wash(sk, i0, dur=1.7):
             out.append(it[:-2] + (tw + 0.25 * max(0.0, it[-2] - t0) / max(1e-6, t_line - t0), 0.45))
         else:
             out.append(it)
+    sk.items[i0:] = out
+
+
+def ch1_ink_topdown(sk, i0, t0, dur=1.8):
+    """retime items i0..: the line inks top to bottom across the whole group at once (a figure and the throne it
+    sits on come together, never an empty seat first), then the fills and washes follow the same way"""
+    its = sk.items[i0:]
+    if not its:
+        return
+    ys = [float(np.asarray(it[1])[:, 1].min()) if it[0] != 't' else 0.0 for it in its]
+    lo, hi = min(ys), max(ys)
+    out = []
+    for it, y in zip(its, ys):
+        r = (y - lo) / max(1.0, hi - lo)
+        if it[0] in ('s', 'r', 't'):
+            out.append(it[:-2] + (t0 + 0.5 * dur * r, 0.45 * dur))
+        else:
+            out.append(it[:-2] + (t0 + 0.62 * dur + 0.25 * dur * r, 0.4))
     sk.items[i0:] = out
 
 
@@ -253,8 +272,8 @@ def s011(TM):
 
     def draw(S):
         sk = S.sk
-        win = ch1_window(t0=0.05, dur=1.4)
-        sets.set_meadow(sk, t0=0.5, dur=5.0, **MEADOW)
+        win = ch1_window(t0=-0.35, dur=0.9)
+        sets.set_meadow(sk, t0=-0.1, dur=3.2, **MEADOW)
         t_p = S.t(TM.w(6, 'Persephone is the goddess'))
         t_d = S.t(TM.w(6, 'the daughter of Demeter'))
         t_g = S.t(TM.w(6, 'who makes the grain'))
@@ -346,7 +365,7 @@ def s013(TM):
         t_hades = S.t(TM.w(7, 'Hades, lord of'))
         t_down = S.t(TM.w(7, 'carries her down'))
         t_end = S.t(TM.sent_end(7, 2))
-        t_close = min(S.dur - 0.8, t_end + 0.2)
+        t_close = min(S.dur - 1.0, t_down + 1.45)
         # cracks run out from the opening as it opens
         sk.on(13)
         sk.at(t_open + 0.05)
@@ -365,21 +384,29 @@ def s013(TM):
         def kopen(u):
             o = min(1.0, max(0.0, (u - t_open) / 0.7))
             c = min(1.0, max(0.0, (u - t_close) / 0.7))
-            return o * (1 - 0.92 * c)
+            return o * (1 - c)
 
-        def lift(u):       # hub height above the lip
-            return env(u, [(t_hades + 0.2, -300.0), (t_rise + 0.7, 92.0), (t_down - 0.1, 112.0), (t_down + 1.8, -330.0)])
+        def lift(u):       # ground under the wheels, above the hole's middle (the far rim is ~56 px up)
+            return env(u, [(t_hades + 0.2, -300.0), (t_rise + 0.7, 54.0), (t_down - 0.1, 58.0), (t_down + 1.6, -330.0)])
 
         def ang(u):
-            return env(u, [(t_hades + 0.2, -0.24), (t_rise + 0.7, -0.08), (t_down - 0.1, 0.0), (t_down + 1.2, 0.32)])
+            return env(u, [(t_hades + 0.2, -0.24), (t_rise + 0.7, -0.04), (t_down - 0.1, 0.0), (t_down + 0.8, 0.34)])
+
+        rng_s = np.random.default_rng(21)
+        xs = np.linspace(CH_C[0] - CH_RX * 0.8, CH_C[0] + CH_RX * 0.8, 16)
+        seam = np.stack([xs, CH_C[1] + rng_s.uniform(-5, 5, len(xs))], 1)
+
+        def scar(u):       # where the earth closed: a jagged seam, fading in as the lips meet
+            c = min(1.0, max(0.0, (u - t_close - 0.35) / 0.5))
+            return [('s', seam, 2.0, 0.85 * c, 13)] if c > 0 else []
 
         def dyn(u):
-            out = ch1_chasm_items(kopen(u))
+            out = ch1_chasm_items(kopen(u)) + scar(u)
             h = lift(u)
             if h > -300 and kopen(u) > 0.3:
-                x = CH_C[0] - 190 + 30 * min(1, max(0, (u - t_rise) / 4))
+                x = CH_C[0] - 190 + 30 * min(1, max(0, (u - t_rise) / 4)) + 60 * min(1, max(0, (u - t_down) / 1.6))
                 y = CH_C[1] + 6 - h
-                its = cast.chariot_dyn(u, x, y, s, 1, 4, True, 30, 2.6, 'gallop', DARK, H_, P_)
+                its = cast.chariot_dyn(u, x, y, s, 1, 2, True, 30, 2.6, 'gallop', DARK, H_, P_)
                 its = ch1_soft_items(ch1_rot(its, (x + 120 * s, y), ang(u)))
                 out += ch1_clip(its, CH_C[1] + 4)
             return out
@@ -401,7 +428,7 @@ def s014(TM):
 
     def draw(S):
         sk = S.sk
-        an = sets.set_fields(sk, t0=0.0, dur=2.6, **FIELDS)
+        an = sets.set_fields(sk, t0=-0.3, dur=1.6, **FIELDS)
         ground = an['ground']
         t_cold = S.t(TM.w(7, 'lets the earth turn cold'))
         t_none = S.t(TM.w(7, 'Nothing grows'))
@@ -434,6 +461,9 @@ def s014(TM):
 
 
 # =================================================================== 015 Zeus points down
+FL15 = 790
+
+
 def s015(TM):
     t_start = TM.ps(8) - 0.25
 
@@ -447,16 +477,30 @@ def s015(TM):
             sets.cloud(sk, 1560, 200, 0.8, a=0.6)
             sk.on(1)
             for cx in (560, 1360):
-                sets.column(sk, cx, 790, 520, r=34, order='ionic', wa=0.3, w=2.4)
+                sets.column(sk, cx, FL15, FL15 - 270, r=34, order='ionic', wa=0.3, w=2.4)
             sets.entablature(sk, 470, 1450, 270, h=70, triglyphs=False, wa=0.28)
-            sets.cloud_bank(sk, -300, 2200, 780, h=240, seed=4, under=0.12, rows=3, L0=4)
+            # the floor of Olympus: a two-stepped marble platform resting on the clouds; its top surface runs from
+            # the column bases (back) to a front edge 24 px lower, so the near foot stands on it
+            sk.on(2)
+            top = np.array([(400, FL15 - 6), (1520, FL15 - 6), (1540, FL15 + 24), (380, FL15 + 24)])
+            sk.occ(top)
+            sk.wash(top, STONE, a=0.12, dur=0.5)
+            sets.pen(sk, seg((380, FL15 + 24), (1540, FL15 + 24)), 2.4)
+            for k, (xa, xb, ya, yb) in enumerate(((380, 1540, FL15 + 24, FL15 + 52), (330, 1590, FL15 + 52, FL15 + 82))):
+                P = cards._rect(xa, ya, xb, yb)
+                sk.occ(P)
+                sets.pen(sk, cards._close(P), 2.4)
+                sk.wash(P, STONE, a=0.22 + 0.08 * k, dur=0.5)
+            for xx in np.arange(440, 1540, 150):
+                sets.ln(sk, seg((xx, FL15 + 28), (xx + 4, FL15 + 48)), w=0.9, a=0.4)
+            sets.cloud_bank(sk, -300, 2200, FL15 + 108, h=240, seed=4, under=0.12, rows=3, L0=4)
         sk.squeeze(0, PRE, -1.0)
         sk.on(20)
         sk.at(0.15)
         i0 = len(sk.items)
-        cast.put(sk, cast.zeus('point_down', expr='stern'), 900, 800, 1.55, f=1)
+        cast.put(sk, cast.zeus('point_down', expr='stern'), 900, FL15, 1.55, f=1)
         ch1_soft(sk, i0)
-        ch1_ink_then_wash(sk, i0, 1.8)
+        ch1_ink_topdown(sk, i0, -0.1, 1.9)
         S.cam = ch1_cam([(0.0, (1.45, 900, 430)), (1.6, (1.45, 920, 440)), (S.dur, (1.4, 1080, 640))])
         win = ch1_window()
         ch1_with_window(S, win)
@@ -469,7 +513,9 @@ def s016(TM):
 
     def draw(S):
         sk = S.sk
-        lamps = ch1_hall(sk, 0, 1920, floor=870, layer=0, t0=0.1, dur=2.4, lamps=(330, 1700), cols=(160, 1060, 1860))
+        i0 = len(sk.items)
+        lamps = ch1_hall(sk, 0, 1920, floor=870, layer=0, t0=0.0, dur=1.3, lamps=(330, 1700), cols=(160, 1060, 1860))
+        myth.predrawn(sk, i0)       # the storybook hall is printed on the page when we cut to it
         t_six = S.t(TM.w(8, 'six seeds of a'))
         t_dead = S.t(TM.w(8, 'whoever eats the food'))
         ch1_put(sk, cast.persephone('hold_fruit', expr='calm'), 700, 874, 1.3, f=1, layer=20, t=0.6)
@@ -497,8 +543,16 @@ def s017(TM):
         sk = S.sk
         t_six = S.t(TM.w(9, 'Six seeds'))
         dur = max(2.5, (t_six - 0.2) / 0.62)
+        i0 = len(sk.items)
         cards.versions_wheel(sk, 'halves', t0=0.2, dur=dur, cx=960, cy=505, r=250, card=False, labels=True,
                              caption_='The familiar version: 6 seeds = 6 months', seeds=6)
+        # the wheel's first strokes (its rim) are up within half a second of the cut
+        its = sk.items[i0:]
+        beg = min(it[-2] for it in its)
+        end = max(it[-2] + it[-1] for it in its)
+        cut = beg + 0.18 * (end - beg)
+        sk.items[i0:] = [it[:-2] + (-0.25 + 0.6 * (it[-2] - beg) / max(1e-6, cut - beg), min(it[-1], 0.5))
+                         if it[-2] < cut else it for it in its]
         S.cam = drift(1.0, (960, 540), 1.08, (960, 528), S.dur)
         win = ch1_window()
         ch1_with_window(S, win)
@@ -519,12 +573,12 @@ def s018(TM):
         FL, SUR = 820, 300
         # --- the divider between the two halves of the page
         sk.on(80)
-        sk.at(0.0)
+        sk.at(-0.3)
         sk.add(seg((960, -100), (960, 1200)), w=2.0, a=0.85, dur=0.5)
         sk.add(seg((972, -100), (972, 1200)), w=1.1, a=0.6, dur=0.5)
         # --- left: winter on the surface, the hall below with the queen on her throne
         sk.on(0)
-        sk.at(0.1)
+        sk.at(-0.2)
         with ch1_bookline():
             sets.pen(sk, seg((-200, SUR), (960, SUR)), 2.6)
             sk.wash(cards._rect(-200, -200, 960, SUR), STONE, a=0.32, dur=1.0)
@@ -534,9 +588,9 @@ def s018(TM):
                 sets.ln(sk, quad(a_, ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2 - 6), b_), w=1.6)
             for x in np.arange(-150, 950, 90):
                 sets.flick(sk, arc(x, SUR + 2, 30, 6, 190, 350, 8), w=1.0, a=0.5)
-        lamps = ch1_hall(sk, -200, 958, floor=FL, layer=1, t0=0.3, dur=2.0, lamps=(150, 850), cols=(-60, 720), pad=0, top=SUR + 14)
+        lamps = ch1_hall(sk, -200, 958, floor=FL, layer=1, t0=-0.2, dur=1.2, lamps=(150, 850), cols=(-60, 720), pad=0, top=SUR + 14)
         sk.on(1)
-        sk.at(0.3)
+        sk.at(0.0)
         sk.wash(cards._rect(-200, SUR, 958, 1300), DARK, a=0.25, dur=1.0)
         ch1_put(sk, cast.persephone('enthroned', crown=True, expr='calm'), 470, FL + 4, 1.18, f=1, layer=20,
                 t=max(1.0, t_q - 0.2))
@@ -626,12 +680,12 @@ def s019(TM):
 
     def draw(S):
         sk = S.sk
-        lamps = ch1_hall(sk, 0, 1920, floor=870, layer=0, t0=0.4, dur=2.4, lamps=(290, 1630), cols=(420, 1040),
+        lamps = ch1_hall(sk, 0, 1920, floor=870, layer=0, t0=PRE, dur=1.0, lamps=(290, 1630), cols=(420, 1040),
                          dark=0.26)
         t_h = S.t(TM.w(10, 'Hades is a lonely'))
         t_p = S.t(TM.w(10, 'and Persephone is no'))
-        ch1_put(sk, cast.hades('seated_soft'), 1380, 874, 1.32, f=-1, layer=40, t=2.4)
-        turn = ch1_page_turn(0.0, 1.4)
+        ch1_put(sk, cast.hades('seated_soft'), 1380, 874, 1.32, f=-1, layer=40, t=PRE)
+        turn = ch1_page_turn(-0.25, 1.0)
         x_stop = 900
         t_go = max(3.5, t_h + 1.2)
         t_arr = max(t_go + 2.5, t_p + 1.0)
@@ -640,7 +694,7 @@ def s019(TM):
             return env(u, [(t_go, 80.0), (t_arr, x_stop)])
 
         def dyn(u):
-            out = ch1_flames(lamps, u, layer=60, t_on=2.7)
+            out = ch1_flames(lamps, u, layer=60, t_on=0.0)
             if u >= t_go:
                 if u < t_arr:
                     its = cast.dynfig(u, cast.persephone, xp(u), 874, 1.32, f=1, pose='walk', walk=1.2, layer=20)
@@ -734,7 +788,7 @@ def ch1_book(seed=3):
     cs.add(ell((cx0 + cx1) / 2, y - 20 * s, (cx1 - cx0) * 0.28, Hp * 0.2, -90, 8), w=1.6)
     cs.occ(ellpoly((cx0 + cx1) / 2, y - 20 * s, (cx1 - cx0) * 0.28 - 6, Hp * 0.2 - 6, 40))
     cs.wash(ellpoly((cx0 + cx1) / 2, y - 20 * s, (cx1 - cx0) * 0.28 - 6, Hp * 0.2 - 6, 40), CREAMW, a=0.5)
-    cards._text(cs, 'Persephone', (cx0 + cx1) / 2, y - 20 * s, size=30, font='serif_i', dur=0.2)
+    cards._text(cs, 'Persephone', (cx0 + cx1) / 2, y - 20 * s, size=38, font='serif_i', dur=0.2)
     cover_orn = at_time(cs.items, 0.0)
 
     def squash(items, k_w):
@@ -851,7 +905,7 @@ def s021(TM):
         S.dyn = lambda u: book((u - t_close) / 1.0)
         S.cam = ch1_cam([(0.0, (1.0, 980, 620)), (1.0, (1.0, 990, 620)), (t_but + 0.3, (1.22, 1290, 680)),
                          (t_but + 2.6, (1.04, 990, 580)), (min(t3 + 1.0, t_close - 0.8), (1.0, 970, 585)), (t_close - 0.1, (1.0, 960, 590)),
-                         (t_close + 1.1, (1.14, 680, 690)), (S.dur, (1.15, 670, 692))])
+                         (t_close + 1.1, (1.1, 700, 650)), (S.dur, (1.11, 695, 652))])
     return Shot(t_start, draw, name='021 the desk: books pile up; later, later, later; the picture book closes', seed=121)
 
 

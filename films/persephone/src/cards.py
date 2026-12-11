@@ -19,7 +19,7 @@ Public API (all return a dict of anchors unless noted)
   Furniture
     meander_border(sk, rect=CARD_RECT, t0=0, dur=1.6, c=5.2, a=1.0)          -> {'inner': rect}
     red_rule(sk, x, y, w=120, t0=None, dur=0.4)
-    label(sk, txt, x, y, size=26, ...)        small capitals (upper case, tracked)
+    label(sk, txt, x, y, size=38, ...)        small capitals (upper case, tracked; never below LBL_MIN = 38)
     caption(sk, txt, x=110, y=990, ...)       lower-third label with a short ink rule ('Eleusis',
                                               'Homeric Hymn to Demeter, lines 1-3', 'One manuscript. Moscow, 1777.')
     margin_note(sk, txt, x, y, ...)           hand-lettered note (Kalam) with a pointer stroke
@@ -48,6 +48,9 @@ from ink2 import (W, H, Sketch, seg, poly, arc, ell, ellpoly, bez, quad, smooth,
 from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, SKIN, LINEN, WINE, FIRE)
 
 CARD_RECT = (62, 54, 1858, 1026)        # the meander border on a full-frame card
+# minimum lettering sizes at 1080p (font size): quotes, labels / names, references / glosses
+Q_MIN, LBL_MIN, REF_MIN = 66, 38, 28
+SAFE = (96, 54, 1824, 1026)             # the 5% title-safe area of the screen
 _TXT = [0]
 
 
@@ -97,8 +100,9 @@ def fit_size(txt, size, maxw, font='serif', track_k=0.0):
     return s
 
 
-def label(sk, txt, x, y, size=26, anchor='mm', a=1.0, red=False, track=None, font='serif', dur=None):
-    """small capitals: upper case, letter-spaced"""
+def label(sk, txt, x, y, size=38, anchor='mm', a=1.0, red=False, track=None, font='serif', dur=None, min_size=LBL_MIN):
+    """small capitals: upper case, letter-spaced (never smaller than min_size: readable on a phone)"""
+    size = max(size, min_size)
     tr = size * 0.16 if track is None else track
     return _text(sk, txt.upper(), x, y, size=size, font=font, anchor=anchor, a=a, red=red, track=tr, dur=dur)
 
@@ -198,10 +202,20 @@ def meander_border(sk, rect=CARD_RECT, t0=0.0, dur=1.6, c=_KEYC, a=1.0, w=1.9):
 
 
 # =================================================================== small lettering helpers
-def caption(sk, txt, x=110, y=990, size=32, t0=None, dur=None, font='serif_i', anchor='lm', rule=True, a=1.0,
-            sub=None, lift=0.0):
+def caption(sk, txt, x=110, y=990, size=40, t0=None, dur=None, font='serif_i', anchor='lm', rule=True, a=1.0,
+            sub=None, lift=0.0, safe=True):
     """a lower-third label: a short ink rule, then the words (optional smaller second line `sub`).
-    lift > 0 adds a soft light under it for night pictures."""
+    lift > 0 adds a soft light under it for night pictures. size is at least LBL_MIN (38), sub at least REF_MIN.
+    safe=True keeps the words inside the title-safe area of a still frame (x 96..1824, y 54..1026)."""
+    size = max(size, LBL_MIN)
+    if safe:
+        wq = tw(txt, size, font)
+        if sub:
+            wq = max(wq, tw(sub, max(REF_MIN, size * 0.72), 'serif_i'))
+        xl = x if anchor[0] == 'l' else (x - wq if anchor[0] == 'r' else x - wq / 2)
+        x += max(0.0, SAFE[0] - xl) - max(0.0, xl + wq - SAFE[2])
+        ybot = y + size * 0.5 + (size * 1.05 + max(REF_MIN, size * 0.72) * 0.5 if sub else 0)
+        y += max(0.0, SAFE[1] + size * 1.2 - y) - max(0.0, ybot - SAFE[3])
     T0 = _t(sk, t0)
     i0 = len(sk.items)
     wtxt = tw(txt, size, font)
@@ -213,13 +227,14 @@ def caption(sk, txt, x=110, y=990, size=32, t0=None, dur=None, font='serif_i', a
         sk.add(seg((xa, y - size * 0.95), (xa + min(90, wtxt * 0.4), y - size * 0.95)), w=1.4, a=0.85 * a, wob=0.2)
     _text(sk, txt, x, y, size=size, font=font, anchor=anchor, a=a)
     if sub:
-        _text(sk, sub, x, y + size * 1.05, size=size * 0.72, font='serif_i', anchor=anchor, a=0.85 * a)
+        _text(sk, sub, x, y + size * 1.05, size=max(REF_MIN, size * 0.72), font='serif_i', anchor=anchor, a=0.85 * a)
     _fit(sk, i0, T0, dur)
     return dict(x=x, y=y, w=wtxt)
 
 
-def margin_note(sk, txt, x, y, size=30, t0=None, dur=None, point=None, a=0.9, anchor='lm'):
-    """a hand-lettered note in the margin (Kalam), with an optional pointer stroke to `point`"""
+def margin_note(sk, txt, x, y, size=38, t0=None, dur=None, point=None, a=0.9, anchor='lm'):
+    """a hand-lettered note in the margin (Kalam), with an optional pointer stroke to `point` (size >= LBL_MIN)"""
+    size = max(size, LBL_MIN)
     T0 = _t(sk, t0)
     i0 = len(sk.items)
     _text(sk, txt, x, y, size=size, font='hand', anchor=anchor, a=a)
@@ -279,17 +294,54 @@ def _quote_lines(lines, quotes):
     return lines
 
 
+def _wrap_lines(lines, size, maxw, font='serif_i'):
+    """keep the given line breaks, but break any line too wide for maxw at `size` between words (greedy; a line
+    that fits on two is broken after the comma nearest its middle when there is one)"""
+    out = []
+    for l in lines:
+        if tw(l, size, font) <= maxw:
+            out.append(l)
+            continue
+        cuts = [i + 1 for i, ch in enumerate(l) if ch in ',;:' and i + 2 < len(l) and l[i + 1] == ' ']
+        cuts = [c for c in cuts if tw(l[:c], size, font) <= maxw and tw(l[c + 1:], size, font) <= maxw]
+        if cuts:
+            c = min(cuts, key=lambda c: abs(c - len(l) / 2))
+            out += [l[:c], l[c + 1:]]
+            continue
+        cur = ''
+        for wd in l.split(' '):
+            t_ = (cur + ' ' + wd) if cur else wd
+            if cur and tw(t_, size, font) > maxw:
+                out.append(cur)
+                cur = wd
+            else:
+                cur = t_
+        if cur:
+            out.append(cur)
+    # no last line of a single short word: pull one word down from the line above
+    if len(out) > 1 and ' ' not in out[-1] and len(out[-1]) < 8 and ' ' in out[-2]:
+        a, b = out[-2].rsplit(' ', 1)
+        if tw(b + ' ' + out[-1], size, font) <= maxw:
+            out[-2], out[-1] = a, b + ' ' + out[-1]
+    return out
+
+
 def quote_card(sk, english_lines, ref, translator=None, t0=0.0, dur=4.0, highlight=None, note=None, quotes=True,
-               size=60, rect=CARD_RECT, cy=470):
+               size=70, rect=CARD_RECT, cy=470):
     """English quote (italic, 1-3 lines, centred), red rule, reference and translator lower right like a footnote.
     highlight = a word to underline in red (e.g. 'seed', 'will').  note = a small italic gloss lower left.
+    The quote is set at `size` (never below Q_MIN = 66): a line too long for the card is broken between words onto
+    more lines rather than shrunk.
     Returns {'lines': [(x0, y, x1)], 'highlight': (x0, x1, y) or None, 'ref_xy'}."""
     T0 = _t(sk, t0)
     i0 = len(sk.items)
     meander_border(sk, rect, T0, dur * 0.35)
-    lines = _quote_lines(english_lines, quotes)
-    size = min(fit_size(l, size, 1520, 'serif_i') for l in lines)
-    lh = size * 1.38
+    size = max(size, Q_MIN)
+    maxw = (rect[2] - rect[0]) - 220
+    lines = _wrap_lines(_quote_lines(english_lines, quotes), size, maxw)
+    size = max(Q_MIN, min(fit_size(l, size, maxw, 'serif_i') for l in lines))
+    lh = size * (1.38 if len(lines) <= 3 else 1.28)
+    cy = min(cy, rect[3] - 230 - (len(lines) - 1) * lh / 2 - size * 1.05)
     y0 = cy - lh * (len(lines) - 1) / 2
     sk.at(T0 + dur * 0.22)
     out, hl = [], None
@@ -313,37 +365,56 @@ def quote_card(sk, english_lines, ref, translator=None, t0=0.0, dur=4.0, highlig
         sk.red(seg((hl[0] - 2, hl[2]), (hl[1] + 2, hl[2] + 1.5)), w=3.4, dur=0.45, wob=0.3)
     sk.at(T0 + dur * 0.80)
     xr, yb = rect[2] - 70, rect[3] - 92
-    _text(sk, ref, xr, yb - (36 if translator else 0), size=31, font='serif_i', anchor='rm', a=0.95, dur=dur * 0.1)
+    _text(sk, ref, xr, yb - (40 if translator else 0), size=34, font='serif_i', anchor='rm', a=0.95, dur=dur * 0.1)
     if translator:
-        _text(sk, 'tr. ' + translator if not translator.startswith('tr.') else translator, xr, yb, size=26,
+        _text(sk, 'tr. ' + translator if not translator.startswith('tr.') else translator, xr, yb, size=REF_MIN + 2,
               font='serif_i', anchor='rm', a=0.85, dur=dur * 0.08)
     if note:
-        _text(sk, note, rect[0] + 70, yb, size=27, font='serif_i', anchor='lm', a=0.85, dur=dur * 0.08)
+        _text(sk, note, rect[0] + 70, yb, size=REF_MIN + 2, font='serif_i', anchor='lm', a=0.85, dur=dur * 0.08)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(lines=out, highlight=hl, ref_xy=(xr, yb), rule_y=yr)
 
 
-def quote_strip(sk, line, ref, t0=0.0, dur=2.5, y=930, x0=150, x1=1770, lift=0.0, layer=80, quotes=True, size=36):
-    """a one-line quote across the lower third over a picture: a paper band (occluder) with thin rules, the italic
-    line, the reference small at the right and a short red rule. lift (0..1) lights the band on night pictures.
+def quote_strip(sk, line, ref, t0=0.0, dur=2.5, y=930, x0=96, x1=1824, lift=0.0, layer=80, quotes=True, size=66,
+                full=False):
+    """a quote over a picture, as a full-width paper band across the lower part of the frame: thin rules top and
+    bottom, the italic quote at quote size (>= Q_MIN = 66; a long quote breaks onto two or three lines, the band
+    growing upward), the reference at the lower right (>= REF_MIN) after a short red rule. The band always stays inside
+    the title-safe area (its bottom at most y 1016). y is the band's centre for a one-line quote. lift (0..1) lights
+    the band on night pictures. full=True covers the whole frame with paper instead (a quote card over the picture).
     Returns {'band': (x0, y0, x1, y1)}."""
     T0 = _t(sk, t0)
     i0 = len(sk.items)
     L0 = sk.layer
     sk.on(layer)
-    txt = _quote_lines(line, quotes)[0]
-    size = fit_size(txt, size, (x1 - x0) - 120, 'serif_i')
-    hb = size * 1.15 + 34
-    by0, by1 = y - hb / 2 - 4, y + hb / 2 + 22
+    size = max(size, Q_MIN)
+    lines = _wrap_lines(_quote_lines(line, quotes), size, (x1 - x0) - 140)
+    size = max(Q_MIN, min(fit_size(l, size, (x1 - x0) - 140, 'serif_i') for l in lines))
+    lh = size * 1.25
+    rs = REF_MIN + 2
+    if full:
+        sk.occ(_rect(-400, -400, 2320, 1480), dur=0.3)
+        if lift > 0:
+            sk.glow(_rect(0, 0, 1920, 1080), a=lift, dur=0.4)
+        out = quote_card(sk, lines, ref, None, t0=T0, dur=dur, quotes=False, size=size)
+        sk.on(L0)
+        return dict(band=(0, 0, 1920, 1080), card=out)
+    hb = len(lines) * lh + rs * 1.6 + 46
+    by1 = min(y + (lh + rs * 1.6 + 46) / 2, 1016.0)
+    by0 = by1 - hb
     sk.occ(_rect(x0, by0, x1, by1), dur=0.3)
     if lift > 0:
         sk.glow(_rect(x0 + 34, by0 + 22, x1 - 34, by1 - 22), a=lift, dur=0.4)
-    sk.add(seg((x0, by0), (x1, by0)), w=1.4, a=0.85, dur=dur * 0.25, wob=0.2)
-    sk.add(seg((x0, by1), (x1, by1)), w=1.4, a=0.85, dur=dur * 0.25, wob=0.2)
+    sk.add(seg((x0, by0), (x1, by0)), w=1.6, a=0.85, dur=dur * 0.2, wob=0.2)
+    sk.add(seg((x0, by0 + 6), (x1, by0 + 6)), w=1.0, a=0.6, dur=dur * 0.2, wob=0.2)
+    sk.add(seg((x0, by1), (x1, by1)), w=1.6, a=0.85, dur=dur * 0.2, wob=0.2)
     sk.at(T0 + dur * 0.2)
-    _text(sk, txt, (x0 + x1) / 2, y - 6, size=size, font='serif_i', dur=dur * 0.5)
-    red_rule(sk, x1 - 60 - tw(ref, 22, 'serif_i') - 70, y + hb / 2 + 6, w=50, dur=0.25, lw=2.6)
-    _text(sk, ref, x1 - 50, y + hb / 2 + 6, size=22, font='serif_i', anchor='rm', a=0.85, dur=dur * 0.15)
+    tot = sum(len(l) for l in lines)
+    for k, l in enumerate(lines):
+        _text(sk, l, (x0 + x1) / 2, by0 + 22 + lh * (k + 0.5), size=size, font='serif_i', dur=dur * 0.5 * len(l) / tot)
+    yr = by1 - rs * 0.8 - 6
+    red_rule(sk, x1 - 50 - tw(ref, rs, 'serif_i') - 60, yr, w=50, dur=0.25, lw=2.6)
+    _text(sk, ref, x1 - 50, yr, size=rs, font='serif_i', anchor='rm', a=0.85, dur=dur * 0.15)
     sk.on(L0)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(band=(x0, by0, x1, by1))
@@ -728,8 +799,70 @@ def _halo(sk, txt, x, y, size, font='serif', anchor='mm', track=0.0, pad=5):
     sk.on(L)
 
 
-def _mlabel(sk, txt, x, y, size=24, anchor='mm', a=1.0, caps=True, font=None, track=None, dur=0.3, halo=True):
-    """a map label: small capitals (caps=True) or italic, on a paper halo"""
+_MAPCTX = {'safe': None, 'avoid': ()}
+
+
+def _place_label(box, safe=None, avoid=()):
+    """the (dx, dy) that moves a text box (x0, y0, x1, y1, world) off every avoid circle (x, y, r) and inside the
+    title-safe area for every camera in `safe` (a (zoom, cx, cy) or a list of them)"""
+    x0, y0, x1, y1 = box
+    dx = dy = 0.0
+    for (cx, cy, r) in (avoid or ()):
+        for _ in range(3):
+            bx0, by0, bx1, by1 = x0 + dx, y0 + dy, x1 + dx, y1 + dy
+            qx, qy = min(max(cx, bx0), bx1), min(max(cy, by0), by1)
+            d = math.hypot(qx - cx, qy - cy)
+            if d >= r:
+                break
+            # push along the shorter way out: up/down or left/right
+            up, down = (by1 - (cy - r)), ((cy + r) - by0)
+            left, right = (bx1 - (cx - r)), ((cx + r) - bx0)
+            m = min(up, down, left, right)
+            if m == up:
+                dy -= up + 2
+            elif m == down:
+                dy += down + 2
+            elif m == left:
+                dx -= left + 2
+            else:
+                dx += right + 2
+    if safe is not None:
+        cams = [safe] if isinstance(safe[0], (int, float)) else list(safe)
+        for (z, cx, cy) in cams:
+            sx0 = (x0 + dx - cx) * z + 960
+            sx1 = (x1 + dx - cx) * z + 960
+            sy0 = (y0 + dy - cy) * z + 540
+            sy1 = (y1 + dy - cy) * z + 540
+            mx, my = (sx0 + sx1) / 2, (sy0 + sy1) / 2
+            if 0 <= mx <= 1920 and 0 <= my <= 1080:
+                # mostly in view: bring the whole label inside the title-safe area
+                if sx0 < SAFE[0]:
+                    dx += (SAFE[0] - sx0) / z
+                elif sx1 > SAFE[2]:
+                    dx -= (sx1 - SAFE[2]) / z
+                if sy0 < SAFE[1]:
+                    dy += (SAFE[1] - sy0) / z
+                elif sy1 > SAFE[3]:
+                    dy -= (sy1 - SAFE[3]) / z
+            elif sx1 > 0 and sx0 < 1920 and sy1 > 0 and sy0 < 1080:
+                # mostly out of view but a piece shows at the edge: push it just out of the frame
+                outs = [(sx1 + 2, -1, 0), (1922 - sx0, 1, 0), (sy1 + 2, 0, -1), (1082 - sy0, 0, 1)]
+                m, ux, uy = min(outs)
+                if m / z < 0.6 * max(x1 - x0, y1 - y0):
+                    dx += ux * m / z
+                    dy += uy * m / z
+    return dx, dy
+
+
+def _mlabel(sk, txt, x, y, size=38, anchor='mm', a=1.0, caps=True, font=None, track=None, dur=0.3, halo=True,
+            safe=None, avoid=None, min_size=LBL_MIN):
+    """a map label: small capitals (caps=True) or italic, on a paper halo. Never smaller than min_size.
+    safe: a camera (zoom, cx, cy) or a list of cameras: the label is nudged so its lettering stays inside the
+    title-safe area in each; avoid: circles (x, y, r) the label must not cover (a target marker, a dot).
+    Inside map_card both default to map_card's own safe= / avoid= arguments."""
+    size = max(size, min_size)
+    safe = _MAPCTX['safe'] if safe is None else safe
+    avoid = _MAPCTX['avoid'] if avoid is None else avoid
     if caps:
         T = txt.upper()
         tr = size * 0.16 if track is None else track
@@ -738,9 +871,14 @@ def _mlabel(sk, txt, x, y, size=24, anchor='mm', a=1.0, caps=True, font=None, tr
         T = txt
         tr = 0 if track is None else track
         f = font or 'serif_i'
+    if safe is not None or avoid:
+        b = text_box(dict(txt=T, x=x, y=y, size=size, font=f, anchor=anchor, track=tr))
+        dx, dy = _place_label((b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6), safe, avoid)
+        x, y = x + dx, y + dy
     if halo:
         _halo(sk, T, x, y, size, f, anchor, tr)
     _text(sk, T, x, y, size=size, font=f, anchor=anchor, a=a, track=tr, dur=dur)
+    return (x, y)
 
 
 def _temple_glyph(sk, x, y, s=1.0, a=1.0):
@@ -764,16 +902,23 @@ def _dot(sk, x, y, r=6.0, red=False, ring=True):
 
 
 def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis_red=None, border=True, sea=True,
-             land_wash=0.16, seed=3):
+             land_wash=0.16, seed=3, safe=None, avoid=()):
     """an inked map inside the card border. view: 'greece' | 'attica' | 'sicily' | 'west' (Sicily and Greece together,
     for travelling west).  road: None | 'ink' (dotted ink road) | 'red' (the Sacred Way in red), attica view only.
     eleusis_red: fill the Eleusis dot red (default True on the greece view).  Coastlines come from approximate real
     lon/lat outlines, given a hand-drawn crinkle; sea in thin horizontal strokes; land a faint ochre wash.
     Returns {'proj': Proj (proj(lon, lat) -> world x, y), 'panel': rect, 'pts': {place: (x, y)}, 'road': Nx2 or None,
-    'road_km': float, 'times': {'coast', 'sea', 'labels'}}."""
+    'road_km': float, 'times': {'coast', 'sea', 'labels'}}.
+    Labels are at least LBL_MIN (38) tall. safe: the camera (zoom, cx, cy), or a list of the cameras a shot moves
+    through, in which every label must stay inside the title-safe area (labels are nudged in); default: the
+    full card camera. avoid: circles (x, y, r) in world px that no label may cover (a target marker over a town:
+    pass e.g. [(hx, hy, 40)]). The same safe/avoid apply to _mlabel calls made by the shot right after map_card
+    only if passed to them explicitly."""
     T0 = _t(sk, t0)
     i0 = len(sk.items)
     rng = np.random.default_rng(seed)
+    _MAPCTX['safe'] = safe if safe is not None else (1.0, 960, 540)
+    _MAPCTX['avoid'] = tuple(avoid or ())
     lon0, lon1, lat0, lat1, title = view_bounds(view)
     pr = Proj(lon0, lon1, lat0, lat1, box=MAP_BOX)
     panel = pr.panel
@@ -842,10 +987,10 @@ def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis
                 _mlabel(sk, 'Eleusis', ex - 16, ey - 20, size=24, anchor='rm', dur=lt * 0.15)
                 ox, oy = pts['olympus']
                 _mlabel(sk, 'Mt Olympus', ox - 40, oy - 10, size=24, caps=False, anchor='rm', a=0.9, dur=lt * 0.1)
-                for txt, lo, la, sz, caps in (('Peloponnese', 22.2, 37.38, 18, True), ('Crete', 24.85, 35.27, 20, True),
+                for txt, lo, la, sz, caps in (('Peloponnese', 22.0, 36.62, 18, True), ('Crete', 24.85, 35.27, 20, True),
                                               ('Aegean Sea', 25.2, 38.55, 30, False),
-                                              ('Ionian Sea', 19.6, 37.5, 30, False), ('Asia Minor', 29.4, 38.6, 22, True),
-                                              ('Italy', 16.3, 40.6, 22, True)):
+                                              ('Ionian Sea', 18.9, 37.0, 30, False), ('Asia Minor', 29.4, 38.6, 22, True),
+                                              ('Italy', 16.4, 40.1, 22, True)):
                     x, y = pr(lo, la)
                     _mlabel(sk, txt, x, y, size=sz, caps=caps, a=0.8, track=(4 if not caps else None),
                             halo=txt not in ('Asia Minor', 'Italy'), dur=lt * 0.1)
@@ -853,11 +998,11 @@ def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis
                 _mlabel(sk, 'Athens', ax + 12, ay + 18, size=20, anchor='lm', dur=lt * 0.1)
                 hx, hy = pts['henna']
                 _mlabel(sk, 'Henna', hx + 12, hy + 18, size=20, anchor='lm', dur=lt * 0.1)
-                for txt, lo, la, sz, caps in (('Sicily', 14.0, 37.95, 22, True), ('Greece', 21.8, 39.5, 26, True),
+                for txt, lo, la, sz, caps in (('Sicily', 13.9, 38.55, 22, True), ('Greece', 21.8, 39.5, 26, True),
                                               ('Italy', 16.2, 40.7, 22, True), ('Ionian Sea', 18.6, 37.4, 28, False)):
                     x, y = pr(lo, la)
-                    _mlabel(sk, txt, x, y, size=sz, caps=caps, a=0.8, track=(4 if not caps else None), halo=not caps,
-                            dur=lt * 0.1)
+                    _mlabel(sk, txt, x, y, size=sz, caps=caps, a=0.8, track=(4 if not caps else None),
+                            halo=(not caps) or txt == 'Sicily', dur=lt * 0.1)
     elif view == 'attica':
         er = False if eleusis_red is None else eleusis_red
         hr = np.random.default_rng(17)
@@ -883,7 +1028,7 @@ def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis
             ax, ay = pts['athens']
             _mlabel(sk, 'Athens', ax + 16, ay + 30, size=32, anchor='lm', dur=lt * 0.1)
             _mlabel(sk, 'Eleusis', ex, ey - 62, size=32, anchor='mm', dur=lt * 0.1)
-            _mlabel(sk, 'sanctuary of Demeter', ex, ey - 100, size=24, caps=False, a=0.85, dur=lt * 0.1)
+            _mlabel(sk, 'sanctuary of Demeter', ex, ey - 112, size=24, caps=False, a=0.85, dur=lt * 0.1)
             x, y = pr(23.463, 37.905)
             _mlabel(sk, 'Salamis', x, y, size=24, a=0.85, halo=False, dur=lt * 0.08)
             x, y = pr(23.485, 38.013)
@@ -897,20 +1042,20 @@ def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis
             _mlabel(sk, 'Attica', x, y, size=30, a=0.7, track=10, halo=False, dur=lt * 0.08)
             x, y = pr(23.345, 37.996)
             sk.inkfill(ellpoly(x, y, 3.5, 3.5, 10), dur=0.2)
-            _mlabel(sk, 'Megara', x, y - 22, size=18, a=0.8, halo=False, dur=lt * 0.06)
+            _mlabel(sk, 'Megara', x - 12, y - 8, size=18, anchor='rm', a=0.8, halo=False, dur=lt * 0.06)
             if road in ('ink', 'red'):
                 mid = road_pts[len(road_pts) // 2]
-                _mlabel(sk, 'the Sacred Way', mid[0] + 40, mid[1] - 58, size=28, caps=False, dur=lt * 0.1)
-                _mlabel(sk, 'about 21 km', mid[0] + 40, mid[1] - 26, size=22, caps=False, a=0.85, dur=lt * 0.08)
-        bx, by = px0 + 40, py1 - 34
+                _mlabel(sk, 'the Sacred Way', mid[0] + 140, mid[1] - 80, size=28, caps=False, dur=lt * 0.1)
+                _mlabel(sk, 'about 21 km', mid[0] + 140, mid[1] - 36, size=22, caps=False, a=0.85, dur=lt * 0.08)
+        bx, by = px0 + 40, py1 - 44
         L5 = pr.km(5)
         sk.add(seg((bx, by), (bx + 2 * L5, by)), w=1.6, a=0.85, wob=0.1)
         for k in range(3):
             sk.add(seg((bx + k * L5, by - 6), (bx + k * L5, by + 6)), w=1.4, a=0.85, wob=0.1)
-        _halo(sk, '0', bx, by + 20, 17)
-        _text(sk, '0', bx, by + 20, size=17, font='serif', a=0.8, dur=0.1)
-        _halo(sk, '10 km', bx + 2 * L5, by + 20, 17)
-        _text(sk, '10 km', bx + 2 * L5, by + 20, size=17, font='serif', a=0.8, dur=0.1)
+        _halo(sk, '0', bx, by + 24, REF_MIN)
+        _text(sk, '0', bx, by + 24, size=REF_MIN, font='serif', a=0.8, dur=0.1)
+        _halo(sk, '10 km', bx + 2 * L5 + 20, by + 24, REF_MIN)
+        _text(sk, '10 km', bx + 2 * L5 + 20, by + 24, size=REF_MIN, font='serif', a=0.8, dur=0.1)
     elif view == 'sicily':
         hx, hy = pts['henna']
         _dot(sk, hx, hy, r=6)
@@ -933,13 +1078,14 @@ def map_card(sk, view='greece', t0=0.0, dur=5.0, labels=True, road=None, eleusis
                         halo=not caps, dur=lt * 0.1)
     # cartouche, top left inside the panel, with the card's red rule
     sk.at(T0 + dur * 0.9)
-    cw_ = tw(title.upper(), 26, 'serif', 4.2)
-    box = _rect(px0 + 8, py0 + 8, px0 + 60 + cw_, py0 + 74)
+    cw_ = tw(title.upper(), LBL_MIN, 'serif', LBL_MIN * 0.16)
+    box = _rect(px0 + 8, py0 + 8, px0 + 60 + cw_, py0 + 92)
     sk.occ(box, dur=0.2)
-    sk.add(poly((px0 + 8, py0 + 74), (px0 + 60 + cw_, py0 + 74), (px0 + 60 + cw_, py0 + 8)), w=1.3, a=0.85, wob=0.1,
+    sk.add(poly((px0 + 8, py0 + 92), (px0 + 60 + cw_, py0 + 92), (px0 + 60 + cw_, py0 + 8)), w=1.3, a=0.85, wob=0.1,
            dur=0.2)
-    label(sk, title, px0 + 30, py0 + 36, size=26, anchor='lm', dur=0.3)
-    red_rule(sk, px0 + 60, py0 + 58, w=60, dur=0.25, lw=2.6)
+    label(sk, title, px0 + 30, py0 + 44, size=LBL_MIN, anchor='lm', dur=0.3)
+    red_rule(sk, px0 + 66, py0 + 76, w=70, dur=0.25, lw=2.6)
+    _MAPCTX['safe'], _MAPCTX['avoid'] = None, ()
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(proj=pr, panel=panel, pts=pts, road=road_pts, road_km=road_km,
                 times=dict(coast=tc, sea=ts, labels=tl_))
@@ -1044,7 +1190,7 @@ def family_tree(sk, t0=0.0, dur=5.0, rect=CARD_RECT, border=True):
     dv = dv / (np.hypot(*dv) + 1e-9)
     nv = np.array([-dv[1], dv[0]])
     sk.red(poly(tip - dv * 16 + nv * 9, tip, tip - dv * 16 - nv * 9), w=2.8, dur=0.15, wob=0.1)
-    _text(sk, 'gave', px - 450, py + 150, size=34, font='serif_i', a=0.95, dur=0.25)
+    _text(sk, 'gave', px - 450, py + 150, size=LBL_MIN, font='serif_i', a=0.95, dur=0.25)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(pos=pos, red=R, red_t=(t_red, dur * 0.14))
 
@@ -1155,7 +1301,7 @@ def tl_span(sk, key_a, key_b, text, t0=None, dur=1.0, y=TL_Y + 70):
     xa, xb = xc(key_a), xc(key_b)
     sk.add(poly((xa, y - 18), (xa, y), (xb, y), (xb, y - 18)), w=1.6, a=0.9)
     sk.add(seg(((xa + xb) / 2, y), ((xa + xb) / 2, y + 16)), w=1.6, a=0.9)
-    _text(sk, text, (xa + xb) / 2, y + 50, size=32, font='serif_i', dur=0.4)
+    _text(sk, text, (xa + xb) / 2, y + 52, size=LBL_MIN, font='serif_i', dur=0.4)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(xa=xa, xb=xb, y=y)
 
@@ -1227,16 +1373,18 @@ def calendar_strip(sk, t0=0.0, dur=5.0, x0=200, y=540, cw=300, ch=230, marked=Tr
     sk.items.append(('s', sk.wobble(seg((x0, yt), (x1, yt)), 0.3), 2.0, 1.0, sk.layer, T0, dur * 0.45))
     sk.items.append(('s', sk.wobble(seg((x0, yb), (x1, yb)), 0.3), 2.0, 1.0, sk.layer, T0, dur * 0.45))
     cells, mark_t = {}, {}
+    msz = min(fit_size(m, 42, cw - 26, 'serif') for m, _ in ATTIC_MONTHS)     # one size for every month name
     for k, (m, eq) in enumerate(ATTIC_MONTHS):
         xa = x0 + k * cw
         tt = T0 + dur * 0.45 * k / 12
         sk.items.append(('s', sk.wobble(seg((xa, yt), (xa, yb)), 0.2), 1.8, 1.0, sk.layer, tt, 0.15))
         sk.at(tt + 0.05)
-        label(sk, m, xa + cw / 2, y - 22, size=27, dur=0.3, track=2.2)
-        _text(sk, eq, xa + cw / 2, y + 30, size=26, font='serif_i', a=0.85, dur=0.2)
+        # month names in title case at label size (spaced capitals that large would not fit a cell)
+        _text(sk, m, xa + cw / 2, y - 24, size=msz, font='serif', dur=0.3)
+        _text(sk, eq, xa + cw / 2, y + 34, size=REF_MIN + 4, font='serif_i', a=0.85, dur=0.2)
         cells[m] = (xa, yt, xa + cw, yb)
     sk.items.append(('s', sk.wobble(seg((x1, yt), (x1, yb)), 0.2), 1.8, 1.0, sk.layer, T0 + dur * 0.45, 0.15))
-    _text(sk, 'the Athenian year', x0, yt - 44, size=32, font='serif_i', anchor='lm', a=0.9, dur=0.3)
+    _text(sk, 'the Athenian year', x0, yt - 48, size=LBL_MIN + 2, font='serif_i', anchor='lm', a=0.9, dur=0.3)
     red_rule(sk, x0 + 50, yt - 14, w=100, t0=T0 + dur * 0.1, dur=0.3, lw=2.8)
     if marked:
         for k, (m, note, sub) in enumerate((('Boedromion', 'Greater Mysteries', 'early autumn'),
@@ -1248,8 +1396,8 @@ def calendar_strip(sk, t0=0.0, dur=5.0, x0=200, y=540, cw=300, ch=230, marked=Tr
             sk.wash(_rect(xa + 4, ya + 4, xb - 4, yb_ - 4), OCHRE, a=0.5, dur=0.6)
             sk.add(_close(_rect(xa + 10, ya + 10, xb - 10, yb_ - 10)), w=1.4, a=0.9)
             sk.add(seg(((xa + xb) / 2, yb_ + 8), ((xa + xb) / 2, yb_ + 50)), w=1.4)
-            _text(sk, note, (xa + xb) / 2, yb_ + 86, size=36, font='serif', dur=0.4)
-            _text(sk, sub, (xa + xb) / 2, yb_ + 128, size=28, font='serif_i', a=0.85, dur=0.3)
+            _text(sk, note, (xa + xb) / 2, yb_ + 86, size=42, font='serif', dur=0.4)
+            _text(sk, sub, (xa + xb) / 2, yb_ + 132, size=REF_MIN + 4, font='serif_i', a=0.85, dur=0.3)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(cells=cells, mark_t=mark_t, width=x1 + 200)
 
@@ -1344,18 +1492,18 @@ def versions_wheel(sk, mode='thirds', t0=0.0, dur=4.0, cx=960, cy=520, r=290, ca
     if labels:
         sk.at(T0 + dur * 0.7)
         if mode == 'thirds':
-            _text(sk, 'one third below', cx, cy + r + 66, size=36, font='serif_i', dur=0.4)
-            _text(sk, 'two thirds above', cx, cy - r - 52, size=36, font='serif_i', dur=0.4)
+            _text(sk, 'one third below', cx, cy + r + 66, size=42, font='serif_i', dur=0.4)
+            _text(sk, 'two thirds above', cx, cy - r - 56, size=42, font='serif_i', dur=0.4)
         else:
-            _text(sk, 'six months below', cx, cy + r + 66, size=36, font='serif_i', dur=0.4)
-            _text(sk, 'six months above', cx, cy - r - 52, size=36, font='serif_i', dur=0.4)
+            _text(sk, 'six months below', cx, cy + r + 66, size=42, font='serif_i', dur=0.4)
+            _text(sk, 'six months above', cx, cy - r - 56, size=42, font='serif_i', dur=0.4)
     if card:
-        red_rule(sk, cx, cy + r + 110 if not caption_ else cy + r + 150, w=90, t0=T0 + dur * 0.8, dur=0.3)
+        red_rule(sk, cx, cy + r + 110 if not caption_ else cy + r + 162, w=90, t0=T0 + dur * 0.8, dur=0.3)
     if caption_:
         sk.at(T0 + dur * 0.82)
-        _text(sk, caption_, cx, cy + r + 112, size=34, font='serif', dur=0.4)
+        _text(sk, caption_, cx, cy + r + 118, size=fit_size(caption_, 44, 1500), font='serif', dur=0.4)
     if ref:
-        _text(sk, ref, CARD_RECT[2] - 70, CARD_RECT[3] - 92, size=27, font='serif_i', anchor='rm', a=0.85, dur=0.3)
+        _text(sk, ref, CARD_RECT[2] - 70, CARD_RECT[3] - 92, size=REF_MIN + 2, font='serif_i', anchor='rm', a=0.85, dur=0.3)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(below=g['below'], above=g['above'], centre=(cx, cy), r=r, wash_t=wt)
 
@@ -1392,7 +1540,7 @@ def versions_table(sk, t0=0.0, dur=5.0, rows_revealed=4, card=True, blank_last=T
     ht, rh = 280, 160
     sk.at(T0 + dur * 0.08)
     for x, txt in zip((cols[0] + 20, cols[1] + 20, cols[2] + 20), ('Source', 'Seeds', 'Time below')):
-        label(sk, txt, x, ht - 30, size=24, anchor='lm', a=0.85, dur=0.2)
+        label(sk, txt, x, ht - 30, size=LBL_MIN, anchor='lm', a=0.85, dur=0.2)
     sk.add(seg((cols[0], ht), (cols[3], ht)), w=2.2, dur=0.4)
     red_rule(sk, cols[0] + 45, ht + 8, w=90, dur=0.25, lw=2.8)
     rows, row_t, blank = [], [], None
@@ -1410,18 +1558,18 @@ def versions_table(sk, t0=0.0, dur=5.0, rows_revealed=4, card=True, blank_last=T
             blank = (cols[0] + 10, ya + 16, cols[1] - 20, yb - 16)
             _dashed_rect(sk, blank, dur=per * 0.2)
             _text(sk, src, cols[0] + 30, ym - 14, size=42, font='serif_i', anchor='lm', dur=per * 0.15)
-            _text(sk, sub, cols[0] + 32, ym + 30, size=25, font='serif_i', anchor='lm', a=0.8, dur=per * 0.12)
+            _text(sk, sub, cols[0] + 32, ym + 32, size=REF_MIN + 2, font='serif_i', anchor='lm', a=0.8, dur=per * 0.12)
         else:
             _text(sk, src, cols[0] + 20, ym - 14, size=42, font='serif', anchor='lm', dur=per * 0.2)
-            _text(sk, sub, cols[0] + 22, ym + 30, size=26, font='serif_i', anchor='lm', a=0.8, dur=per * 0.1)
+            _text(sk, sub, cols[0] + 22, ym + 32, size=REF_MIN + 2, font='serif_i', anchor='lm', a=0.8, dur=per * 0.1)
         # seeds counted out
         rng = np.random.default_rng(40 + k)
         sp = 50
         for j in range(ns):
             _aril(sk, cols[1] + 46 + j * sp, ym, 0.62, rng, ang=rng.uniform(-0.3, 0.3))
             sk.t += per * 0.25 / max(1, ns)
-        _text(sk, str(ns), cols[2] - 24, ym + 2, size=34, font='serif_i', anchor='rm', a=0.75, dur=0.15)
-        _text(sk, below, cols[2] + 20, ym, size=38, font='serif_i', anchor='lm', dur=per * 0.15)
+        _text(sk, str(ns), cols[2] - 24, ym + 2, size=LBL_MIN + 2, font='serif_i', anchor='rm', a=0.75, dur=0.15)
+        _text(sk, below, cols[2] + 20, ym, size=42, font='serif_i', anchor='lm', dur=per * 0.15)
         sk.add(seg((cols[0], yb), (cols[3], yb)), w=1.2, a=0.6, dur=per * 0.15)
         rows.append((ya, yb))
     for x in cols[1:3]:
@@ -2408,8 +2556,8 @@ def end_card(sk, t0=0.0, dur=3.0, rect=(1080, 120, 1830, 560), lift=0.0, layer=9
     _text(sk, 'Myths in Ink', cx, y0 + 160, size=86, font='serif', dur=dur * 0.3)
     red_rule(sk, cx, y0 + 228, w=100, dur=0.3)
     _text(sk, 'the old stories, told whole', cx, y0 + 288, size=42, font='serif_i', dur=dur * 0.2)
-    label(sk, 'Sources and line numbers are in the description.', cx, y1 - 66, size=19, a=0.85, track=2.2,
-          dur=dur * 0.15)
+    _text(sk, 'Sources and line numbers', cx, y1 - 104, size=REF_MIN + 4, font='serif_i', a=0.85, dur=dur * 0.08)
+    _text(sk, 'are in the description.', cx, y1 - 66, size=REF_MIN + 4, font='serif_i', a=0.85, dur=dur * 0.08)
     sk.on(L0)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(panel=rect, clear=(1080, 600, 1840, 1030))

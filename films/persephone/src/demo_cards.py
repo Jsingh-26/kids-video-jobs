@@ -7,7 +7,7 @@ import ink2
 from ink2 import Sketch, at_time, render_items, compose, to_image
 import cards as C
 
-OUT = '/mnt/project-files/myths-in-ink/persephone/kit/cards'
+OUT = os.environ.get('KIT_OUT_DIR', '/mnt/project-files/myths-in-ink/persephone/kit/cards')
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -115,6 +115,11 @@ def s_maps():
         sk = Sketch(11)
         A = C.map_card(sk, view, 0, 5, road=road)
         img = frame(sk)
+        if view == 'greece':
+            # the push-in below is drawn with safe= its camera: every label stays inside the title-safe area
+            ex_, ey_ = A['pts']['eleusis']
+            sk = Sketch(11)
+            A = C.map_card(sk, view, 0, 5, road=road, safe=[(1.0, 960, 540), (3.2, ex_ + 60, ey_ + 20)])
         if view == 'attica' and road == 'red':
             print('Sacred Way length (km):', round(A['road_km'], 1))
             full('03b_map_attica_full', img)

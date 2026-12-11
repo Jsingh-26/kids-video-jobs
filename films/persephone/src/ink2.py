@@ -487,11 +487,14 @@ def render_items(items, cam):
             if not bq:
                 continue
             qx0, qx1, qy0, qy1 = bq
-            im = Image.new("L", (qx1 - qx0, qy1 - qy0), 0)
+            # the quarter-size mask is drawn at twice that size and box-reduced: antialiased edges, so a wash seen
+            # big (a camera push-in) keeps a soft round edge instead of a staircase of square steps
+            im = Image.new("L", ((qx1 - qx0) * 2, (qy1 - qy0) * 2), 0)
             dw = ImageDraw.Draw(im)
             o = np.array([qx0, qy0], float)
             for q, a in polys:
-                dw.polygon([tuple(p) for p in q - o], fill=int(255 * min(1, a)))
+                dw.polygon([tuple(p) for p in (q - o) * 2.0], fill=int(255 * min(1, a)))
+            im = im.reduce(2)
             fx0, fx1, fy0, fy1 = qx0 * WR, qx1 * WR, qy0 * WR, qy1 * WR
             if col == GLOW:     # light: very soft, no paper texture
                 pad = 24

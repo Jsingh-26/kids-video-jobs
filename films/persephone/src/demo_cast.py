@@ -14,7 +14,7 @@ from cast import _A
 from ink2 import Sketch, at_time, render_items, compose, to_image
 from pal import TERRA, DARK, GOLDW, CREAMW, OCHRE
 
-OUT = '/mnt/project-files/myths-in-ink/persephone/kit/cast'
+OUT = os.environ.get('KIT_OUT_DIR', '/mnt/project-files/myths-in-ink/persephone/kit/cast')
 W, H = 1920, 1080
 
 

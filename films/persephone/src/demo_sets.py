@@ -11,7 +11,7 @@ import ink2
 from ink2 import Sketch, at_time, render_items, compose, to_image, W, H
 import sets as S
 
-OUT = '/mnt/project-files/myths-in-ink/persephone/kit/sets'
+OUT = os.environ.get('KIT_OUT_DIR', '/mnt/project-files/myths-in-ink/persephone/kit/sets')
 
 # (code, label, builder(sk) -> anchors, width, extra) ; width = world width used for the full-set view
 ITEMS = [

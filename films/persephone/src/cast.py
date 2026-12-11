@@ -26,7 +26,8 @@ import math
 import numpy as np
 import figs
 from figs import Fig, place
-from ink2 import (seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot, wave, Sketch, at_time, GLOW)
+from ink2 import (seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot, wave, Sketch, at_time, GLOW, clip_below,
+                  clip_poly_below)
 from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, SKIN, SKIN2, SKIN3,
                  LINEN, WINE, FIRE)
 
@@ -667,90 +668,262 @@ def _posed_point(X, p, g='upper'):
     return X(np.array([p], float), g)[0]
 
 
+# ---- natural arms: a two-bone solve that never leaves a straight 'T' arm or a square elbow
+ARM_RAISED_MAX = math.radians(154.0)   # a raised arm keeps a soft bend (>= 26 deg)
+ARM_HANG_MAX = math.radians(170.0)     # a hanging arm may be nearly straight
+SQUARE_DOWN = 36.0                     # an elbow this many degrees below the shoulder hangs naturally (any fold)
+SQUARE_THETA = 130.0                   # an elbow opened wider than this is a soft, natural bend
+SQUARE_UP = -55.0                      # an upper arm raised this steeply (hand overhead) may fold to 60 deg
+
+
+def _ik2(sx, sy, hx, hy, L1, L2, prefer):
+    """pure-float two-bone solve with the natural reach limit -> (ex, ey, wx, wy, theta_deg, phi_deg)"""
+    vx, vy = hx - sx, hy - sy
+    d = math.hypot(vx, vy)
+    tmax = ARM_RAISED_MAX if hy < sy + 0.4 * L1 else ARM_HANG_MAX
+    dmax = math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * math.cos(tmax))
+    if d > dmax:
+        hx, hy = sx + vx / d * dmax, sy + vy / d * dmax
+        vx, vy, d = hx - sx, hy - sy, dmax
+    dmin = abs(L1 - L2) + 1.0
+    if d < dmin:
+        if d < 1e-6:
+            vx, vy, d = 0.0, 1.0, 1.0
+        hx, hy = sx + vx / d * dmin, sy + vy / d * dmin
+        vx, vy, d = hx - sx, hy - sy, dmin
+    a = math.atan2(vy, vx)
+    b = math.acos(max(-1.0, min(1.0, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))))
+    e1 = (sx + L1 * math.cos(a + b), sy + L1 * math.sin(a + b))
+    e2 = (sx + L1 * math.cos(a - b), sy + L1 * math.sin(a - b))
+    if prefer == 'down':
+        e = e1 if e1[1] >= e2[1] else e2
+    elif prefer == 'up':
+        e = e1 if e1[1] < e2[1] else e2
+    elif prefer == 'back':
+        e = e1 if e1[0] < e2[0] else e2
+    else:
+        e = e1 if e1[0] > e2[0] else e2
+    th = math.degrees(math.acos(max(-1.0, min(1.0, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)))))
+    phi = math.degrees(math.atan2(e[1] - sy, abs(e[0] - sx) + 1e-9))
+    return e[0], e[1], hx, hy, th, phi
+
+
+def _is_square(th, phi):
+    """the banned elbow: upper arm out roughly level (or raised a little), forearm folded up or down at about a
+    right angle. phi = upper arm angle below the horizontal (deg), th = the elbow's inside angle (deg)."""
+    if phi >= SQUARE_DOWN or th >= SQUARE_THETA:
+        return False
+    if phi <= SQUARE_UP and th >= 60.0:
+        return False
+    return True
+
+
+def _arm_solve(S, H, L1, L2, prefer='down', free=False):
+    """the elbow and the wrist actually reached for a hand wanted at H. With prefer='down' (the default) an arm
+    whose solve would show a square elbow (upper arm out level, forearm bent up or down at about 90 deg) moves
+    its wrist to the nearest natural place (elbow dropped, or the arm opened). Returns (E, W, moved)."""
+    sx, sy = float(S[0]), float(S[1])
+    hx, hy = float(H[0]), float(H[1])
+    ex, ey, wx, wy, th, phi = _ik2(sx, sy, hx, hy, L1, L2, prefer)
+    if free or prefer != 'down' or not _is_square(th, phi):
+        return np.array([ex, ey]), np.array([wx, wy]), False
+    best = None
+    for r in range(4, 100, 4):
+        for k in range(24):
+            t = k * TAU / 24
+            cx, cy = hx + r * math.cos(t), hy + r * math.sin(t)
+            e2x, e2y, w2x, w2y, th2, ph2 = _ik2(sx, sy, cx, cy, L1, L2, prefer)
+            if _is_square(th2, ph2):
+                continue
+            # prefer dropping the elbow (moving the wrist down/in) over flinging the arm out
+            cost = r + 0.25 * math.hypot(w2x - cx, w2y - cy) + (0.0 if cy >= hy else 1.0 * (hy - cy))
+            if best is None or cost < best[0]:
+                best = (cost, e2x, e2y, w2x, w2y)
+        if best is not None and best[0] <= r + 4:
+            break
+    if best is None:
+        return np.array([ex, ey]), np.array([wx, wy]), False
+    return np.array([best[1], best[2]]), np.array([best[3], best[4]]), True
+
+
+def _deloop(P):
+    """remove the small loops a tight bend makes in an offset outline (the inside of a folded elbow): wherever the
+    polyline crosses itself, the part between the two crossing segments is cut out"""
+    P = np.asarray(P, float)
+    for _ in range(4):
+        n = len(P)
+        if n < 5:
+            return P
+        a0, a1 = P[:-1], P[1:]
+        d = a1 - a0
+        # all segment pairs (i, j), j >= i + 2
+        I, J = np.triu_indices(n - 1, 2)
+        if len(I) == 0:
+            return P
+        p, r = a0[I], d[I]
+        q, s_ = a0[J], d[J]
+        den = r[:, 0] * s_[:, 1] - r[:, 1] * s_[:, 0]
+        ok = np.abs(den) > 1e-9
+        qp = q - p
+        t = np.where(ok, (qp[:, 0] * s_[:, 1] - qp[:, 1] * s_[:, 0]) / np.where(ok, den, 1), -1)
+        u_ = np.where(ok, (qp[:, 0] * r[:, 1] - qp[:, 1] * r[:, 0]) / np.where(ok, den, 1), -1)
+        hit = ok & (t > 0) & (t < 1) & (u_ > 0) & (u_ < 1)
+        if not hit.any():
+            return P
+        k = int(np.argmax(hit))
+        i, j = int(I[k]), int(J[k])
+        x = p[k] + r[k] * t[k]
+        P = np.vstack([P[:i + 1], [x], P[j + 1:]])
+    return P
+
+
+def _cap_pts(c, n0, u, sgn, n=12):
+    """a half circle round the back of a joint at c, from the A side (n0 offset) to the B side"""
+    rr = max(1e-6, float(np.hypot(*n0)))
+    a0 = math.atan2(n0[1], n0[0])
+    return np.array([c + rr * np.array([math.cos(a0 + sgn * t), math.sin(a0 + sgn * t)])
+                     for t in np.linspace(0, math.pi, n)])
+
+
+def _up_runs(P, cy, margin):
+    """the runs of polyline P lying above y = cy - margin (the visible top of a shoulder cap)"""
+    keep = P[:, 1] < cy - margin
+    runs, cur = [], []
+    for p, k in zip(P, keep):
+        if k:
+            cur.append(p)
+        elif cur:
+            runs.append(np.array(cur)); cur = []
+    if cur:
+        runs.append(np.array(cur))
+    return [r_ for r_ in runs if len(r_) >= 2]
+
+
 def _arm(F, sp, X, side, hand, kind='relaxed', sleeve='short', col=LINEN, skin=SKIN, prefer='down', wrist=0.0,
-         lo=None, wa=0.42):
-    """an arm from the (posed) shoulder to `hand` (given in posed, pre-lean coords). side 'n' near, 'f' far.
-    The elbow is found by two-bone IK and always hangs below the shoulder-hand line (prefer='down').
-    sleeve: short (chiton sleeve pinned to mid upper arm) | long (to the wrist) | bare | cloak (heavy, to the wrist)
-    wrist: extra hand angle (radians) relative to the forearm. Returns (grip point, hand angle)."""
+         lo=None, wa=0.42, aim=None, free=False, sleeve_a=None):
+    """an arm from the (posed) shoulder to `hand` (the wrist, in posed, pre-lean coords). side 'n' near, 'f' far.
+    The elbow is found by a natural two-bone solve (_arm_solve): it hangs below the shoulder-hand line
+    (prefer='down'), a raised arm keeps a soft bend, and a pose that would give a square elbow has its wrist moved
+    to the nearest natural place (free=True turns that off). The limb is a tapered outline (deltoid, elbow,
+    forearm belly, wrist). sleeve: short (the chiton sleeve, pinned along the top of the upper arm and hanging
+    below it: it moves with the upper arm) | long (to the wrist) | bare | cloak (heavy, to the wrist).
+    wrist: extra hand angle (radians) relative to the forearm; aim=(x, y) points the hand at that point instead.
+    Returns (grip point, hand angle)."""
     if hand is None:
         return None, 0.0
     sh = SHOULDER_N if side == 'n' else SHOULDER_F
     sh = sh + np.array([0, (sp.seat_dy or 0.0) + (sp.dy or 0.0)])
     S = X.bend(np.array([sh], float))[0]
     kk = sp.arm_k or 1.0
-    E, Hh = _ik(S, np.asarray(hand, float), L_UP * kk, L_FORE * kk, prefer)
+    H0 = np.asarray(hand, float)
+    E, Hh, moved = _arm_solve(S, H0, L_UP * kk, L_FORE * kk, prefer, free)
     lo = lo if lo is not None else (5 if side == 'n' else -1)
     far = side == 'f'
     hv = 1.12 if sp.heavy else 1.0
-    w0, w1, w2, w3 = 16.0 * hv, 12.6 * hv, 10.2 * hv, 7.4 * hv
+    # full widths: shoulder root, deltoid, mid upper arm, elbow, forearm belly, wrist
+    w0, wd, w1, we, wf, w3 = 17.5 * hv, 18.6 * hv, 15.2 * hv, 12.2 * hv, 13.2 * hv, 8.6 * hv
+    w0 *= kk; wd *= kk; w1 *= kk; we *= kk; wf *= kk; w3 *= kk
     u = (E - S) / max(1e-6, np.hypot(*(E - S)))
-    S0 = S - u * 5.0
-    mid = S + (E - S) * 0.5
+    S0 = S + u * 1.0
     W_ = Hh
-    pts = [tuple(S0), tuple(S + (E - S) * 0.15), tuple(mid), tuple(E), tuple(E + (W_ - E) * 0.5), tuple(W_)]
-    wids = [w0 * 0.95, w0, w1 + 1, w1, w2, w3]
-    ex = 0.0 if sleeve in ('bare', 'short') else 6.0
+    pts = [tuple(S0), tuple(S + (E - S) * 0.18), tuple(S + (E - S) * 0.55), tuple(E), tuple(E + (W_ - E) * 0.3),
+           tuple(W_)]
+    wids = [w0, wd, w1, we, wf, w3]
+    ex = 0.0 if sleeve in ('bare', 'short') else 5.0 * kk
     A, B, _ = _limb_outline(pts, [w + ex for w in wids])
-    # a round cap over the shoulder, joining side A to side B round S0
+    A, B = _deloop(A), _deloop(B)
     n0 = A[0] - S0
-    rr = max(1e-6, np.hypot(*n0))
-    a0 = math.atan2(n0[1], n0[0])
     v_back = -u
-    # sweep from A[0] round the back of the joint to B[0]
     cross = n0[0] * v_back[1] - n0[1] * v_back[0]
     sgn = 1 if cross > 0 else -1
-    cap = np.array([S0 + rr * np.array([math.cos(a0 + sgn * t), math.sin(a0 + sgn * t)]) for t in np.linspace(0, math.pi, 12)])
+    # the shoulder: a round joint centred on the shoulder itself (not pushed back along the arm), so a raised
+    # arm turns about it instead of laying a cap across the chest
+    r_cap = (w0 + ex) / 2.0
+    cap = _cap_pts(S0, n0, u, sgn)
+    if sleeve == 'short':
+        cap = S0 + (cap - S0) - np.outer(np.clip((cap - S0) @ (-u), 0, None), -u) * 0.5
     O = np.vstack([cap[::-1], A, B[::-1]])
     L = lambda P: X.leanx(np.asarray(P, float))
     lw = 2.3 if not far else 2.0
     g = 'ground'
     tone = 0.85 if far else 1.0
     F.occ(L(O), g=g, lo=lo)
-    side_a = np.vstack([cap[::-1][:7], A]) if True else A
-    ia = int(len(A) * 0.16)
-    outline = np.vstack([cap[6:], B])
+    # outlines: both sides of the limb from just past the shoulder; of the round shoulder only the part that
+    # shows above the joint (the top of the shoulder), never the side that lies on the chest
+    ia = int(len(A) * 0.14)
+    cap_top = _up_runs(cap, S0[1], 0.3 * r_cap)
+    def _outline(width):
+        F.s(L(A[ia:]), w=width, g=g, lo=lo)
+        F.s(L(B[ia:]), w=width, g=g, lo=lo)
+        for run in cap_top:
+            F.s(L(run), w=width, g=g, lo=lo)
     if sleeve in ('long', 'cloak'):
-        F.s(L(outline), w=lw * 1.05, g=g, lo=lo)
-        F.s(L(A[ia:]), w=lw * 1.05, g=g, lo=lo)
+        _outline(lw * 1.05)
         F.s(L(seg(A[-1], B[-1])), w=lw * 0.7, g=g, lo=lo)
         F.wash(L(O), col, (0.55 if sleeve == 'cloak' else 0.45) * tone, g=g, lo=lo)
-        k = int(len(A) * 0.52)
-        F.s(L(smooth(tuple(A[k - 4]), tuple((A[k] + B[k]) / 2 + u * 2), tuple(B[k + 3]))), w=1.1, a=0.5, g=g, lo=lo)
-        k2 = int(len(A) * 0.78)
-        F.s(L(smooth(tuple(A[k2 - 2]), tuple((A[k2] + B[k2]) / 2), tuple(B[k2 + 2]))), w=1.0, a=0.4, g=g, lo=lo)
+        fa = lambda P, t: P[min(len(P) - 1, max(0, int(t * (len(P) - 1))))]
+        F.s(L(smooth(tuple(fa(A, 0.46)), tuple((fa(A, 0.52) + fa(B, 0.52)) / 2 + u * 2), tuple(fa(B, 0.57)))), w=1.1, a=0.5,
+            g=g, lo=lo)
+        F.s(L(smooth(tuple(fa(A, 0.75)), tuple((fa(A, 0.78) + fa(B, 0.78)) / 2), tuple(fa(B, 0.81)))), w=1.0, a=0.4, g=g, lo=lo)
     else:
-        F.s(L(outline), w=lw, g=g, lo=lo)
-        F.s(L(A[ia:]), w=lw, g=g, lo=lo)
+        _outline(lw)
         F.wash(L(O), skin, wa * tone, g=g, lo=lo)
         if sleeve == 'short':
-            # a loose sleeve pinned along the upper arm: the limb outline widened, cut at 60% of the upper arm
-            Pm = S + (E - S) * 0.62
-            sub = [tuple(S0), tuple(S + (E - S) * 0.15), tuple(S + (E - S) * 0.4), tuple(Pm)]
-            Sa, Sb, _ = _limb_outline(sub, [w0 + 5, w0 + 6, w0 + 8, w1 + 10])
-            n0_ = Sa[0] - S0
-            r2 = np.hypot(*n0_)
-            b0 = math.atan2(n0_[1], n0_[0])
-            cap2 = np.array([S0 + r2 * np.array([math.cos(b0 + sgn * t), math.sin(b0 + sgn * t)]) for t in np.linspace(0, math.pi, 12)])
-            ed = smooth(tuple(Sa[-1]), tuple((Sa[-1] + Sb[-1]) / 2 + u * 4), tuple(Sb[-1]))
-            sl = np.vstack([cap2[::-1], Sa, ed, Sb[::-1]])
-            F.occ(L(sl), g=g, lo=lo)
-            F.s(L(np.vstack([cap2[5:], Sb])), w=lw, g=g, lo=lo)
-            F.s(L(Sa[int(len(Sa) * 0.4):]), w=lw, g=g, lo=lo)
-            F.s(L(ed), w=lw * 0.85, g=g, lo=lo)
-            F.wash(L(sl), col, 0.45 * tone, g=g, lo=lo)
-            for t in (0.4, 0.78):
-                i = int(t * (len(Sa) - 1))
-                c = (Sa[i] * 0.55 + Sb[i] * 0.45)
-                F.s(L(ell(c[0], c[1], 1.3, 1.3)), w=1.0, a=0.8, g=g, lo=lo)
-            for t in (0.3, 0.7):
-                q0 = ed[int(t * (len(ed) - 1))]
-                F.s(L(smooth(tuple(q0), tuple(q0 - u * 9 + (Sa[0] - Sb[0]) * (0.5 - t) * 0.3))), w=0.9, a=0.4, g=g, lo=lo)
+            _sleeve(F, S, E, S0, u, sgn, w0, wd, w1, col, sleeve_a if sleeve_a is not None else (sp.col_a or 0.42),
+                    tone, lw, lo, L, g)
     hw = X.leanx(np.array([W_]))[0]
     v = W_ - E
-    ang = math.atan2(v[1], v[0]) + (sp.lean or 0.0) + wrist
-    grip = _hand(F, hw, ang, kind, sc=kk * 0.86, col=skin, lo=lo + (0 if far else 1), g=g, wash=0.42 * tone)
+    if aim is not None:
+        va = np.asarray(aim, float) - W_
+        ang = math.atan2(va[1], va[0]) + (sp.lean or 0.0)
+    elif moved and Hh[1] > H0[1] + 6 and np.hypot(*(H0 - Hh)) > 8:
+        # the wrist was dropped to keep the elbow natural: the hand still reaches up toward where it was meant to go
+        va = H0 - Hh
+        ang = math.atan2(va[1], va[0]) + (sp.lean or 0.0)
+    else:
+        ang = math.atan2(v[1], v[0]) + (sp.lean or 0.0) + wrist
+    grip = _hand(F, hw, ang, kind, sc=kk * 0.9, col=skin, lo=lo + (0 if far else 1), g=g, wash=0.42 * tone)
     return grip, ang
+
+
+def _sleeve(F, S, E, S0, u, sgn, w0, wd, w1, col, a, tone, lw, lo, L, g):
+    """the chiton sleeve on the upper arm: its top edge pinned along the arm, the cloth hanging a little below
+    it (more when the arm is raised level), ending at about 60% of the upper arm. It is built on the upper
+    arm's own axis, so it turns with the arm; its root merges into the dress (no outline on the chest side)."""
+    Lu = float(np.hypot(*(E - S)))
+    n = np.array([-u[1], u[0]])
+    # 'below' the arm: the side of the arm's normal that points down the page
+    nb = n if n[1] >= 0 else -n
+    level = abs(u[0])                       # 1 = upper arm level (cloth hangs most), 0 = hanging straight down
+    tt = np.linspace(0.0, 1.0, 14)
+    t_end = 0.6
+    axis = S0[None, :] + (S + (E - S) * t_end - S0)[None, :] * tt[:, None]
+    half = (np.interp(tt, [0, 0.3, 1.0], [w0, wd, w1]) / 2.0 + 2.2)
+    sag = (2.0 + 7.5 * level) * np.sin(np.pi * np.clip(tt * 0.95 + 0.05, 0, 1)) * (0.4 + 0.6 * tt)
+    top = axis - nb[None, :] * half[:, None]
+    bot = axis + nb[None, :] * (half + sag)[:, None]
+    # the cuff: from the top edge round to the hanging lower edge, bowed slightly toward the elbow
+    hem = smooth(tuple(top[-1]), tuple((top[-1] + bot[-1]) / 2 + u * (3.0 + 2 * level)), tuple(bot[-1] + u * 1.5))
+    # the root: round over the shoulder from the lower edge to the top edge (filled, outlined only on top)
+    # a short half ellipse round the joint: from the top edge, a little back past the shoulder, to the lower edge
+    rr = half[0]
+    root = np.array([S0 - nb * rr * math.cos(t_) - u * (0.5 * rr * math.sin(t_)) for t_ in np.linspace(0, math.pi, 10)])
+    sl = np.vstack([top, hem[1:], bot[::-1][1:], root[::-1][1:-1]])
+    F.occ(L(sl), g=g, lo=lo)
+    F.wash(L(sl), col, a * tone, g=g, lo=lo)
+    i0 = 3
+    F.s(L(top[i0:]), w=lw * 0.95, g=g, lo=lo)
+    F.s(L(bot[i0 + 2:]), w=lw * 0.9, g=g, lo=lo)
+    F.s(L(hem), w=lw * 0.85, g=g, lo=lo)
+    for run in _up_runs(np.vstack([root, top[:i0 + 1]]), S0[1], 0.3 * rr):
+        F.s(L(run), w=lw * 0.95, g=g, lo=lo)
+    # two pins on the top edge, small folds hanging from them
+    for t_ in (0.38, 0.78):
+        i = int(t_ * (len(top) - 1))
+        c = top[i] + nb * 2.6
+        F.s(L(ell(c[0], c[1], 1.3, 1.3)), w=1.0, a=0.8, g=g, lo=lo)
+        q1 = bot[min(len(bot) - 1, i + 1)] - nb * 1.5
+        F.s(L(smooth(tuple(c + nb * 2), tuple((c + q1) / 2 + u * 1.5), tuple(q1))), w=0.9, a=0.42, g=g, lo=lo)
 
 
 def _foot(F, X, x, lift, col=SKIN, lo=0, toe_down=0.0, far=False):
@@ -821,7 +994,7 @@ def _rig(sp):
             dsl = 'bare'
         grip, ang = _arm(F, sp, X, side, a['hand'], a.get('kind', 'relaxed'), a.get('sleeve', dsl),
                          a.get('col', col if sp.sleeve != 'cloak' else col2), skin, a.get('prefer', 'down'),
-                         a.get('wrist', 0.0), lo=a.get('lo'))
+                         a.get('wrist', 0.0), lo=a.get('lo'), aim=a.get('aim'), free=a.get('free', False))
         F.anchors['hand_' + side] = tuple(grip)
         F.anchors['ang_' + side] = ang
         h = sp.get('hold_' + side)
@@ -940,8 +1113,10 @@ def _body_standing(F, sp, X, col, col2, skin, gx, st, ln, lf, dy):
         back_hem = (-24 * gx - 6 * a_st, -88 + o)
         front_hem = (34 * gx + 10 * a_st, -92 + o)
     else:
-        back_hem = (bx - 14 - 6 * a_st, -12 - bl * 0.5)
-        front_hem = (fx + 25 + 4 * a_st, -11 - fl * 0.45)
+        # a foot set down on a lower step (negative lift) takes the hem down with it, so the sandal never hangs
+        # loose below the dress
+        back_hem = (bx - 14 - 6 * a_st, -12 - (bl * 1.02 if bl < 0 else bl * 0.5))
+        front_hem = (fx + 25 + 4 * a_st, -11 - (fl * 1.02 if fl < 0 else fl * 0.45))
     knee = (min(fx + 18, 24 * gx + 26 * a_st), -78)
     # one back contour: nape, shoulder blade, small of the back, hip, down to the hem
     if male:
@@ -1498,7 +1673,7 @@ def demeter(pose='stand', form='goddess', veil=True, stride=0.0, lift=(0.0, 0.0)
         sp.update(stride=stride or 1.1, lift=lift if any(lift) else (6, 26), lean=0.2, flying=1.0,
                   arm_n=_A((60, -170), 'open'), arm_f=_A((-34, -128), 'open'), expr=expr or 'fear')
     elif p == 'tear_veil':
-        sp.update(arm_n=_A((-14, -262), 'grip', prefer='down'), arm_f=_A((-20, -124), 'fist'), expr=expr or 'grief',
+        sp.update(arm_n=_A((-30, -280), 'grip', prefer='down'), arm_f=_A((-20, -124), 'fist'), expr=expr or 'grief',
                   tilt=-0.08, veil=None, hair='bun', extra=_torn_veil)
     elif p == 'seated_grieve':
         sp.update(seat='rock', bow=0.28, tilt=0.42, expr=expr or 'down', himation='heavy' if form == 'goddess' else 'cloak',
@@ -1508,7 +1683,8 @@ def demeter(pose='stand', form='goddess', veil=True, stride=0.0, lift=(0.0, 0.0)
     elif p == 'refuse':
         sp.update(arm_n=_A((74, -226), 'palm_out'), arm_f=_A((0, -116)), hf=-1, tilt=-0.1, expr=expr or 'stern')
     elif p == 'radiant':
-        sp.update(arm_n=_A((76, -238), 'open', wrist=-0.3), arm_f=_A((-64, -236), 'open', wrist=0.3), tilt=-0.12,
+        # arms opened wide and held low, palms turned out: elbows soft and down (no raised 'L' arms)
+        sp.update(arm_n=_A((82, -164), 'open', wrist=-0.45), arm_f=_A((-60, -160), 'open', wrist=0.45), tilt=-0.1,
                   expr=expr or 'calm', k=(sp.k or 1.0) * 1.06)
     elif p == 'embrace':
         sp.update(arm_n=_A((62, -186), 'open', wrist=0.6), arm_f=_A((50, -196), 'open'), tilt=0.16, bow=0.08,
@@ -1791,10 +1967,10 @@ def hecate(pose='stand_torch', stride=0.0, lift=(0.0, 0.0), expr=None, **kw):
     elif p == 'walk_torch':
         sp.update(arm_n=_A((56, -148), 'grip'), arm_f=_A((4 + 18 * stride, -114)), hold_n=torch)
     elif p == 'hand_to_ear':
-        sp.update(arm_n=_A((-2, -230), 'open', wrist=-1.3), arm_f=_A((50, -146), 'grip'), tilt=-0.06,
+        sp.update(arm_n=_A((22, -206), 'open', aim=(2, -238)), arm_f=_A((50, -146), 'grip'), tilt=-0.06,
                   hold_f=lambda F, g, a, s_: _torch_shaft(F, g, 0.05, lo=-1, name='torch_f'), expr=expr or 'calm')
     elif p == 'hand_eyes':
-        sp.update(arm_n=_A((26, -236), 'open', wrist=-0.5), arm_f=_A((50, -146), 'grip'), tilt=0.12,
+        sp.update(arm_n=_A((36, -208), 'open', aim=(22, -244)), arm_f=_A((50, -146), 'grip'), tilt=0.12,
                   hold_f=lambda F, g, a, s_: _torch_shaft(F, g, 0.05, lo=-1, name='torch_f'), expr=expr or 'closed')
     elif p == 'look_up':
         sp.update(arm_n=_A((54, -150), 'grip'), arm_f=_A((0, -114)), tilt=-0.3, hold_n=torch, expr=expr or 'calm')
@@ -1898,8 +2074,9 @@ def matron(pose='stand', as_='metaneira', expr=None, **kw):
         sp.update(arm_n=_A((80, -168), 'cup', wrist=-0.4), arm_f=_A((72, -176), 'cup'), tilt=0.12, bow=0.06,
                   extra=lambda F, X: _infant(F, (86, -178), -0.05, lo=4))
     elif p == 'hands_to_face':
-        sp.update(arm_n=_A((32, -222), 'open', wrist=-1.25), arm_f=_A((28, -226), 'open', wrist=-1.25), lean=-0.06,
-                  expr=expr or 'fear')
+        # both hands up to the mouth, elbows down and in against the chest
+        sp.update(arm_n=_A((34, -204), 'open', aim=(24, -236)), arm_f=_A((30, -208), 'open', aim=(20, -238)),
+                  lean=-0.06, expr=expr or 'fear')
     elif p == 'speak':
         sp.update(arm_n=_A((74, -176), 'open', wrist=-0.2), arm_f=_A((0, -114)), expr=expr or 'speak')
     elif p == 'hold_infant':
@@ -1979,9 +2156,9 @@ def girl(pose='stand', role='daughter', variant=0, stride=0.0, lift=(0.0, 0.0), 
         sp.update(arm_n=_A((54, -150), 'grip'), arm_f=_A((4 + 18 * stride, -114)),
                   hold_n=lambda F, g, a, s_: _torch_shaft(F, g, 0.05, lo=5, name='torch_n'))
     elif p == 'finger_to_lips':
-        sp.update(arm_n=_A((36, -232), 'point', wrist=-1.5), arm_f=_A((0, -114)), expr=expr or 'calm')
+        sp.update(arm_n=_A((38, -206), 'point', aim=(34, -232)), arm_f=_A((0, -114)), expr=expr or 'calm')
     elif p == 'shield_eyes':
-        sp.update(arm_n=_A((34, -248), 'open', wrist=-0.9), arm_f=_A((-10, -130), 'open'), lean=-0.1, tilt=0.12,
+        sp.update(arm_n=_A((38, -212), 'open', aim=(30, -250)), arm_f=_A((-10, -130), 'open'), lean=-0.1, tilt=0.12,
                   expr=expr or 'closed')
     elif p == 'hold_infant':
         sp.update(arm_n=_A((48, -150), 'cup', wrist=-0.6), arm_f=_A((40, -168), 'cup', wrist=-1.0), tilt=0.22,
@@ -2705,26 +2882,29 @@ def bust(who='persephone', expr='calm', angle='profile', crown=False, gesture=No
             for k in range(5):
                 x0 = -90 + 34 * k
                 F.s(smooth((x0, -270 + 4 * k), (x0 + 8 + 4 * k, -180), (x0 + 22 + 8 * k, -40)), w=1.6, a=0.45, g=g, lo=0)
-        # near upper arm with the sleeve: a rounded shoulder falling into the arm
+        # near upper arm with the sleeve: a rounded shoulder falling into the arm (left out when a gesture lifts
+        # the arm: _bust_gesture then draws the whole arm from the shoulder)
         ax = -40
+        raised = gesture in _BUST_RAISED
         cap_ = smooth((ax - 70, -226), (ax - 56, -262), (ax - 16, -280), (ax + 30, -270), (ax + 56, -238))
         arm_f = smooth((ax + 56, -238), (ax + 68, -170), (ax + 66, -80), (ax + 60, 0))
         arm_b = smooth((ax - 70, -226), (ax - 84, -150), (ax - 88, -60), (ax - 86, 0))
         armP = np.vstack([cap_, arm_f[1:], [(ax - 86, 0)], arm_b[::-1]])
-        F.occ(armP, g=g, lo=1)
-        F.s(np.vstack([arm_b[::-1], cap_[1:], arm_f[1:]]), w=lw, g=g, lo=1)
-        if bare or dress == 'heavy':
-            F.wash(armP, skin if bare else col, 0.38 if bare else 0.5, g=g, lo=1)
-            if bare:
-                F.s(smooth((ax + 10, -210), (ax + 34, -160), (ax + 42, -110)), w=1.6, a=0.4, g=g, lo=1)
-        else:
-            F.wash(armP, col, 0.48, g=g, lo=1)
-            for k in range(3):     # buttons along the top of the sleeve, folds hanging between them
-                p = (ax - 46 + 34 * k, -268 + 6 * abs(k - 1) - 2)
-                F.s(ell(p[0], p[1], 4.2, 4.2), w=2.0, g=g, lo=1)
-                F.s(smooth((p[0] + 6, p[1] + 8), (p[0] + 10, p[1] + 40), (p[0] + 4 + 8 * k, p[1] + 110)), w=1.5, a=0.45, g=g, lo=1)
-                F.s(smooth((p[0] + 16, p[1] + 4), (p[0] + 22, p[1] + 24)), w=1.3, a=0.4, g=g, lo=1)
-            F.s(smooth((ax - 60, -150), (ax - 20, -140), (ax + 40, -150)), w=1.4, a=0.35, g=g, lo=1)
+        if not raised:
+            F.occ(armP, g=g, lo=1)
+            F.s(np.vstack([arm_b[::-1], cap_[1:], arm_f[1:]]), w=lw, g=g, lo=1)
+            if bare or dress == 'heavy':
+                F.wash(armP, skin if bare else col, 0.38 if bare else 0.5, g=g, lo=1)
+                if bare:
+                    F.s(smooth((ax + 10, -210), (ax + 34, -160), (ax + 42, -110)), w=1.6, a=0.4, g=g, lo=1)
+            else:
+                F.wash(armP, col, 0.48, g=g, lo=1)
+                for k in range(3):     # buttons along the top of the sleeve, folds hanging between them
+                    p = (ax - 46 + 34 * k, -268 + 6 * abs(k - 1) - 2)
+                    F.s(ell(p[0], p[1], 4.2, 4.2), w=2.0, g=g, lo=1)
+                    F.s(smooth((p[0] + 6, p[1] + 8), (p[0] + 10, p[1] + 40), (p[0] + 4 + 8 * k, p[1] + 110)), w=1.5, a=0.45, g=g, lo=1)
+                    F.s(smooth((p[0] + 16, p[1] + 4), (p[0] + 22, p[1] + 24)), w=1.3, a=0.4, g=g, lo=1)
+                F.s(smooth((ax - 60, -150), (ax - 20, -140), (ax + 40, -150)), w=1.4, a=0.35, g=g, lo=1)
         # himation / mantle over the far shoulder and across the chest
         if W_.get('mantle') or dress in ('heavy', 'cloak'):
             if dress in ('heavy', 'cloak'):
@@ -2796,7 +2976,7 @@ def bust(who='persephone', expr='calm', angle='profile', crown=False, gesture=No
     F.anchors['chin'] = tuple(hd['H'](0.88 if not tq else 0.32, 0.86))
     # ------------------------------------------------ gesture (lo 8..)
     if gesture:
-        _bust_gesture(F, hd, gesture, skin, col, col2)
+        _bust_gesture(F, hd, gesture, skin, col, col2, tq=tq, sleeve=W_.get('dress', 'chiton') != 'bare')
     return F
 
 
@@ -2896,47 +3076,114 @@ def _beard_tq(F, hd, kind, col, lo=4):
     F.s(smooth(H(0.24, 0.53), H(0.40, 0.535), H(0.54, 0.52)), w=r * 0.022, g='ground', lo=lo)
 
 
-def _bust_gesture(F, hd, gesture, skin, col, col2):
-    """a forearm and hand in front of the bust"""
+# gestures that lift the near arm: the whole arm is drawn from the shoulder (the hanging near arm is left out)
+_BUST_RAISED = ('tear_veil', 'hand_eyes', 'point_up', 'hand_ear', 'finger_lips', 'hand_chin')
+
+
+def _bust_gesture(F, hd, gesture, skin, col, col2, tq=False, sleeve_col=None, sleeve=True):
+    """the near arm raised in a gesture, drawn whole from the shoulder: the upper arm (its sleeve pinned along
+    it, so the sleeve moves with the arm), a natural elbow (never a square one), the forearm and a big hand.
+    Profile busts only draw the arm from the shoulder; three-quarter busts bring the forearm up from below the
+    bottom edge (the elbow out of frame)."""
     H = hd['H']
     r = hd['r']
     L = r * 1.25
-    elbow = np.array([10.0, 40.0])     # below the bottom edge: the forearm rises into the frame
+    J = np.array([-50.0, -236.0])            # the near shoulder joint of a profile bust
+    Lu, Lf = r * 2.5, r * 2.2
+    prefer, free = 'down', False
+    aim = None
     if gesture == 'hand_ear':
-        wrist, ang, pose, flip = np.array(H(-0.30, 0.55)), -1.75, 'cup', 1
+        W, aim, pose, flip = H(-0.12, 1.14), H(-0.42, -0.08), 'cup', 1
     elif gesture == 'hand_eyes':
-        wrist, ang, pose, flip = np.array(H(1.30, 0.30)), math.pi + 0.32, 'open', -1
-        elbow = np.array(H(1.75, 1.9))
+        W, aim, pose, flip = H(0.98, 1.05), H(0.55, -0.12), 'open', -1
     elif gesture == 'finger_lips':
-        wrist, ang, pose, flip = np.array(H(0.95, 1.25)), -1.62, 'point', -1
-        elbow = np.array(H(0.55, 3.3))
+        W, aim, pose, flip = H(0.98, 1.62), H(1.04, 0.52), 'point', -1
     elif gesture == 'point_up':
-        wrist, ang, pose, flip = np.array(H(1.45, 0.15)), -1.5, 'point', -1
-        elbow = np.array(H(1.25, 2.1))
+        W, pose, flip = H(1.05, -1.05), 'point', -1
+        aim = (W[0] + 10, W[1] - 120)
     elif gesture == 'hand_chin':
-        wrist, ang, pose, flip = np.array(H(0.70, 1.30)), -1.2, 'relaxed', 1
+        W, aim, pose, flip = H(0.80, 1.70), H(0.86, 0.95), 'relaxed', 1
     elif gesture == 'tear_veil':
-        wrist, ang, pose, flip = np.array(H(-0.30, -1.10)), -0.7, 'grasp', 1
-        elbow = np.array([hd['c'][0] - 1.2 * r, hd['c'][1] + 0.6 * r])
+        W, pose, flip = H(-0.30, -1.10), 'grasp', 1
+        aim = (W[0] + 60, W[1] - 46)
+        prefer, free = 'back', True
     else:
         raise ValueError(gesture)
-    d = wrist - elbow
-    n = np.array([-d[1], d[0]]) / max(1e-6, np.hypot(*d))
-    fw0, fw1 = r * 0.34, r * 0.24
-    arm = np.array([elbow + n * fw0, wrist + n * fw1 * 0.5, wrist - n * fw1 * 0.5, elbow - n * fw0])
-    F.occ(arm, g='ground', lo=8)
-    F.s(seg(elbow + n * fw0, wrist + n * fw1 * 0.5), w=3.4, g='ground', lo=8)
-    F.s(seg(elbow - n * fw0, wrist - n * fw1 * 0.5), w=3.4, g='ground', lo=8)
-    F.wash(arm, skin, 0.4, g='ground', lo=8)
-    # sleeve edge near the elbow
-    sl = np.array([elbow + n * fw0 * 1.3 - d * 0.1, elbow + n * fw0 * 1.2 + d * 0.32, elbow - n * fw0 * 1.2 + d * 0.28,
-                   elbow - n * fw0 * 1.3 - d * 0.1])
-    sl = smooth(*[tuple(p) for p in sl])
-    F.occ(np.vstack([sl, sl[:1]]), g='ground', lo=9)
-    F.s(sl, w=3.2, g='ground', lo=9)
-    F.wash(sl, col, 0.5, g='ground', lo=9)
-    P = _big_hand(F, wrist, ang, L, pose, flip=flip, lo=10, skin=skin, w=3.0)
-    F.anchors['hand'] = tuple(wrist)
+    W = np.asarray(W, float)
+    if tq:
+        E = np.array([W[0] + 0.25 * r, 60.0])
+        Ww = W
+        Sx = None
+    else:
+        E, Ww, _ = _arm_solve(J, W, Lu, Lf, prefer, free)
+        Sx = J
+    va = np.asarray(aim, float) - Ww
+    ang = math.atan2(va[1], va[0])
+    g = 'ground'
+    lw = 3.4
+    # the limb: shoulder root, deltoid, mid upper arm, elbow, forearm belly, wrist
+    if Sx is not None:
+        u = (E - J) / max(1e-6, np.hypot(*(E - J)))
+        S0 = J + u * 2.0
+        pts = [tuple(S0), tuple(J + (E - J) * 0.2), tuple(J + (E - J) * 0.55), tuple(E), tuple(E + (Ww - E) * 0.3), tuple(Ww)]
+        wids = [r * 0.86, r * 0.84, r * 0.68, r * 0.54, r * 0.58, r * 0.36]
+    else:
+        u = (Ww - E) / max(1e-6, np.hypot(*(Ww - E)))
+        S0 = E
+        pts = [tuple(E), tuple(E + (Ww - E) * 0.3), tuple(Ww)]
+        wids = [r * 0.56, r * 0.58, r * 0.36]
+    A, B, _ = _limb_outline(pts, wids, step=5.0)
+    A, B = _deloop(A), _deloop(B)
+    n0 = A[0] - S0
+    cross = n0[0] * (-u[1]) - n0[1] * (-u[0])
+    cap = _cap_pts(S0, n0, u, 1 if cross > 0 else -1, 16)
+    if Sx is not None:
+        # a shallow round over the joint (not a full half circle pushed back across the chest)
+        cap = S0 + (cap - S0) - np.outer(np.clip((cap - S0) @ (-u), 0, None), -u) * 0.55
+    O = np.vstack([cap[::-1], A, B[::-1]])
+    Oc = clip_poly_below(O, 2.0)
+    if Oc is not None:
+        F.occ(Oc, g=g, lo=8)
+        F.wash(Oc, skin, 0.4, g=g, lo=8)
+    for P in (A[2:], B[2:]):
+        for q in clip_below(P, 2.0):
+            F.s(q, w=lw, g=g, lo=8)
+    if Sx is not None:
+        for run in _up_runs(cap, S0[1], 0.3 * wids[0] / 2):
+            F.s(run, w=lw, g=g, lo=8)
+    if Sx is not None and sleeve:
+        # the chiton sleeve along the upper arm, pinned on top, the cloth hanging below
+        n = np.array([-u[1], u[0]])
+        nb = n if n[1] >= 0 else -n
+        level = abs(u[0])
+        tt = np.linspace(0, 1, 16)
+        ax_ = S0[None, :] + ((J + (E - J) * 0.52) - S0)[None, :] * tt[:, None]
+        half = np.interp(tt, [0, 0.3, 1], [wids[0], wids[1], wids[2]]) / 2 + r * 0.06
+        sag = r * (0.04 + 0.14 * level) * np.sin(np.pi * np.clip(tt * 0.95 + 0.05, 0, 1)) * (0.4 + 0.6 * tt)
+        top = ax_ - nb[None, :] * half[:, None]
+        bot = ax_ + nb[None, :] * (half + sag)[:, None]
+        hem = smooth(tuple(top[-1]), tuple((top[-1] + bot[-1]) / 2 + u * r * 0.08), tuple(bot[-1] + u * r * 0.03))
+        rr = half[0]
+        root = np.array([S0 - nb * rr * math.cos(t_) - u * (0.45 * rr * math.sin(t_)) for t_ in np.linspace(0, math.pi, 12)])
+        sl = np.vstack([top, hem[1:], bot[::-1][1:], root[::-1][1:-1]])
+        sc = sleeve_col or col
+        slc = clip_poly_below(sl, 2.0)
+        if slc is not None:
+            F.occ(slc, g=g, lo=9)
+            F.wash(slc, sc, 0.48, g=g, lo=9)
+        for P in (top[2:], bot[3:], hem):
+            for q in clip_below(P, 2.0):
+                F.s(q, w=lw * 0.95, g=g, lo=9)
+        for run in _up_runs(np.vstack([root, top[:3]]), S0[1], 0.3 * rr):
+            F.s(run, w=lw * 0.95, g=g, lo=9)
+        for t_ in (0.3, 0.62, 0.92):
+            i = int(t_ * (len(top) - 1))
+            c = top[i] + nb * r * 0.05
+            F.s(ell(c[0], c[1], 4.2, 4.2), w=2.0, g=g, lo=9)
+            q1 = bot[min(len(bot) - 1, i + 1)] - nb * 3
+            F.s(smooth(tuple(c + nb * 6), tuple((c + q1) / 2 + u * 4), tuple(q1)), w=1.5, a=0.45, g=g, lo=9)
+    P = _big_hand(F, Ww, ang, L, pose, flip=flip, lo=10, skin=skin, w=3.0)
+    F.anchors['hand'] = tuple(Ww)
     if gesture == 'tear_veil':
         # the veil wrenched off: a long cloth streaming back from the fist
         c = np.array(P['tip_middle'])
@@ -2992,8 +3239,11 @@ LEG_PHASE = {'gallop': (0.0, 0.11, 0.50, 0.61), 'walk': (0.0, 0.5, 0.25, 0.75), 
              'stand': (0, 0, 0, 0)}     # hind far, hind near, fore far, fore near
 
 
-def _quad_leg(F, sh, a, flex, Q, fore, col, lo, tone=1.0, lw=2.2):
-    L1, L2 = Q['up'] if fore else Q['lo'] if False else (Q['up'][0], Q['lo'][0]) if fore else (Q['up'][1], Q['lo'][1])
+def _quad_leg(F, sh, a, flex, Q, fore, col, lo, tone=1.0, lw=2.2, plant=False, top_cut=None, gaps=None):
+    """one leg from the shoulder / hip point: forearm or gaskin (muscular, tapering), the knee or hock (a knob),
+    the slim cannon, the fetlock (a small bulge), the sloping pastern and the hoof. plant=True stands the hoof flat
+    (sole level). Returns the lowest point of the hoof."""
+    L1, L2 = (Q['up'][0], Q['lo'][0]) if fore else (Q['up'][1], Q['lo'][1])
     if not fore:
         a1 = a - 0.32                    # gaskin slopes down and back
         a2 = a + 0.28 + flex             # the hock: cannon forward when flexed
@@ -3009,30 +3259,67 @@ def _quad_leg(F, sh, a, flex, Q, fore, col, lo, tone=1.0, lw=2.2):
     d3 = np.array([math.sin(a3), math.cos(a3)])
     P = Fk + d3 * Q['pas']
     w0, w1, w2 = Q['wid']
-    pts = [tuple(S - d1 * 8), tuple(S + d1 * L1 * 0.45), tuple(K), tuple(K + d2 * L2 * 0.5), tuple(Fk), tuple(P)]
-    A, B, O = _limb_outline(pts, [w0 * 1.15, w0, w1 * 1.15, w2, w2 * 1.25, w2 * 0.9], step=2.5)
-    F.occ(O, g='ground', lo=lo)
-    F.s(A, w=lw, g='ground', lo=lo)
-    F.s(B, w=lw, g='ground', lo=lo)
-    F.wash(O, col, 0.5 * tone, g='ground', lo=lo)
-    # hoof: a small wedge at the end, along d3 with its sole across
+    pts = [tuple(S - d1 * 10), tuple(S + d1 * L1 * 0.3), tuple(S + d1 * L1 * 0.72), tuple(K), tuple(K + d2 * L2 * 0.25),
+           tuple(K + d2 * L2 * 0.7), tuple(Fk), tuple(P)]
+    wid = [w0 * 1.25, w0 * 1.1, w0 * 0.74, w1 * 1.38, w1 * 0.98, w1 * 0.92, w1 * 1.28, w2 * 0.98]
+    A, B, _ = _limb_outline(pts, wid, step=2.5)
+    A, B = _deloop(A), _deloop(B)
+    O = np.vstack([A, B[::-1]])
+    # the outline starts where the leg leaves the body (no seam drawn across the belly or the haunch), and the leg's
+    # fill stops a little above that, so no patch of a second wash shows on the body
+    y_in = S[1] + (top_cut if top_cut is not None else (26 if fore else 16))
+    flipy = np.array([1.0, -1.0])
+    Ow = clip_poly_below(O * flipy, -(y_in - 1))          # the wash overlaps the body a hair (no paper seam)
+    Oo = clip_poly_below(O * flipy, -(y_in + 3))          # the occluder stays below the body's edge
+    Ow = Ow * flipy if Ow is not None else O
+    Oo = Oo * flipy if Oo is not None else O
+    F.occ(Oo, g='ground', lo=lo)
+    xr = []
+    for side in (A, B):
+        keep = side[:, 1] > y_in
+        if keep.any():
+            i0 = int(np.argmax(keep))
+            F.s(side[i0:], w=lw, g='ground', lo=lo)
+            xr.append(float(side[i0][0]))
+    F.wash(Ow, col, 0.5 * tone, g='ground', lo=lo)
+    if gaps is not None and len(xr) == 2:
+        gaps.append((min(xr) + 1.0, max(xr) - 1.0))
+    # hoof: a small truncated wedge; standing, its sole lies flat on the ground
     hd = d3
+    if plant:
+        v = d3 * 0.3 + np.array([0.0, 1.0]) * 0.7
+        hd = v / np.hypot(*v)
     hn = np.array([-hd[1], hd[0]])
+    if hn[0] < 0:
+        hn = -hn                         # hn points to the toe (forward)
     h = Q['hoof']
-    hoof = np.array([P - hn * h * 0.45, P + hn * h * 0.55, P + hn * h * 0.75 + hd * h * 0.9, P - hn * h * 0.55 + hd * h * 0.9])
+    top0, top1 = P - hn * h * 0.42, P + hn * h * 0.42
+    bot0, bot1 = P - hn * h * 0.5 + hd * h * 0.95, P + hn * h * 0.86 + hd * h * 0.95
+    hoof = np.array([top0, top1, bot1, bot0])
     F.occ(hoof, g='ground', lo=lo)
     F.s(np.vstack([hoof, hoof[:1]]), w=lw, g='ground', lo=lo)
     F.wash(hoof, DARK, 0.55 * tone, g='ground', lo=lo)
-    # fetlock tuft / knee mark
-    F.s(arc(K[0], K[1], 4, 4, 0, 180), w=1.0, a=0.45, g='ground', lo=lo)
-    return P + hd * h * 0.9
+    # knee / hock and fetlock marks
+    F.s(arc(K[0], K[1], 4.5, 4.5, 0, 180) if fore else arc(K[0] - 2, K[1], 5, 4, 180, 330), w=1.0, a=0.45, g='ground', lo=lo)
+    F.s(arc(Fk[0], Fk[1], 3.5, 3.0, 300, 420), w=0.9, a=0.4, g='ground', lo=lo)
+    return max((bot0, bot1), key=lambda q: q[1])
+
+
+# a standing horse's four legs: (upper angle, flex) for hind far, hind near, fore far, fore near; two stances so a
+# pair never stands as copies (one hind leg resting, the fore legs a little apart)
+STANCES = [
+    [(-0.04, 0.10), (-0.20, 0.0), (-0.02, 0.0), (0.12, 0.0)],
+    [(-0.22, 0.0), (0.0, 0.22), (0.14, 0.0), (-0.03, 0.06)],
+]
 
 
 def horse(phase=0.0, gait='gallop', col=None, mane_phase=None, head_up=0.0, tone=1.0, harness=True, kind='horse',
-          horns=True):
+          horns=True, stance=0, ground=True):
     """a horse (or kind='ox') in side view facing +x, ground at y=0, as a Fig. gait: stand | gallop | walk | plod;
     phase 0..1 through the stride (legs, body bob, head nod, mane and tail all follow it). col: wash colour
-    (Hades: DARK, Helios: GOLDW or CREAMW). Anchors: 'withers', 'mouth' (rein ring), 'yoke'. About 300 px long."""
+    (Hades: DARK, Helios: GOLDW or CREAMW). stance (0 or 1) picks one of two standing poses (gait='stand').
+    ground=True sets the lowest hoof on y=0 (no floating, no sinking). Anchors: 'withers', 'mouth' (rein ring),
+    'yoke'. About 300 px long."""
     Q = QUAD[kind]
     F = Fig()
     F.anchors = {}
@@ -3051,17 +3338,56 @@ def horse(phase=0.0, gait='gallop', col=None, mane_phase=None, head_up=0.0, tone
     fs = R([Q['fs']])[0]
     hs = R([Q['hs']])[0]
     lw = 2.3
+    st = STANCES[stance % len(STANCES)]
+    plant = gait in ('stand', 'walk', 'plod')
+
+    def pose(idx, fore):
+        if gait == 'stand':
+            return st[idx]
+        return _leg_pose(phase + ph[idx], gait, fore)
+    lows = []
     # far legs first (behind the body), then the body, then the near legs
-    for i, (fore, sh) in enumerate(((False, hs), (True, fs))):
-        a, fl = _leg_pose(phase + ph[0 if not fore else 2], gait, fore)
-        _quad_leg(F, sh + np.array([6, -4]), a, fl, Q, fore, col, lo=-1, tone=0.8 * tone, lw=2.0)
+    for idx, fore, sh in ((0, False, hs), (2, True, fs)):
+        a, fl = pose(idx, fore)
+        lows.append(_quad_leg(F, sh + np.array([6, -4]), a, fl, Q, fore, col, lo=-1, tone=0.8 * tone, lw=2.0,
+                              plant=plant and fl < 0.3))
+    nb = len(F.parts)
     if kind == 'horse':
         _horse_body(F, R, Q, col, phase, mp, gait, head_up, tone, harness)
     else:
         _ox_body(F, R, Q, col, phase, gait, tone, horns)
-    for fore, sh in ((False, hs), (True, fs)):
-        a, fl = _leg_pose(phase + ph[1 if not fore else 3], gait, fore)
-        _quad_leg(F, sh, a, fl, Q, fore, col, lo=1, tone=tone, lw=lw)
+    belly_i = getattr(F, 'belly_i', None)
+    gaps = []
+    cut = {'horse': (34, 30), 'ox': (38, 34)}[kind]
+    for idx, fore, sh in ((1, False, hs), (3, True, fs)):
+        a, fl = pose(idx, fore)
+        lows.append(_quad_leg(F, sh, a, fl, Q, fore, col, lo=1, tone=tone, lw=lw, plant=plant and fl < 0.3,
+                              top_cut=cut[0] if fore else cut[1], gaps=gaps))
+    if belly_i is not None and gaps:
+        # the near legs grow out of the body: the belly line is not drawn across their tops
+        P = F.parts[belly_i]['P']
+        keep = np.ones(len(P), bool)
+        for (xa, xb) in gaps:
+            keep &= ~((P[:, 0] > xa) & (P[:, 0] < xb) & (P[:, 1] > P[:, 1].min() + 20))
+        runs, cur = [], []
+        for q, k_ in zip(P, keep):
+            if k_:
+                cur.append(q)
+            elif cur:
+                runs.append(np.array(cur)); cur = []
+        if cur:
+            runs.append(np.array(cur))
+        base = F.parts[belly_i]
+        new_parts = [dict(base, P=r_) for r_ in runs if len(r_) >= 2]
+        F.parts[belly_i:belly_i + 1] = new_parts
+    if ground:
+        low = max(q[1] for q in lows)
+        dy = -low
+        if gait == 'gallop' and low < 0:
+            dy = min(-low, 14.0)             # a hoof near the ground comes down to it; a high leap stays airborne
+        for p in F.parts:
+            p['P'] = p['P'] + np.array([0.0, dy])
+        F.anchors = {k_: (tuple(np.asarray(v_) + [0.0, dy]) if isinstance(v_, tuple) else v_) for k_, v_ in F.anchors.items()}
     for p in F.parts:
         p['g'] = 'body'
     return F
@@ -3089,6 +3415,7 @@ def _horse_body(F, R, Q, col, phase, mp, gait, head_up, tone, harness):
                       throat[1:], R(smooth(*chest))])
     F.occ(body, g='ground', lo=0)
     F.s(R(smooth(*top)), w=lw, g='ground', lo=0)
+    F.belly_i = len(F.parts)
     F.s(R(smooth(*chest, *belly[1:])), w=lw, g='ground', lo=0)
     F.s(crest, w=lw, g='ground', lo=0)
     F.s(head, w=lw, g='ground', lo=0)
@@ -3160,6 +3487,7 @@ def _ox_body(F, R, Q, col, phase, gait, tone, horns):
     body = np.vstack([R(smooth(*belly)), R(smooth(*top)), crest, head[1:], dew[1:], R(smooth(*chest))])
     F.occ(body, g='ground', lo=0)
     F.s(R(smooth(*top)), w=lw, g='ground', lo=0)
+    F.belly_i = len(F.parts)
     F.s(R(smooth(*chest, *belly[1:])), w=lw, g='ground', lo=0)
     F.s(crest, w=lw, g='ground', lo=0)
     F.s(head, w=lw, g='ground', lo=0)
@@ -3196,6 +3524,13 @@ def _fig_items(F, x, y, s, f, layer, seed=7, t_rev=None, u=0.0):
     sk.on(layer)
     sk.at(t_rev if t_rev is not None else -100.0)
     put(sk, F, x, y, s, f)
+    if t_rev is not None:
+        # inking stroke by stroke: the washes bleed in while the lines are still being drawn (from 40% of the
+        # inking time), so the figure is never a bare wireframe for long
+        T = max([it[-2] for it in sk.items if it[0] == 'w'] + [t_rev])
+        k = 0.4
+        sk.items = [(it[:-2] + (t_rev + (it[-2] - t_rev) * k, min(it[-1], 0.6))) if it[0] == 'w' and T > t_rev else it
+                    for it in sk.items]
     return at_time(sk.items, u if t_rev is not None else 1e9)
 
 
@@ -3212,12 +3547,15 @@ def chariot(sk, x, y, s=1.0, f=1, team=2, gold=True, phase=0.0, gait='stand', ho
     X = lambda P: _map(np.asarray(P, float), x, y, s, f)
     hc = horse_col or (DARK if not gold else GOLDW)
     out = {'mouths': []}
-    # --- horses (far to near), the pole between them
-    n = 4 if team >= 4 else (2 if team > 0 else 0)
-    offs = [(52, -22, 0.07, 0.75), (34, -14, 0.03, 0.85), (16, -6, -0.02, 0.92), (0, 0, 0.0, 1.0)][-n:]
+    # --- horses (far to near), the pole between them. A team is a PAIR (team >= 2; team=4 also draws the pair: four
+    # overlapping horses read as one horse copied): the far horse stands back and up a little, its stride out of step
+    # (gallop) or its stance different (standing), its head carried differently. team=0: no horses.
+    n = 2 if team >= 2 else (1 if team == 1 else 0)
+    offs = [(40, -16, 0.17, 0.8, 1, 0.07), (0, 0, 0.0, 1.0, 0, -0.03)][-n:] if n else []
     hx0 = 166
-    for i, (dx, dy, dp, tone) in enumerate(offs):
-        H_ = horse((phase + dp * (1 if gait == 'gallop' else 0)) % 1.0, gait, col=hc, tone=tone, head_up=0.04 * i - 0.06)
+    for i, (dx, dy, dp, tone, stc, hu) in enumerate(offs):
+        H_ = horse((phase + dp * (1 if gait != 'stand' else 0)) % 1.0, gait, col=hc, tone=tone, head_up=hu,
+                   stance=stc)
         sk.on(L + 4 + 4 * i)
         place(sk, H_, x + f * (hx0 + 104 + dx) * s, y + dy * s, s, f)
         out['mouths'].append(tuple(_map(np.array(H_.anchors['mouth']), x + f * (hx0 + 104 + dx) * s, y + dy * s, s, f)))
@@ -3240,25 +3578,30 @@ def chariot(sk, x, y, s=1.0, f=1, team=2, gold=True, phase=0.0, gait='stand', ho
     if passenger is not None:
         sk.on(L + 34)
         put(sk, passenger, x + f * 72 * s, y - 76 * s, s, f)
-    # --- the car: siding, front rail, floor; the wheel in front
+    # --- the car: an open car. A low wicker siding (washed, not solid: the driver's legs and feet show through it,
+    # standing on the floor), the curved breastwork rail, the floor beam; the wheel in front
     sk.on(L + 44)
     side = smooth((-44, -66), (-50, -100), (-40, -124), (0, -130), (40, -142), (58, -160), (64, -120), (56, -66))
     rail = smooth((58, -160), (50, -180), (24, -178), (-10, -160), (-34, -136), (-40, -124))
     car = np.vstack([side, [(-44, -66)]])
     Xs = X(car)
-    if not outline_only:
-        sk.occ(Xs)
     sk.add(X(side), w=2.6 * s ** 0.6)
     sk.add(X(rail), w=2.4 * s ** 0.6)
-    sk.add(X(seg((-48, -66), (62, -66))), w=3.0 * s ** 0.6)
+    sk.add(X(rail + np.array([0.0, 5.0])), w=1.4 * s ** 0.6, a=0.6)
+    floor = np.array([(-50, -62), (64, -62), (64, -71), (-50, -71)])
     if not outline_only:
-        sk.wash(Xs, GOLDW if gold else WOOD, 0.55)
-        for k in range(3):
-            sk.add(X(smooth((-32 + 26 * k, -72), (-24 + 28 * k, -100), (-14 + 30 * k, -124 - 6 * k))), w=1.2 * s ** 0.6, a=0.5)
-        # a running border on the siding
-        B = _resample(smooth((-40, -78), (10, -80), (54, -78)), 9)
-        for p in B[1:-1]:
-            sk.add(X(ell(p[0], p[1], 2.4, 2.4)), w=1.0, a=0.6, dur=0.02, adv=0.3)
+        sk.occ(X(floor))
+        sk.wash(X(floor), GOLDW if gold else WOOD, 0.75)
+    sk.add(X(seg((-50, -66), (64, -66))), w=3.0 * s ** 0.6)
+    sk.add(X(seg((-50, -71), (64, -71))), w=1.6 * s ** 0.6, a=0.8)
+    if not outline_only:
+        sk.wash(Xs, GOLDW if gold else WOOD, 0.6)
+        # the wicker: thin uprights and one rail through the siding
+        for k in range(7):
+            xk = -38 + 15 * k
+            ytop = float(np.interp(xk, [-40, 0, 40, 58], [-124, -130, -142, -160]))
+            sk.add(X(seg((xk, -72), (xk + 1.5, ytop + 2))), w=1.0 * s ** 0.6, a=0.55)
+        sk.add(X(smooth((-46, -96), (8, -100), (62, -106))), w=1.1 * s ** 0.6, a=0.6)
     sk.on(L + 46)
     _wheel(sk, X, s, gold and not outline_only, wheel_rot, outline_only)
     out['car'] = tuple(X([(0, -66)])[0])

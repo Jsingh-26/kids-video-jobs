@@ -90,10 +90,89 @@ def ch5_screen(items, cam, a=1.0):
             p = dict(it[1])
             x, y = T([(p['x'], p['y'])])[0]
             p['x'], p['y'] = float(x), float(y)
-            p['size'] = p['size'] / z
+            # a whole-number size (ink2 measures the lettering's box at int(size): a fractional size would clip it)
+            p['size'] = float(math.ceil(p['size'] / z))
             p['track'] = p.get('track', 0) / z
             res.append(('t', p, it[2] * a, it[3], it[4]))
     return res
+
+
+# =================================================================== the text safe area
+SAFE = (96.0, 54.0, 1824.0, 1026.0)       # 5% of the frame: every letter stays inside, the whole shot
+
+
+def ch5_text_boxes(items, upto=None):
+    """(t0, box) of each piece of static lettering in a built item list (box at scene scale)"""
+    out = []
+    for it in items:
+        if it[0] == 't' and it[2] > 0.05:
+            out.append((it[-2], ink2.text_box(it[1])))
+    return out
+
+
+def ch5_union(boxes):
+    if not boxes:
+        return None
+    b = np.array(boxes, float)
+    return (b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max())
+
+
+def ch5_clamp(cam, box, pad=10.0, zmin=0.5):
+    """the camera nearest `cam` that keeps `box` (scene coords) inside the safe area: zoom out first if it can't fit,
+    then slide the centre"""
+    z, cx, cy = cam
+    if box is None:
+        return cam
+    x0, y0, x1, y1 = box
+    hw, hh = (SAFE[2] - SAFE[0]) / 2 - pad, (SAFE[3] - SAFE[1]) / 2 - pad
+    z = max(zmin, min(z, 2 * hw / max(1.0, x1 - x0), 2 * hh / max(1.0, y1 - y0)))
+    sx, sy = (SAFE[0] + SAFE[2]) / 2 - W / 2, (SAFE[1] + SAFE[3]) / 2 - H / 2   # safe-area centre offset (0, 0)
+    lo_x, hi_x = x1 - (hw - sx) / z, x0 + (hw + sx) / z
+    lo_y, hi_y = y1 - (hh - sy) / z, y0 + (hh + sy) / z
+    cx = min(max(cx, lo_x), hi_x) if lo_x <= hi_x else (lo_x + hi_x) / 2
+    cy = min(max(cy, lo_y), hi_y) if lo_y <= hi_y else (lo_y + hi_y) / 2
+    return (z, cx, cy)
+
+
+def ch5_safe_cam(cam, items, dur, look=1.0, smooth=0.45, pad=10.0, extra=None, zmin=0.5):
+    """wrap a camera (tuple or u -> (z, cx, cy)) so all static lettering already inked (or due within `look` s)
+    stays inside the safe area; corrections are eased (smoothed over +-smooth s), never jumps.
+    extra: more (t0, box) pairs to keep in view (e.g. a figure's head)."""
+    cf = cam if callable(cam) else (lambda u: cam)
+    tb = ch5_text_boxes(items) + list(extra or [])
+    tb.sort(key=lambda p: p[0])
+    us = np.arange(-0.5, dur + 0.55, 0.05)
+    D = np.zeros((len(us), 3))
+    for i, u in enumerate(us):
+        bx = ch5_union([b for t0, b in tb if t0 <= u + look])
+        c0 = np.array(cf(max(0.0, u)), float)
+        D[i] = np.array(ch5_clamp(tuple(c0), bx, pad, zmin)) - c0
+    n = max(1, int(smooth / 0.05))
+    if n > 1:
+        k = np.ones(2 * n + 1) / (2 * n + 1)
+        Dp = np.pad(D, ((n, n), (0, 0)), mode='edge')
+        Ds = np.stack([np.convolve(Dp[:, j], k, mode='valid') for j in range(3)], 1)
+        # keep the full correction wherever the raw one is larger (a moving average can undershoot a step)
+        D = np.where(np.abs(D) > np.abs(Ds), D, Ds)
+        Dp = np.pad(D, ((n, n), (0, 0)), mode='edge')
+        D = np.stack([np.convolve(Dp[:, j], k, mode='valid') for j in range(3)], 1)
+
+    t0s = [t0 for t0, b in tb]
+    boxes = [b for t0, b in tb]
+    cache = {}
+
+    def box_now(u):
+        k = int(np.searchsorted(t0s, u, side='right'))
+        if k not in cache:
+            cache[k] = ch5_union(boxes[:k])
+        return cache[k]
+
+    def f(u):
+        c0 = cf(u)
+        d = [float(np.interp(u, us, D[:, j])) for j in range(3)]
+        c = (c0[0] + d[0], c0[1] + d[1], c0[2] + d[2])
+        return ch5_clamp(c, box_now(u), pad * 0.5, zmin)     # a last, tiny correction where smoothing fell short
+    return f
 
 
 def ch5_overlay(ov, cam_fn, fade=None):
@@ -133,18 +212,24 @@ def ch5_tl_lines(sk, x, lines, times, y=TY, leader_t=None):
     sk.at(times[0] if leader_t is None else leader_t)
     sk.add(seg((x, y - 20), (x, y1)), w=1.4, a=0.8, dur=0.2)
     n = len(lines)
-    ys = [y1 - 34 - 46 * (n - 1 - k) for k in range(n)]
+    ys = [y1 - 34 - 48 * (n - 1 - k) for k in range(n)]
     for k, (ln_, yy, tt) in enumerate(zip(lines, ys, times)):
         sk.at(tt)
         if k == 0:
-            C._text(sk, ln_, x, yy, size=40, font='serif', dur=0.3 + 0.02 * len(ln_))
+            C._text(sk, ln_, x, yy, size=44, font='serif', dur=0.3 + 0.02 * len(ln_))
         else:
-            C._text(sk, ln_, x, yy, size=30, font='serif_i', a=0.9, dur=0.2 + 0.015 * len(ln_))
+            C._text(sk, ln_, x, yy, size=33, font='serif_i', a=0.9, dur=0.2 + 0.015 * len(ln_))
 
 
 def ch5_tl_base(sk, upto='hymn'):
-    """the timeline as Chapter V leaves it, fully drawn: bands, axis, the Hymn; upto='ovid' adds Ovid and the span"""
+    """the timeline as Chapter V leaves it, fully drawn: bands, axis, the Hymn; upto='ovid' adds Ovid and the span;
+    upto='ovid_only': bands, the axis up to Ovid and Ovid's marker (no Hymn: for pictures that start at Ovid)"""
     C.frieze_bands(sk, -500, 4300, t0=PRE, dur=1.0)
+    if upto == 'ovid_only':
+        C.tl_line(sk, XO - 900, XO, t0=PRE, dur=0.5)
+        ch5_tl_tick(sk, XO, PRE)
+        ch5_tl_lines(sk, XO, ['Ovid', 'Rome, c. 8 CE'], [PRE, PRE])
+        return
     C.tl_line(sk, C.TL_X0, C.TL_X(-500) if upto == 'hymn' else XO, t0=PRE, dur=0.5)
     C.tl_mark(sk, 'hymn', t0=PRE, dur=0.5, red=True)
     if upto == 'ovid':
@@ -269,8 +354,8 @@ def ch5_wheel_dyn(frac_fn, ang_fn=None, wash_fn=None, cx=WCX, cy=WCY, r=WR, L=10
 
 
 # =================================================================== the count
-COLS = [170, 820, 1300, 1750]
-HT, RH = 300, 150
+COLS = [150, 790, 1330, 1770]
+HT, RH = 318, 152
 
 
 def _row_y(k):
@@ -283,23 +368,28 @@ def ch5_seed(sk, cx, cy, s, k, red=True, a=1.0):
 
 
 def ch5_count_table(sk, TM, S):
-    """THE COUNT, timed to p52. Returns the times of each row and useful geometry."""
+    """THE COUNT, timed to p52: each row's source title, then its subtitle, then the seeds counted out on the word.
+    Lettering sized for a phone (titles 52, notes 34+). Returns row times and geometry."""
     t = S.t
-    C.meander_border(sk, C.CARD_RECT, 0.05, 0.9)
-    # the question
-    sk.at(t(TM.ps(52)) + 0.1)
+    C.meander_border(sk, C.CARD_RECT, PRE, 0.6)        # the card frame the viewer knows: already there
+    # the question, begun at the cut
+    sk.at(min(0.1, t(TM.ps(52))))
     q = 'How many pomegranate seeds did Persephone eat?'
-    C._text(sk, q, 960, 182, size=46, font='serif_i', dur=max(1.0, t(TM.we(52, 'Persephone eat')) - t(TM.ps(52)) - 0.2))
-    # header
-    th = t(TM.we(52, 'Persephone eat')) - 0.2
+    C._text(sk, q, 960, 172, size=56, font='serif_i', dur=max(1.0, t(TM.we(52, 'Persephone eat')) - t(TM.ps(52)) - 0.3))
+    # header and the row rules, ruled while the question is asked (the frame is never a bare border for long)
+    th = min(t(TM.we(52, 'Persephone eat')) - 0.3, t(TM.ps(52)) + 0.5)
     sk.at(th)
     for x, txt in zip((COLS[0] + 20, COLS[1] + 20, COLS[2] + 20), ('Source', 'Seeds', 'Time below')):
-        C.label(sk, txt, x, HT - 30, size=24, anchor='lm', a=0.85, dur=0.25)
+        C.label(sk, txt, x, HT - 32, size=34, anchor='lm', a=0.85, dur=0.25)
     sk.at(th)
     sk.add(seg((COLS[0], HT), (COLS[3], HT)), w=2.2, dur=0.5)
     C.red_rule(sk, COLS[0] + 45, HT + 8, w=90, t0=th + 0.3, dur=0.25, lw=2.8)
     for x in COLS[1:3]:
-        sk.items.append(('s', sk.wobble(seg((x, HT - 50), (x, HT + 4 * RH)), 0.2), 1.2, 0.6, sk.layer, th + 0.2, 0.9))
+        sk.items.append(('s', sk.wobble(seg((x, HT - 54), (x, HT + 4 * RH)), 0.2), 1.2, 0.6, sk.layer, th + 0.2, 0.9))
+    for k in range(4):
+        yb = _row_y(k)[1]
+        sk.items.append(('s', sk.wobble(seg((COLS[0], yb), (COLS[3], yb)), 0.2), 1.2, 0.6, sk.layer, th + 0.35 + 0.12 * k,
+                         0.5))
     rows = []
 
     def row(k, src, sub, t_src, t_sub, n, t_seeds0, t_seeds1, t_num, below, t_below, ghost=False):
@@ -307,48 +397,71 @@ def ch5_count_table(sk, TM, S):
         ym = (ya + yb) / 2
         if not ghost:
             sk.at(t_src)
-            C._text(sk, src, COLS[0] + 20, ym - 14, size=42, font='serif', anchor='lm', dur=0.5)
+            C._text(sk, src, COLS[0] + 20, ym - 18, size=52, font='serif', anchor='lm', dur=0.5)
             sk.at(t_sub)
-            C._text(sk, sub, COLS[0] + 22, ym + 30, size=26, font='serif_i', anchor='lm', a=0.8, dur=0.35)
-        sp = 52
+            C._text(sk, sub, COLS[0] + 22, ym + 36, size=34, font='serif_i', anchor='lm', a=0.82, dur=0.4)
+        sp = 58
         for j in range(n):
             tj = t_seeds0 + (t_seeds1 - t_seeds0) * (j / (n - 1) if n > 1 else 0.0)
             sk.at(tj)
-            ch5_seed(sk, COLS[1] + 48 + j * sp, ym, 0.66, k * 10 + j, red=not ghost, a=1.0 if not ghost else 1.6)
+            ch5_seed(sk, COLS[1] + 52 + j * sp, ym, 0.8, k * 10 + j, red=not ghost, a=1.0 if not ghost else 1.6)
         sk.at(t_num)
-        C._text(sk, str(n), COLS[2] - 26, ym + 2, size=40, font='serif_i', anchor='rm', a=0.85, dur=0.2)
+        C._text(sk, str(n), COLS[2] - 24, ym + 2, size=50, font='serif_i', anchor='rm', a=0.85, dur=0.2)
         if below:
             sk.at(t_below)
-            C._text(sk, below, COLS[2] + 20, ym, size=38, font='serif_i', anchor='lm', dur=0.35)
-        sk.at(t_src)
-        sk.add(seg((COLS[0], yb), (COLS[3], yb)), w=1.2, a=0.6, dur=0.6)
+            C._text(sk, below, COLS[2] + 22, ym, size=46, font='serif_i', anchor='lm', dur=0.35)
         rows.append((ya, yb, t_src))
 
-    # 1: the Hymn - one
+    # 1: the Hymn - one. Its title is lettered on 'In the oldest', its subtitle as the words say it
     t1 = t(TM.w(52, 'In the oldest'))
     t_one = t(TM.w(52, 'one'))
-    row(0, 'Hymn to Demeter', 'the oldest Greek poem', t(TM.w(52, 'the Hymn to Demeter')), t1 + 0.1, 1, t_one, t_one,
+    row(0, 'Hymn to Demeter', 'the oldest Greek poem', t1, max(t1 + 0.8, t(TM.w(52, 'Greek poem'))), 1, t_one, t_one,
         t_one, 'a third of the year', t_one + 0.35)
     # 2: the Metamorphoses - seven, counted out
     t2 = t(TM.w(52, "In Ovid's Metamorphoses"))
     t_seven = t(TM.w(52, 'seven'))
-    row(1, 'Ovid, Metamorphoses', 'Book 5', t2 + 0.05, t2 + 0.4, 7, t2 + 0.5, t_seven, t_seven, 'half', t_seven + 0.35)
+    row(1, 'Ovid, Metamorphoses', 'Book 5', t2 + 0.05, t2 + 0.6, 7, t2 + 0.5, t_seven, t_seven, 'half', t_seven + 0.35)
     # 3: the Fasti - three
     t3 = t(TM.w(52, 'In his Fasti'))
     t_three = t(TM.w(52, 'three'))
-    row(2, 'Ovid, Fasti', 'Book 4', t3 + 0.05, t3 + 0.35, 3, t3 + 0.45, t_three, t_three, 'half', t_three + 0.35)
+    row(2, 'Ovid, Fasti', 'Book 4', t3 + 0.05, t3 + 0.55, 3, t3 + 0.45, t_three, t_three, 'half', t_three + 0.35)
     # 4: six - no ancient source: the source cell is a blank dashed frame, the seeds only ghosts
     t4 = t(TM.w(52, 'No ancient source'))
     t_six = t(TM.w(52, 'says six'))
     ya, yb = _row_y(3)
     ym = (ya + yb) / 2
     sk.at(t4)
-    blank = (COLS[0] + 10, ya + 16, COLS[1] - 20, yb - 16)
+    blank = (COLS[0] + 10, ya + 14, COLS[1] - 20, yb - 14)
     C._dashed_rect(sk, blank, dur=0.6)
     sk.at(t4 + 0.3)
-    C._text(sk, 'no ancient source', COLS[0] + 34, ym - 10, size=30, font='serif_i', anchor='lm', a=0.75, dur=0.5)
+    C._text(sk, 'no ancient source', COLS[0] + 34, ym - 20, size=38, font='serif_i', anchor='lm', a=0.75, dur=0.5)
     row(3, '', '', t4, t4, 6, t_six, t_six + 0.9, t_six + 0.2, None, None, ghost=True)
     return dict(rows=rows, blank=blank, ym4=ym, t=(t1, t2, t3, t4))
+
+
+def ch5_row_band(times, until=None, L=1, a=0.2):
+    """S.dyn: a soft ochre band that settles on the row being read (times[k] = when row k starts), easing between
+    rows; gone after `until`"""
+    def f(u):
+        if u < times[0] - 0.3:
+            return []
+        k = 0
+        for i, tt in enumerate(times):
+            if u >= tt - 0.3:
+                k = i
+        y0 = _row_y(k)[0]
+        if k > 0:
+            e = min(1.0, (u - (times[k] - 0.3)) / 0.45)
+            e = e * e * (3 - 2 * e)
+            y0 = _row_y(k - 1)[0] + (y0 - _row_y(k - 1)[0]) * e
+        g = min(1.0, (u - (times[0] - 0.3)) / 0.4)
+        if until is not None and u > until:
+            g *= max(0.0, 1 - (u - until) / 0.8)
+        if g <= 0.01:
+            return []
+        R = np.array([(COLS[0] + 4, y0 + 8), (COLS[3] - 4, y0 + 8), (COLS[3] - 4, y0 + RH - 8), (COLS[0] + 4, y0 + RH - 8)])
+        return [('w', R, OCHRE, a * g, L)]
+    return f
 
 
 # =================================================================== shots
@@ -381,15 +494,20 @@ def shots(TM):
         C.tl_span(sk, 'hymn', 'ovid', 'some six hundred years', t0=u_six, dur=max(1.0, u_hymn - u_six))
         ch5_tl_tick(sk, XO, u_rome)
         ch5_tl_lines(sk, XO, ['Ovid', 'Rome, c. 8 CE'], [u_ovid + 0.1, u_rome + 0.1], leader_t=u_rome)
-        S.cam = _cam([(0.0, (1.22, XH + 60, 520)), (u_part, (1.12, XH + 230, 535)),
-                      (u_hymn + 0.3, (0.86, (XH + XO) / 2 + 60, 560)), (S.dur, (1.0, XO - 120, 545))])
+        # start on the Hymn, pan as the line runs on; end on the whole stretch, Hymn to Ovid, every
+        # letter inside the safe area (ch5_safe_cam keeps it so whatever the kit's lettering sizes)
+        mid = (XH + XO) / 2
+        # (zoom never above 1 and no vertical move: the timeline's meander bands stay whole, never a cut strip)
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, XH + 330, 540)), (u_part, (1.0, XH + 360, 540)),
+                                   (u_hymn + 0.3, (1.0, mid, 540)), (S.dur, (1.0, mid + 20, 540))]),
+                             sk.items, S.dur)
         S.night = 0.0
     sh(TM.card_end(47), d_timeline, '104 the timeline runs on to Ovid', 52)
 
     # ------------------------------------------------------------ 105 Ovid's bust and his two rolls
     def d_rolls(S):
         sk, t = S.sk, S.t
-        C.roman_bust(sk, 470, 980, s=1.28, who='ovid', f=1, t0=0.05, dur=1.6)
+        C.roman_bust(sk, 470, 980, s=1.28, who='ovid', f=1, t0=0.0, dur=0.9)
         y1, y2 = 470, 790
         u_m = t(TM.w(47, 'once in the Metamorphoses'))
         u_mt = t(TM.w(47, 'Metamorphoses'))
@@ -403,13 +521,16 @@ def shots(TM):
         C.ink_tag(sk, 1400, y2 + 56, 'Fasti, Book 4', t0=u_f + 0.05, dur=0.8)
         C.margin_note(sk, 'his calendar poem', 1430, y2 + 136, size=32, t0=u_c + 0.5, dur=0.7)
         sk.on(0)
-        S.cam = _cam([(0.0, (1.1, 760, 600)), (u_c, (1.03, 1100, 590)), (S.dur, (1.0, 1130, 580))])
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.1, 760, 600)), (u_c, (1.03, 1100, 590)), (S.dur, (1.0, 1130, 580))]),
+                             sk.items, S.dur)
     sh(colon_cut(47, 'the story twice', 'once in the Metamorphoses'), d_rolls, '105 Ovid: Metamorphoses and Fasti', 53)
 
     # ------------------------------------------------------------ 106 the meadow moves to Sicily
     def d_map(S):
         sk, t = S.sk, S.t
-        A = C.map_card(sk, 'west', t0=0.05, dur=2.3, labels=False)
+        # framed inside the map panel from the first frame (no card border, no title cut by the frame edge),
+        # inked fast: this view is new, so its coasts come in within about a second
+        A = C.map_card(sk, 'west', t0=0.0, dur=1.3, labels=False)
         pr, pts = A['proj'], A['pts']
         hx, hy = pts['henna']
         ex, ey = pts['etna']
@@ -419,16 +540,17 @@ def shots(TM):
         u_sic_e = t(TM.we(48, 'to Sicily'))
         u_hen = t(TM.w(48, 'Henna'))
         sk.on(30)
-        sk.at(1.5)
-        C._mlabel(sk, 'Greece', *pr(21.75, 39.85), size=26, caps=True, a=0.85, dur=0.3)
+        sk.at(0.9)
+        C._mlabel(sk, 'Greece', *pr(21.9, 40.25), size=34, caps=True, a=0.85, dur=0.3)
         sk.at(u_sic + 0.1)
-        C._mlabel(sk, 'Sicily', *pr(13.6, 37.95), size=26, caps=True, a=0.9, dur=0.35)
+        # Sicily's name in the sea north of the island, clear of the target at Henna
+        C._mlabel(sk, 'Sicily', *pr(13.75, 38.5), size=34, caps=True, a=0.9, dur=0.35)
         sk.at(u_hen + 0.05)
-        C._mlabel(sk, 'Henna', hx + 22, hy + 30, size=26, anchor='lm', dur=0.35)
+        C._mlabel(sk, 'Henna', hx - 14, hy + 62, size=32, anchor='mm', dur=0.35)
         sk.at(u_sic + 0.6)
-        C._mlabel(sk, 'Etna', ex + 26, ey + 4, size=21, caps=False, anchor='lm', a=0.85, dur=0.3)
+        C._mlabel(sk, 'Etna', ex + 30, ey - 26, size=28, caps=False, anchor='lm', a=0.85, dur=0.3)
         sk.on(0)
-        u_in = 1.2
+        u_in = 0.8
         u_end = max(u_sic_e, u_mv + 1.2)
         ctrl = ((gx + hx) / 2, min(gy, hy) - 120)
 
@@ -446,8 +568,10 @@ def shots(TM):
             x, y = pos(u)
             return C.map_marker_items(x, y, s=1.25, L=60, a=a)
         S.dyn = dyn
-        S.cam = _cam([(0.0, (1.0, 960, 540)), (u_mv, (1.0, 960, 540)), (u_end, (1.3, hx + 220, hy - 20)),
-                      (S.dur, (1.75, hx + 90, hy - 10))])
+        # the panel spans x 150..1770, y 135..945, its title at the top left: every frame stays inside the panel
+        # (left edge past its frame line) and below the title, so no border strip and no cut lettering
+        S.cam = _cam([(0.0, (1.55, 880, 575)), (u_mv, (1.55, 880, 575)), (u_end, (1.6, 810, 577)),
+                      (S.dur, (1.63, 795, 578))])
     sh(TM.ps(48) - 0.25, d_map, '106 the meadow moves to Sicily, near Henna', 54)
 
     # ------------------------------------------------------------ 106b no longer a father's bargain
@@ -460,7 +584,7 @@ def shots(TM):
         u_no = t(TM.w(48, 'no longer'))
         u_bg = t(TM.w(48, "father's bargain"))
         sk.on(40)
-        C.margin_note(sk, 'Ovid, Metamorphoses:', 1330, 190, size=34, t0=u_m + 0.1, dur=0.8)
+        C.margin_note(sk, 'Ovid, Metamorphoses:', 446, 352, size=42, t0=u_m + 0.1, dur=0.8)
         # strike the red line and its word
         m = R[len(R) // 2]
         sk.at(u_no + 0.1)
@@ -470,7 +594,10 @@ def shots(TM):
         sk.at(u_bg)
         sk.add(seg((gx_ - 48, gy_ + 2), (gx_ + 48, gy_ - 4)), w=2.6, dur=0.3)
         sk.on(0)
-        S.cam = _cam([(0.0, (1.0, 960, 545)), (u_m, (1.03, 960, 545)), (u_no, (1.32, 820, 700)), (S.dur, (1.4, 800, 715))])
+        # push in toward the struck line, never so far that a name of the tree leaves the safe area
+        # (framed inside the card from the first frame: the meander border stays wholly out of the picture)
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.26, 975, 566)), (u_m, (1.27, 965, 568)), (u_no, (1.33, 910, 585)),
+                                   (S.dur, (1.35, 895, 588))]), sk.items, S.dur)
     sh(cut_at(48, 'And in the Metamorphoses'), d_tree, "106b the 'gave' struck: no longer a father's bargain", 55)
 
     # ------------------------------------------------------------ 107-109 Venus, Cupid, the arrow, the line
@@ -497,11 +624,21 @@ def shots(TM):
         sk.at(PRE if pre else t_ch)
         o = St.frieze_figure(sk, 'dis_chariot', CHX, fr=fr, f=-1)
         i1 = len(sk.items)
-        split = i0
+        # Proserpina's items start with the ink fill of her body (frieze kit: polygon dx -120..-56, dy -284..-150):
+        # find the fill whose box matches it best
+        sc_, yb_ = fr['scale'], fr['base']
+        want = np.array([CHX + 56 * sc_, yb_ - 284 * sc_, CHX + 120 * sc_, yb_ - 150 * sc_])
+        split, best = i0, 1e9
         for i in range(i0, i1):
             it = sk.items[i]
-            if it[0] == 's' and abs(it[2] - 1.6) < 1e-6 and len(it[1]) == 2:
-                split = i + 1
+            if it[0] == 'k':
+                Q = np.asarray(it[1])
+                bx = np.array([Q[:, 0].min(), Q[:, 1].min(), Q[:, 0].max(), Q[:, 1].max()])
+                d = float(np.abs(bx - want).sum())
+                if d < best:
+                    split, best = i, d
+        if best > 40 * sc_:
+            split = i1          # not found: keep everything with the chariot
         if not pre:
             _shift(sk, i0, split, t_ch, dur_ch)
             _shift(sk, split, i1, t_p, dur_p)
@@ -509,7 +646,7 @@ def shots(TM):
 
     def d_frieze1(S):
         sk, t = S.sk, S.t
-        fr = St.set_frieze(sk, 'band', t0=0.0, x0=-700, width=3700, layer=0, dur=2.2)
+        fr = St.set_frieze(sk, 'band', t0=0.0, x0=-700, width=3700, layer=0, dur=1.0)
         sc = fr['scale']
         base = fr['base']
         u_v = t(TM.w(48, 'Venus'))
@@ -521,7 +658,7 @@ def shots(TM):
         # Venus, then Cupid with his bow
         i0 = len(sk.items)
         St.frieze_figure(sk, 'venus', 380, fr=fr, t0=0.0)
-        _fit(sk, i0, max(2.4, u_v + 0.2), max(2.4, u_v + 0.2) + 1.2)
+        _fit(sk, i0, max(0.8, u_v + 0.1), max(0.8, u_v + 0.1) + 1.1)
         i0 = len(sk.items)
         co = St.frieze_figure(sk, 'cupid', 640, fr=fr, t0=0.0)
         _fit(sk, i0, u_cu - 0.2, u_cu + 0.9)
@@ -619,7 +756,7 @@ def shots(TM):
 
     def d_garden(S):
         sk, t = S.sk, S.t
-        fr = St.set_frieze(sk, 'garden', t0=0.0, x0=-500, width=3000, layer=0, dur=2.2)
+        fr = St.set_frieze(sk, 'garden', t0=0.0, x0=-500, width=3000, layer=0, dur=1.0)
         sc, base, FL = fr['scale'], fr['base'], fr['fig_layer']
         xp = TX - 380
         xa = TX + 380
@@ -632,7 +769,7 @@ def shots(TM):
         u_owl = t(TM.w(50, 'turned into an owl'))
         i0 = len(sk.items)
         po = St.frieze_figure(sk, 'proserpina_pick', xp, fr=fr, t0=0.0)
-        _fit(sk, i0, 2.4, max(3.3, min(u_in + 0.6, 3.5)))
+        _fit(sk, i0, 0.8, max(1.8, min(u_in + 0.6, 2.0)))
         # the fruit she picks, in her raised hand
         hand = np.array(po['hand'])
         fc = hand + np.array((10 * sc, -12 * sc))
@@ -681,10 +818,10 @@ def shots(TM):
                 return owl
             return morph[min(len(morph) - 1, int(k * len(morph)))]
         S.dyn = dyn
-        S.cam = _cam([(0.0, (1.0, 1000, 540)), (u_pick - 0.3, (1.25, xp + 150, 520)),
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 1000, 540)), (u_pick - 0.3, (1.25, xp + 150, 520)),
                       (u_eat, (1.6, xp + 170, 520)), (u_7 + 0.6, (1.65, xp + 180, 525)),
                       (u_wit + 0.2, (1.15, TX + 60, 540)), (u_owl, (1.35, TX + 220, 530)),
-                      (S.dur, (1.5, xa - 40, 520))])
+                      (S.dur, (1.5, xa - 40, 520))]), sk.items, S.dur)
     sh(TM.ps(50) - 0.25, d_garden, '111-112 the garden: seven seeds; Ascalaphus made an owl', 58)
 
     # ------------------------------------------------------------ 113 Jupiter between Ceres and Dis
@@ -703,9 +840,9 @@ def shots(TM):
         St.frieze_figure(sk, 'jupiter', 960, fr=fr, f=1, t0=0.0)
         _fit(sk, i0, max(1.0, u_j - 0.1), max(1.0, u_j - 0.1) + 1.1)
         ov = Sketch(6)
-        C.caption(ov, 'in both poems', x=110, y=985, size=34, t0=u_b + 0.1, dur=0.6,
+        C.caption(ov, 'in both poems', x=130, y=957, size=40, t0=u_b + 0.1, dur=0.6,
                   sub='Metamorphoses, Book 5 · Fasti, Book 4')
-        cam = _cam([(0.0, (1.0, 975, 540)), (S.dur, (1.1, 975, 525))])
+        cam = _cam([(0.0, (1.0, 975, 540)), (S.dur, (1.06, 975, 522))])     # the frieze stays clear of the caption
         S.cam = cam
         S.dyn = ch5_overlay(ov, cam)
     sh(TM.ps(51) - 0.25, d_jupiter, '113 Jupiter enthroned between Ceres and Dis', 59)
@@ -734,12 +871,12 @@ def shots(TM):
                     font='hand', a=0.95, dur=0.15)
         sk.on(0)
 
-        def frac(u):
-            k = min(1.0, max(0.0, (u - 0.25) / 1.4))
-            k = k * k * (3 - 2 * k)
-            return 1 / 3 + (0.5 - 1 / 3) * k
-        S.dyn = ch5_wheel_dyn(frac)
-        S.cam = _cam([(0.0, (1.0, 960, 545)), (S.dur, (1.07, 960, 530))])
+        # the year in halves from the first frame (the cut lands on 'in halves'): the two halves wash in as the
+        # first label is lettered
+        def wash(u):
+            return min(1.0, max(0.0, (u - 0.05) / 0.7))
+        S.dyn = ch5_wheel_dyn(lambda u: 0.5, None, wash)
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 960, 545)), (S.dur, (1.04, 960, 535))]), sk.items, S.dur)
     sh(colon_cut(51, 'in halves', 'six months with'), d_halves, '114 the year in halves: six and six', 60)
 
     # ------------------------------------------------------------ 115-116 THE COUNT
@@ -752,7 +889,7 @@ def shots(TM):
         u_match = t(TM.w(53, 'to match'))
         u_6m = t(TM.w(53, "Ovid's six months"))
         sk.on(30)
-        C.margin_note(sk, 'much later', COLS[0] + 34, ym4 + 34, size=30, t0=u_later + 0.05, dur=0.6)
+        C.margin_note(sk, 'much later', COLS[0] + 34, ym4 + 28, size=36, t0=u_later + 0.05, dur=0.6)
         # Ovid's two halves carried down to the six: a bracket and arrow from the 'half' cells to the last row
         ya2 = (_row_y(1)[0] + _row_y(1)[1]) / 2
         ya3 = (_row_y(2)[0] + _row_y(2)[1]) / 2
@@ -760,7 +897,7 @@ def shots(TM):
         sk.at(u_match + 0.05)
         sk.add(smooth((xr - 40, ya2), (xr + 30, ya2 + 10), (xr + 50, (ya2 + ya3) / 2)), w=1.6, a=0.85, dur=0.35)
         sk.add(smooth((xr - 40, ya3), (xr + 30, ya3 - 6), (xr + 50, (ya2 + ya3) / 2)), w=1.6, a=0.85, dur=0.3)
-        A = smooth((xr + 50, (ya2 + ya3) / 2), (xr + 120, ya3 + 40), (xr + 110, ym4 - 50), (xr + 40, ym4 - 6))
+        A = smooth((xr + 50, (ya2 + ya3) / 2), (xr + 120, ya3 + 40), (xr + 110, ym4 - 62), (xr + 66, ym4 - 36))
         sk.add(A, w=1.8, dur=0.6)
         d = A[-1] - A[-4]
         d = d / (np.hypot(*d) + 1e-9)
@@ -768,22 +905,22 @@ def shots(TM):
         tip = A[-1]
         sk.add(poly(tip - d * 16 + n * 9, tip, tip - d * 16 - n * 9), w=1.8, dur=0.15)
         sk.at(u_6m + 0.1)
-        C._text(sk, 'six months', COLS[2] + 20, ym4, size=38, font='serif_i', anchor='lm', dur=0.5)
+        C._text(sk, 'six months', COLS[2] + 22, ym4, size=46, font='serif_i', anchor='lm', dur=0.5)
         sk.on(0)
-        r1 = (_row_y(0)[0] + _row_y(0)[1]) / 2
-        S.cam = _cam([(0.0, (1.0, 960, 545)), (t1 - 0.4, (1.0, 960, 545)), (t1 + 0.3, (1.18, 950, r1 + 20)),
-                      (t2 - 0.1, (1.18, 950, r1 + 20)), (t2 + 0.5, (1.18, 950, ya2 + 10)),
-                      (t3 - 0.1, (1.18, 950, ya2 + 10)), (t3 + 0.4, (1.18, 950, ya3 + 10)),
-                      (t4 - 0.1, (1.18, 950, ya3 + 10)), (t4 + 0.6, (1.25, 920, 860)),
-                      (u_later + 0.6, (1.27, 915, 862)), (u_match - 0.1, (1.0, 960, 560)),
-                      (S.dur, (1.03, 975, 560))])
+        # the whole table always in view (lettering readable at full frame); a band of ochre settles on the row
+        # being read, and the camera leans gently toward it
+        S.dyn = ch5_row_band([t1, t2, t3, t4], until=u_match)
+        r = [(_row_y(k)[0] + _row_y(k)[1]) / 2 for k in range(4)]
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 960, 540)), (t1 - 0.3, (1.0, 960, 540)), (t1 + 0.5, (1.02, 960, 520)),
+                                   (t2 + 0.5, (1.02, 960, 535)), (t3 + 0.5, (1.02, 960, 550)), (t4 + 0.5, (1.03, 960, 565)),
+                                   (u_match, (1.0, 960, 545)), (S.dur, (1.02, 965, 548))]), sk.items, S.dur)
     sh(TM.ps(52) - 0.25, d_count, '115-116 THE COUNT: one, seven, three; six has no ancient source', 61)
 
     # ------------------------------------------------------------ 117 Hawthorne, 1853
     def d_hawthorne(S):
         sk, t = S.sk, S.t
         bx, by, bw, bh = 640, 540, 440, 580
-        C.book_cover(sk, bx, by, bw, bh, (), style='victorian', col=WINE, t0=0.1, dur=1.8)
+        C.book_cover(sk, bx, by, bw, bh, (), style='victorian', col=WINE, t0=0.0, dur=1.0)
         u_cb = t(TM.w(53, "a children's book"))
         u_53 = t(TM.w(53, 'eighteen fifty-three'))
         u_nh = t(TM.w(53, 'Nathaniel'))
@@ -794,7 +931,7 @@ def shots(TM):
         C._text(sk, 'Tanglewood', ox, oy - 22, size=34, font='serif_b', dur=0.4)
         C._text(sk, 'Tales', ox, oy + 22, size=34, font='serif_b', dur=0.3)
         sk.at(u_nh + 0.05)
-        C._text(sk, 'Nathaniel Hawthorne', ox, by + bh / 2 - bw * 0.11 - 30, size=22, font='serif_i', dur=0.4)
+        C._text(sk, 'Nathaniel Hawthorne', ox, by + bh / 2 - bw * 0.11 - 30, size=28, font='serif_i', dur=0.4)
         # the lettering at the right
         xr = 1060
         sk.at(u_cb + 0.05)
@@ -807,7 +944,7 @@ def shots(TM):
         sk.at(u_tt + 0.05)
         C._text(sk, 'Tanglewood Tales', xr, 672, size=44, font='serif_i', anchor='lm', dur=0.5)
         sk.on(0)
-        S.cam = _cam([(0.0, (1.0, 980, 545)), (S.dur, (1.1, 940, 535))])
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 980, 545)), (S.dur, (1.1, 940, 535))]), sk.items, S.dur)
     sh(cut_at(53, 'The earliest clear case'), d_hawthorne, "117 Hawthorne's Tanglewood Tales, 1853", 62)
 
     # ------------------------------------------------------------ 118-119 tidy: six seeds, six months; five go
@@ -857,7 +994,8 @@ def shots(TM):
                     its.append(('s', ink2.cut(Pl, f) if f < 1 else Pl, 1.5, a, 15))
             return its
         S.dyn = dyn
-        S.cam = _cam([(0.0, (1.0, 960, 545)), (u_not, (1.04, 960, 545)), (S.dur, (1.3, 900, ys[0] + 60))])
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 960, 545)), (u_not, (1.04, 960, 545)), (S.dur, (1.3, 900, ys[0] + 60))]),
+                             sk.items, S.dur)
     sh(TM.ps(54) - 0.25, d_tidy, '118-119 tidy: six seeds to six months; five go', 63)
 
     # ------------------------------------------------------------ 120 one seed, a third of every year, for ever
@@ -895,13 +1033,13 @@ def shots(TM):
                 its.append(('f', ellpoly(c[0] - 7, c[1] - 12, 4, 6, 10), r, 21))
             return its
         S.dyn = dyn
-        S.cam = _cam([(0.0, (1.06, 960, 540)), (S.dur, (1.0, 960, 545))])
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.06, 960, 540)), (S.dur, (1.0, 960, 545))]), sk.items, S.dur)
     sh(cut_at(54, 'One seed'), d_third, '120 one seed: a third of every year, for ever', 64)
 
     # ------------------------------------------------------------ 121-122 Hades softens: Claudian, Hawthorne
     def d_soften(S):
         sk, t = S.sk, S.t
-        ch5_tl_base(sk, 'ovid')
+        ch5_tl_base(sk, 'ovid_only')
         u_400 = t(TM.w(55, 'Around the year'))
         u_cl = t(TM.w(55, 'Claudian'))
         u_dry = t(TM.w(55, 'has him dry'))
@@ -911,7 +1049,8 @@ def shots(TM):
         ch5_tl_tick(sk, XC, u_400 + 0.1)
         ch5_tl_lines(sk, XC, ['Claudian', 'c. 400 CE'], [u_cl + 0.05, u_400 + 0.2], leader_t=u_400 + 0.1)
         # the vignette in frieze style: the dark god dries her tears with his cloak
-        fr = ch5_vignette(sk, XC + 10, 660, 960, 400, u_dry - 0.3, 0.8, L=40, scale=0.72)
+        vx, vy0, vy1, vw = XC + 10, 660, 960, 400
+        fr = ch5_vignette(sk, vx, vy0, vy1, vw, u_dry - 0.3, 0.8, L=40, scale=0.72)
         i0 = len(sk.items)
         St.frieze_figure(sk, 'dis_consoling', XC + 30, fr=fr, t0=0.0)
         _fit(sk, i0, u_dry + 0.4, u_dry + 1.4)
@@ -921,12 +1060,16 @@ def shots(TM):
         ch5_tl_lines(sk, XW, ['Hawthorne', '1853', 'Tanglewood Tales'], [u_hw + 0.1, u_hw + 0.25, u_hw + 0.4],
                      leader_t=u_hw + 0.05)
         sk.at(u_q + 0.05)
-        C._text(sk, '“some very good qualities”', XW, TY + 150, size=40, font='serif_i', dur=0.9)
-        C._text(sk, 'Proserpina, of the king', XW, TY + 200, size=28, font='serif_i', a=0.85, dur=0.4)
-        S.cam = _cam([(0.0, (0.86, (XH + XO) / 2 + 200, 560)), (0.6, (0.86, (XH + XO) / 2 + 200, 560)),
-                      (u_400 + 0.4, (1.02, XC - 60, 560)),
-                      (u_dry + 0.2, (1.3, XC + 10, 690)), (u_hw - 0.7, (1.32, XC + 10, 692)),
-                      (u_hw + 0.6, (1.12, XW - 140, 590)), (S.dur, (1.2, XW - 60, 600))])
+        C._text(sk, '“some very good qualities”', XW, TY + 150, size=42, font='serif_i', dur=0.9)
+        C._text(sk, 'Proserpina, of the king', XW, TY + 204, size=33, font='serif_i', a=0.85, dur=0.4)
+        # from Ovid on to Claudian, close on the vignette, then back to hold Ovid, Claudian and Hawthorne together;
+        # ch5_safe_cam keeps every word (and the vignette) inside the safe area
+        # (zoom never above 1 and no vertical move: the timeline's meander bands stay whole, never a cut strip)
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 2330, 540)), (0.6, (1.0, 2330, 540)),
+                                   (u_400 + 0.4, (1.0, XC - 200, 540)),
+                                   (u_dry + 0.2, (1.0, XC - 60, 540)), (u_hw - 0.7, (1.0, XC - 40, 540)),
+                                   (u_hw + 0.6, (1.0, (XO + XW) / 2 + 80, 540)), (S.dur, (1.0, (XO + XW) / 2 + 90, 540))]),
+                             sk.items, S.dur, extra=[(u_dry - 0.3, (vx - vw / 2, vy0, vx + vw / 2, vy1))])
     sh(TM.ps(55) - 0.25, d_soften, '121-122 Hades softens: Claudian c. 400, Hawthorne 1853', 65)
 
     # ------------------------------------------------------------ 123 dread Persephone, ruling the dead

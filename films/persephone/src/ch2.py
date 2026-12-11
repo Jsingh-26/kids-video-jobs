@@ -16,6 +16,7 @@ import math
 import numpy as np
 import ink2
 from ink2 import seg, poly, arc, ell, ellpoly, smooth, quad, rot, at_time, Sketch, GLOW
+import myth
 from myth import Shot, drift, env, ss, lerp
 import cards
 import sets
@@ -49,6 +50,39 @@ def _ink(sk, t0, dur, fn, layer=None):
     cards._fit(sk, i0, t0, dur, stretch=False)
     sk.on(L0)
     return r
+
+
+def _border_items(rect=cards.CARD_RECT):
+    """how many items cards.meander_border makes for rect (so a card's border can be shown already drawn)"""
+    k = Sketch(1)
+    cards.meander_border(k, rect, 0.0, 1.0)
+    return len(k.items)
+
+
+def ch2_quote(sk, lines, ref, tr, t0, dur):
+    """cards.quote_card on a border that is already drawn (the viewer knows this card frame): only the words ink"""
+    i0 = len(sk.items)
+    r = cards.quote_card(sk, lines, ref, tr, t0=t0 - 0.21 * dur, dur=dur)     # the words start at t0
+    myth.predrawn(sk, i0, i0 + _border_items())
+    return r
+
+
+def ch2_drop_in(sk, i0, rects):
+    """remove the items from sk.items[i0:] that lie wholly inside one of rects (x0, y0, x1, y1): small corner furniture
+    of a kit card that a camera push would cut at the frame edge"""
+    from ink2 import text_box
+    def bb(it):
+        if it[0] == 't':
+            return text_box(it[1])
+        P = np.asarray(it[1], float)
+        return P[:, 0].min(), P[:, 1].min(), P[:, 0].max(), P[:, 1].max()
+    keep = sk.items[:i0]
+    for it in sk.items[i0:]:
+        b = bb(it)
+        if any(b[0] >= r[0] and b[1] >= r[1] and b[2] <= r[2] and b[3] <= r[3] for r in rects):
+            continue
+        keep.append(it)
+    sk.items[:] = keep
 
 
 def _fig(sk, fig, x, y, s=1.0, f=1, layer=20, t0=-50.0, dur=1.0, **kw):
@@ -154,7 +188,9 @@ def d023_manuscript(TM):
     def draw(S):
         sk = S.sk
         sk.on(0)
-        cards.manuscript_leaf(sk, 760, 540, s=1.1, t0=0.25, dur=3.6, ang=-0.06)
+        i0 = len(sk.items)
+        cards.manuscript_leaf(sk, 760, 540, s=1.1, t0=0.0, dur=3.6, ang=-0.06)
+        myth.predrawn(sk, i0, lead=1.6)          # the leaf's outline at once, the whole page within 1.6 s
         # the caption on the sentence that names the manuscript
         t_cap = S.t(TM.w(12, 'Moscow')) - 0.6
         sk.on(20)
@@ -169,7 +205,12 @@ def d024_attica(TM):
         sk.on(0)
         t_el = S.t(TM.w(12, 'Eleusis'))
         dur = max(2.4, (t_el - 0.15) / 0.74)
-        M = cards.map_card(sk, 'attica', t0=0.15, dur=dur, road=None, labels=True)
+        i0 = len(sk.items)
+        M = cards.map_card(sk, 'attica', t0=0.0, dur=dur, road=None, labels=True)
+        # the push in to Athens and Eleusis would cut the small title cartouche and scale bar at the frame's left
+        # edge; the map names Attica large anyway
+        px0, py0, px1, py1 = M['panel']
+        ch2_drop_in(sk, i0, [(px0 - 2, py0 - 2, px0 + 240, py0 + 90), (px0 - 2, py1 - 80, px0 + 300, py1 + 4)])
         # a day's walk: the road inked from Athens to Eleusis as it is said
         sk.on(4)
         sk.at(S.t(TM.w(12, "a day's walk")) - 0.1)
@@ -177,7 +218,7 @@ def d024_attica(TM):
         cards._dotted(sk, road, red=False, dur=1.6, w=3.6)
         mid = road[len(road) // 2]
         sk.at(S.t(TM.w(12, "a day's walk")) + 1.2)
-        cards._mlabel(sk, "about 21 km, a day's walk", mid[0] + 175, mid[1] - 46, size=26, caps=False, a=0.9, dur=0.8)
+        cards._mlabel(sk, "about 21 km, a day's walk", mid[0] + 175, mid[1] - 46, size=36, caps=False, a=0.9, dur=0.8)
         ax, ay = M['pts']['athens']
         ex, ey = M['pts']['eleusis']
         ta = S.t(TM.w(12, 'Athens'))
@@ -202,8 +243,8 @@ def ch2_tree(sk, T, pre=False):
         T = {k: -50.0 for k in ('base', 'demeter', 'persephone', 'aidoneus', 'hades')}
     i0 = len(sk.items)
     sk.on(0)
-    cards.meander_border(sk, cards.CARD_RECT, T['base'], 1.2)
-    sk.at(T['base'] + 0.3)
+    cards.meander_border(sk, cards.CARD_RECT, -50.0, 0.1)      # the card frame is already there
+    sk.at(T['base'] + 0.05)
     cards.label(sk, 'Cronus', *P['cronus'], size=sz, dur=0.35)
     cards._text(sk, '+', 960, 258, size=36, font='serif', dur=0.1)
     cards.label(sk, 'Rhea', *P['rhea'], size=sz, dur=0.3)
@@ -228,10 +269,10 @@ def ch2_tree(sk, T, pre=False):
     sk.add(seg((px, yz + 46), (px, py - 34)), w=1.8, dur=0.2)
     sk.at(T['persephone'])
     cards.label(sk, 'Persephone', px, py, size=sz + 4, dur=0.45)
-    cards._text(sk, 'Kore, “the Maiden”', px, py + 50, size=30, font='serif_i', a=0.9, dur=0.4)
+    cards._text(sk, 'Kore, “the Maiden”', px, py + 54, size=38, font='serif_i', a=0.9, dur=0.4)
     hx, hy = P['hades']
     sk.at(T['aidoneus'])
-    cards._text(sk, 'Aidoneus', hx, hy + 50, size=30, font='serif_i', a=0.9, dur=0.45)
+    cards._text(sk, 'Aidoneus', hx, hy + 54, size=38, font='serif_i', a=0.9, dur=0.45)
     sk.at(T['hades'])
     cards.label(sk, 'Hades', hx, hy, size=sz, dur=0.35)
     return P
@@ -253,13 +294,13 @@ def ch2_tree_red(sk, t0, dur=1.3):
     dv = dv / (np.hypot(*dv) + 1e-9)
     nv = np.array([-dv[1], dv[0]])
     sk.red(poly(tip - dv * 16 + nv * 9, tip, tip - dv * 16 - nv * 9), w=2.8, dur=0.15, wob=0.1)
-    cards._text(sk, 'gave', px - 450, py + 150, size=36, font='serif_i', a=0.95, dur=0.35)
+    cards._text(sk, 'gave', px - 450, py + 150, size=42, font='serif_i', a=0.95, dur=0.35)
 
 
 def d025_tree(TM):
     def draw(S):
         sk = S.sk
-        T = dict(base=0.15, demeter=S.t(TM.w(13, "Demeter's daughter")), persephone=S.t(TM.w(13, 'daughter')),
+        T = dict(base=0.0, demeter=S.t(TM.w(13, "Demeter's daughter")), persephone=S.t(TM.w(13, 'daughter')),
                  aidoneus=S.t(TM.w(13, 'Aidoneus')), hades=S.t(TM.w(13, 'Hades')))
         ch2_tree(sk, T)
         S.cam = _cam_keys([(0.0, (1.0, 960, 540)), (T['demeter'], (1.03, 1000, 545)),
@@ -272,9 +313,9 @@ def d025_quote(TM):
         sk = S.sk
         sk.on(0)
         q0 = S.t(TM.w(13, 'given to him'))
-        cards.quote_card(sk, ['given to him by all-seeing Zeus', 'the loud-thunderer'], 'Homeric Hymn to Demeter 2-3',
-                         'Hugh G. Evelyn-White', t0=0.1, dur=max(2.6, min(4.2, q0 + 2.6)))
-        S.cam = drift(1.0, (960, 540), 1.05, (960, 528), S.dur)
+        ch2_quote(sk, ['given to him by all-seeing Zeus', 'the loud-thunderer'], 'Homeric Hymn to Demeter 2-3',
+                  'Hugh G. Evelyn-White', t0=0.0, dur=max(2.6, min(4.2, q0 + 2.6)))
+        S.cam = drift(1.0, (960, 540), 1.025, (960, 534), S.dur)
     return draw
 
 
@@ -287,9 +328,9 @@ def d026_tree_gave(TM):
         t_m = S.t(TM.w(13, 'Her mother'))
         dx, dy = TREE['demeter']
         sk.on(8)
-        cards.margin_note(sk, 'knew nothing', dx + 10, dy + 66, size=32, t0=t_m + 0.4, dur=0.9)
+        cards.margin_note(sk, 'knew nothing', dx + 10, dy + 72, size=40, t0=t_m + 0.4, dur=0.9)
         S.cam = _cam_keys([(0.0, (1.06, 880, 600)), (t_f + 1.6, (1.08, 860, 610)),
-                           (t_m + 0.2, (1.1, 1080, 590)), (S.dur, (1.14, 1180, 585))])
+                           (t_m + 0.2, (1.1, 1080, 590)), (S.dur, (1.14, 1150, 585))])
     return draw
 
 
@@ -310,7 +351,7 @@ def d028_meadow(TM):
 
     def draw(S):
         sk = S.sk
-        A = _meadow(sk, pre=False, t0=0.05, dur=2.4)
+        A = _meadow(sk, pre=False, t0=0.0, dur=1.7)       # big forms within the first second
         g = A['ground']
         cam_x = lambda u: 880 + (1560 - 880) * ss(u / S.dur)
         S.cam = lambda u: (1.0, cam_x(u), 540)
@@ -422,7 +463,7 @@ def ch2_car(sk, x, y, s=1.0, f=1, phase=0.0, gait='gallop', team=4, gold=True, h
     out['car'] = tuple(X([(0, -66)])[0])
     if reins and driver is not None and out.get('hands'):
         sk.on(layer + 48)
-        h = np.array(out['hands'][0])
+        h = np.array(out['hands'][0 if passenger is None else -1])
         for m in out['mouths'][-2:]:
             m = np.array(m)
             sk.add(smooth(tuple(h), tuple((h + m) / 2 + np.array([0, 16 * s])), tuple(m)), w=1.2 * s ** 0.6, a=0.85)
@@ -483,9 +524,9 @@ def d031_quote(TM):
         sk = S.sk
         sk.on(0)
         q0 = S.t(TM.w(15, 'a snare'))
-        cards.quote_card(sk, ['a snare for the bloom-like girl'], 'Homeric Hymn to Demeter 8', 'Hugh G. Evelyn-White',
-                         t0=0.1, dur=max(2.4, min(4.0, q0 + 2.2)))
-        S.cam = drift(1.0, (960, 540), 1.06, (960, 530), S.dur)
+        ch2_quote(sk, ['a snare for the bloom-like girl'], 'Homeric Hymn to Demeter 8', 'Hugh G. Evelyn-White',
+                  t0=0.0, dur=max(2.4, min(4.0, q0 + 2.2)))
+        S.cam = drift(1.0, (960, 540), 1.025, (960, 534), S.dur)
     return draw
 
 
@@ -504,12 +545,12 @@ def d032_reach(TM):
     return draw
 
 
-CH_W = 1920
+CH_X0, CH_W = -640, 3200      # the chasm set reaches well past the frame on both sides (the team arrives from the left)
 
 
 def _chasm_open(sk):
     """set_chasm('open') pre-drawn; the chasm's own items are taken out (returned) so a shot can open them"""
-    A = sets.set_chasm(sk, 'open', pre=True, x0=0, width=CH_W, layer=0, seed=21)
+    A = sets.set_chasm(sk, 'open', pre=True, x0=CH_X0, width=CH_W, layer=0, seed=21)
     i0, i1 = A['items']
     ch = [it for it in sk.items[i0:i1] if it[-3] in (5, 6)]
     near = next(it[1] for it in ch if it[0] == 's' and it[-3] == 6)
@@ -588,19 +629,24 @@ def d033_gape(TM):
     return draw
 
 
+def ch2_rot_items(items, c, ang):
+    """dynamic items rotated about c by ang (radians; text left as it is)"""
+    if abs(ang) < 1e-4:
+        return items
+    return [it if it[0] == 't' else (it[0], rot(it[1], c, ang)) + tuple(it[2:]) for it in items]
+
+
 def d034_caught(TM):
     def draw(S):
         sk = S.sk
-        A, CH, lip, _ = _chasm_open(sk)
+        A, CH, lip, (lx0, lx1) = _chasm_open(sk)
         g = A['ground']
-        # the chasm stays open: put its items back, drawn
-        for it in CH:
-            sk.items.append(tuple(it) + (-50.0, 0.01))
+        cx, cy = A['chasm']
         px = 250
-        t_c = S.t(TM.w(16, 'He catches')) + 0.75
+        t_c = max(0.9, S.t(TM.we(16, 'catches her up')) - 0.1)
         t_a = S.t(TM.w(16, 'carries her'))
         tmp = Sketch(5)
-        tmp.on(60)
+        tmp.on(140)
         tmp.at(-50)
         cast.put(tmp, cast.persephone('spring_up', expr='fear'), px, g(px), 0.95, 1)
         GIRL = at_time(tmp.items, 1e9)
@@ -616,32 +662,56 @@ def d034_caught(TM):
         H = cast.hades('hold_her')
         P_ = cast.persephone('lifted')
         H0 = cast.hades('drive')
-        sp = 760.0
-        T_AWAY = max(5.0, S.dur - t_c - 0.3)
-        def _k(u):
-            v = min(1.0, max(0.0, (u - t_c - 0.4) / T_AWAY))
-            return 1 - (1 - v) ** 2.4
+        s0 = 0.95
+        xc = px - 72 * s0              # the car where her place in it is where she stands
+        # after the catch: the team turns for the chasm, leaps the near lip and plunges into the dark
+        t_go = t_c + 0.45
+        t_top = t_go + 1.6                        # the top of the leap, over the cleft
+        t_low = max(t_top + 2.4, min(S.dur - 1.8, t_a + 1.0))   # gone below the lip ('carries her away')
+        xm = cx - 260                  # where the leap peaks (car hub)
+        y_top = cy + 115               # the car over the dark of the cleft, just behind the near lip
         def car_x(u):
-            if u < t_c + 0.4:
-                return px - 70 + sp * (u - t_c)
-            return px - 70 + sp * 0.4 + 1150 * _k(u)
+            if u < t_c:
+                return xc - 620 * (1 - u / t_c) ** 2          # galloping in, reining in at her side
+            if u < t_top:
+                return xc + (xm - xc) * ss((u - t_go) / (t_top - t_go)) if u > t_go else xc
+            return xm + 300 * min(1.0, (u - t_top) / (t_low - t_top))
         def car_y(u):
-            return g(px) + 8 - 610 * _k(u) ** 0.85
+            if u < t_top:
+                k = ss((u - t_go) / (t_top - t_go)) if u > t_go else 0.0
+                return g(px) + 8 + (y_top - g(px) - 8) * k - 80 * math.sin(math.pi * k) * 0.6
+            k = min(1.0, (u - t_top) / (t_low - t_top))
+            return y_top + 330 * k ** 1.35
         def car_s(u):
-            return 0.84 - 0.62 * _k(u)
+            k = ss((u - t_go) / (t_top - t_go)) if u > t_go else 0.0
+            return s0 - 0.22 * k
+        def car_ang(u):
+            if u < t_top:
+                k = ss((u - t_go) / (t_top - t_go)) if u > t_go else 0.0
+                return -0.16 * math.sin(math.pi * k)
+            return 0.42 * ss((u - t_top) / (t_low - t_top) * 1.4)
+        t_close = min(S.dur - 0.9, t_low + 0.1)
 
         def dyn(u):
-            out = list(A['dyn']['wind'](u)) + list(A['dyn']['dust'](u, k=0.6))
+            out = list(A['dyn']['wind'](u))
+            kc = ss((u - t_close) / 0.8) if u > t_close else 0.0
+            out += ch2_scale_items(CH, (cx, cy), 1 - 0.75 * kc, 1 - 0.96 * kc)
+            out += list(A['dyn']['dust'](u, k=0.6 * (1 - kc)))
             if u < t_c:
                 out += GIRL
-                out += ch2_car_dyn(u, car_x(u), car_y(u), car_s(u), 1, speed=1.25, layer=80, team=2, driver=H0)
+                its = ch2_car_dyn(u, car_x(u), car_y(u), s0, 1, speed=1.25, layer=80, team=2, driver=H0)
+            elif u < t_low + 0.1:
+                x, y, s = car_x(u), car_y(u), car_s(u)
+                its = ch2_car_dyn(u, x, y, s, 1, speed=1.25, layer=80, team=2, driver=H, passenger=P_)
+                its = ch2_rot_items(its, (x + 120 * s, y - 60 * s), car_ang(u))
+                if u > t_top:
+                    its = ch2_clip_above(its, lip, lx0, lx1)
             else:
-                out += ch2_car_dyn(u, car_x(u), car_y(u), car_s(u), 1, speed=1.25, layer=80, team=2, driver=H,
-                                   passenger=P_)
-            return out
+                its = []
+            return out + its
         S.dyn = dyn
-        S.cam = _cam_keys([(0.0, (1.0, 960, 560)), (t_c, (1.04, 900, 570)), (t_a, (1.0, 1000, 520)),
-                           (S.dur, (1.02, 1040, 510))])
+        S.cam = _cam_keys([(0.0, (1.32, 330, 740)), (t_c, (1.36, 330, 730)), (t_go + 0.3, (1.3, 380, 730)),
+                           (t_top, (1.18, 640, 720)), (t_low, (1.14, 700, 740)), (S.dur, (1.12, 720, 745))])
     return draw
 
 
@@ -789,14 +859,14 @@ def d038_forty(TM):
     def draw(S):
         sk = S.sk
         sk.on(0)
-        _ticks_title(sk, 0.15)
-        _ticks(sk, 0.4, 2.2)
+        _ticks_title(sk, -50)
+        _ticks(sk, 0.0, 1.5)
         t_f = S.t(TM.w(18, 'first forty'))
         sk.on(1)
         _tick_span(sk, 0, 38, OCHRE, 0.55, t_f, 0.5)
         sk.on(5)
         x, y = _tick_xy(38)
-        cards.margin_note(sk, 'lines 1-39: the meadow, the snare, the cry', 270, 300 + 15 * 38 + 70, size=34,
+        cards.margin_note(sk, 'lines 1-39: the meadow, the snare, the cry', 270, 300 + 15 * 38 + 70, size=40,
                           t0=t_f + 0.5, dur=1.0, point=(x - 30, y + 30))
         S.cam = drift(1.0, (960, 560), 1.08, (900, 540), S.dur)
     return draw
@@ -813,13 +883,14 @@ def d038_empty(TM):
     return draw
 
 
-def ch2_roundel(sk, cx, cy, r, t0, content, label, t_label, L):
+def ch2_roundel(sk, cx, cy, r, t0, content, label, t_label, L, t_ring=None):
     """an inked roundel (a vignette): content() drawn inside, a paper ring hides what spills over the edge, the
     label lettered beneath"""
     sk.on(L)
     sk.at(t0)
     content()
     sk.on(L + 9)
+    t0 = t0 if t_ring is None else t_ring
     outer = np.array([(cx - r - 90, cy - r - 90), (cx + r + 90, cy - r - 90), (cx + r + 90, cy + r + 90),
                       (cx - r - 90, cy + r + 90)])
     sk.at(t0)
@@ -842,13 +913,13 @@ def d039_emblems(TM):
         def zh():
             _fig(sk, cast.bust('zeus', 'calm', 'profile'), 300, ys + r - 10, 0.42, 1, layer=10, t0=t1 - 0.15, dur=0.8)
             _fig(sk, cast.bust('hades', 'calm', 'profile'), 540, ys + r - 10, 0.42, -1, layer=20, t0=t1 + 0.25, dur=0.8)
-        ch2_roundel(sk, 420, ys, r, t1 - 0.2, zh, 'a father’s bargain', t1 + 0.5, 10)
+        ch2_roundel(sk, 420, ys, r, t1 - 0.2, zh, 'a father’s bargain', t1 + 0.5, 10, t_ring=0.0)
         ch2_roundel(sk, 960, ys, r, t2 - 0.2,
                     lambda: _ink(sk, t2 - 0.15, 1.2, lambda: cast.narcissus(sk, 960, ys + 170, s=0.95, blooms=100, seed=8),
-                                 layer=40), 'a trap', t2 + 0.9, 40)
+                                 layer=40), 'a trap', t2 + 0.9, 40, t_ring=0.2)
         ch2_roundel(sk, 1500, ys, r, t3 - 0.2,
                     lambda: _fig(sk, cast.bust('persephone', 'fear', 'profile'), 1490, ys + r - 10, 0.5, 1, layer=70,
-                                 t0=t3 - 0.15, dur=0.9), 'unwilling', t3 + 1.2, 70)
+                                 t0=t3 - 0.15, dur=0.9), 'unwilling', t3 + 1.2, 70, t_ring=0.4)
         S.cam = _cam_keys([(0.0, (1.12, 620, 520)), (t2 - 0.4, (1.1, 700, 520)), (t3 - 0.2, (1.02, 960, 530)),
                            (S.dur, (1.0, 960, 540))])
     return draw
@@ -878,7 +949,7 @@ def d041_unseen(TM):
         sk.on(2)
         _tick_span(sk, 39, 341, UMBERW, 0.36, t_n - 0.2, 1.6)
         sk.on(5)
-        cards.margin_note(sk, 'lines 40-342: Persephone unseen', 270, 300 + 15 * 38 + 70, size=34, t0=t_n + 1.2, dur=1.2)
+        cards.margin_note(sk, 'lines 40-342: Persephone unseen', 270, 300 + 15 * 38 + 70, size=40, t0=t_n + 1.2, dur=1.2)
         S.cam = drift(1.08, (900, 540), 1.0, (960, 560), S.dur)
     return draw
 

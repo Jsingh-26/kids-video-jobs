@@ -18,6 +18,7 @@ import math
 import numpy as np
 import ink2
 from ink2 import W, H, Sketch, seg, poly, ell, ellpoly, at_time, GLOW
+import myth
 from myth import Shot, drift, env
 import cards
 import cast
@@ -51,6 +52,49 @@ def ch0_scr(items, cam):
         else:
             out.append((k, P(it[1]), it[2], it[3]))
     return out
+
+
+SAFE = (96, 54, 1824, 1026)
+
+
+def ch0_safe_text(items, cam, margin=36.0):
+    """fade lettering out as the camera carries it toward the edge of the 5% safe area, so no word is ever cut by
+    the frame (labels on a map or a long strip that the camera pushes past)"""
+    z, cx, cy = cam
+    out = []
+    for it in items:
+        if it[0] != 't':
+            out.append(it)
+            continue
+        p = dict(it[1])
+        p['x'] = (p['x'] - cx) * z + W / 2
+        p['y'] = (p['y'] - cy) * z + H / 2
+        p['size'] = p['size'] * z
+        p['track'] = p.get('track', 0) * z
+        x0, y0, x1, y1 = ink2.text_box(p)
+        m = min(x0 - SAFE[0], SAFE[2] - x1, y0 - SAFE[1], SAFE[3] - y1)
+        k = min(1.0, max(0.0, m / margin))
+        if k <= 0.0:
+            continue
+        out.append(('t', it[1], it[2] * k) + tuple(it[3:]))
+    return out
+
+
+def ch0_dyn_items(S, extra=None):
+    """move the shot's drawn items into S.dyn so ch0_safe_text can fade lettering near the frame edge"""
+    its = cards_soft(S.sk.items)
+    S.sk.items = []
+
+    def dyn(u):
+        cam = S.cam(u) if callable(S.cam) else S.cam
+        out = at_time(its, u) + (list(extra(u)) if extra is not None else [])
+        return ch0_safe_text(out, cam)
+    S.dyn = dyn
+
+
+def cards_soft(items):
+    import myth
+    return myth.soften_fades(items)
 
 
 def ch0_cam(keys):
@@ -111,13 +155,13 @@ def s002(TM):
                 pay = dict(txt=str(k + 1), x=X0 + k * GAP, y=Y + 122, size=42, font='hand', anchor='mm', red=False,
                            track=0)
                 out.append(('t', pay, 0.9 * (1 - 0.65 * g), min(1.0, (u - appear[k]) / 0.25), 31 + k / 100.0))
-            return out
+            return ch0_safe_text(out, S.cam(u))
         S.dyn = dyn
         S.night = 0.6
         c_last = X0 + 5 * GAP
-        S.cam = ch0_cam([(0.0, (1.45, X0 + 60, Y + 40)), (t_lay + 2.3, (1.35, c_last - 80, Y + 40)),
+        S.cam = ch0_cam([(0.0, (1.45, X0 + 60, Y + 40)), (t_lay + 2.3, (1.3, c_last - 140, Y + 40)),
                          (t_one - 1.6, (1.12, X0 + 2.5 * GAP, Y + 45)), (t_one + 0.4, (1.12, X0 + 2.5 * GAP, Y + 45)),
-                         (t_one + 2.2, (1.5, X0 + 1.25 * GAP, Y + 50)), (S.dur, (1.58, X0 + 1.15 * GAP, Y + 50))])
+                         (t_one + 2.2, (1.5, X0 + 1.0 * GAP, Y + 50)), (S.dur, (1.58, X0 + 0.9 * GAP, Y + 50))])
     return Shot(t_start, draw, name='002 six seeds, then one', seed=102)
 
 
@@ -185,8 +229,8 @@ def s004(TM):
         # the title, fixed to the screen, lower left
         tsk = Sketch(14)
         tsk.on(60)
-        t_title = max(1.6, min(S.t(TM.w(2, 'did to the world')), S.dur - 3.0))
-        cards.opening_title(tsk, t0=t_title, x=96, y=958, dur=2.0)
+        t_title = min(1.0, S.dur - 5.5)
+        ch0_title(tsk, t_title, 1.8)
         S.cam = drift(1.16, (930, 650), 1.24, (960, 590), S.dur)
 
         def dyn(u):
@@ -196,6 +240,18 @@ def s004(TM):
             return out
         S.dyn = dyn
     return Shot(t_start, draw, name="004 the barren field; title 'Persephone and Hades / the oldest version'", seed=104)
+
+
+def ch0_title(sk, t0, dur):
+    """the film's title, large, centred in the clean sky of shot 004 (screen space): 'Persephone and Hades' over
+    'the oldest version', a short red rule between"""
+    i0 = len(sk.items)
+    sk.at(t0)
+    cards._text(sk, 'Persephone and Hades', 960, 128, size=92, font='serif_i', dur=1.1)
+    cards.red_rule(sk, 960, 196, w=110, t0=t0 + 0.9, dur=0.3, lw=2.8)
+    sk.at(t0 + 1.0)
+    cards._text(sk, 'the oldest version', 960, 250, size=56, font='serif_i', a=0.9, dur=0.7)
+    cards._fit(sk, i0, t0, dur)
 
 
 # ------------------------------------------------------------------ 005 the two tellings
@@ -229,12 +285,12 @@ def s005(TM):
         t_twice = S.t(TM.w(3, 'twice'))
         t_first = S.t(TM.w(3, 'First, briefly'))
         sk.on(0)
-        bk = cards.picture_book(sk, 600, 560, s=1.0, t0=0.15, dur=2.4)
+        bk = cards.picture_book(sk, 600, 560, s=1.0, t0=-0.35, dur=1.3)
         sk.on(4)
         ch0_page_doodles(sk, bk['left'], 'girl', t_first + 0.4, 2.6)
         ch0_page_doodles(sk, bk['right'], 'king', t_first + 1.6, 2.2)
         sk.on(0)
-        cards.papyrus_roll(sk, 1500, 560, s=1.0, open_w=560, t0=max(1.4, t_twice - 0.6), dur=2.6)
+        cards.papyrus_roll(sk, 1500, 560, s=1.0, open_w=560, t0=max(1.0, t_twice - 0.8), dur=1.8)
         S.cam = ch0_cam([(0.0, (1.0, 1050, 560)), (t_first - 0.2, (1.02, 1040, 560)),
                          (t_first + 2.2, (1.42, 640, 575)), (S.dur, (1.5, 620, 580))])
     return Shot(t_start, draw, name='005 the two tellings: picture book and papyrus', seed=105)
@@ -248,9 +304,14 @@ def s006(TM):
         sk = S.sk
         tE = S.t(TM.w(3, 'Homeric Hymn'))
         dur = max(2.5, (tE - 0.15) / 0.74)
+        i0 = len(sk.items)
         cards.hymn_title_card(sk, t0=0.15, dur=dur)
+        i1 = next(i for i in range(i0, len(sk.items)) if sk.items[i][0] == 't')
+        myth.predrawn(sk, i0, i1, lead=0.9)
+        for i in range(i0, i1):
+            sk.items[i] = sk.items[i][:-2] + (sk.items[i][-2] - 0.25, sk.items[i][-1])
         sk.at(max(tE + 1.0, S.t(TM.w(3, 'the oldest full'))))
-        cards._text(sk, 'the oldest full telling that survives', 960, 712, size=36, font='serif_i', a=0.88, dur=1.2)
+        cards._text(sk, 'the oldest full telling that survives', 960, 716, size=44, font='serif_i', a=0.88, dur=1.2)
         S.cam = drift(1.0, (960, 540), 1.07, (960, 548), S.dur)
     return Shot(t_start, draw, name="006 the Hymn's Greek title", seed=106)
 
@@ -272,16 +333,16 @@ def ch0_hymn_mark(sk, times):
     sk.add(seg((x, y - 20), (x, y - 70)), w=1.4, a=0.8)
     cards.red_rule(sk, x, y + 36, w=70, dur=0.3, lw=2.8)
     sk.at(times['name'])
-    cards._text(sk, 'Homeric Hymn to Demeter', x, 404, size=40, font='serif', dur=0.9)
+    cards._text(sk, 'Homeric Hymn to Demeter', x, 380, size=48, font='serif', dur=0.9)
     a, b = '495 lines', ' · author unknown'
-    wa, wb = cards.tw(a, 30, 'serif_i'), cards.tw(b, 30, 'serif_i')
+    wa, wb = cards.tw(a, 42, 'serif_i'), cards.tw(b, 42, 'serif_i')
     xl = x - (wa + wb) / 2
     sk.at(times['lines'])
-    cards._text(sk, a, xl, 496, size=30, font='serif_i', anchor='lm', a=0.9, dur=0.5)
+    cards._text(sk, a, xl, 498, size=42, font='serif_i', anchor='lm', a=0.9, dur=0.5)
     sk.at(times['date'])
-    cards._text(sk, 'c. 650–550 BCE', x, 450, size=30, font='serif_i', a=0.9, dur=0.6)
+    cards._text(sk, 'c. 650–550 BCE', x, 440, size=42, font='serif_i', a=0.9, dur=0.6)
     sk.at(times['author'])
-    cards._text(sk, b, xl + wa, 496, size=30, font='serif_i', anchor='lm', a=0.9, dur=0.6)
+    cards._text(sk, b, xl + wa, 498, size=42, font='serif_i', anchor='lm', a=0.9, dur=0.6)
     return x
 
 
@@ -295,7 +356,7 @@ def s007(TM):
 
     def draw(S):
         sk = S.sk
-        ch0_timeline_base(sk, 0.1, 2.6)
+        ch0_timeline_base(sk, -0.3, 1.3)
         ch0_hymn_mark(sk, dict(bar=1.2, name=1.5, lines=S.t(TM.w(4, 'four hundred')) + 0.3,
                                date=S.t(TM.w(4, 'composed in the seventh')) + 0.5,
                                author=S.t(TM.w(4, 'Its author'))))
@@ -315,7 +376,8 @@ def s009(TM):
         cards.tl_line(sk, X_A, x_ovid + 260, t0=0.2, dur=max(1.0, t_ovid - 0.4))
         cards.tl_mark(sk, 'ovid', t0=max(1.2, t_ovid - 0.2), dur=1.6)
         cards.tl_span(sk, 'hymn', 'ovid', 'about six hundred years', t0=S.t(TM.w(5, 'some six hundred')), dur=1.4)
-        S.cam = drift(1.0, (1080, 540), 1.0, (1300, 540), S.dur)
+        S.cam = drift(0.92, (1185, 540), 0.93, (1200, 540), S.dur)
+        ch0_dyn_items(S)
     return Shot(t_start, draw, name='009 the timeline runs on to Ovid', seed=109)
 
 
@@ -326,10 +388,10 @@ def s008(TM):
     def draw(S):
         sk = S.sk
         XV, YV = 1160, 985
-        cards.book_volume(sk, XV, YV, s=1.25, t0=0.1, dur=2.6)
+        cards.book_volume(sk, XV, YV, s=1.25, t0=-0.3, dur=1.5)
         tsk = Sketch(8)
         tsk.on(60)
-        cards.caption(tsk, 'Lines quoted: tr. Hugh G. Evelyn-White, 1914', x=1820, y=1000, size=34, t0=1.4, dur=1.6, anchor='rm')
+        cards.caption(tsk, 'Lines quoted: tr. Hugh G. Evelyn-White, 1914', x=1810, y=990, size=40, t0=1.4, dur=1.6, anchor='rm')
         S.cam = drift(1.0, (960, 560), 1.42, (1130, 600), S.dur)
         S.dyn = lambda u: ch0_scr(at_time(tsk.items, u), S.cam(u))
     return Shot(t_start, draw, name='008 the 1914 volume', seed=108)
@@ -341,9 +403,10 @@ def s010(TM):
 
     def draw(S):
         sk = S.sk
-        M = cards.map_card(sk, 'greece', t0=0.0, dur=3.6, eleusis_red=True)
+        M = cards.map_card(sk, 'greece', t0=-0.3, dur=2.6, eleusis_red=True)
         ex, ey = M['pts']['eleusis']
-        S.cam = ch0_cam([(0.0, (1.0, 960, 540)), (3.4, (1.0, 960, 540)), (S.dur, (2.1, ex + 30, ey + 12))])
+        S.cam = ch0_cam([(0.0, (1.0, 960, 540)), (3.2, (1.0, 960, 540)), (S.dur, (2.0, ex + 30, ey + 12))])
+        ch0_dyn_items(S)
     return Shot(t_start, draw, name='010 map of Greece: Eleusis', seed=110)
 
 

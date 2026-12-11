@@ -29,6 +29,7 @@ import myth
 import cast
 import sets
 import cards
+import ch5
 from myth import Shot, drift, env, ss
 from ink2 import Sketch, at_time, seg, poly, arc, ell, ellpoly, smooth, quad, GLOW
 from pal import OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, LINEN, WINE, FIRE
@@ -124,6 +125,51 @@ def ch6_stair_walk(u, treads, i0, t_step, s, layer, fig_kw=None, seed=5, f=1):
     return cast._fig_items(F, float(pos[0]), float(pos[1]), s, f, layer, seed)
 
 
+def ch6_shade_items(its, a_line=0.42):
+    """a figure's items (dynamic form) as a shade of the dead: opaque (its occluders kept, so nothing shows through),
+    filled pale grey and lifted out of the night by a light wash, its lines thin and faint"""
+    out, big = [], []
+    for it in its:
+        k = it[0]
+        if k in ('s', 'r'):
+            out.append(('s', it[1], it[2] * 0.8, it[3] * a_line, it[4]))
+        elif k == 'f':
+            out.append(it)
+            P = np.asarray(it[1])
+            if np.ptp(P[:, 0]) * np.ptp(P[:, 1]) > 1500:        # light and grey only on the big forms (cheap)
+                big.append(it)
+        elif k == 'k':
+            out.append(('s', np.vstack([it[1], it[1][:1]]), 1.0, a_line, it[-1]))
+    # one light wash and one grey wash per shade, over its whole outline
+    if big:
+        L = max(it[-1] for it in big)
+        P = np.vstack([np.asarray(it[1]) for it in big])
+        hull = _hull(P)
+        out.append(('w', hull, GLOW, 0.36, L))
+        out.append(('w', hull, STONE, 0.2, L))
+    return out
+
+
+def _hull(P):
+    """convex hull of points (monotone chain)"""
+    P = sorted(set(map(tuple, np.round(P, 1))))
+    if len(P) < 3:
+        return np.array(P)
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in P:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(P):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
+            up.pop()
+        up.append(p)
+    return np.array(lo[:-1] + up[:-1])
+
+
 def ch6_caption(sk, *a, **kw):
     """cards.caption on a layer in front of every set (sets' occluders would hide it)"""
     L = sk.layer
@@ -131,6 +177,22 @@ def ch6_caption(sk, *a, **kw):
     r = cards.caption(sk, *a, **kw)
     sk.on(L)
     return r
+
+
+def ch6_pin(S, layer=200):
+    """call last in a draw: the captions (ch6_caption puts them on layer 200) are lifted out of the scene and kept
+    fixed on screen, where they were placed for an unmoved frame, whatever the camera does (inside the safe area)"""
+    def L_of(it):
+        return it[4] if it[0] in ('s', 'r', 'w') else it[3]
+    pins = [it for it in S.sk.items if layer <= L_of(it) < layer + 1]
+    if not pins:
+        return
+    S.sk.items = [it for it in S.sk.items if not (layer <= L_of(it) < layer + 1)]
+    ov = Sketch(1)
+    ov.items = pins
+    pin = ch5.ch5_overlay(ov, S.cam)
+    old = S.dyn
+    S.dyn = (lambda u: list(old(u)) + pin(u)) if old is not None else pin
 
 
 def ch6_put(sk, F, x, y, s=1.0, f=1, t0=0.0, dur=1.4, layer=None):
@@ -185,33 +247,88 @@ def shots(TM):
 # ------------------------------------------------------------------- p57 (only if the chapter starts there)
 def _p57(TM, t0):
     def quote(S):
-        cards.quote_card(S.sk, ['Happy is he among men upon earth', 'who has seen these mysteries'],
-                         'Homeric Hymn to Demeter 480', 'Hugh G. Evelyn-White', t0=0.1,
-                         dur=min(5.0, S.dur * 0.6))
-        S.cam = drift(1.0, (960, 540), 1.05, (960, 520), S.dur)
+        """the card frame already there; 'the Hymn's promise' on 'ends with a promise', then the two lines lettered
+        as they are spoken, then the reference"""
+        sk = S.sk
+        cards.meander_border(sk, cards.CARD_RECT, -50.0, 0.5)
+        t_pr = max(0.05, S.t(TM.ps(57)))
+        t_h = S.t(TM.w(57, 'Happy is he'))
+        t_m = S.t(TM.we(57, 'these mysteries'))
+        sk.at(t_pr)
+        cards.label(sk, "the Hymn's promise", 960, 236, size=40, a=0.85, dur=0.7)
+        cards.red_rule(sk, 960, 280, w=90, t0=t_pr + 0.6, dur=0.3)
+        lines = cards._quote_lines(['Happy is he among men upon earth', 'who has seen these mysteries'], True)
+        size = min(cards.fit_size(l, 76, 1520, 'serif_i') for l in lines)
+        lh = size * 1.38
+        y0 = 530 - lh / 2
+        tot = sum(len(l) for l in lines)
+        span = max(1.5, t_m - t_h - 0.1)
+        tt = t_h - 0.05
+        for k, l in enumerate(lines):
+            d = span * len(l) / tot
+            sk.at(tt)
+            cards._text(sk, l, 960, y0 + k * lh, size=size, font='serif_i', dur=d, adv=1.0)
+            t_l2 = tt
+            tt += d
+        sk.at(t_l2)
+        xr, yb = cards.CARD_RECT[2] - 90, cards.CARD_RECT[3] - 100
+        cards._text(sk, 'Homeric Hymn to Demeter 480–482', xr, yb - 40, size=34, font='serif_i', anchor='rm', dur=0.5)
+        cards._text(sk, 'tr. Hugh G. Evelyn-White', xr, yb, size=30, font='serif_i', anchor='rm', a=0.85, dur=0.4)
+        S.cam = drift(1.0, (960, 540), 1.02, (960, 535), S.dur)
 
     def gloom(S):
-        an = sets.set_underworld(S.sk, 'gloom', pre=True, layer=0, lamps=True)
-        lit = an.get('lit', (1500, 900))
-        # a small lit group of the living between the lamps, the rest of the plain in gloom
+        """the plain of the shades: pale, bowed shades of the dead drifting slowly in the umber dark (large, in the
+        foreground and middle distance), and to the right a small group of the living with torches in a warm pool of
+        light. The camera starts on the lit group and drifts left into the gloom as the words reach 'darkness and
+        gloom'."""
+        sk = S.sk
+        an = sets.set_underworld(sk, 'gloom', pre=True, x0=-300, width=2600, layer=0, lamps=False)
+        lit = an.get('lit', (1728, 900))
+        gy = 930.0
+        # the light: two braziers and a torch, their light an uneven pool on the ground (not a round spotlight)
+        sk.on(8).at(-50)
+        lamps = [sets.tripod_lamp(sk, lit[0] - 200, gy + 40, 1.0), sets.tripod_lamp(sk, lit[0] + 230, gy + 60, 1.05)]
+        for j, (dx, dy, rx, ry, a_) in enumerate(((-200, -90, 300, 230, 0.55), (230, -70, 320, 240, 0.55),
+                                                  (20, -170, 330, 300, 0.6), (10, 60, 520, 110, 0.5))):
+            sk.on(5 + j)
+            sk.glow(ellpoly(lit[0] + dx, gy + dy, rx, ry, 36), a=a_, dur=0.5)
+        # the lit group: three initiates, one with a torch, standing in the light (already there at the cut)
         figs_ = []
-        for i, (dx, v, p) in enumerate(((-55, 0, 'stand'), (35, 1, 'torch'), (125, 2, 'stand'))):
-            F = ch6_put(S.sk, cast.girl(p, role='initiate', variant=v), lit[0] + dx, lit[1] + 10, 0.62,
-                        -1 if i == 2 else 1, t0=0.4 + 0.3 * i, dur=1.0, layer=30 + 12 * i)
-            figs_.append((F, lit[0] + dx, -1 if i == 2 else 1, 30 + 12 * i))
-        mist = an['dyn'].get('shades_mist')
-        fl = an['dyn'].get('flames')
+        for i, (dx, v, p, f) in enumerate(((-90, 0, 'stand', 1), (30, 1, 'torch', 1), (150, 2, 'stand', -1))):
+            L = 60 + 12 * i
+            sk.on(L).at(-50)
+            F = cast.girl(p, role='initiate', variant=v)
+            cast.put(sk, F, lit[0] + dx, gy + 40, 1.05, f)
+            figs_.append((F, lit[0] + dx, f, L))
+        # the shades: figures of the crowd rig turned to pale, bowed forms; each built once and drifted per frame
+        spec = [(40, 1110, 1.75, 'villager', 0, 1), (520, 1130, 1.9, 'initiate', 2, -1), (980, 1100, 1.6, 'lord', 1, 1),
+                (-140, 1000, 1.15, 'lord', 3, 1), (280, 990, 1.1, 'slave', 0, -1), (760, 1005, 1.2, 'villager', 3, -1),
+                (1180, 985, 1.0, 'initiate', 1, 1), (120, 950, 0.75, 'initiate', 1, 1), (640, 945, 0.72, 'villager', 1, -1),
+                (1010, 948, 0.7, 'slave', 2, 1)]
+        shades = []
+        for k, (x, y, sc, role, v, f) in enumerate(sorted(spec, key=lambda q: q[1])):
+            F = cast.girl('stand', role=role, variant=v, expr='closed', bow=0.14, tilt=0.18)
+            its = cast._fig_items(F, 0.0, 0.0, sc, f, 30 + 3 * k, seed=80 + k)
+            shades.append((ch6_shade_items(its), x, y, 9 + 5 * (k % 3), 0.7 + 0.37 * k))
+        mist = an['dyn'].get('mist')
 
         def dyn(u):
-            out = (mist(u) if mist else []) + (fl(u) if fl else [])
-            if u > 1.4:
-                for F, x, f, L in figs_:
-                    out += cast.torch_flames(u, F, x, lit[1] + 10, 0.62, f, L, light=0.7)
+            out = mist(u) if mist else []
+            for i, p_ in enumerate(lamps):
+                out += sets.fire_items(p_[0], p_[1], u, s=0.85, L=9, glow=False, seed=i)
+            for its, x, y, v, ph in shades:
+                out += ch6_shift(its, x - v * u + 6 * math.sin(u * 0.5 + ph), y + 3 * math.sin(u * 0.8 + ph))
+            for F, x, f, L in figs_:
+                out += cast.torch_flames(u, F, x, gy + 40, 1.05, f, L, light=0.85)
             return out
         S.dyn = dyn
-        S.cam = drift(1.0, (960, 540), 1.2, (min(1920 - 800, lit[0] - 120), lit[1] - 230), S.dur)
-        S.night = an.get('night', 0.75)
-
+        t_dead = S.t(TM.w(57, 'once he is dead'))
+        t_gl = S.t(TM.w(57, 'darkness and gloom'))
+        S.cam = lambda u: (env(u, [(0, 1.08), (t_dead, 1.06), (t_gl + 0.5, 1.12), (S.dur, 1.14)]),
+                           env(u, [(0, lit[0] - 330), (max(0.8, t_dead - 1.5), lit[0] - 420), (t_gl + 0.5, 560.0),
+                                   (S.dur, 520.0)]),
+                           env(u, [(0, 620.0), (S.dur, 640.0)]))
+        S.night = an.get('night', 0.78)
     return [Shot(t0, quote, name='600a Hymn 480: happy is he who has seen', seed=600),
             Shot(_cut(TM, 57, 'Whoever has not'), gloom, name='600b darkness and gloom', seed=601)]
 
@@ -233,11 +350,11 @@ def _road(TM, t0):
 
     def a_proc(S):
         bg = Sketch(121)
-        an = _road_set(bg, False, 0.1, 3.4)
+        an = _road_set(bg, False, 0.0, 1.5)
         ground = an['ground']
         walkers = [ch6_Walker(cast.girl, s=0.6, f=-1, layer=60 + 12 * i, period=1.1, seed=40 + i, phase=0.37 * i,
                               role=r, variant=vv, pose=p) for i, (r, vv, p) in enumerate(ROLES_A)]
-        t_in = 2.3
+        t_in = 1.4
         cam = lambda u: (1.2, env(u, [(0, 1500.0), (2.2, 1500.0), (S.dur, 1500.0 - 0.3 * v * (S.dur - 2.2))]), 610.0)
         S.cam = cam
         par = ch6_par(bg, an['depth'], cam, 1500.0, 610.0)
@@ -279,21 +396,31 @@ def _road(TM, t0):
         S.dyn = dyn
 
     def c_map(S):
+        """the map of Attica the viewer has seen (Chapter II): there, finished, at the cut; only the Sacred Way inks in,
+        in red, as it is named. The card frame stays whole (zoom no more than 1.03) and every label in the safe area."""
         sk = S.sk
-        m = cards.map_card(sk, 'attica', t0=0.1, dur=3.2, labels=True, road=None)
+        i0 = len(sk.items)
+        m = cards.map_card(sk, 'attica', t0=0.0, dur=1.0, labels=True, road=None)
+        myth.predrawn(sk, i0)
         R = np.asarray(m['road'])
         ta, tb = S.t(TM.w(59, 'some thirteen')), S.t(TM.we(59, 'Sacred Way'))
-        ta = max(3.3, ta)
-        dr = max(1.0, min(2.2, (tb - ta) * 0.7))
+        ta = max(0.3, ta - 0.2)
+        dr = max(1.0, min(2.4, (tb - ta) * 0.8))
+        sk.on(30)
         sk.at(ta)
         cards._dotted(sk, R, red=True, dur=dr)
         mid = R[len(R) // 2]
         sk.at(min(ta + dr - 0.1, S.dur - 1.3))
-        cards._mlabel(sk, 'the Sacred Way', mid[0] + 40, mid[1] - 58, size=28, caps=False, dur=0.5)
-        cards._mlabel(sk, 'about 21 km', mid[0] + 40, mid[1] - 26, size=22, caps=False, a=0.85, dur=0.4)
-        c1 = (float(np.mean(R[:, 0])) + 20, float(np.mean(R[:, 1])) - 40)
-        S.cam = lambda u: (env(u, [(0, 1.0), (2.6, 1.0), (S.dur, 1.42)]), env(u, [(0, 960.0), (2.6, 960.0), (S.dur, c1[0])]),
-                           env(u, [(0, 540.0), (2.6, 540.0), (S.dur, c1[1])]))
+        cards._mlabel(sk, 'the Sacred Way', mid[0] + 30, mid[1] - 64, size=32, caps=False, anchor='lm', dur=0.5)
+        cards._mlabel(sk, 'about 21 km', mid[0] + 30, mid[1] - 28, size=26, caps=False, anchor='lm', a=0.85, dur=0.4)
+        sk.on(0)
+        # framed inside the map panel from the first frame (the card border and the map's title stay wholly out of
+        # the picture: no cut strip, no cut lettering), drifting in on the road as it is drawn
+        S.cam = ch5.ch5_safe_cam(lambda u: (env(u, [(0, 1.55), (ta, 1.56), (S.dur, 1.6)]),
+                                            env(u, [(0, 905.0), (ta, 900.0), (S.dur, 880.0)]),
+                                            env(u, [(0, 553.0), (S.dur, 556.0)])),
+                                 [it for it in sk.items if not (it[0] == 't' and (it[1]['y'] > 900 or it[1]['y'] < 200))],
+                                 S.dur, zmin=1.5)
 
     return [Shot(t0, a_proc, name='601 the Sacred Way: the procession', seed=601),
             Shot(_cut(TM, 58, 'Men and women'), b_who, name='602 men and women, free and slaves, Roman emperors', seed=602),
@@ -353,12 +480,13 @@ def _rites(TM):
                     sk.occ(leaf, dur=0.1)
                     sk.add(leaf, w=1.2, dur=0.06, adv=0.6)
                     sk.wash(leaf, OLIVE, a=0.6, dur=0.4)
-        ch6_caption(sk, 'the kykeon: barley meal, water and mint', x=110, y=992, size=32, t0=max(0.3, t1 + 0.2), dur=1.2)
+        ch6_caption(sk, 'the kykeon: barley meal, water and mint', x=130, y=975, size=40, t0=max(0.3, t1 + 0.2), dur=1.2)
         S.cam = drift(1.0, (960, 540), 1.1, (bx, by - 10), S.dur)
+        ch6_pin(S)
 
     def e_night(S):
         sk = S.sk
-        an = sets.set_sacred_way(sk, 'exterior', t0=0.0, dur=2.4, layer=0)
+        an = sets.set_sacred_way(sk, 'exterior', t0=0.0, dur=1.5, layer=0)
         tor0 = an['dyn']['torches']
         te = float(an['t_end'])
         tor = lambda u: tor0(u, k=env(u, [(0, 0.0), (te - 0.8, 0.0), (te, 1.0)]))
@@ -389,9 +517,10 @@ def _rites(TM):
             return its
         S.dyn = dyn
         S.night = 0.75
-        ch6_caption(sk, 'the Telesterion, the hall of initiation', x=310, y=955, size=32,
+        ch6_caption(sk, 'the Telesterion, the hall of initiation', x=1100, y=965, size=40,
                       t0=S.t(TM.w(59, 'Telesterion')) - 0.1, dur=1.2, lift=0.55)
         S.cam = drift(1.0, (960, 540), 1.3, (cx, cy - 150), S.dur)
+        ch6_pin(S)
 
     return [Shot(_cut(TM, 59, 'They fasted'), d_fast, name='604 as Demeter fasted', seed=604),
             Shot(_cut(TM, 59, 'They drank'), d_kykeon, name='605 the kykeon, her barley drink', seed=605),
@@ -412,13 +541,13 @@ def _crowd_heads(sk, xs, y, s, layer, seed=3):
 def _secret(TM):
     def f_inside(S):
         sk = S.sk
-        an = sets.set_sacred_way(sk, 'interior', t0=0.0, dur=3.4, layer=0)
-        sk.at(2.6)
+        an = sets.set_sacred_way(sk, 'interior', t0=0.0, dur=1.6, layer=0)
+        sk.at(1.2)
         xs = [70, 250, 420, 560, 1360, 1500, 1670, 1850]
         _crowd_heads(sk, xs, 1215, 1.25, 40)
         ts = S.t(TM.w(60, 'and the secret'))
         B = cast.bust('initiate', expr='closed', angle='profile', gesture='finger_lips')
-        ch6_put(sk, B, 330, 1090, 0.86, 1, t0=max(3.6, ts - 0.3), dur=1.4, layer=150)
+        ch6_put(sk, B, 330, 1090, 0.86, 1, t0=max(2.2, ts - 0.3), dur=1.4, layer=150)
         bl = an['dyn']['blank_light']
         S.dyn = lambda u: bl(u, k=0.9 + 0.1 * math.sin(u * 0.8))
         S.night = 0.7
@@ -426,14 +555,15 @@ def _secret(TM):
 
     def h_cicero(S):
         sk = S.sk
-        cards.roman_bust(sk, 1420, 1010, s=1.55, who='cicero', f=-1, t0=0.1, dur=2.6)
+        cards.roman_bust(sk, 1420, 1010, s=1.55, who='cicero', f=-1, t0=0.0, dur=1.0)
         t_d = S.t(TM.w(60, 'to die'))
         sk.at(max(1.5, t_d - 0.1))
         cards._text(sk, 'to die', 640, 430, size=84, font='serif_i', dur=0.5)
         cards._text(sk, 'with a better hope', 640, 540, size=84, font='serif_i', dur=1.0)
         cards.red_rule(sk, 640, 618, w=110, dur=0.35)
-        ch6_caption(sk, 'Cicero, an initiate', x=110, y=968, size=34, sub='On the Laws 2.36', t0=0.5, dur=1.2)
-        S.cam = drift(1.0, (960, 540), 1.06, (930, 530), S.dur)
+        ch6_caption(sk, 'Cicero, an initiate', x=130, y=930, size=42, sub='On the Laws 2.36', t0=0.4, dur=1.0)
+        S.cam = drift(1.0, (960, 540), 1.05, (930, 530), S.dur)
+        ch6_pin(S)
 
     return [Shot(TM.ps(60) - 0.25, f_inside, name='607 inside: nobody knows; the secret was kept', seed=607),
             Shot(_cut(TM, 60, 'Cicero'), h_cicero, name='608 Cicero: to die with a better hope', seed=608)]
@@ -442,34 +572,47 @@ def _secret(TM):
 # ------------------------------------------------------------------- p61-p62: calendar, the ear, the end
 def _end_of_rites(TM):
     def i_calendar(S):
+        """the Athenian year as a card of twelve months, three to a row, the whole year readable at once (no pan, so
+        no lettering slides out of the picture; month names at label size); Boedromion and Anthesterion washed ochre
+        and annotated as they are named"""
         sk = S.sk
-        cs = cards.calendar_strip(sk, t0=0.1, dur=2.6, x0=200, marked=False)
-        cells = cs['cells']
-        for k, (m, note, sub, ph) in enumerate((('Boedromion', 'Greater Mysteries', 'early autumn', 'Boedromion'),
-                                                 ('Anthesterion', 'Lesser Mysteries', "late winter", "winter's end"))):
+        cards.meander_border(sk, cards.CARD_RECT, -50.0, 0.5)
+        cw, ch, x0, y0 = 540, 168, 150, 262
+        sk.at(0.05)
+        cards._text(sk, 'the Athenian year', x0 + 8, 186, size=44, font='serif_i', anchor='lm', a=0.92, dur=0.4)
+        cards.red_rule(sk, x0 + 60, 216, w=100, t0=0.3, dur=0.3, lw=2.8)
+        cells = {}
+        for r in range(5):
+            y = y0 + r * ch
+            sk.items.append(('s', sk.wobble(seg((x0, y), (x0 + 3 * cw, y)), 0.3), 1.8 if 0 < r < 4 else 2.2, 1.0,
+                             sk.layer, 0.05 + 0.12 * r, 0.45))
+        for k in range(4):
+            xa = x0 + k * cw
+            sk.items.append(('s', sk.wobble(seg((xa, y0), (xa, y0 + 4 * ch)), 0.2), 1.8, 1.0, sk.layer, 0.1 + 0.08 * k, 0.5))
+        for i, (m, eq) in enumerate(cards.ATTIC_MONTHS):
+            r, c = divmod(i, 3)
+            xa, ya = x0 + c * cw, y0 + r * ch
+            sk.at(0.25 + 0.06 * i)
+            cards.label(sk, m, xa + cw / 2, ya + ch / 2 - 36, size=38, dur=0.25)
+            cards._text(sk, eq, xa + cw / 2, ya + ch / 2 + 8, size=31, font='serif_i', a=0.85, dur=0.2)
+            cells[m] = (xa, ya, xa + cw, ya + ch)
+        for k, (m, note, ph) in enumerate((('Boedromion', 'Greater Mysteries · early autumn', 'Boedromion'),
+                                            ('Anthesterion', "Lesser Mysteries · winter's end", "winter's end"))):
             xa, ya, xb, yb_ = cells[m]
-            tt = max(1.6, S.t(TM.w(61, ph)) - 0.1)
+            tt = max(1.2, S.t(TM.w(61, ph)) - 0.1)
             sk.at(tt)
             sk.wash(cards._rect(xa + 4, ya + 4, xb - 4, yb_ - 4), OCHRE, a=0.5, dur=0.6)
             sk.add(cards._close(cards._rect(xa + 10, ya + 10, xb - 10, yb_ - 10)), w=1.4, a=0.9, dur=0.4)
-            sk.add(seg(((xa + xb) / 2, yb_ + 8), ((xa + xb) / 2, yb_ + 50)), w=1.4, dur=0.15)
-            cards._text(sk, note, (xa + xb) / 2, yb_ + 86, size=36, font='serif', dur=0.4)
-            cards._text(sk, sub, (xa + xb) / 2, yb_ + 128, size=28, font='serif_i', a=0.85, dur=0.3)
-        xb0 = (cells['Boedromion'][0] + cells['Boedromion'][2]) / 2
-        xa0 = (cells['Anthesterion'][0] + cells['Anthesterion'][2]) / 2
-        tB = S.t(TM.w(61, 'Boedromion'))
-        tA = S.t(TM.w(61, "winter's end"))
-        keys = sorted([(0.0, xb0 - 420), (max(0.6, tB - 0.2), xb0), (max(1.2, tB + 1.0), xb0 + 60),
-                       (max(1.8, tA - 0.1), xa0 - 40), (max(2.4, S.dur), xa0 + 20)])
-        S.cam = lambda u: (env(u, [(0, 1.06), (S.dur, 1.0)]), env(u, keys), 560.0)
+            cards._text(sk, note, (xa + xb) / 2, ya + ch / 2 + 50, size=31, font='serif', dur=0.5)
+        S.cam = ch5.ch5_safe_cam(drift(1.0, (960, 540), 1.02, (965, 545), S.dur), sk.items, S.dur)
 
     def j_ear(S):
         sk = S.sk
         t_ear = S.t(TM.w(61, 'an ear of grain'))
         t_per = S.t(TM.w(61, 'Perhaps'))
         sk.on(10)
-        cards.wheat_ear(sk, 1000, 1040, s=1.0, ang=-0.05, t0=0.4, dur=max(3.0, t_ear + 1.0), length=780, seed=9)
-        ch6_caption(sk, 'Hippolytus, Refutation of All Heresies 5.8', x=150, y=960, size=30,
+        cards.wheat_ear(sk, 1000, 1040, s=1.0, ang=-0.05, t0=0.1, dur=max(3.0, t_ear + 1.0), length=780, seed=9)
+        ch6_caption(sk, 'Hippolytus, Refutation of All Heresies 5.8', x=130, y=930, size=40,
                       sub='c. 230 CE: “an ear of grain, reaped in silence” (paraphrase)', t0=0.6, dur=1.6, lift=0.35)
         S.night = 0.62
 
@@ -481,25 +624,33 @@ def _end_of_rites(TM):
             return out
         S.dyn = dyn
         S.cam = drift(1.0, (960, 560), 1.1, (985, 530), S.dur)
+        ch6_pin(S)
 
     def k_timeline(S):
         sk = S.sk
         X = cards.TL_X
-        tl = cards.timeline(sk, t0=0.0, dur=2.4, x_from=X(-100), x_to=X(480), marks=('ovid', 'claudian'), red_first=False)
+        # the timeline the viewer knows: there, finished, at the cut (Ovid and Claudian on it); only Theodosius inks in
+        i0 = len(sk.items)
+        cards.frieze_bands(sk, X(-100) - 1400, X(480) + 1400, 0.0, 1.0)   # the bands run on past the picture
+        tl = cards.timeline(sk, t0=0.0, dur=2.4, x_from=X(-100), x_to=X(480), marks=('ovid', 'claudian'), red_first=False,
+                            bands=False)
+        myth.predrawn(sk, i0)
         tt = S.t(TM.w(62, 'Theodosius'))
-        cards.tl_mark(sk, 'theodosius', t0=max(2.6, tt - 0.2), dur=1.3, red=True)
+        cards.tl_mark(sk, 'theodosius', t0=max(0.4, tt - 0.2), dur=1.3, red=True)
         xt = X(391.5)
-        S.cam = lambda u: (env(u, [(0, 0.92), (S.dur, 1.05)]), env(u, [(0, X(150)), (max(1, tt - 0.5), xt - 60), (S.dur, xt - 20)]),
-                           env(u, [(0, 560.0), (S.dur, 640.0)]))
+        # (zoom never above 1, no vertical move: the meander bands stay whole; every label in the safe area)
+        S.cam = ch5.ch5_safe_cam(lambda u: (1.0, env(u, [(0, X(150)), (max(1, tt - 0.5), xt - 320), (S.dur, xt - 260)]),
+                                            540.0), sk.items, S.dur)
 
     def l_ruin(S):
         sk = S.sk
-        an = sets.set_sacred_way(sk, 'ruin', t0=0.0, dur=4.6, layer=0)
+        an = sets.set_sacred_way(sk, 'ruin', t0=0.0, dur=1.8, layer=0)
         wind = sets._wind_fn(-100, 2120, lambda x: 1000.0, 0, n=16, h=40, ys=(1010, 1075))
         S.dyn = lambda u: wind(u, strength=1.2)
-        ch6_caption(sk, 'Alaric in Greece, 396 CE', x=150, y=215, size=34, t0=S.t(TM.w(62, 'Alaric')) - 0.1, dur=1.2)
+        ch6_caption(sk, 'Alaric in Greece, 396 CE', x=130, y=150, size=42, t0=S.t(TM.w(62, 'Alaric')) - 0.1, dur=1.2)
         bx0, by0, bx1, by1 = an['blank']
         S.cam = drift(1.18, (960, (by0 + by1) / 2), 1.0, (960, 540), S.dur)
+        ch6_pin(S)
 
     return [Shot(TM.ps(61) - 0.25, i_calendar, name='609 Boedromion; a lesser rite at winter\'s end', seed=609),
             Shot(_cut(TM, 61, 'One Christian'), j_ear, name='610 an ear of grain, shown in silence', seed=610),
@@ -521,10 +672,13 @@ def _what_for(TM):
         cx, cy, r = 960, 540, 270
         t_fl = S.t(TM.w(63, 'flowers'))
         t_ri = S.t(TM.w(63, 'She rises'))
+        # the year wheel the viewer knows: there, finished, at the cut
+        i0 = len(sk.items)
         cards.versions_wheel(sk, 'thirds', t0=0.1, dur=2.6, cx=cx, cy=cy, r=r, card=True, labels=True)
+        myth.predrawn(sk, i0)
         # flowers at spring, inked as they are named
         rng_ = [(-160, 0), (-142, 1), (-124, 2), (-170, 3)]
-        sk.at(max(2.8, t_fl - 0.1))
+        sk.at(max(0.3, t_fl - 0.1))
         for ad, k in rng_:
             a_ = math.radians(ad)
             cards._flower(sk, cx + r * 1.18 * math.cos(a_), cy + r * 1.18 * math.sin(a_), 1.1, k)
@@ -536,30 +690,42 @@ def _what_for(TM):
 
         def dyn(u):
             a_ = math.radians(ang(u))
-            if u < 2.4:
+            if u < 0.1:
                 return []
             px, py = cx + r * 0.84 * math.cos(a_), cy + r * 0.84 * math.sin(a_)
-            k = min(1.0, (u - 2.4) / 0.5)
+            k = min(1.0, (u - 0.1) / 0.4)
             return [('k', ellpoly(px, py, 11, 11, 16), k, 30), ('s', ell(px, py, 19, 19, 0, 4), 1.6, 0.8 * k, 30),
                     ('w', ellpoly(px, py, 26, 26, 16), GOLDW, 0.5 * k, 29)]
         S.dyn = dyn
-        S.cam = drift(1.0, (960, 540), 1.08, (900, 500), S.dur)
+        S.cam = ch5.ch5_safe_cam(drift(1.0, (960, 540), 1.04, (960, 532), S.dur), sk.items, S.dur)
 
     def n_ticks(S):
         sk = S.sk
+        # the 495-line grid the viewer knows (Chapter II, same place): there, finished, at the cut; the few lines on
+        # the seasons are touched red as the words say 'a few of its lines'
         red = (400, 401, 402, 453, 454)
-        cards.hymn_ticks(sk, x0=267, y0=250, red=red, t0=0.1, dur=2.2)
-        cards._text(sk, 'the seasons: a few lines of 495', 960, 900, size=40, font='serif_i', dur=0.8)
-        cards.red_rule(sk, 960, 945, w=90, dur=0.3)
-        S.cam = drift(1.5, (900, 450), 1.0, (960, 560), S.dur)
+        i0 = len(sk.items)
+        G = cards.hymn_ticks(sk, x0=268, y0=300, red=(), t0=0.0, dur=1.0)
+        myth.predrawn(sk, i0)
+        t_few = max(0.4, S.t(TM.w(63, 'only a few')))
+        for j, i in enumerate(red):
+            x, y = G['xy'][i]
+            sk.items.append(('r', seg((x, y - 15), (x + 2, y + 15)), 4.6, 1.0, sk.layer, t_few + 0.12 * j, 0.12))
+        sk.at(t_few + 0.3)
+        cards._text(sk, 'the seasons: a few lines of 495', 960, 946, size=44, font='serif_i', dur=0.8)
+        cards.red_rule(sk, 960, 994, w=90, dur=0.3)
+        ry = G['xy'][red[0]][1]
+        S.cam = ch5.ch5_safe_cam(lambda u: (env(u, [(0, 1.0), (t_few, 1.04), (S.dur, 1.06)]),
+                                            env(u, [(0, 960.0), (S.dur, 960.0)]),
+                                            env(u, [(0, 560.0), (t_few, 600.0), (S.dur, 610.0)])), sk.items, S.dur)
 
     def o_jars(S):
         sk = S.sk
-        an = sets.set_fields(sk, 'jars', t0=0.0, dur=3.4, layer=0)
+        an = sets.set_fields(sk, 'jars', t0=0.0, dur=1.5, layer=0)
         sun = an['sun']
         tw_ = S.t(TM.w(64, 'Others keep'))
-        cards.margin_note(sk, 'summer?', sun[0] + 110, sun[1] + 20, size=40, t0=max(2.0, S.t(TM.w(64, 'dry Greek'))), dur=0.8)
-        cards.margin_note(sk, 'winter?', sun[0] - 470, sun[1] + 60, size=40, t0=max(3.0, tw_ + 0.2), dur=0.8)
+        cards.margin_note(sk, 'summer?', sun[0] + 110, sun[1] + 20, size=44, t0=max(1.0, S.t(TM.w(64, 'dry Greek'))), dur=0.8)
+        cards.margin_note(sk, 'winter?', sun[0] - 470, sun[1] + 60, size=44, t0=max(1.5, tw_ + 0.2), dur=0.8)
 
         def dyn(u):
             k = env(u, [(0, 0.0), (tw_ - 0.2, 0.0), (tw_ + 1.6, 1.0)])
@@ -579,12 +745,24 @@ def _what_for(TM):
         B = cast.bust('demeter', expr='grief', angle='profile')
         x, y, s_ = 1120, 1150, 1.18
         hx, hy = cast.anchor(B, 'head', x, y, s_, -1)
-        for j, (rr, a_) in enumerate(((620, 0.35), (430, 0.45), (260, 0.5))):
-            sk.on(2 + j).at(0.0)
-            sk.glow(ellpoly(hx - 40, hy + 60, rr * 1.2, rr, 40), a=a_, dur=1.2)
-        ch6_put(sk, B, x, y, s_, -1, t0=0.2, dur=1.8, layer=20)
-        S.night = 0.42
-        S.cam = drift(1.0, (1000, 560), 1.12, (hx - 60, hy + 80), S.dur)
+        # light raking in from high on the left, a slanting shaft across her face (no round spotlight), there at the
+        # cut with the bust already drawn; the shaft slowly widens
+        d = np.array([0.62, 0.78])
+        d = d / np.hypot(*d)
+        n_ = np.array([-d[1], d[0]])
+        c = np.array([hx + 20.0, hy + 40.0])
+
+        def shaft(w0, w1, a0=-1400.0, a1=900.0):
+            A, B_ = c + d * a0, c + d * a1
+            return np.array([A + n_ * w0, B_ + n_ * w1, B_ - n_ * w1, A - n_ * w0])
+        for j, (w0, w1, a_) in enumerate(((260, 520, 0.42), (170, 360, 0.48), (90, 210, 0.5))):
+            sk.on(2 + j).at(-50.0)
+            sk.glow(shaft(w0, w1), a=a_, dur=0.5)
+        sk.on(1).at(-50.0)
+        sk.glow(ellpoly(hx - 10, hy + 30, 210, 150, 30), a=0.3, dur=0.5)
+        ch6_put(sk, B, x, y, s_, -1, t0=-50.0, dur=1.0, layer=20)
+        S.night = 0.5
+        S.cam = drift(1.06, (hx - 160, hy + 160), 1.14, (hx - 90, hy + 110), S.dur)
 
     return [Shot(TM.ps(63) - 0.25, m_head, name='613a what was this story for?', seed=6131),
             Shot(_cut(TM, 63, 'The familiar'), m_wheel, name='613 the seasons; she rises in spring', seed=613),
@@ -598,8 +776,8 @@ def _mother(TM):
     def r_foley(S):
         sk = S.sk
         cards.book_cover(sk, 640, 520, 700, 480, ['The Homeric Hymn', 'to Demeter'], style='plain', col=TERRA,
-                         sub='Helene P. Foley · 1994', t0=0.1, dur=2.4)
-        ch6_caption(sk, 'Helene P. Foley, The Homeric Hymn to Demeter (1994)', x=110, y=992, size=30,
+                         sub='Helene P. Foley · 1994', t0=0.0, dur=1.1)
+        ch6_caption(sk, 'Helene P. Foley, The Homeric Hymn to Demeter (1994)', x=130, y=975, size=38,
                       t0=S.t(TM.w(65, 'Helene Foley')) + 0.2, dur=1.4)
         t_m = S.t(TM.w(65, 'a mother'))
         t0_ = max(2.8, t_m - 0.2)
@@ -608,6 +786,7 @@ def _mother(TM):
         cast.embrace_pair(sk, 1440, 960, s=1.8, layer=60)
         ch6_squeeze(sk, i0, t0_, 1.6)
         S.cam = drift(1.0, (960, 540), 1.06, (1000, 540), S.dur)
+        ch6_pin(S)
 
     FR = dict(x0=0, width=4200, layer=0)
 
@@ -615,7 +794,15 @@ def _mother(TM):
         """the wedding procession (father, mother with torches, the cart, the groom's house) and the abduction
         (Demeter with her torch behind the chariot); T: name -> ink time (ignored when pre)"""
         P = -50.0 if pre else None
-        frieze_at(sk, 'ascalaphus', 520, fr, P if pre else T['father'])
+        # the bride's father: a robed, bearded man with a staff (the elbow low and bent, never a rigid pointing arm)
+        i0 = len(sk.items)
+        ch5.ch5_frieze_dis(sk, 520, fr, f=1, t0=P if pre else T['father'])
+        if not pre:
+            its = sk.items[i0:]
+            st = min(it[-2] for it in its)
+            en = max(it[-2] + it[-1] for it in its)
+            k_ = min(1.0, 1.2 / max(1e-6, en - st))
+            sk.items[i0:] = [it[:-2] + (T['father'] + (it[-2] - st) * k_, it[-1] * k_) for it in its]
         frieze_at(sk, 'torchbearer', 830, fr, P if pre else T['mother'])
         frieze_at(sk, 'wedding', 1330, fr, P if pre else T['cart'])
         _frieze_house(sk, 2000, fr, P if pre else T['house'])
@@ -624,10 +811,10 @@ def _mother(TM):
 
     def s_frieze(S):
         sk = S.sk
-        fr = sets.set_frieze(sk, 'band', t0=0.0, dur=2.0, **FR)
+        fr = sets.set_frieze(sk, 'band', pre=True, **FR)      # the frieze the viewer knows (Chapter V)
         t_ = lambda ph: S.t(TM.w(65, ph))
-        T = dict(father=max(1.2, t_('fathers') - 0.2), mother=max(1.8, t_('a bride') - 0.3),
-                 cart=max(2.2, t_('a bride') + 0.2), house=max(2.6, t_("husband's") - 0.5))
+        T = dict(father=max(0.1, t_('fathers') - 0.7), mother=max(0.6, t_('a bride') - 0.3),
+                 cart=max(1.0, t_('a bride') + 0.2), house=max(1.4, t_("husband's") - 0.5))
         i0 = len(sk.items)
         frieze_all(sk, fr, T, False)
         # the abduction figures belong to the next shot: drop them here
@@ -650,9 +837,10 @@ def _mother(TM):
 
     def u_refuse(S):
         sk = S.sk
-        an = sets.set_olympus(sk, 'far', t0=0.0, dur=2.6, layer=0)
-        F = cast.demeter('refuse', hf=1, expr='stern', arm_n=cast._A((88, -214), 'palm_out'))   # open elbow
-        ch6_put(sk, F, 520, 1260, 2.15, 1, t0=1.3, dur=1.5, layer=30)
+        an = sets.set_olympus(sk, 'far', pre=True, layer=0)          # Olympus far off, as in Chapter II
+        # a raised palm at shoulder height, the elbow bent and low (never a straight, rigid arm)
+        F = cast.demeter('refuse', hf=1, expr='stern', arm_n=cast._A((80, -232), 'palm_out', wrist=-0.15))
+        ch6_put(sk, F, 520, 1260, 2.15, 1, t0=0.1, dur=1.0, layer=30)
         sm = an['dyn']['smoke']
         t_h = S.t(TM.w(66, 'and to be heard'))
         S.dyn = lambda u: sm(u, k=env(u, [(0, 1.0), (t_h, 1.0), (S.dur, 0.25)]))
@@ -778,12 +966,12 @@ def _close(TM):
         sk.on(2).at(0.0)
         panel = cards._rect(250, 120, 1670, 990)
         sk.occ(panel, dur=0.2)
-        sk.wash(panel, STONE, a=0.5, dur=0.8)
-        sk.add(cards._close(panel), w=3.0, dur=0.6)
-        sk.add(cards._close(cards._rect(280, 150, 1640, 960)), w=1.4, a=0.8, dur=0.5)
-        ch6_put(sk, cast.bust('demeter', expr='calm', angle='profile'), 640, 960, 1.05, 1, t0=0.5, dur=1.5, layer=20)
-        ch6_put(sk, cast.bust('persephone', expr='calm', angle='profile', crown=True), 1290, 960, 1.05, -1, t0=1.3,
-                dur=1.5, layer=40)
+        sk.wash(panel, STONE, a=0.5, dur=0.6)
+        sk.add(cards._close(panel), w=3.0, dur=0.35)
+        sk.add(cards._close(cards._rect(280, 150, 1640, 960)), w=1.4, a=0.8, dur=0.3)
+        ch6_put(sk, cast.bust('demeter', expr='calm', angle='profile'), 640, 960, 1.05, 1, t0=0.15, dur=1.0, layer=20)
+        ch6_put(sk, cast.bust('persephone', expr='calm', angle='profile', crown=True), 1290, 960, 1.05, -1, t0=0.6,
+                dur=1.0, layer=40)
         S.cam = drift(1.0, (960, 560), 1.05, (960, 540), S.dur)
 
     def z_last(S):
