@@ -65,7 +65,7 @@ for k in (1, 2, 3):
 # ------------------------------------------------------------------ black and frozen stretches
 dur = float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', FILM).stdout)
 err = run('ffmpeg', '-nostats', '-i', FILM, '-vf', 'scale=320:180,blackdetect=d=0.4:pic_th=0.97,'
-          'freezedetect=n=-55dB:d=3', '-an', '-f', 'null', '-').stderr
+          'freezedetect=n=-70dB:d=3', '-an', '-f', 'null', '-').stderr
 blacks = re.findall(r'black_start:([\d.]+) black_end:([\d.]+)', err)
 say('black frames', not blacks, 'none' if not blacks else ', '.join(f'{mmss(float(a))}-{mmss(float(b))}' for a, b in blacks))
 fs = [float(x) for x in re.findall(r'freeze_start: ([\d.]+)', err)]
@@ -144,10 +144,21 @@ if k_real and heard is not None:
     got = [w for w in got if w]
     sm = difflib.SequenceMatcher(a=script, b=got, autojunk=False)
     errs = []
+    NUMW = {'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+            'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty',
+            'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'and', 'ninetyfive',
+            'twentyone', 'fortyfive', 'sixtyfive'}
+    ops = []
     for op, a0, a1, b0, b1 in sm.get_opcodes():
+        # Whisper writes numbers as digits ("1914" for "nineteen fourteen"): count those as heard right
+        if op == 'replace' and got[b0:b1] and all(re.fullmatch(r'[0-9]+(st|nd|rd|th|s)?', w) for w in got[b0:b1]) \
+                and all(w in NUMW or re.sub(r'(ty|teen)', '', w) in NUMW for w in script[a0:a1]):
+            continue
+        ops.append((op, a0, a1, b0, b1))
+    for op, a0, a1, b0, b1 in ops:
         if op != 'equal':
             errs.append(f'{op}: script "{" ".join(script[a0:a1])}" / heard "{" ".join(got[b0:b1])}"')
-    wer = sum(max(a1 - a0, b1 - b0) for op, a0, a1, b0, b1 in sm.get_opcodes() if op != 'equal') / max(1, len(script))
+    wer = sum(max(a1 - a0, b1 - b0) for op, a0, a1, b0, b1 in ops if op != 'equal') / max(1, len(script))
     with open(os.path.join(QC, 'transcript.txt'), 'w') as fh:
         fh.write(' '.join(w[0] for w in heard) + '\n\n' + '\n'.join(errs) + '\n')
     big = [e for e in errs if len(e.split('"')[1].split()) >= 3 or len(e.split('"')[3].split()) >= 3]

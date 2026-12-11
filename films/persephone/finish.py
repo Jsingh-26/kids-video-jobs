@@ -180,6 +180,33 @@ for w in W:
         cues.append(cur); cur = []
 if cur:
     cues.append(cur)
+
+
+def _shown(ws):
+    text = ' '.join(x[0] for x in ws)
+    for plain, shown in CAPTION_SPELL.items():
+        text = text.replace(plain, shown)
+    return text
+
+
+def _fits(ws):
+    words = _shown(ws).split()
+    return len(' '.join(words)) <= 42 or any(max(len(' '.join(words[:k])), len(' '.join(words[k:]))) <= 42
+                                             for k in range(1, len(words)))
+
+
+split = []
+for c in cues:                   # a caption that can't make two lines of 42 becomes two captions
+    todo = [c]
+    while todo:
+        c = todo.pop(0)
+        if _fits(c) or len(c) < 2:
+            split.append(c)
+            continue
+        k = min(range(1, len(c)), key=lambda k: abs(len(_shown(c[:k])) - len(_shown(c[k:]))) -
+                (6 if c[k - 1][0][-1] in ',;:' else 0))
+        todo[:0] = [c[:k], c[k:]]
+cues = split
 with open(os.path.join(OUT, 'captions.en.srt'), 'w') as fh:
     for i, c in enumerate(cues, 1):
         text = ' '.join(x[0] for x in c)
