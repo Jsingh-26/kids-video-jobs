@@ -189,6 +189,9 @@ with open(os.path.join(OUT, 'captions.en.srt'), 'w') as fh:
                     best = (s, a + '\n' + b)
             text = best[1]
         a, b = T.v(c[0][1]), T.v(c[-1][2]) + 0.25
+        if i < len(cues):                       # two frames clear of the next caption, and at least 0.8 s long
+            nxt = T.v(cues[i][0][1])
+            b = min(max(b, a + 0.8), nxt - 0.084)
         fh.write(f'{i}\n{ts(a)} --> {ts(b)}\n{text}\n\n')
 
 # ------------------------------------------------------------------ chapters (for the description) and review clips

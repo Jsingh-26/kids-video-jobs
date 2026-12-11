@@ -47,7 +47,13 @@ def lerp(a, b, k):
 
 
 def env(u, keys):
-    """keys: [(t, value)], eased between keys"""
+    """keys: [(t, value)], eased between keys. A key timed before the one ahead of it (word timings can reorder
+    keys) is moved to 0.6 s after that one, so the value eases there instead of jumping."""
+    if any(b[0] < a[0] for a, b in zip(keys, keys[1:])):
+        fixed = [keys[0]]
+        for t, v in keys[1:]:
+            fixed.append((t if t >= fixed[-1][0] else fixed[-1][0] + 0.6, v))
+        keys = fixed
     if u <= keys[0][0]:
         return keys[0][1]
     for (t0, a), (t1, b) in zip(keys, keys[1:]):
@@ -192,6 +198,21 @@ class ShotCtx:
         return film_time - self.shot.start
 
 
+def soften_fades(items):
+    """A wash or ink fill that covers much of the frame and was squeezed into a few frames (timings packed to fit the
+    words) reads as a flash. Give big ones at least 0.6 s to fade in, middling ones 0.3 s."""
+    out = []
+    for it in items:
+        if it[0] in ('w', 'k', 'q'):
+            P = np.asarray(it[1], float)
+            area = float(np.ptp(P[:, 0]) * np.ptp(P[:, 1])) if len(P) > 2 else 0.0
+            need = 0.6 if area > 150000 else 0.3 if area > 20000 else 0.0
+            if it[-1] < need:
+                it = it[:-1] + (need,)
+        out.append(it)
+    return out
+
+
 class Shot:
     def __init__(self, start, draw, name='', seed=7, speed=1500.0):
         self.start = float(start)
@@ -206,6 +227,7 @@ class Shot:
         if self._ctx is None:
             S = ShotCtx(self, (self.end or self.start + 5) - self.start)
             self.draw(S)
+            S.sk.items = soften_fades(S.sk.items)
             self._ctx = S
         return self._ctx
 

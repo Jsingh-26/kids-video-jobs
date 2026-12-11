@@ -80,6 +80,15 @@ jobs:
           for f in film.mp4 short1.mp4 short2.mp4 short3.mp4; do ffmpeg -nostdin -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3 | sed "s/^/$f /"; done | tee -a "$GITHUB_STEP_SUMMARY"
           cat chapters.txt >> "$GITHUB_STEP_SUMMARY"
           sha256sum film.mp4 short1.mp4 short2.mp4 short3.mp4 thumbnail.jpg captions.en.srt | tee SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Deterministic checks and the YouTube package
+        run: |
+          set +e
+          pip install -q faster-whisper
+          python3 films/persephone/package.py out
+          python3 films/persephone/qc.py out
+          mkdir -p reviews && cp out/qc/report.txt reviews/persephone-qc.txt
+          { echo; echo '### QC'; echo '```'; cat out/qc/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
       - name: Gemini watches every chapter and every Short
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
@@ -115,6 +124,11 @@ jobs:
             out/chapters.txt
             out/shorts.json
             out/SHA256SUMS
+            out/description.txt
+            out/shorts-descriptions.txt
+            out/tags.txt
+            out/CREDITS.md
+            out/qc/
           retention-days: 60
           if-no-files-found: ignore
       - name: Hand the same files back for review
@@ -125,6 +139,8 @@ jobs:
           [ -f out/film.mp4 ] || exit 0
           d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d
           cp out/film.mp4 out/short1.mp4 out/short2.mp4 out/short3.mp4 out/thumbnail.jpg out/captions.en.srt out/chapters.txt out/shorts.json out/SHA256SUMS $d/
+          cp out/description.txt out/shorts-descriptions.txt out/tags.txt out/CREDITS.md $d/ 2>/dev/null
+          [ -d out/qc ] && cp -r out/qc $d/
           cd $d
           echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
           for f in film.mp4 short1.mp4 short2.mp4 short3.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done

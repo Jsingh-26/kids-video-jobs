@@ -850,7 +850,7 @@ def s021(TM):
         book = ch1_book()
         S.dyn = lambda u: book((u - t_close) / 1.0)
         S.cam = ch1_cam([(0.0, (1.0, 980, 620)), (1.0, (1.0, 990, 620)), (t_but + 0.3, (1.22, 1290, 680)),
-                         (t_but + 2.6, (1.04, 990, 580)), (t3 + 1.0, (1.0, 970, 585)), (t_close - 0.1, (1.0, 960, 590)),
+                         (t_but + 2.6, (1.04, 990, 580)), (min(t3 + 1.0, t_close - 0.8), (1.0, 970, 585)), (t_close - 0.1, (1.0, 960, 590)),
                          (t_close + 1.1, (1.14, 680, 690)), (S.dur, (1.15, 670, 692))])
     return Shot(t_start, draw, name='021 the desk: books pile up; later, later, later; the picture book closes', seed=121)
 
