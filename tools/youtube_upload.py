@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload one approved video to YouTube (Glow Films or Myths in Ink). Runs inside GitHub Actions.
+"""Upload one approved video to YouTube (Glow Films, Myths in Ink or AI Workflows Academy). Runs inside GitHub Actions.
 
   python3 tools/youtube_upload.py fetch    get the video onto the runner -> out/final.mp4
   python3 tools/youtube_upload.py send     check everything, then upload (unless CHECK_ONLY)
@@ -8,6 +8,7 @@
 Env: VIDEO (the name of uploads/<VIDEO>.yml), CHECK_ONLY ("true"/"false"),
 YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (send only; Glow Films),
 YT_MYTHS_CLIENT_ID, YT_MYTHS_CLIENT_SECRET, YT_MYTHS_REFRESH_TOKEN (send only; Myths in Ink),
+YT_AIWA_CLIENT_ID, YT_AIWA_CLIENT_SECRET, YT_AIWA_REFRESH_TOKEN (send only; AI Workflows Academy),
 KAGGLE_USERNAME + KAGGLE_KEY or KAGGLE_API_TOKEN (fetch, when the video comes from Kaggle).
 
 The video is drawn on this runner (video.render, a script in the repo; 2D films), or comes from Kaggle
@@ -39,15 +40,23 @@ OUT = os.path.join(ROOT, 'out', 'final.mp4')
 API = 'https://www.googleapis.com/youtube/v3'
 UPLOAD_API = 'https://www.googleapis.com/upload/youtube/v3'
 # Every channel the button may upload to, each with its own key (repository secrets). A film goes to the
-# channel named by channel_id in uploads/<name>.yml (Glow Films when the line is missing), uses only that
-# channel's key, and stops unless the key reports that same channel id. A key never serves two channels.
+# channel named by channel_id in uploads/<name>.yml (the line is required; a file without it stops), uses
+# only that channel's key, and stops unless the key reports that same channel id. A key never serves two
+# channels. AI Workflows Academy (tutorials) is fenced off twice more: its files must be named aiwa-<name>.yml
+# and an aiwa- file must name its channel, so one wrong line can never send a tutorial to a story channel
+# (or a story to the tutorial channel); and its videos are never made for kids.
 GLOW_FILMS = 'UCgCAOt1sETMx0ygwXScsYKw'
+MYTHS_IN_INK = 'UCmFg7Fl_y1umOrv4Q94gjEA'
+AI_WORKFLOWS_ACADEMY = 'UCmX3JNyhsnruBFRfSEl28gA'
 CHANNELS = {
     GLOW_FILMS: {'name': 'Glow Films', 'slug': 'glow-films',
                  'env': ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN')},
-    'UCmFg7Fl_y1umOrv4Q94gjEA': {'name': 'Myths in Ink', 'slug': 'myths-in-ink',
-                                 'env': ('YT_MYTHS_CLIENT_ID', 'YT_MYTHS_CLIENT_SECRET', 'YT_MYTHS_REFRESH_TOKEN')},
+    MYTHS_IN_INK: {'name': 'Myths in Ink', 'slug': 'myths-in-ink',
+                   'env': ('YT_MYTHS_CLIENT_ID', 'YT_MYTHS_CLIENT_SECRET', 'YT_MYTHS_REFRESH_TOKEN')},
+    AI_WORKFLOWS_ACADEMY: {'name': 'AI Workflows Academy', 'slug': 'ai-workflows-academy', 'prefix': 'aiwa-',
+                           'env': ('YT_AIWA_CLIENT_ID', 'YT_AIWA_CLIENT_SECRET', 'YT_AIWA_REFRESH_TOKEN')},
 }
+STORY_PLAYLISTS = ('wisdom tales', 'jelly and beam', 'stories of kabir')   # Glow Films' playlists
 CHANNEL_ID = GLOW_FILMS                          # the channel of the film being sent; send() sets it from the details
 CHUNK = 8 * 1024 * 1024                          # multiple of 256 KiB, as resumable upload needs
 SECRETS = tuple(n for c in CHANNELS.values() for n in c['env']) + ('KAGGLE_KEY', 'KAGGLE_API_TOKEN')
@@ -293,9 +302,7 @@ def validate(meta):
     problems = []
     if meta.get('test_only') and os.environ.get('CHECK_ONLY', 'false').strip().lower() != 'true':
         problems.append('This details file is a test (test_only: true); it can only run as Check only.')
-    if meta.get('channel_id', GLOW_FILMS) not in CHANNELS:
-        problems.append('channel_id must be one of: ' +
-                        ', '.join(f'{k} ({v["name"]})' for k, v in CHANNELS.items()) + '.')
+    problems += channel_problems(meta, video_name())
     title = str(meta.get('title') or '').strip()
     desc = str(meta.get('description') or '').strip()
     if not title:
@@ -402,11 +409,39 @@ def relink():
             f' again and pick the {ch_name()} channel')
 
 
+def channel_problems(meta, name):
+    """Why this film can't go to the channel its details name (empty when it can)."""
+    cid = str(meta.get('channel_id') or '').strip()
+    known = ', '.join(f'{k} ({v["name"]})' for k, v in CHANNELS.items())
+    if not cid:
+        return ['channel_id is missing; every film must name its channel: ' + known + '.']
+    if cid not in CHANNELS:
+        return ['channel_id must be one of: ' + known + '.']
+    problems = []
+    for k, c in CHANNELS.items():
+        prefix = c.get('prefix')
+        if not prefix:
+            continue
+        if k == cid and not name.startswith(prefix):
+            problems.append(f'{c["name"]} films must be named {prefix}<name>.yml; {name}.yml is not, so it '
+                            'may be a film for another channel.')
+        if k != cid and name.startswith(prefix):
+            problems.append(f'{name}.yml is named as a film for {c["name"]}, but its channel_id is '
+                            f'{CHANNELS[cid]["name"]} ({cid}).')
+    if cid == AI_WORKFLOWS_ACADEMY:
+        if meta.get('made_for_kids') is not False:
+            problems.append('AI Workflows Academy tutorials are never made for kids: made_for_kids must be false.')
+        if str(meta.get('playlist_name') or '').strip().lower() in STORY_PLAYLISTS:
+            problems.append('That playlist belongs to Glow Films, not AI Workflows Academy.')
+    return problems
+
+
 def set_channel(meta):
     global CHANNEL_ID
-    CHANNEL_ID = meta.get('channel_id', GLOW_FILMS)
-    if CHANNEL_ID not in CHANNELS:
-        die(f'channel_id {CHANNEL_ID} is not a channel this button uploads to. Nothing uploaded.')
+    problems = channel_problems(meta, video_name())
+    if problems:
+        die(' '.join(problems) + ' Nothing uploaded.')
+    CHANNEL_ID = str(meta['channel_id']).strip()
 
 
 def access_token():

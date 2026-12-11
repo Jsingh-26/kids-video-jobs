@@ -7,13 +7,13 @@ unless that key reports the film's channel. No network: Google and YouTube are f
 import os, shutil, subprocess, sys, tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-GLOW, MYTHS = 'UCgCAOt1sETMx0ygwXScsYKw', 'UCmFg7Fl_y1umOrv4Q94gjEA'
+GLOW, MYTHS, AIWA = 'UCgCAOt1sETMx0ygwXScsYKw', 'UCmFg7Fl_y1umOrv4Q94gjEA', 'UCmX3JNyhsnruBFRfSEl28gA'
 
 FAKE = r'''
 import json, os, sys
 sys.path.insert(0, os.path.join(os.environ['T_ROOT'], 'tools'))
 import requests
-TOKENS = {'glow-cid': 'glow-access', 'myths-cid': 'myths-access'}
+TOKENS = {'glow-cid': 'glow-access', 'myths-cid': 'myths-access', 'aiwa-cid': 'aiwa-access'}
 CHANNEL_OF = json.loads(os.environ['T_CHANNEL_OF'])     # access token -> channel id it reports
 class R:
     def __init__(s, code, body): s.status_code, s._b, s.text, s.headers = code, body, json.dumps(body), {}
@@ -52,12 +52,22 @@ def main():
     subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=320x240:d=2', '-f', 'lavfi',
                     '-i', 'anullsrc', '-t', '2', '-shortest', f'{root}/out/final.mp4'], check=True)
     base = 'title: "Test"\ndescription: "d"\nmade_for_kids: false\nprivacy: private\nexpect: {duration_s: 2}\n'
-    open(f'{root}/uploads/t-glow.yml', 'w').write(base)                                   # no channel_id = Glow Films
-    open(f'{root}/uploads/t-myths.yml', 'w').write(base + f'channel_id: {MYTHS}\n')
-    open(f'{root}/uploads/t-other.yml', 'w').write(base + 'channel_id: UCxxxxxxxxxxxxxxxxxxxxxx\n')
+    files = {
+        't-glow': f'channel_id: {GLOW}\n', 't-myths': f'channel_id: {MYTHS}\n',
+        't-other': 'channel_id: UCxxxxxxxxxxxxxxxxxxxxxx\n', 't-none': '',
+        'aiwa-t': f'channel_id: {AIWA}\n', 't-aiwa-misnamed': f'channel_id: {AIWA}\n',
+        'aiwa-glow': f'channel_id: {GLOW}\n', 'aiwa-myths': f'channel_id: {MYTHS}\n', 'aiwa-none': '',
+        'aiwa-kids': f'channel_id: {AIWA}\n',
+        'aiwa-playlist': f'channel_id: {AIWA}\nplaylist_name: "Wisdom Tales"\n',
+    }
+    for n, extra in files.items():
+        body = base.replace('made_for_kids: false', 'made_for_kids: true') if n == 'aiwa-kids' else base
+        open(f'{root}/uploads/{n}.yml', 'w').write(body + extra)
     glow_env = {'YT_CLIENT_ID': 'glow-cid', 'YT_CLIENT_SECRET': 'glow-secret-x9', 'YT_REFRESH_TOKEN': 'glow-refresh-x9'}
     myths_env = {'YT_MYTHS_CLIENT_ID': 'myths-cid', 'YT_MYTHS_CLIENT_SECRET': 'myths-secret-x9', 'YT_MYTHS_REFRESH_TOKEN': 'myths-refresh-x9'}
-    right = {'glow-access': GLOW, 'myths-access': MYTHS}
+    aiwa_env = {'YT_AIWA_CLIENT_ID': 'aiwa-cid', 'YT_AIWA_CLIENT_SECRET': 'aiwa-secret-x9', 'YT_AIWA_REFRESH_TOKEN': 'aiwa-refresh-x9'}
+    all_env = {**glow_env, **myths_env, **aiwa_env}
+    right = {'glow-access': GLOW, 'myths-access': MYTHS, 'aiwa-access': AIWA}
     cases = [
         ('Glow Films film, both keys set: passes with the Glow Films key', 't-glow', {**glow_env, **myths_env}, right,
          0, ['client_id=glow-cid', 'Check only: everything looks right'], ['client_id=myths-cid']),
@@ -71,6 +81,26 @@ def main():
          {'glow-access': MYTHS, 'myths-access': MYTHS}, 2, ['not Glow Films'], ['looks right']),
         ('Film for an unknown channel: stops at the details check', 't-other', {**glow_env, **myths_env}, right,
          2, ['channel_id must be one of'], ['TOKEN-REQUEST']),
+        ('Film with no channel_id: stops (no Glow Films default)', 't-none', all_env, right,
+         2, ['channel_id is missing'], ['TOKEN-REQUEST']),
+        ('AI Workflows Academy tutorial, all keys set: passes with its own key only', 'aiwa-t', all_env, right,
+         0, ['client_id=aiwa-cid', AIWA, 'Check only: everything looks right'], ['client_id=glow-cid', 'client_id=myths-cid']),
+        ('Tutorial with Glow Films channel_id: stops, never touches Glow Films', 'aiwa-glow', all_env, right,
+         2, ['named as a film for AI Workflows Academy'], ['TOKEN-REQUEST']),
+        ('Tutorial with Myths in Ink channel_id: stops', 'aiwa-myths', all_env, right,
+         2, ['named as a film for AI Workflows Academy'], ['TOKEN-REQUEST']),
+        ('Tutorial with no channel_id: stops', 'aiwa-none', all_env, right,
+         2, ['channel_id is missing'], ['TOKEN-REQUEST']),
+        ('AI Workflows Academy channel_id on a file not named aiwa-: stops', 't-aiwa-misnamed', all_env, right,
+         2, ['must be named aiwa-'], ['TOKEN-REQUEST']),
+        ('Tutorial marked made for kids: stops', 'aiwa-kids', all_env, right,
+         2, ['never made for kids'], ['TOKEN-REQUEST']),
+        ('Tutorial in a Glow Films playlist: stops', 'aiwa-playlist', all_env, right,
+         2, ['belongs to Glow Films'], ['TOKEN-REQUEST']),
+        ('Tutorial, only the story channels have keys: stops, never uses their keys', 'aiwa-t',
+         {**glow_env, **myths_env}, right, 2, ['no YouTube key for AI Workflows Academy'], ['TOKEN-REQUEST']),
+        ('Tutorial whose key reports Glow Films: stops', 'aiwa-t', all_env,
+         {**right, 'aiwa-access': GLOW}, 2, ['not AI Workflows Academy', 'Nothing uploaded'], ['looks right']),
     ]
     bad = 0
     for label, name, env, chan, code, want, never in cases:

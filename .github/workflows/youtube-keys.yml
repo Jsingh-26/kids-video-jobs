@@ -1,12 +1,13 @@
 name: Check YouTube keys
-# Checks each channel's YouTube key (Glow Films, Myths in Ink): Google accepts it and it reports its own
-# channel id (Myths in Ink linked Dec 11, 2026). Uploads nothing and changes nothing (about 1 YouTube quota unit a key). Runs when pressed,
+# Checks each channel's YouTube key (Glow Films, Myths in Ink, AI Workflows Academy): Google accepts it and it
+# reports its own channel id (Myths in Ink linked Dec 11, 2026; AI Workflows Academy added the same day). Uploads nothing and changes nothing (about 1 YouTube quota unit a key). Runs when pressed,
 # and by itself whenever the upload code changes, so a change can't quietly break a channel's key.
 on:
   workflow_dispatch:
   push:
     paths:
       - tools/youtube_upload.py
+      - tests/youtube-channels/test_channels.py
       - .github/workflows/youtube-keys.yml
       - .github/workflows/youtube-upload.yml
 permissions:
@@ -25,6 +26,9 @@ jobs:
           YT_MYTHS_CLIENT_ID: ${{ secrets.YT_MYTHS_CLIENT_ID }}
           YT_MYTHS_CLIENT_SECRET: ${{ secrets.YT_MYTHS_CLIENT_SECRET }}
           YT_MYTHS_REFRESH_TOKEN: ${{ secrets.YT_MYTHS_REFRESH_TOKEN }}
+          YT_AIWA_CLIENT_ID: ${{ secrets.YT_AIWA_CLIENT_ID }}
+          YT_AIWA_CLIENT_SECRET: ${{ secrets.YT_AIWA_CLIENT_SECRET }}
+          YT_AIWA_REFRESH_TOKEN: ${{ secrets.YT_AIWA_REFRESH_TOKEN }}
         run: python3 tools/youtube_upload.py keys
       - name: Offline test of the channel checks
         run: |

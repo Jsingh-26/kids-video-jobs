@@ -3,14 +3,16 @@
 
   python3 tools/youtube_token.py client_secret.json                          (Glow Films)
   python3 tools/youtube_token.py client_secret.json --channel myths-in-ink   (Myths in Ink)
+  python3 tools/youtube_token.py client_secret.json --channel ai-workflows-academy   (AI Workflows Academy)
 
 client_secret.json is the file you download for a "Desktop app" OAuth client in your Google Cloud
 project (Glow Films). The script opens your browser, you sign in and pick the Glow Films channel,
 and it saves three repository secrets in GitHub with the gh command-line tool:
 YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN. With --channel myths-in-ink you pick the Myths in Ink
 channel instead and it saves YT_MYTHS_CLIENT_ID, YT_MYTHS_CLIENT_SECRET, YT_MYTHS_REFRESH_TOKEN, leaving the
-Glow Films secrets untouched. Each key is saved only after Google confirms it is for that channel's id, so a
-wrong pick saves nothing. The same Desktop app client (same JSON) serves both channels.
+Glow Films secrets untouched; --channel ai-workflows-academy saves YT_AIWA_CLIENT_ID, YT_AIWA_CLIENT_SECRET,
+YT_AIWA_REFRESH_TOKEN the same way. Each key is saved only after Google confirms it is for that channel's id,
+so a wrong pick saves nothing. The same Desktop app client (same JSON) serves every channel.
 Nothing secret is printed on screen.
 
 Run it again only if the button says the key has expired or was revoked. (The project has been In production
@@ -38,6 +40,8 @@ CHANNELS = {
     'glow-films': ('UCgCAOt1sETMx0ygwXScsYKw', 'Glow Films', ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN')),
     'myths-in-ink': ('UCmFg7Fl_y1umOrv4Q94gjEA', 'Myths in Ink',
                      ('YT_MYTHS_CLIENT_ID', 'YT_MYTHS_CLIENT_SECRET', 'YT_MYTHS_REFRESH_TOKEN')),
+    'ai-workflows-academy': ('UCmX3JNyhsnruBFRfSEl28gA', 'AI Workflows Academy',
+                             ('YT_AIWA_CLIENT_ID', 'YT_AIWA_CLIENT_SECRET', 'YT_AIWA_REFRESH_TOKEN')),
 }
 SCOPES = ['https://www.googleapis.com/auth/youtube.upload',
           'https://www.googleapis.com/auth/youtube.force-ssl']
