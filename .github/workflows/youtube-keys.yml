@@ -1,0 +1,32 @@
+name: Check YouTube keys
+# Checks each channel's YouTube key (Glow Films, Myths in Ink): Google accepts it and it reports its own
+# channel id. Uploads nothing and changes nothing (about 1 YouTube quota unit a key). Runs when pressed,
+# and by itself whenever the upload code changes, so a change can't quietly break a channel's key.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/youtube_upload.py
+      - .github/workflows/youtube-keys.yml
+      - .github/workflows/youtube-upload.yml
+permissions:
+  contents: read
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pyyaml
+      - name: Check each channel's key
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_MYTHS_CLIENT_ID: ${{ secrets.YT_MYTHS_CLIENT_ID }}
+          YT_MYTHS_CLIENT_SECRET: ${{ secrets.YT_MYTHS_CLIENT_SECRET }}
+          YT_MYTHS_REFRESH_TOKEN: ${{ secrets.YT_MYTHS_REFRESH_TOKEN }}
+        run: python3 tools/youtube_upload.py keys
+      - name: Offline test of the channel checks
+        run: |
+          command -v ffprobe > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null; }
+          python3 tests/youtube-channels/test_channels.py

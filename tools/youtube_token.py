@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Make the YouTube key for the Upload to YouTube button. Run this on your own computer.
 
-  python3 tools/youtube_token.py client_secret.json
+  python3 tools/youtube_token.py client_secret.json                          (Glow Films)
+  python3 tools/youtube_token.py client_secret.json --channel myths-in-ink   (Myths in Ink)
 
 client_secret.json is the file you download for a "Desktop app" OAuth client in your Google Cloud
 project (Glow Films). The script opens your browser, you sign in and pick the Glow Films channel,
 and it saves three repository secrets in GitHub with the gh command-line tool:
-YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN. Nothing secret is printed on screen.
+YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN. With --channel myths-in-ink you pick the Myths in Ink
+channel instead and it saves YT_MYTHS_CLIENT_ID, YT_MYTHS_CLIENT_SECRET, YT_MYTHS_REFRESH_TOKEN, leaving the
+Glow Films secrets untouched. Each key is saved only after Google confirms it is for that channel's id, so a
+wrong pick saves nothing. The same Desktop app client (same JSON) serves both channels.
+Nothing secret is printed on screen.
 
 Run it again whenever the button says the key has expired (every 7 days while the Google Cloud
 project is in Testing mode). Needs only Python 3 and gh (logged in to GitHub as the repo owner).
@@ -27,7 +32,11 @@ import urllib.request
 import webbrowser
 
 REPO = os.environ.get('REPO', 'Jsingh-26/kids-video-jobs')
-CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'   # Glow Films
+CHANNELS = {
+    'glow-films': ('UCgCAOt1sETMx0ygwXScsYKw', 'Glow Films', ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN')),
+    'myths-in-ink': ('UCmFg7Fl_y1umOrv4Q94gjEA', 'Myths in Ink',
+                     ('YT_MYTHS_CLIENT_ID', 'YT_MYTHS_CLIENT_SECRET', 'YT_MYTHS_REFRESH_TOKEN')),
+}
 SCOPES = ['https://www.googleapis.com/auth/youtube.upload',
           'https://www.googleapis.com/auth/youtube.force-ssl']
 
@@ -38,14 +47,24 @@ def fail(msg):
 
 
 def main():
-    if len(sys.argv) != 2 or not os.path.isfile(sys.argv[1]):
+    args = sys.argv[1:]
+    slug = 'glow-films'
+    if '--channel' in args:
+        i = args.index('--channel')
+        if i + 1 >= len(args) or args[i + 1] not in CHANNELS:
+            fail('--channel must be one of: ' + ', '.join(CHANNELS))
+        slug = args[i + 1]
+        del args[i:i + 2]
+    channel_id, channel_name, secret_names = CHANNELS[slug]
+    if len(args) != 1 or not os.path.isfile(args[0]):
         fail('give the path of the client_secret JSON file you downloaded, e.g.\n'
-             '  python3 tools/youtube_token.py ~/Downloads/client_secret_XXXX.json')
+             '  python3 tools/youtube_token.py ~/Downloads/client_secret_XXXX.json' +
+             ('' if slug == 'glow-films' else f' --channel {slug}'))
     if not shutil.which('gh'):
         fail('the gh command (GitHub CLI) is not installed.')
     if subprocess.run(['gh', 'auth', 'status'], capture_output=True).returncode:
         fail('gh is not logged in. Run: gh auth login')
-    conf = json.load(open(sys.argv[1]))
+    conf = json.load(open(args[0]))
     client = conf.get('installed')
     if not client:
         fail('this is not a "Desktop app" client file. In Google Cloud > Credentials, create an '
@@ -76,10 +95,10 @@ def main():
     redirect = f'http://127.0.0.1:{server.server_port}/'
     url = 'https://accounts.google.com/o/oauth2/v2/auth?' + urllib.parse.urlencode({
         'client_id': cid, 'redirect_uri': redirect, 'response_type': 'code', 'scope': ' '.join(SCOPES),
-        'access_type': 'offline', 'prompt': 'consent', 'state': state,
+        'access_type': 'offline', 'prompt': 'select_account consent', 'state': state,
         'code_challenge': challenge, 'code_challenge_method': 'S256'})
     print('Opening your browser to sign in to Google.')
-    print('Pick the Google account that owns Glow Films, then the Glow Films channel if asked.')
+    print(f'Pick your Google account, then the {channel_name} channel when Google asks which channel.')
     print('If the browser does not open, copy this address into it:\n\n' + url + '\n')
     threading.Thread(target=server.serve_forever, daemon=True).start()
     webbrowser.open(url)
@@ -107,20 +126,20 @@ def main():
                                  headers={'Authorization': 'Bearer ' + tok['access_token']})
     items = json.load(urllib.request.urlopen(req, timeout=60)).get('items') or []
     if not items:
-        fail('that Google account has no YouTube channel. Run this again and pick the Glow Films channel.')
+        fail(f'that Google account has no YouTube channel. Run this again and pick the {channel_name} channel.')
     ch = items[0]
-    if ch['id'] != CHANNEL_ID:
-        fail(f'you picked the channel "{ch["snippet"]["title"]}", not Glow Films. Run this again and pick Glow Films.')
+    if len(items) != 1 or ch['id'] != channel_id:
+        fail(f'you picked the channel "{ch["snippet"]["title"]}", not {channel_name}. Nothing was saved. '
+             f'Run this again and pick {channel_name}.')
     print(f'Signed in as channel: {ch["snippet"]["title"]}')
 
-    for name, value in (('YT_CLIENT_ID', cid), ('YT_CLIENT_SECRET', csecret),
-                        ('YT_REFRESH_TOKEN', tok['refresh_token'])):
+    for name, value in zip(secret_names, (cid, csecret, tok['refresh_token'])):
         r = subprocess.run(['gh', 'secret', 'set', name, '-R', REPO], input=value, text=True,
                            capture_output=True)
         if r.returncode:
             fail(f'gh could not save the secret {name}: {r.stderr.strip()}')
         print(f'Saved secret {name} in {REPO}')
-    print('\nAll set. The Upload to YouTube button can use your channel now.')
+    print(f'\nAll set. The Upload to YouTube button can upload to {channel_name} now.')
 
 
 if __name__ == '__main__':

@@ -5,8 +5,8 @@ run-name: "${{ inputs.check_only && 'Check' || 'Upload' }}: ${{ inputs.video || 
 # in chat. Nothing needs typing: with the video box empty it uploads the next film in
 # queue/youtube-upload.txt (up to 20 a press, so one press can cover a whole week of okayed films,
 # Shorts and Reel copies; if YouTube's daily quota runs out first, the rest stay queued) and, once each upload has gone through, takes it off the queue. Gets the video onto this runner (from Kaggle output, or from a branch of this repo),
-# builds the final cut if the details say how, and uploads it to Glow Films with the details in
-# uploads/<video>.yml.
+# builds the final cut if the details say how, and uploads it with the details in uploads/<video>.yml
+# to the channel those details name (channel_id: Glow Films, or Myths in Ink), with that channel's own key.
 # The run checks the film and its details before uploading anything, so no separate check-only
 # run is needed. ("Check only" still exists and does everything except the upload.)
 on:
@@ -192,6 +192,10 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          # Myths in Ink's own key: used only for films whose details say channel_id UCmFg7Fl_y1umOrv4Q94gjEA
+          YT_MYTHS_CLIENT_ID: ${{ secrets.YT_MYTHS_CLIENT_ID }}
+          YT_MYTHS_CLIENT_SECRET: ${{ secrets.YT_MYTHS_CLIENT_SECRET }}
+          YT_MYTHS_REFRESH_TOKEN: ${{ secrets.YT_MYTHS_REFRESH_TOKEN }}
         id: send
         run: |
           set +e

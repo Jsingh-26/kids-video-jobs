@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Upload one approved video to YouTube (Glow Films). Runs inside GitHub Actions.
+"""Upload one approved video to YouTube (Glow Films or Myths in Ink). Runs inside GitHub Actions.
 
   python3 tools/youtube_upload.py fetch    get the video onto the runner -> out/final.mp4
   python3 tools/youtube_upload.py send     check everything, then upload (unless CHECK_ONLY)
+  python3 tools/youtube_upload.py keys     check each channel's key reports its own channel; uploads nothing
 
 Env: VIDEO (the name of uploads/<VIDEO>.yml), CHECK_ONLY ("true"/"false"),
-YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (send only),
+YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (send only; Glow Films),
+YT_MYTHS_CLIENT_ID, YT_MYTHS_CLIENT_SECRET, YT_MYTHS_REFRESH_TOKEN (send only; Myths in Ink),
 KAGGLE_USERNAME + KAGGLE_KEY or KAGGLE_API_TOKEN (fetch, when the video comes from Kaggle).
 
 The video is drawn on this runner (video.render, a script in the repo; 2D films), or comes from Kaggle
@@ -36,9 +38,19 @@ SRC = os.path.join(WORK, 'src')          # files of video.repo_branch, when the 
 OUT = os.path.join(ROOT, 'out', 'final.mp4')
 API = 'https://www.googleapis.com/youtube/v3'
 UPLOAD_API = 'https://www.googleapis.com/upload/youtube/v3'
-CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'          # Glow Films
+# Every channel the button may upload to, each with its own key (repository secrets). A film goes to the
+# channel named by channel_id in uploads/<name>.yml (Glow Films when the line is missing), uses only that
+# channel's key, and stops unless the key reports that same channel id. A key never serves two channels.
+GLOW_FILMS = 'UCgCAOt1sETMx0ygwXScsYKw'
+CHANNELS = {
+    GLOW_FILMS: {'name': 'Glow Films', 'slug': 'glow-films',
+                 'env': ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN')},
+    'UCmFg7Fl_y1umOrv4Q94gjEA': {'name': 'Myths in Ink', 'slug': 'myths-in-ink',
+                                 'env': ('YT_MYTHS_CLIENT_ID', 'YT_MYTHS_CLIENT_SECRET', 'YT_MYTHS_REFRESH_TOKEN')},
+}
+CHANNEL_ID = GLOW_FILMS                          # the channel of the film being sent; send() sets it from the details
 CHUNK = 8 * 1024 * 1024                          # multiple of 256 KiB, as resumable upload needs
-SECRETS = ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN')
+SECRETS = tuple(n for c in CHANNELS.values() for n in c['env']) + ('KAGGLE_KEY', 'KAGGLE_API_TOKEN')
 _masked = []
 QUOTA = ('quotaExceeded', 'dailyLimitExceeded', 'uploadLimitExceeded')
 QUOTA_EXIT = 75 + 1   # exit code 76: YouTube's daily limit is used up; the film stays queued, not a failure
@@ -281,8 +293,9 @@ def validate(meta):
     problems = []
     if meta.get('test_only') and os.environ.get('CHECK_ONLY', 'false').strip().lower() != 'true':
         problems.append('This details file is a test (test_only: true); it can only run as Check only.')
-    if meta.get('channel_id', CHANNEL_ID) != CHANNEL_ID:
-        problems.append(f'channel_id must be {CHANNEL_ID} (Glow Films).')
+    if meta.get('channel_id', GLOW_FILMS) not in CHANNELS:
+        problems.append('channel_id must be one of: ' +
+                        ', '.join(f'{k} ({v["name"]})' for k, v in CHANNELS.items()) + '.')
     title = str(meta.get('title') or '').strip()
     desc = str(meta.get('description') or '').strip()
     if not title:
@@ -378,15 +391,34 @@ def validate(meta):
 
 # ---------- YouTube ----------
 
+def ch_name():
+    return CHANNELS[CHANNEL_ID]['name']
+
+
+def relink():
+    """How to make this channel's key again."""
+    slug = CHANNELS[CHANNEL_ID]['slug']
+    return ('Run tools/youtube_token.py' + ('' if CHANNEL_ID == GLOW_FILMS else f' --channel {slug}') +
+            f' again and pick the {ch_name()} channel')
+
+
+def set_channel(meta):
+    global CHANNEL_ID
+    CHANNEL_ID = meta.get('channel_id', GLOW_FILMS)
+    if CHANNEL_ID not in CHANNELS:
+        die(f'channel_id {CHANNEL_ID} is not a channel this button uploads to. Nothing uploaded.')
+
+
 def access_token():
-    names = ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN')
+    names = CHANNELS[CHANNEL_ID]['env']
     missing = [n for n in names if not os.environ.get(n)]
     if missing:
-        die('Add the repository secret(s) ' + ', '.join(missing) +
-            ' (see "YouTube upload: one-time setup" in README.md).')
+        die(f'There is no YouTube key for {ch_name()} yet: add the repository secret(s) ' + ', '.join(missing) +
+            ' (see "YouTube upload: one-time setup" in README.md). Nothing uploaded.')
+    cid, csecret, refresh = (os.environ[n] for n in names)
     r = requests.post('https://oauth2.googleapis.com/token', timeout=60, data={
-        'client_id': os.environ['YT_CLIENT_ID'], 'client_secret': os.environ['YT_CLIENT_SECRET'],
-        'refresh_token': os.environ['YT_REFRESH_TOKEN'], 'grant_type': 'refresh_token'})
+        'client_id': cid, 'client_secret': csecret,
+        'refresh_token': refresh, 'grant_type': 'refresh_token'})
     try:
         body = r.json()
     except ValueError:
@@ -394,11 +426,11 @@ def access_token():
     if r.status_code != 200 or 'access_token' not in body:
         err = body.get('error', f'HTTP {r.status_code}')
         if err == 'invalid_grant':
-            die('The YouTube key has expired or was revoked (keys from a Google Cloud project in '
-                'Testing mode last 7 days). Run tools/youtube_token.py on your computer again, '
+            die(f'The {ch_name()} YouTube key has expired or was revoked (keys from a Google Cloud project in '
+                f'Testing mode last 7 days). {relink()} on your computer, '
                 'then press Run workflow again.')
         if err == 'invalid_client':
-            die('YT_CLIENT_ID or YT_CLIENT_SECRET is wrong. Run tools/youtube_token.py again.')
+            die(f'{names[0]} or {names[1]} is wrong. {relink()}.')
         die(f'Google refused the YouTube key ({err}).')
     token = body['access_token']
     secret_value(token)
@@ -439,7 +471,7 @@ class ApiError(Exception):
         if self.reason == 'uploadLimitExceeded':
             return 'YouTube\'s daily upload limit for this channel is reached. Try again tomorrow.'
         if self.reason in ('insufficientPermissions', 'ACCESS_TOKEN_SCOPE_INSUFFICIENT'):
-            return 'The YouTube key is missing a permission. Run tools/youtube_token.py again.'
+            return f'The YouTube key is missing a permission. {relink()}.'
         return str(self)
 
 
@@ -462,9 +494,9 @@ def check_channel(token):
     if not items:
         die('The YouTube key is not linked to any channel.')
     ch = items[0]
-    if ch['id'] != CHANNEL_ID:
-        die(f'The YouTube key is for channel "{ch["snippet"]["title"]}" ({ch["id"]}), not Glow Films '
-            f'({CHANNEL_ID}). Run tools/youtube_token.py again and pick the Glow Films channel.')
+    if len(items) != 1 or ch['id'] != CHANNEL_ID:
+        die(f'The {ch_name()} YouTube key is for channel "{ch["snippet"]["title"]}" ({ch["id"]}), not {ch_name()} '
+            f'({CHANNEL_ID}). Nothing uploaded. {relink()}.')
     # status.madeForKids is True when the channel's audience is set to made for kids, which forces every upload to it.
     return (ch['snippet']['title'], ch['contentDetails']['relatedPlaylists']['uploads'],
             (ch.get('status') or {}).get('madeForKids') is True)
@@ -476,12 +508,12 @@ def check_playlist(token, playlist):
     r = call('GET', f'{API}/playlists', token, params={'part': 'snippet', 'id': playlist})
     items = r.json().get('items') or []
     if not items or items[0]['snippet']['channelId'] != CHANNEL_ID:
-        die(f'Playlist {playlist} is not a Glow Films playlist.')
+        die(f'Playlist {playlist} is not a {ch_name()} playlist.')
     return items[0]['snippet']['title']
 
 
 def find_playlist(token, name, may_create=False):
-    """The id of the Glow Films playlist with exactly this title, or stop. With may_create, None when
+    """The id of the channel's playlist with exactly this title, or stop. With may_create, None when
     there is none yet (the upload then makes it)."""
     page, hits = None, []
     for _ in range(10):
@@ -497,12 +529,12 @@ def find_playlist(token, name, may_create=False):
     if not hits and may_create:
         return None
     if len(hits) != 1:
-        die(f'Expected one Glow Films playlist named "{name}", found {len(hits)}. Nothing uploaded.')
+        die(f'Expected one {ch_name()} playlist named "{name}", found {len(hits)}. Nothing uploaded.')
     return hits[0]
 
 
 def create_playlist(token, name, description=''):
-    """Make a public Glow Films playlist with this title (the series' playlist did not exist yet)."""
+    """Make a public playlist on the channel with this title (the series' playlist did not exist yet)."""
     r = call('POST', f'{API}/playlists', token, params={'part': 'snippet,status'},
              headers={'Content-Type': 'application/json'},
              data=json.dumps({'snippet': {'title': name, 'description': description},
@@ -630,6 +662,7 @@ def send():
     check_only = os.environ.get('CHECK_ONLY', 'false').strip().lower() == 'true'
     meta = load_meta(name)
     body, extra = validate(meta)
+    set_channel(meta)
     token, scopes = access_token()
     try:
         ch_title, uploads, channel_for_kids = check_channel(token)
@@ -643,16 +676,16 @@ def send():
     except ApiError as e:
         quota_or_die(e)
     if channel_for_kids and not body['status']['selfDeclaredMadeForKids']:
-        die('This film is set as not made for kids (all ages, comments on), but the Glow Films channel\'s audience '
+        die(f'This film is set as not made for kids (all ages, comments on), but the {ch_name()} channel\'s audience '
             'is set to made for kids, which forces every video to made for kids. In YouTube Studio, open Settings, '
             'Channel, Advanced settings, and set the audience to review this setting for every video. '
             'Then press Run workflow again. Nothing was uploaded.')
     if dup:
-        die(f'Glow Films already has a video with this title: https://youtu.be/{dup}. Nothing uploaded.')
+        die(f'{ch_name()} already has a video with this title: https://youtu.be/{dup}. Nothing uploaded.')
     granted = set(scopes.split())
     if extra['captions'] and not granted & {'https://www.googleapis.com/auth/youtube.force-ssl',
                                             'https://www.googleapis.com/auth/youtube'}:
-        die('The YouTube key can\'t add captions. Run tools/youtube_token.py again.')
+        die(f'The YouTube key can\'t add captions. {relink()}.')
 
     st = body['status']
     when = st.get('publishAt')
@@ -777,11 +810,39 @@ def send():
             '. Finish them in YouTube Studio.')
 
 
+def keys():
+    """Check every channel's key: it works and reports its own channel. Uploads nothing (1 quota unit a key)."""
+    global CHANNEL_ID
+    rows, bad = [], False
+    for cid, c in CHANNELS.items():
+        CHANNEL_ID = cid
+        if not all(os.environ.get(n) for n in c['env']):
+            rows.append((c['name'], 'no key yet (' + ', '.join(c['env']) + ')'))
+            continue
+        try:
+            token, _ = access_token()
+            title, _, _ = check_channel(token)
+            rows.append((c['name'], f'key works and reports this channel: "{title}" ({cid})'))
+        except SystemExit:
+            bad = True
+            rows.append((c['name'], 'key FAILED, see the error above'))
+        except ApiError as e:
+            bad = True
+            rows.append((c['name'], 'key FAILED: ' + e.plain()))
+    table = '| Channel | Key |\n|---|---|\n' + '\n'.join(f'| {a} | {b} |' for a, b in rows)
+    print(table)
+    summary('### YouTube keys\n' + table)
+    if bad:
+        sys.exit(1)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     if cmd == 'fetch':
         fetch()
     elif cmd == 'send':
         send()
+    elif cmd == 'keys':
+        keys()
     else:
         sys.exit(__doc__)
