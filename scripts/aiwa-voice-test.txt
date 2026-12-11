@@ -1,0 +1,1 @@
+You already know Claude can make you a PowerPoint deck. But did you know Claude can build you a workflow that makes that deck every week, without using Claude, or any AI subscription, ever again? In this video, we'll build it together, in Google Apps Script. It works for any report you repeat, weekly, monthly, whatever you do regularly. Today, we'll use a weekly sales deck.
