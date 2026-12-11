@@ -1,2 +1,3 @@
 2026-12-10T21:10:56Z voice Charon, first batch
 2026-12-10T21:15:11Z batch 2 (per-minute 429 is not the daily cap)
+2026-12-11T08:01:39Z batch 3 (Dec 11 window)
