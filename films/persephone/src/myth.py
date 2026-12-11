@@ -198,6 +198,25 @@ class ShotCtx:
         return film_time - self.shot.start
 
 
+def predrawn(sk, i0, i1=None, lead=0.0):
+    """Make sk.items[i0:i1] already fully drawn at the shot's first frame (for a card, map or set the viewer has seen
+    before). With lead > 0 they finish inking `lead` seconds into the shot instead, keeping their drawing order."""
+    items = sk.items
+    i1 = len(items) if i1 is None else i1
+    if i1 <= i0:
+        return
+    if lead <= 0:
+        for k in range(i0, i1):
+            items[k] = items[k][:-2] + (-1.0, 0.0)
+        return
+    end = max(it[-2] + it[-1] for it in items[i0:i1])
+    beg = min(it[-2] for it in items[i0:i1])
+    span = max(1e-6, end - beg)
+    for k in range(i0, i1):
+        t0, d = items[k][-2], items[k][-1]
+        items[k] = items[k][:-2] + ((t0 - beg) * lead / span, d * lead / span)
+
+
 def soften_fades(items):
     """A wash or ink fill that covers much of the frame and was squeezed into a few frames (timings packed to fit the
     words) reads as a flash. Give big ones at least 0.6 s to fade in, middling ones 0.3 s."""
