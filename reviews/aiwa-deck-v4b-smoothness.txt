@@ -1,0 +1,74 @@
+Model: gemini-3.8-flash
+
+Here is the editorial review of the cut, focusing on smoothness, visual consistency, and pacing for business viewers on desktop and mobile.
+
+---
+
+### 1. Intro (0:00 to 0:20)
+* **Channel Title & Tagline (0:01.8 – 0:04.8):** 
+  * *Current hold:* The text *"AI Workflows Academy / Build it once with AI. Run it for free."* finishes animating around 0:01.8 and cuts at 0:04.8 (holds for ~3.0 seconds).
+  * *Evaluation:* For a brand new channel, a first-time viewer can grasp the channel name, but the two-sentence tagline is cut just as the eye reaches it. 
+  * *Recommendation:* Hold this card for **3.8–4.0 s** (or let the narration overlap into the tail of the title card) so both lines can be comfortably read.
+* **Deck Teaser Slides (0:04.8 – 0:21.0):**
+  * **0:04.8 – 0:07.0 (Slide grid):** 2.2 s — good length to establish the full deck.
+  * **0:07.0 – 0:09.6 (Slide 3 - Revenue chart):** 2.6 s — readable.
+  * **0:09.6 – 0:12.5 (Slide 5 - Scorecard):** 2.9 s — good hold.
+  * **0:12.5 – 0:15.2 (Slide 13 - Open actions):** 2.7 s — readable.
+  * **0:15.2 – 0:21.2 (Data table editing):** 6.0 s — ample time to observe the live editing interaction.
+  * *Bottom pill captions:* *"One click. A real PowerPoint file."* (0:05–0:15) and *"Not a screenshot. A real chart."* (0:15–0:21) are clear, well-timed, and legible.
+
+---
+
+### 2. Screen Switches & Framing Consistency
+* **0:04.8 vs. 0:07.0 (Window frame to cropped slide):** At 0:04.8, LibreOffice Impress is shown inside its full operating system window with application menus and sidebars. At 0:07.0, the cut abruptly jumps to an ultra-tight crop of only the slide canvas, discarding all UI context. It feels like an accidental jump cut rather than an intentional framing choice.
+* **0:12.7 to 0:15.2 (Cropped slide to windowed dialog):** Jumping from the cropped slide view of *"Open actions"* directly into a window-framed view with the *"Data Table"* dialog box creates visual turbulence.
+* **1:02.6 vs. 1:09.2 (Apps Script Project Continuity Jump):** At 1:02.6, Apps Script displays the finished project named **"Monday Deck Builder"** with both `Code.gs` and `DeckBuilder.html`. At 1:09.2, it cuts to an **"Untitled project"** where code is being populated. Then at 3:43 it is "Untitled project" again, and at 3:47 it is "Monday Deck Builder". This back-and-forth continuity break disrupts the chronological build flow.
+* **3:38.9 to 3:47.1 (Code paste jump):** In Apps Script, we see an empty `myFunction()`, and then at 3:47 it hard-cuts to fully completed, syntax-highlighted code without showing the paste action settling.
+* **4:23.0 to 4:46.3 (OAuth Graphic vs. App UI):** The video switches from the bright, standard Google Sheets window into dark-themed, stylized vector cards explaining the Google permissions flow, and then snaps right back to the bright spreadsheet. The transition needs a soft dissolve or consistent window container so the screen doesn't strobe dark-to-light.
+* **6:16.0 to 6:23.0 (Rapid-fire montage):** Moving from Claude (6:15) $\rightarrow$ Apps Script (6:17, 1.8 s) $\rightarrow$ Google Sheets (6:19, 3.2 s) $\rightarrow$ LibreOffice Impress (6:23) is too fast. Viewers do not have time to register where the code went before the deck is already generated.
+
+---
+
+### 3. Pacing
+* **0:48.8 – 0:50.1 ("Let's build it"):** Shot holds for only 1.3 seconds before cutting to Chapter 2. A 0.5 s extension would let the transition breathe.
+* **2:18.0 – 2:28.9 (BigQuery & Drive Scripts):** The scripts are displayed for reasonable durations (~11–15 s), but because the narrator is discussing high-level warehouse logic, the static code block feels slightly frozen halfway through each beat. A gentle 2–3% slow push-in would maintain visual rhythm.
+* **6:17.0 – 6:19.0 (Updating DeckBuilder.html):** At 1.8 seconds, this shot is held too briefly for anyone trying to follow the file management in Apps Script.
+
+---
+
+### 4. Zoom and Drift Motion
+* While the overall stabilization is solid, the edit currently alternates between **completely static screen captures** and **instantaneous hard-cut punch-ins**. 
+* The transitions between the full Google Sheet view and zoomed table sections (e.g., 1:26.3 to 1:42.0) are hard cuts. A consistent 0.3 s smooth scale/glide between overview and detail views would fulfill the channel owner’s request for a "camera that glides between screens."
+
+---
+
+### 5. Labels, Captions, and Mobile Readability
+* **Apps Script Code Editor (1:03, 2:04, 2:18, 3:47, 6:17):** Font size in the IDE is around 12–13 pt. On mobile devices, lines of code and function names (`openDeckBuilder()`, `pushed 2 files`) are nearly unreadable.
+* **Claude Prompt & Output (2:51, 3:29, 6:02):** The full Claude browser view leaves small margins and small body typography. The yellow highlight cards on the prompt (2:59, 3:06, 3:16) help significantly, but the raw prompt text around them should be zoomed in by ~15–20%.
+* **Bottom Left Context Tags:** Tags such as `LibreOffice Impress · the .pptx deck` and `Apps Script · Code.gs` are positioned nicely, but the font size is too small for mobile viewers. Increase by 25%.
+
+---
+
+### 6. Tutorial Polish
+* The custom step-by-step graphic explanation for the OAuth warning flow (4:23–4:46) is clear and protective of account privacy, but adding a subtle mock browser bezel around the cards would unify it with the rest of the tutorial UI.
+
+---
+
+### Prioritized Top 10 Fix List
+
+| # | Timestamp(s) | Concrete Instruction | Why |
+|---|---|---|---|
+| **1** | `0:02.0 - 0:04.8` | Extend title card hold from 2.8 s to **3.8 s** before cutting to the slide grid. | Gives first-time mobile viewers enough time to read both the channel name and the tagline. |
+| **2** | `0:04.8 - 0:15.2` | Choose **one presentation framing** for the Impress slides in the intro: keep the slide framed inside a clean mockup bezel rather than switching between OS window chrome and raw canvas. | Eliminates jarring crop jumps across the 4 intro deck cuts. |
+| **3** | `1:02.6 & 1:09.2` | Replace the `Untitled project` capture at 1:09.2 with a capture titled `Monday Deck Builder` (or keep both consistently titled `Untitled project` until renamed). | Removes an obvious continuity mismatch in the Apps Script project header. |
+| **4** | `1:03.0 - 1:14.0` | Punch in (scale up by ~130%) on the Apps Script file tree and central code block. | Makes the filenames (`Code.gs`, `DeckBuilder.html`) readable on phone screens. |
+| **5** | `2:50.0 - 3:25.0` | Scale in ~120% on the Claude prompt window when highlighting the 3 prompt sections. | Currently the full chat window is shown; zooming in focuses directly on the text the narrator is reading. |
+| **6** | `3:47.1` | Add a brief 0.3 s dissolve or visual cursor paste animation rather than hard-cutting from empty `myFunction()` to finished script. | Prevents the code from magically popping in without visual cause. |
+| **7** | `4:21.0 & 4:46.0` | Add a 0.35 s cross-dissolve entering and exiting the dark authorization cards (4:23–4:45). | Softens the extreme brightness contrast between Google Sheets and the dark explanation cards. |
+| **8** | `6:16.0 - 6:21.0` | Extend the Apps Script save beat by **1.0 s** and the Sheets reload beat by **1.0 s**; trim 2 s from the static Claude chat hold at 6:01. | The code update and generation loop is currently too rushed to register visually. |
+| **9** | `7:08.0 - 7:15.0` | Add a subtle mouse click ring/pulse when dragging the scorecard picture to clearly highlight that it is an immovable image element. | Reinforces the narrator's key pedagogical point ("a picture stays a picture"). |
+| **10** | `Throughout` | Increase the font size of the bottom-left context badges (`LibreOffice Impress...`, `Google Sheets...`) by 20–25%. | Ensures immediate app identification on mobile feeds without squinting. |
+
+---
+
+VERDICT: FIX
