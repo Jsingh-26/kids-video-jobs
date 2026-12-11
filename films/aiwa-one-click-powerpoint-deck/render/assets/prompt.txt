@@ -1,0 +1,15 @@
+Write a Google Apps Script that builds an editable PowerPoint deck from my Google Sheet.
+
+Data: tab "Sales", headers in row 1, columns in this order: Week (date), Region, Revenue, Orders, Returns, Target. One row per region per week.
+
+Add a menu "Reports" with one item, "Build Monday deck". It opens a small window that builds the deck in the browser with PptxGenJS and downloads a .pptx named by company and week.
+
+Slides, 16:9, for the latest week:
+1. Cover: company name and week.
+2. Four tiles: revenue, orders, average order, return rate, with % change vs last week.
+3. Column chart: revenue vs target by region.
+4. Line chart: revenue vs target, all weeks.
+5. Table: region, revenue, target, % vs target, orders.
+6. "What stood out": four sentences from fixed rules.
+
+Every chart must be a native, editable PowerPoint chart, never an image. No AI or paid service at runtime. Send dates from Apps Script to the browser as text. Colors: green 1F4E46, amber E8A33D. Give me Code.gs and DeckBuilder.html, plus setup steps.

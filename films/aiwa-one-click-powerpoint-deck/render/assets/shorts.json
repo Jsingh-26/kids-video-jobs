@@ -1,0 +1,8 @@
+{"shorts": [
+ {"id": "s1", "name": "short1-not-a-screenshot", "hook": "This chart is NOT a screenshot",
+  "narration": "This chart is not a screenshot. Right click it, choose Edit Data, and the numbers open up. Change one, and the bar moves. The whole deck is like that. Six slides, real charts, a real table, built from a Google Sheet with one menu click. Claude wrote the script once. After that, no AI runs, and it costs nothing. The full build is on the channel, with the exact prompt."},
+ {"id": "s2", "name": "short2-monday-in-30-seconds", "hook": "Monday report: 30 seconds",
+  "narration": "Here is a weekly report in thirty seconds. Add the new week's rows to the sheet. Click Reports, then Build Monday deck. A PowerPoint deck lands in your Downloads folder. Charts, a table and a summary, all editable. No more exporting, pasting and fixing the formatting every week. A small script does it. Claude wrote that script one time. On Mondays, no AI runs, and nothing is charged. The first setup takes about fifteen minutes. The full walkthrough is on the channel."},
+ {"id": "s3", "name": "short3-one-line-in-the-prompt", "hook": "Add this line to your prompt",
+  "narration": "If you ask AI to build a PowerPoint from your data, add one line to the prompt. Every chart must be a native, editable PowerPoint chart, never an image. Without it, you can get pictures of charts. They look fine until someone wants to change a number. With it, the script adds real charts. Right click, Edit Data, and the values are there. That line turned a Google Sheet into a six slide deck, for free. The full prompt is in the video on the channel."}
+]}

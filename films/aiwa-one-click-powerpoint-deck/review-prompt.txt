@@ -1,0 +1,13 @@
+You are reviewing a finished YouTube tutorial before it is published on a new channel, "AI Workflows Academy"
+(US/UK business viewers). Watch the whole video with sound. The narration script is attached as context.
+
+Check and report, with timestamps:
+1. Narration: every word clear, no word cut off, garbled, skipped or mispronounced (names: Claude, PptxGenJS read
+   "P P T X Gen J S", Apps Script, Quillmoor). Voice level steady; music always under the voice, never loud.
+2. Sync: what is on screen matches what is being said at that moment (the named slide, menu, button, line of code).
+3. Text on screen: nothing cut off at the frame edge, overlapping other text, or too small to read on a phone.
+4. Glitches: black or frozen stretches over 3 s, flicker, jumps, a cursor clicking the wrong place.
+5. Accuracy: anything a viewer following along in Google Sheets, Apps Script or PowerPoint would get wrong.
+6. Nothing that names a real company, person or email address; the company in the video is made up.
+
+End with one line: PASS if nothing needs fixing before upload, otherwise FIX and the list of must-fix items.

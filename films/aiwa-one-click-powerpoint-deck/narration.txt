@@ -1,0 +1,56 @@
+[b01] This is a six slide PowerPoint deck. A weekly sales review, with charts, a table and a short summary. Nobody built it by hand. It came out of a Google Sheet, from one menu click.
+[b02] And these are not screenshots. Right click a chart, choose Edit Data, and the numbers are right there. Every chart, table and text box is a real PowerPoint object you can change.
+[b03] Claude wrote the Google Apps Script behind it, once. After that, no AI runs at all. Every Monday you add the new rows, click, and the deck downloads. The cost is zero dollars.
+[b04] In the next ten minutes you'll build the same thing in Google Apps Script, for your own report. You'll get the exact prompt, and I'll show you the one step where most people get stuck.
+[b05] If you rebuild the same report every week, you know the routine. Export the numbers, paste charts into slides, fix the formatting, and repeat. That routine is what we're replacing.
+[b06] Here is the whole setup. Your data stays in a Google Sheet. A small script, written in Apps Script, reads it. Apps Script is built into every Google Sheet, and it is free.
+[b07] The script opens a small window in your browser. A free, open source library called P P T X Gen J S builds the slides there, and your browser downloads the finished file.
+[b08] There is nothing to install and no paid add-on. It works on a free Google account. The first setup takes about fifteen minutes. I'd rather tell you that now.
+[b09] You use AI one time, to write the script. You don't need to read code to follow along. You need to copy, paste and click.
+[b10] This is the data. The company is made up. It is called Quillmoor Outfitters, an outdoor gear retailer. There is one tab, named Sales, with six columns.
+[b11] Week, Region, Revenue, Orders, Returns and Target. One row per region, per week. Four regions and twelve weeks, so forty eight rows.
+[b12] Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column.
+[b13] Note your tab name and your column names, exactly as they appear. The prompt needs them.
+[b14] Now open Claude and describe the report. Here is the prompt I used. It is in the free template, so you don't need to pause and type it out.
+[b15] It starts with the data. The tab name, the columns in order, and what one row means. Claude can't see your sheet, so this part has to be exact.
+[b16] Then the slides, one by one. A cover. Four headline numbers compared with last week. Revenue by region against target. A twelve week trend. A region table. And a summary slide.
+[b17] Then come the three lines that matter most. First, ask for native, editable charts built with P P T X Gen J S. Without that line, you may get pictures of charts.
+[b18] Second, ask for a menu inside the sheet, so the report is one click. Third, say no AI when it runs. The summary has to come from plain rules in the script.
+[b19] Send it. Claude replies with two files. One is called Code. The other is called Deck Builder. It also lists the steps to install them, which we'll do next.
+[b20] There is one more line in the prompt. It says, send dates as text. That is a known catch in Apps Script, and you'll see why in a minute.
+[b21] Back in the sheet, open the Extensions menu and choose Apps Script. A code editor opens in a new tab. It is attached to this sheet.
+[b22] You'll see a file called Code, with a few empty lines in it. Delete them, and paste in the first file from Claude.
+[b23] Near the top are two settings. The company name for the cover slide, and the name of the tab that holds your data. Change those two, and leave the rest.
+[b24] This short block adds a menu called Reports to your sheet, with one item. Build Monday deck.
+[b25] And this is the catch I mentioned. Apps Script cannot hand a date to the browser window. If it tries, the window can come back empty. So each date is turned into text first.
+[b26] Now the second file. Click the plus sign, choose H T M L, and name it Deck Builder, as one word. Don't type an ending. The first file looks for it by that exact name.
+[b27] Delete what's there, and paste in the second file. This line near the top loads the slide library. Below it are the instructions for each slide.
+[b28] Here is the region chart. Two series, revenue and target, added as a chart and not as a picture. That one call is why Edit Data works later.
+[b29] Click Save. That is all the code you'll touch. Two files, pasted in.
+[b30] Here is the step where most people get stuck. Go back to the sheet, and nothing has changed. There is no Reports menu. Reload the page once, and it appears.
+[b31] Open Reports and click Build Monday deck. The first time, Google stops and asks for permission.
+[b32] This is normal. It is your own script, in your own account, asking to run. Click Review permissions, and pick your Google account.
+[b33] On a personal account you may then see a notice that the app isn't verified. That only means Google hasn't reviewed your script. Choose Advanced, then go to the project.
+[b33b] Last, Google lists what the script may do: work with this one sheet, and show that small window. Tick Select all, then click Continue.
+[b34] You only do that once. After you allow it, click Build Monday deck again.
+[b35] A small window opens. It reads the sheet, builds forty eight rows into slides, and a few seconds later the file is in your Downloads folder.
+[b36] The file name carries the company and the week, so next week's deck won't overwrite this one.
+[b37] Open it in PowerPoint. The cover has the company name and the week, the seventh of December, taken from the latest date in the sheet.
+[b38] Slide two, the week at a glance. Revenue of about two hundred thousand dollars, down two point six percent on last week. Two thousand three hundred and seven orders. Average order, eighty six dollars sixty six.
+[b39] Slide three, revenue by region against target. East, North and West are ahead. South is behind, about thirty four thousand dollars against a target of thirty seven thousand.
+[b40] Now the proof. Right click the chart and choose Edit Data. A small spreadsheet opens with the four regions and their numbers. Change one value, and the bar moves.
+[b41] That is the difference from pasting a screenshot. Your manager can restyle this chart, relabel it, or correct a number in PowerPoint, without coming back to you.
+[b42] Slide four is the twelve week trend, revenue against target. Also a native chart.
+[b43] Slide five is a real table. East, plus thirty two percent against target. North, plus twenty. West, plus forty three. And South, minus nine, in red.
+[b44] And slide six, what stood out. West led the week at plus forty three percent against target. South missed target by nine percent.
+[b45] No AI wrote those sentences. The script finds the best and the worst region against target, and fills in a fixed sentence. Same rules every week, so it can't invent a number.
+[b46] One thing was wrong in my first version. The return rate went up, from three point eight to four point six percent, and the tile showed that in green. For returns, up is bad.
+[b47] I didn't fix that myself. I went back to the same chat and typed one sentence. Make the return rate tile red when it goes up, because lower is better.
+[b48] Claude sent back the updated file. The change is small. A function that used to assume up is good now takes one extra flag, called lower is better.
+[b49] Paste, save, build again. Now it's red. That is how you maintain this. You describe the change in plain words, and you paste what comes back.
+[b50] So what does next Monday look like? Add the new week's rows to the sheet. Here, four rows.
+[b51] Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover.
+[b52] No AI ran, and nothing was charged. The script did the same job on new data. That is the idea behind every workflow on this channel. Build it once with AI, then run it for free.
+[b53] Two honest limits. It needs an internet connection, because the slide library loads from the web. And it follows your columns. If you rename or reorder them, ask Claude to update the script.
+[b54] The free template has the sample sheet, both script files and the prompt. The link is in the description. Fill in the short form, and it arrives by email.
+[b55] If this saves you a Monday morning, subscribe. In the next video, the same button gives you Word, Excel and PDF. Built once with AI, then free to run.

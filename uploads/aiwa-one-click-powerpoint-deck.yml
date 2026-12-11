@@ -1,0 +1,63 @@
+# AI Workflows Academy, video 1 (pilot). Built by films/aiwa-one-click-powerpoint-deck/render.sh on the runner.
+# NOT QUEUED: Jaspreet okays the cut first; then set publish_at (a Friday evening slot) and add it to the queue.
+channel_id: UCmX3JNyhsnruBFRfSEl28gA       # AI Workflows Academy (its own key, YT_AIWA_*)
+title: "One Click PowerPoint Deck with Claude ($0)"
+description: |
+  Turn a Google Sheet into a fully editable PowerPoint deck with one menu click. You build it in Google Apps Script, with a script Claude writes once. After that it runs with no AI and costs $0.
+
+  Every chart is a real PowerPoint chart: right-click, Edit Data. No screenshots, no add-ons, nothing to install.
+
+  WHAT YOU'LL BUILD
+  A "Reports" menu inside your Google Sheet. Click "Build Monday deck" and a 6-slide weekly review downloads as a .pptx: cover, four headline numbers, revenue vs target by region, a 12-week trend, a region table and a "what stood out" summary written by simple rules, not AI. First setup takes about 15 minutes. After that, about 30 seconds a week.
+
+  FREE TEMPLATE
+  The sample sheet, both script files and the exact prompt, sent by email: [TEMPLATE FORM LINK]
+
+  CHAPTERS
+  0:00 The finished deck
+  0:50 How it works and why it costs nothing
+  1:48 The Google Sheet
+  2:27 The prompt for Claude
+  3:46 Paste the two files into Apps Script
+  5:11 First run and authorization
+  6:21 Open the deck and edit a chart
+  8:02 Change it by asking Claude
+  8:46 Next Monday and the free template
+
+  TOOLS (ALL FREE)
+  Google Sheets
+  Google Apps Script (built into Google Sheets)
+  PptxGenJS, open source, MIT license
+  Claude, used once to write the script
+
+  GOOD TO KNOW
+  The first time you run it, Google asks you to authorize the script. It is your own script in your own account.
+  It needs an internet connection, because the slide library loads from the web.
+  Quillmoor Outfitters is a made-up company and all the data in this video is made up.
+
+  MUSIC
+  "Wallpaper" and "Airport Lounge" by Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #googlesheets #powerpoint #claude
+tags: [google sheets to powerpoint, automate powerpoint reports, claude ai, google apps script, pptxgenjs, weekly report automation, editable powerpoint charts, ai workflow]
+category_id: "27"                           # Education
+language: en
+privacy: private
+publish_at: ""
+made_for_kids: false
+playlist_id: ""
+playlist_name: ""
+thumbnail: uploads/aiwa-one-click-powerpoint-deck.jpg
+captions: []
+video:
+  render: films/aiwa-one-click-powerpoint-deck/render.sh
+review:
+  prompt: films/aiwa-one-click-powerpoint-deck/review-prompt.txt
+  context: [films/aiwa-one-click-powerpoint-deck/narration.txt]
+expect:
+  duration_s: 601.3
+  tolerance_s: 2
+  min_height: 1080
+  has_audio: true

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; color: #22262A; }
+    #status { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div id="status">Reading the sheet...</div>
+  <script>
+// ---- The deck, slide by slide ----
+const GREEN = '1F4E46', AMBER = 'E8A33D', INK = '22262A', GREY = '8A9296', GOOD = '2E8B57', BAD = 'C0392B';
+
+function totals(rows) {
+  const t = { revenue: 0, orders: 0, returns: 0, target: 0 };
+  rows.forEach(r => { t.revenue += r.revenue; t.orders += r.orders; t.returns += r.returns; t.target += r.target; });
+  t.aov = t.revenue / t.orders;
+  t.returnRate = t.returns / t.orders;
+  return t;
+}
+
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const pct = (n, digits) => (n >= 0 ? '+' : '') + (n * 100).toFixed(digits) + '%';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortDate = iso => MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10));
+
+function change(now, before, lowerIsBetter) {
+  const p = (now - before) / before;
+  const good = lowerIsBetter ? p <= 0 : p >= 0;
+  return { text: pct(p, 1) + ' vs last week', color: good ? GOOD : BAD };
+}
+
+function buildDeck(data) {
+  // 1. Group the rows by week
+  const weeks = [...new Set(data.rows.map(r => r.week))].sort();
+  const byWeek = w => data.rows.filter(r => r.week === w);
+  const thisWeek = weeks[weeks.length - 1], lastWeek = weeks[weeks.length - 2];
+  const now = totals(byWeek(thisWeek)), prev = totals(byWeek(lastWeek));
+  const rows = byWeek(thisWeek).sort((a, b) => a.region.localeCompare(b.region));
+
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE';                       // 13.33 x 7.5 inches
+  const title = (slide, words) =>
+    slide.addText(words, { x: 0.6, y: 0.35, w: 12, h: 0.8, fontSize: 30, bold: true, color: GREEN, fontFace: 'Arial' });
+
+  // 2. Cover
+  let s = pptx.addSlide();
+  s.background = { color: GREEN };
+  s.addShape('rect', { x: 0.8, y: 2.2, w: 1.2, h: 0.08, fill: { color: AMBER } });
+  s.addText(data.company, { x: 0.8, y: 2.4, w: 11, h: 1, fontSize: 44, bold: true, color: 'FFFFFF', fontFace: 'Arial' });
+  s.addText('Weekly sales review, week of ' + shortDate(thisWeek) + ', ' + thisWeek.slice(0, 4),
+    { x: 0.8, y: 3.5, w: 11, h: 0.8, fontSize: 24, color: 'D9E6E2', fontFace: 'Arial' });
+
+  // 3. Four numbers that matter
+  s = pptx.addSlide();
+  title(s, 'This week at a glance');
+  const tiles = [
+    ['Revenue', money(now.revenue), change(now.revenue, prev.revenue)],
+    ['Orders', now.orders.toLocaleString('en-US'), change(now.orders, prev.orders)],
+    ['Average order', '$' + now.aov.toFixed(2), change(now.aov, prev.aov)],
+    ['Return rate', (now.returnRate * 100).toFixed(1) + '%', change(now.returnRate, prev.returnRate, true)],
+  ];
+  tiles.forEach(([label, value, note], i) => {
+    const x = 0.6 + i * 3.1;
+    s.addShape('roundRect', { x, y: 1.7, w: 2.9, h: 2.3, fill: { color: 'F4F6F5' }, line: { color: 'DDE3E1' }, rectRadius: 0.1 });
+    s.addText(label, { x: x + 0.2, y: 1.85, w: 2.5, h: 0.4, fontSize: 16, color: GREY, fontFace: 'Arial' });
+    s.addText(value, { x: x + 0.2, y: 2.35, w: 2.6, h: 0.9, fontSize: 34, bold: true, color: INK, fontFace: 'Arial' });
+    s.addText(note.text, { x: x + 0.2, y: 3.3, w: 2.6, h: 0.4, fontSize: 13, color: note.color, fontFace: 'Arial' });
+  });
+
+  // 4. Revenue by region vs target: a real, editable chart
+  s = pptx.addSlide();
+  title(s, 'Revenue by region vs target');
+  s.addChart(pptx.ChartType.bar, [
+    { name: 'Revenue', labels: rows.map(r => r.region), values: rows.map(r => r.revenue) },
+    { name: 'Target', labels: rows.map(r => r.region), values: rows.map(r => r.target) },
+  ], { x: 0.6, y: 1.4, w: 12, h: 5.6, barDir: 'col', chartColors: [GREEN, AMBER],
+       showLegend: true, legendPos: 't', legendFontSize: 14, valAxisLabelFormatCode: '$#,##0',
+       catAxisLabelFontSize: 16, valAxisLabelFontSize: 13 });
+
+  // 5. Twelve-week trend: another editable chart
+  s = pptx.addSlide();
+  title(s, 'Revenue, last 12 weeks');
+  const labels = weeks.map(shortDate);
+  s.addChart(pptx.ChartType.line, [
+    { name: 'Revenue', labels, values: weeks.map(w => totals(byWeek(w)).revenue) },
+    { name: 'Target', labels, values: weeks.map(w => totals(byWeek(w)).target) },
+  ], { x: 0.6, y: 1.4, w: 12, h: 5.6, chartColors: [GREEN, AMBER], lineSize: 3, lineDataSymbol: 'circle',
+       showLegend: true, legendPos: 't', legendFontSize: 14, valAxisLabelFormatCode: '$#,##0',
+       catAxisLabelFontSize: 13, valAxisLabelFontSize: 13 });
+
+  // 6. The region table
+  s = pptx.addSlide();
+  title(s, 'Region by region');
+  const head = ['Region', 'Revenue', 'Target', 'vs target', 'Orders']
+    .map(h => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: GREEN } } }));
+  const body = rows.map(r => {
+    const gap = (r.revenue - r.target) / r.target;
+    return [r.region, money(r.revenue), money(r.target),
+      { text: pct(gap, 0), options: { color: gap >= 0 ? GOOD : BAD, bold: true } },
+      r.orders.toLocaleString('en-US')];
+  });
+  s.addTable([head, ...body], { x: 0.6, y: 1.6, w: 12, fontSize: 18, fontFace: 'Arial',
+    border: { type: 'solid', color: 'DDE3E1', pt: 1 }, rowH: 0.6 });
+
+  // 7. What stood out: written by simple rules, not by AI
+  s = pptx.addSlide();
+  title(s, 'What stood out');
+  const ratio = r => r.revenue / r.target;
+  const best = rows.reduce((a, b) => (ratio(b) > ratio(a) ? b : a));
+  const worst = rows.reduce((a, b) => (ratio(b) < ratio(a) ? b : a));
+  const notes = [
+    best.region + ' led the week at ' + pct(ratio(best) - 1, 0) + ' against target.',
+    ratio(worst) < 1
+      ? worst.region + ' missed target by ' + pct(1 - ratio(worst), 0).slice(1) + '.'
+      : worst.region + ' was closest to target, still ' + pct(ratio(worst) - 1, 0) + '.',
+    'Total revenue moved ' + change(now.revenue, prev.revenue).text + '.',
+    'Return rate is ' + (now.returnRate * 100).toFixed(1) + '%, from ' + (prev.returnRate * 100).toFixed(1) + '% last week.',
+  ];
+  s.addText(notes.map(n => ({ text: n, options: { bullet: true, breakLine: true } })),
+    { x: 0.8, y: 1.6, w: 11.5, h: 4, fontSize: 22, color: INK, fontFace: 'Arial', paraSpaceAfter: 14, valign: 'top' });
+
+  return { pptx, fileName: data.company.replace(/\W+/g, '_') + '_Weekly_' + thisWeek + '.pptx' };
+}
+// ---- End of the deck ----
+
+    google.script.run
+      .withSuccessHandler(data => {
+        document.getElementById('status').textContent = 'Building ' + data.rows.length + ' rows into slides...';
+        const { pptx, fileName } = buildDeck(data);
+        pptx.writeFile({ fileName }).then(() => {
+          document.getElementById('status').textContent = 'Done: ' + fileName + ' is in your Downloads.';
+        });
+      })
+      .withFailureHandler(err => {
+        document.getElementById('status').textContent = 'Could not read the sheet: ' + err.message;
+      })
+      .getSalesData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1051 @@
+{
+ "title": "Sheet to editable PowerPoint",
+ "beats": [
+  {
+   "id": "b01",
+   "chapter": "The finished deck",
+   "kind": "deck_flip",
+   "params": {
+    "slides": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "frame": "presentation_app",
+    "seconds_per_slide": 1.4,
+    "end_on": 3,
+    "overlay_text": "Built from a Google Sheet. One click."
+   },
+   "narration": "This is a six slide PowerPoint deck. A weekly sales review, with charts, a table and a short summary. Nobody built it by hand. It came out of a Google Sheet, from one menu click.",
+   "pause_after": 0.3
+  },
+  {
+   "id": "b02",
+   "chapter": "The finished deck",
+   "kind": "edit_data",
+   "params": {
+    "slide": 3,
+    "steps": [
+     "right_click_chart",
+     "menu_item:Edit Data",
+     "grid_pops"
+    ],
+    "grid": {
+     "headers": [
+      "",
+      "Revenue",
+      "Target"
+     ],
+     "rows": [
+      [
+       "East",
+       66090,
+       50000
+      ],
+      [
+       "North",
+       52980,
+       44000
+      ],
+      [
+       "South",
+       33670,
+       37000
+      ],
+      [
+       "West",
+       47190,
+       33000
+      ]
+     ]
+    },
+    "change_value": null,
+    "caption": "Not a screenshot. A real chart."
+   },
+   "narration": "And these are not screenshots. Right click a chart, choose Edit Data, and the numbers are right there. Every chart, table and text box is a real PowerPoint object you can change.",
+   "pause_after": 0.3
+  },
+  {
+   "id": "b03",
+   "chapter": "The finished deck",
+   "kind": "diagram",
+   "params": {
+    "variant": "build_once_vs_runs",
+    "left": "Build once with AI",
+    "right": "Runs every Monday. No AI. $0",
+    "animate": "left_then_right",
+    "spark_on": "right"
+   },
+   "narration": "Claude wrote the Google Apps Script behind it, once. After that, no AI runs at all. Every Monday you add the new rows, click, and the deck downloads. The cost is zero dollars.",
+   "pause_after": 0.3
+  },
+  {
+   "id": "b04",
+   "chapter": "The finished deck",
+   "kind": "title_card",
+   "params": {
+    "title": "One Click PowerPoint Deck",
+    "subtitle": "Built in Google Apps Script. Written once by Claude. $0 after setup.",
+    "show_logo": true,
+    "lower_third": "Coming up: the exact prompt, and the step where most people get stuck",
+    "preview_strip": true
+   },
+   "narration": "In the next ten minutes you'll build the same thing in Google Apps Script, for your own report. You'll get the exact prompt, and I'll show you the one step where most people get stuck.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b05",
+   "chapter": "How it works and why it costs nothing",
+   "kind": "compare",
+   "params": {
+    "left": {
+     "label": "Every Monday, by hand",
+     "items": [
+      "Export the numbers",
+      "Paste charts into slides",
+      "Fix the formatting",
+      "Repeat next week"
+     ]
+    },
+    "right": {
+     "label": "One click",
+     "items": [
+      "Reports > Build Monday deck"
+     ]
+    },
+    "reveal": "left_items_one_by_one_then_right"
+   },
+   "narration": "If you rebuild the same report every week, you know the routine. Export the numbers, paste charts into slides, fix the formatting, and repeat. That routine is what we're replacing.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b06",
+   "chapter": "How it works and why it costs nothing",
+   "kind": "diagram",
+   "params": {
+    "variant": "flow",
+    "nodes": [
+     "Google Sheet",
+     "Apps Script",
+     "PptxGenJS (in your browser)",
+     "PowerPoint file"
+    ],
+    "reveal_until": 2,
+    "note_under": {
+     "Apps Script": "Built into every Google Sheet. Free."
+    }
+   },
+   "narration": "Here is the whole setup. Your data stays in a Google Sheet. A small script, written in Apps Script, reads it. Apps Script is built into every Google Sheet, and it is free.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b07",
+   "chapter": "How it works and why it costs nothing",
+   "kind": "diagram",
+   "params": {
+    "variant": "flow",
+    "nodes": [
+     "Google Sheet",
+     "Apps Script",
+     "PptxGenJS (in your browser)",
+     "PowerPoint file"
+    ],
+    "reveal_from": 3,
+    "reveal_until": 4,
+    "note_under": {
+     "PptxGenJS (in your browser)": "Free, open source (MIT license)"
+    },
+    "end_pulse": "PowerPoint file"
+   },
+   "narration": "The script opens a small window in your browser. A free, open source library called P P T X Gen J S builds the slides there, and your browser downloads the finished file.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b08",
+   "chapter": "How it works and why it costs nothing",
+   "kind": "checklist",
+   "params": {
+    "title": "What you need",
+    "items": [
+     "A free Google account",
+     "Claude, used once",
+     "Nothing to install",
+     "No paid add-on",
+     "About 15 minutes for the first setup"
+    ],
+    "tick_each": true,
+    "amber_item": 5
+   },
+   "narration": "There is nothing to install and no paid add-on. It works on a free Google account. The first setup takes about fifteen minutes. I'd rather tell you that now.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b09",
+   "chapter": "How it works and why it costs nothing",
+   "kind": "checklist",
+   "params": {
+    "title": "What you'll do",
+    "items": [
+     "Copy the prompt",
+     "Paste two files",
+     "Click one menu"
+    ],
+    "tick_each": true,
+    "big": true
+   },
+   "narration": "You use AI one time, to write the script. You don't need to read code to follow along. You need to copy, paste and click.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b10",
+   "chapter": "The Google Sheet",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "open_and_scroll",
+    "rows_visible": "first 14",
+    "sheet_title": "Quillmoor Outfitters - weekly sales",
+    "badge": "Made-up company and data"
+   },
+   "narration": "This is the data. The company is made up. It is called Quillmoor Outfitters, an outdoor gear retailer. There is one tab, named Sales, with six columns.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b11",
+   "chapter": "The Google Sheet",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "highlight_columns_in_turn",
+    "columns": [
+     "Week",
+     "Region",
+     "Revenue",
+     "Orders",
+     "Returns",
+     "Target"
+    ],
+    "then": "scroll_to_last_row",
+    "counter": "12 weeks x 4 regions = 48 rows"
+   },
+   "narration": "Week, Region, Revenue, Orders, Returns and Target. One row per region, per week. Four regions and twelve weeks, so forty eight rows.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b12",
+   "chapter": "The Google Sheet",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "highlight_sequence",
+    "targets": [
+     "header_row",
+     "one_data_row",
+     "Week_column"
+    ],
+    "callouts": [
+     "Headers in row 1",
+     "One row per record",
+     "Real dates"
+    ]
+   },
+   "narration": "Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b13",
+   "chapter": "The Google Sheet",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "highlight_sequence",
+    "targets": [
+     "tab_name",
+     "header_row"
+    ],
+    "callouts": [
+     "Tab name: Sales",
+     "Column names, in order"
+    ]
+   },
+   "narration": "Note your tab name and your column names, exactly as they appear. The prompt needs them.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b14",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_prompt",
+    "action": "type_in",
+    "speed": "fast",
+    "show": "full prompt from plan.md section 4",
+    "badge": "In the free template"
+   },
+   "narration": "Now open Claude and describe the report. Here is the prompt I used. It is in the free template, so you don't need to pause and type it out.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b15",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_prompt",
+    "action": "highlight",
+    "highlight_text": "Data: tab \"Sales\", headers in row 1, columns in this order: Week (date), Region, Revenue, Orders, Returns, Target.",
+    "zoom": true
+   },
+   "narration": "It starts with the data. The tab name, the columns in order, and what one row means. Claude can't see your sheet, so this part has to be exact.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b16",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_prompt",
+    "action": "highlight_lines_in_turn",
+    "highlight_block": "Slides 1 to 6",
+    "side_thumbnails": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "narration": "Then the slides, one by one. A cover. Four headline numbers compared with last week. Revenue by region against target. A twelve week trend. A region table. And a summary slide.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b17",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_prompt",
+    "action": "highlight",
+    "highlight_text": "Every chart must be a native, editable PowerPoint chart, never an image",
+    "zoom": true,
+    "callout": "Line 1 of 3 that matter"
+   },
+   "narration": "Then come the three lines that matter most. First, ask for native, editable charts built with P P T X Gen J S. Without that line, you may get pictures of charts.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b18",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_prompt",
+    "action": "highlight_two",
+    "highlight_texts": [
+     "Add a menu \"Reports\" with one item, \"Build Monday deck\"",
+     "No AI or paid service at runtime"
+    ],
+    "callouts": [
+     "One click",
+     "$0 every week"
+    ]
+   },
+   "narration": "Second, ask for a menu inside the sheet, so the report is one click. Third, say no AI when it runs. The summary has to come from plain rules in the script.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b19",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "claude_reply",
+    "action": "stream",
+    "reply_outline": [
+     "One short paragraph: how it works",
+     "Code block: Code.gs",
+     "Code block: DeckBuilder.html",
+     "Numbered setup steps"
+    ],
+    "scroll": true
+   },
+   "narration": "Send it. Claude replies with two files. One is called Code. The other is called Deck Builder. It also lists the steps to install them, which we'll do next.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b20",
+   "chapter": "The prompt for Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_prompt",
+    "action": "highlight",
+    "highlight_text": "Send dates from Apps Script to the browser as text",
+    "zoom": true,
+    "callout": "More on this in a minute"
+   },
+   "narration": "There is one more line in the prompt. It says, send dates as text. That is a known catch in Apps Script, and you'll see why in a minute.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b21",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "open_menu",
+    "menu_path": [
+     "Extensions",
+     "Apps Script"
+    ],
+    "then": "new_tab_transition_to_code_editor"
+   },
+   "narration": "Back in the sheet, open the Extensions menu and choose Apps Script. A code editor opens in a new tab. It is attached to this sheet.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b22",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "Code.gs",
+    "action": "select_all_delete_then_paste",
+    "source": "kit/apps-script/Code.gs",
+    "lines": "1-44",
+    "start_state": "empty function myFunction() {}"
+   },
+   "narration": "You'll see a file called Code, with a few empty lines in it. Delete them, and paste in the first file from Claude.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b23",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "Code.gs",
+    "action": "highlight",
+    "lines": "9-12",
+    "zoom": true,
+    "callouts": {
+     "10": "Your company name",
+     "11": "Your tab name"
+    }
+   },
+   "narration": "Near the top are two settings. The company name for the cover slide, and the name of the tab that holds your data. Change those two, and leave the rest.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b24",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "Code.gs",
+    "action": "highlight",
+    "lines": "14-19",
+    "inset": {
+     "kind": "sheet_menu_preview",
+     "menu_path": [
+      "Reports",
+      "Build Monday deck"
+     ]
+    }
+   },
+   "narration": "This short block adds a menu called Reports to your sheet, with one item. Build Monday deck.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b25",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "Code.gs",
+    "action": "highlight",
+    "lines": "27-36",
+    "emphasis_line": 36,
+    "zoom": true,
+    "callout": "Date becomes text: 2026-12-07"
+   },
+   "narration": "And this is the catch I mentioned. Apps Script cannot hand a date to the browser window. If it tries, the window can come back empty. So each date is turned into text first.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b26",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "DeckBuilder.html",
+    "action": "create_file",
+    "steps": [
+     "click_plus",
+     "choose:HTML",
+     "type_name:DeckBuilder"
+    ],
+    "callout": "Type DeckBuilder only. The editor adds .html",
+    "links_to": {
+     "file": "Code.gs",
+     "line": 22
+    }
+   },
+   "narration": "Now the second file. Click the plus sign, choose H T M L, and name it Deck Builder, as one word. Don't type an ending. The first file looks for it by that exact name.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b27",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "DeckBuilder.html",
+    "action": "select_all_delete_then_paste",
+    "source": "kit/apps-script/DeckBuilder.html",
+    "lines": "1-144",
+    "then_highlight": "5",
+    "callout": "Loads PptxGenJS"
+   },
+   "narration": "Delete what's there, and paste in the second file. This line near the top loads the slide library. Below it are the instructions for each slide.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b28",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "DeckBuilder.html",
+    "action": "highlight",
+    "lines": "74-82",
+    "emphasis_line": 77,
+    "zoom": true,
+    "callout": "addChart = a real chart, not a picture"
+   },
+   "narration": "Here is the region chart. Two series, revenue and target, added as a chart and not as a picture. That one call is why Edit Data works later.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b29",
+   "chapter": "Paste the two files into Apps Script",
+   "kind": "code",
+   "params": {
+    "file": "DeckBuilder.html",
+    "action": "save",
+    "show": "save icon click, 'Saved' toast, both tabs visible"
+   },
+   "narration": "Click Save. That is all the code you'll touch. Two files, pasted in.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b30",
+   "chapter": "First run and authorization",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "show_menu_bar_missing_then_reload",
+    "before": "no Reports menu",
+    "after": "Reports menu appears, amber pulse",
+    "callout": "Reload the sheet once"
+   },
+   "narration": "Here is the step where most people get stuck. Go back to the sheet, and nothing has changed. There is no Reports menu. Reload the page once, and it appears.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b31",
+   "chapter": "First run and authorization",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "open_menu",
+    "menu_path": [
+     "Reports",
+     "Build Monday deck"
+    ],
+    "then": "auth_prompt_appears"
+   },
+   "narration": "Open Reports and click Build Monday deck. The first time, Google stops and asks for permission.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b32",
+   "chapter": "First run and authorization",
+   "kind": "auth",
+   "params": {
+    "steps": [
+     "Authorization required",
+     "Choose an account"
+    ]
+   },
+   "narration": "This is normal. It is your own script, in your own account, asking to run. Click Review permissions, and pick your Google account.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b33",
+   "chapter": "First run and authorization",
+   "kind": "auth",
+   "params": {
+    "steps": [
+     "Unverified notice",
+     "Advanced",
+     "Go to project"
+    ],
+    "caption": "Normal for a script you added to your own sheet."
+   },
+   "narration": "On a personal account you may then see a notice that the app isn't verified. That only means Google hasn't reviewed your script. Choose Advanced, then go to the project.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b33b",
+   "chapter": "First run and authorization",
+   "kind": "auth",
+   "params": {
+    "steps": [
+     "Select all",
+     "Continue"
+    ],
+    "caption": "Your script, your account, this sheet only."
+   },
+   "narration": "Last, Google lists what the script may do: work with this one sheet, and show that small window. Tick Select all, then click Continue.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b34",
+   "chapter": "First run and authorization",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "open_menu",
+    "menu_path": [
+     "Reports",
+     "Build Monday deck"
+    ],
+    "callout": "Click it once more after allowing"
+   },
+   "narration": "You only do that once. After you allow it, click Build Monday deck again.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b35",
+   "chapter": "First run and authorization",
+   "kind": "dialog",
+   "params": {
+    "title": "Building your deck",
+    "status_sequence": [
+     "Reading the sheet...",
+     "Building 48 rows into slides...",
+     "Done: Quillmoor_Outfitters_Weekly_2026-12-07.pptx is in your Downloads."
+    ],
+    "download_chip": "Quillmoor_Outfitters_Weekly_2026-12-07.pptx"
+   },
+   "narration": "A small window opens. It reads the sheet, builds forty eight rows into slides, and a few seconds later the file is in your Downloads folder.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b36",
+   "chapter": "First run and authorization",
+   "kind": "dialog",
+   "params": {
+    "title": "Building your deck",
+    "focus": "download_chip",
+    "download_chip": "Quillmoor_Outfitters_Weekly_2026-12-07.pptx",
+    "highlight_parts": [
+     "Quillmoor_Outfitters",
+     "2026-12-07"
+    ]
+   },
+   "narration": "The file name carries the company and the week, so next week's deck won't overwrite this one.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b37",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 1,
+    "frame": "presentation_app",
+    "action": "open_file",
+    "zoom_target": "subtitle",
+    "highlight_box": "Weekly sales review, week of 7 Dec 2026",
+    "deck_version": "before"
+   },
+   "narration": "Open it in PowerPoint. The cover has the company name and the week, the seventh of December, taken from the latest date in the sheet.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b38",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 2,
+    "frame": "presentation_app",
+    "highlight_sequence": [
+     "Revenue $199,930 (-2.6%)",
+     "Orders 2,307 (-8.3%)",
+     "Average order $86.66 (+6.3%)"
+    ],
+    "deck_version": "before"
+   },
+   "narration": "Slide two, the week at a glance. Revenue of about two hundred thousand dollars, down two point six percent on last week. Two thousand three hundred and seven orders. Average order, eighty six dollars sixty six.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b39",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 3,
+    "frame": "presentation_app",
+    "highlight_sequence": [
+     "East bars",
+     "North bars",
+     "West bars",
+     "South bars"
+    ],
+    "end_highlight_box": "South: 33,670 vs 37,000",
+    "deck_version": "before"
+   },
+   "narration": "Slide three, revenue by region against target. East, North and West are ahead. South is behind, about thirty four thousand dollars against a target of thirty seven thousand.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b40",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "edit_data",
+   "params": {
+    "slide": 3,
+    "steps": [
+     "right_click_chart",
+     "menu_item:Edit Data",
+     "grid_pops",
+     "change_value",
+     "bar_moves"
+    ],
+    "grid": {
+     "headers": [
+      "",
+      "Revenue",
+      "Target"
+     ],
+     "rows": [
+      [
+       "East",
+       66090,
+       50000
+      ],
+      [
+       "North",
+       52980,
+       44000
+      ],
+      [
+       "South",
+       33670,
+       37000
+      ],
+      [
+       "West",
+       47190,
+       33000
+      ]
+     ]
+    },
+    "change_value": {
+     "row": "South",
+     "column": "Revenue",
+     "from": 33670,
+     "to": 40000,
+     "note": "Demo edit inside PowerPoint only; the sheet is not changed"
+    },
+    "deck_version": "before"
+   },
+   "narration": "Now the proof. Right click the chart and choose Edit Data. A small spreadsheet opens with the four regions and their numbers. Change one value, and the bar moves.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b41",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "compare",
+   "params": {
+    "left": {
+     "label": "Screenshot pasted in",
+     "traits": [
+      "Flat picture",
+      "Can't edit",
+      "Blurry when resized"
+     ]
+    },
+    "right": {
+     "label": "Native chart",
+     "traits": [
+      "Click to select",
+      "Edit Data",
+      "Restyle and relabel"
+     ]
+    },
+    "right_uses_slide": 3,
+    "deck_version": "before"
+   },
+   "narration": "That is the difference from pasting a screenshot. Your manager can restyle this chart, relabel it, or correct a number in PowerPoint, without coming back to you.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b42",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 4,
+    "frame": "presentation_app",
+    "highlight_box": "line chart",
+    "trace_line": "Revenue",
+    "deck_version": "before"
+   },
+   "narration": "Slide four is the twelve week trend, revenue against target. Also a native chart.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b43",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 5,
+    "frame": "presentation_app",
+    "highlight_sequence": [
+     "East +32%",
+     "North +20%",
+     "West +43%",
+     "South -9% (red)"
+    ],
+    "zoom_target": "vs target column",
+    "deck_version": "before"
+   },
+   "narration": "Slide five is a real table. East, plus thirty two percent against target. North, plus twenty. West, plus forty three. And South, minus nine, in red.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b44",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 6,
+    "frame": "presentation_app",
+    "highlight_sequence": [
+     "West led the week at +43% against target.",
+     "South missed target by 9%."
+    ],
+    "deck_version": "before"
+   },
+   "narration": "And slide six, what stood out. West led the week at plus forty three percent against target. South missed target by nine percent.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b45",
+   "chapter": "Open the deck and edit a chart",
+   "kind": "code",
+   "params": {
+    "file": "DeckBuilder.html",
+    "action": "highlight",
+    "lines": "109-122",
+    "emphasis_lines": [
+     113,
+     114,
+     116
+    ],
+    "zoom": true,
+    "callout": "Rules, not AI",
+    "deck_version": "before"
+   },
+   "narration": "No AI wrote those sentences. The script finds the best and the worst region against target, and fills in a fixed sentence. Same rules every week, so it can't invent a number.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b46",
+   "chapter": "Change it by asking Claude",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 2,
+    "frame": "presentation_app",
+    "variant": "before_fix",
+    "variant_note": "BUILD NOTE: needs a rendered 'before' version of slide 2 with the return rate note '+21.7% vs last week' in GREEN (2E8B57). The kit's final code renders it red.",
+    "zoom_target": "Return rate tile",
+    "highlight_box": "+21.7% vs last week",
+    "deck_version": "before"
+   },
+   "narration": "One thing was wrong in my first version. The return rate went up, from three point eight to four point six percent, and the tile showed that in green. For returns, up is bad.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b47",
+   "chapter": "Change it by asking Claude",
+   "kind": "chat",
+   "params": {
+    "message": "user_tweak",
+    "action": "type_in",
+    "text": "Make the return rate tile red when it goes up, because lower is better.",
+    "same_conversation": true
+   },
+   "narration": "I didn't fix that myself. I went back to the same chat and typed one sentence. Make the return rate tile red when it goes up, because lower is better.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b48",
+   "chapter": "Change it by asking Claude",
+   "kind": "code",
+   "params": {
+    "file": "DeckBuilder.html",
+    "action": "highlight",
+    "lines": "30-34",
+    "then_highlight": "64",
+    "emphasis_text": [
+     "lowerIsBetter",
+     "change(now.returnRate, prev.returnRate, true)"
+    ],
+    "zoom": true,
+    "optional_before_state": "ILLUSTRATIVE ONLY, not in kit: function change(now, before) with color: p >= 0 ? GOOD : BAD"
+   },
+   "narration": "Claude sent back the updated file. The change is small. A function that used to assume up is good now takes one extra flag, called lower is better.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b49",
+   "chapter": "Change it by asking Claude",
+   "kind": "deck_slide",
+   "params": {
+    "slide": 2,
+    "frame": "presentation_app",
+    "variant": "final",
+    "zoom_target": "Return rate tile",
+    "highlight_box": "+21.7% vs last week",
+    "caption": "Describe the change. Paste what comes back."
+   },
+   "narration": "Paste, save, build again. Now it's red. That is how you maintain this. You describe the change in plain words, and you paste what comes back.",
+   "pause_after": 0.6
+  },
+  {
+   "id": "b50",
+   "chapter": "Next Monday and the free template",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "append_rows",
+    "rows_added": 4,
+    "week_label": "14 Dec 2026",
+    "values": "blurred or placeholder; BUILD NOTE: no tested numbers exist for this week, do not show a rebuilt deck with invented figures",
+    "callout": "4 new rows"
+   },
+   "narration": "So what does next Monday look like? Add the new week's rows to the sheet. Here, four rows.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b51",
+   "chapter": "Next Monday and the free template",
+   "kind": "sheet",
+   "params": {
+    "tab": "Sales",
+    "action": "open_menu",
+    "menu_path": [
+     "Reports",
+     "Build Monday deck"
+    ],
+    "then": "dialog_with_download_chip",
+    "timer_overlay": "about 30 seconds",
+    "download_chip": "Quillmoor_Outfitters_Weekly_2026-12-14.pptx"
+   },
+   "narration": "Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b52",
+   "chapter": "Next Monday and the free template",
+   "kind": "diagram",
+   "params": {
+    "variant": "build_once_vs_runs",
+    "left": "Build once with AI",
+    "right": "Runs every Monday. No AI. $0",
+    "highlight": "right",
+    "loop_animation": "Monday, Monday, Monday"
+   },
+   "narration": "No AI ran, and nothing was charged. The script did the same job on new data. That is the idea behind every workflow on this channel. Build it once with AI, then run it for free.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b53",
+   "chapter": "Next Monday and the free template",
+   "kind": "checklist",
+   "params": {
+    "title": "Two honest limits",
+    "items": [
+     "Needs an internet connection (the slide library loads from the web)",
+     "Follows your columns: rename or reorder them, then ask Claude to update the script"
+    ],
+    "tick_each": true,
+    "markers": "numbers"
+   },
+   "narration": "Two honest limits. It needs an internet connection, because the slide library loads from the web. And it follows your columns. If you rename or reorder them, ask Claude to update the script.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b54",
+   "chapter": "Next Monday and the free template",
+   "kind": "cta",
+   "params": {
+    "card": "Free template: the sheet, both script files and the prompt. Link in the description.",
+    "sub": "Short form. Arrives by email.",
+    "show_items": [
+     "Sample Google Sheet",
+     "Code.gs",
+     "DeckBuilder.html",
+     "The prompt"
+    ]
+   },
+   "narration": "The free template has the sample sheet, both script files and the prompt. The link is in the description. Fill in the short form, and it arrives by email.",
+   "pause_after": 0.4
+  },
+  {
+   "id": "b55",
+   "chapter": "Next Monday and the free template",
+   "kind": "title_card",
+   "params": {
+    "title": "Build it once with AI.|Run it for $0.",
+    "subtitle": "AI Workflows Academy",
+    "show_logo": true,
+    "subscribe_prompt": true,
+    "end_screen_safe_area": true,
+    "next_up": "Next video: Word, Excel and PDF in One Click"
+   },
+   "narration": "If this saves you a Monday morning, subscribe. In the next video, the same button gives you Word, Excel and PDF. Built once with AI, then free to run.",
+   "pause_after": 1.0
+  }
+ ],
+ "chapters": [
+  {
+   "name": "The finished deck",
+   "first_beat": "b01"
+  },
+  {
+   "name": "How it works and why it costs nothing",
+   "first_beat": "b05"
+  },
+  {
+   "name": "The Google Sheet",
+   "first_beat": "b10"
+  },
+  {
+   "name": "The prompt for Claude",
+   "first_beat": "b14"
+  },
+  {
+   "name": "Paste the two files into Apps Script",
+   "first_beat": "b21"
+  },
+  {
+   "name": "First run and authorization",
+   "first_beat": "b30"
+  },
+  {
+   "name": "Open the deck and edit a chart",
+   "first_beat": "b37"
+  },
+  {
+   "name": "Change it by asking Claude",
+   "first_beat": "b46"
+  },
+  {
+   "name": "Next Monday and the free template",
+   "first_beat": "b50"
+  }
+ ]
+}
