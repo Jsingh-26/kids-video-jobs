@@ -1,0 +1,14 @@
+[FAIL] loudness film: -18.3 LUFS, true peak -1.3 dBTP (want -14 +/-1, <= -1.0)
+[PASS] loudness short1: -15.9 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] loudness short2: -15.9 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] loudness short3: -16.0 LUFS, true peak -2.3 dBTP (want -16 +/-1)
+[PASS] black frames: none
+[FAIL] frozen picture: still for 3 s or more at 14:47.42-14:50.67, 16:47.79-16:52.88, 19:40.54-19:43.83
+[PASS] pops: none outside planned cuts
+[NOTE] hard cuts: 172 cuts; 51 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[NOTE] cut sheets: 29 sheets written (two frames per cut)
+[FAIL] mix vs script: parts 1-17: 5.0% of words differ; 2 stretches of 3+ words: replace: script "four hundred and ninetyfive" / heard "495" | replace: script "nineteen fourteen after the hymn" / heard "1914" (details in transcript.txt)
+[NOTE] mix vs script: parts 18-69 have no voice yet, not checked
+[FAIL] captions: 75 captions, 2 problems: #16 too long, #27 too long
+[PASS] voice gaps: every part ends 0.4 s or more before the next
+[NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)
