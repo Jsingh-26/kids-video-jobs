@@ -228,6 +228,10 @@ def soften_fades(items):
             need = 0.6 if area > 150000 else 0.3 if area > 20000 else 0.0
             if it[-1] < need:
                 it = it[:-1] + (need,)
+        elif it[0] == 't' and it[1].get('size', 60) < 52 and it[-1] > 0.6:
+            # small lettering (references, subtitles, labels) letters itself in 0.6 s at most: a slow wipe of a small
+            # line reads as a cut-off word to anyone who looks mid-way
+            it = it[:-1] + (0.6,)
         out.append(it)
     return out
 

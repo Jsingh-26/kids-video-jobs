@@ -22,6 +22,19 @@ DUR = T.DUR
 NS = int(round(DUR * SR))
 
 
+
+def loudnorm_filter(path, I, TP, LRA, pre=''):
+    """two-pass loudnorm: measure first, then a linear gain to exactly I LUFS (single-pass loudnorm undershoots on
+    quiet, dynamic mixes). pre: filters to run before it (the same in both passes)."""
+    import json as _json, subprocess as _sp
+    f = (pre + ',' if pre else '') + f'loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json'
+    err = _sp.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', f, '-f', 'null', '-'],
+                  capture_output=True, text=True).stderr
+    m = _json.loads(err[err.rfind('{'):err.rfind('}') + 1])
+    return ((pre + ',' if pre else '') + f'loudnorm=I={I}:TP={TP}:LRA={LRA}:measured_I={m["input_i"]}:'
+            f'measured_TP={m["input_tp"]}:measured_LRA={m["input_lra"]}:measured_thresh={m["input_thresh"]}:'
+            f'offset={m["target_offset"]}:linear=true,aresample=48000')
+
 def run(*a):
     subprocess.run(list(a), check=True)
 
@@ -144,7 +157,7 @@ mix = music + voice[:, None]
 mixw = os.path.join(OUT, 'mix_raw.wav')
 import soundfile as sf
 sf.write(mixw, mix, SR, subtype='FLOAT')
-run('ffmpeg', '-v', 'error', '-y', '-i', mixw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000',
+run('ffmpeg', '-v', 'error', '-y', '-i', mixw, '-af', loudnorm_filter(mixw, -14, -1.5, 11),
     '-c:a', 'pcm_s16le', os.path.join(OUT, 'mix.wav'))
 os.remove(mixw)
 
@@ -203,7 +216,11 @@ for c in cues:                   # a caption that can't make two lines of 42 bec
         if _fits(c) or len(c) < 2:
             split.append(c)
             continue
-        k = min(range(1, len(c)), key=lambda k: abs(len(_shown(c[:k])) - len(_shown(c[k:]))) -
+        ks = [k for k in range(1, len(c))
+              if not any(p in ' '.join(x[0] for x in c[max(0, k - 2):k + 2]) and
+                         p not in ' '.join(x[0] for x in c[:k]) and p not in ' '.join(x[0] for x in c[k:])
+                         for p in CAPTION_SPELL)] or list(range(1, len(c)))
+        k = min(ks, key=lambda k: abs(len(_shown(c[:k])) - len(_shown(c[k:]))) -
                 (6 if c[k - 1][0][-1] in ',;:' else 0))
         todo[:0] = [c[:k], c[k:]]
 cues = split

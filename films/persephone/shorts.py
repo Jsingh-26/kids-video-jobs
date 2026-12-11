@@ -26,6 +26,19 @@ RED = (158, 27, 50)
 FD = os.path.join(HERE, 'fonts')
 
 
+
+def loudnorm_filter(path, I, TP, LRA, pre=''):
+    """two-pass loudnorm: measure first, then a linear gain to exactly I LUFS (single-pass loudnorm undershoots on
+    quiet, dynamic mixes). pre: filters to run before it (the same in both passes)."""
+    import json as _json, subprocess as _sp
+    f = (pre + ',' if pre else '') + f'loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json'
+    err = _sp.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', f, '-f', 'null', '-'],
+                  capture_output=True, text=True).stderr
+    m = _json.loads(err[err.rfind('{'):err.rfind('}') + 1])
+    return ((pre + ',' if pre else '') + f'loudnorm=I={I}:TP={TP}:LRA={LRA}:measured_I={m["input_i"]}:'
+            f'measured_TP={m["input_tp"]}:measured_LRA={m["input_lra"]}:measured_thresh={m["input_thresh"]}:'
+            f'offset={m["target_offset"]}:linear=true,aresample=48000')
+
 def font(name, size, bold=False):
     f = ImageFont.truetype(os.path.join(FD, name), size)
     if bold:
@@ -180,7 +193,7 @@ def make(S):
     wav = os.path.join(D, S['name'] + '.wav')
     sf.write(wav, out, SR, subtype='FLOAT')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-                    '-af', 'acompressor=threshold=-24dB:ratio=2:attack=20:release=250,loudnorm=I=-16:TP=-2.4:LRA=7,aresample=48000',
+                    '-af', loudnorm_filter(wav, -16, -2.4, 7, pre='acompressor=threshold=-24dB:ratio=2:attack=20:release=250'),
                     '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
                     os.path.join(D, S['name'] + '.mp4')], check=True)
     os.remove(tmp); os.remove(wav)
