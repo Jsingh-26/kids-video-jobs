@@ -13,8 +13,9 @@ Glow Films secrets untouched. Each key is saved only after Google confirms it is
 wrong pick saves nothing. The same Desktop app client (same JSON) serves both channels.
 Nothing secret is printed on screen.
 
-Run it again whenever the button says the key has expired (every 7 days while the Google Cloud
-project is in Testing mode). Needs only Python 3 and gh (logged in to GitHub as the repo owner).
+Run it again only if the button says the key has expired or was revoked. (The project has been In production
+since Nov 30, 2026; the 7-day expiry applies only to projects in Testing mode, and the Nov 30 key still worked
+on Dec 11.) Needs only Python 3 and gh (logged in to GitHub as the repo owner).
 """
 import base64
 import glob

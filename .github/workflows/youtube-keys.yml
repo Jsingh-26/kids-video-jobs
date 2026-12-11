@@ -1,6 +1,6 @@
 name: Check YouTube keys
 # Checks each channel's YouTube key (Glow Films, Myths in Ink): Google accepts it and it reports its own
-# channel id. Uploads nothing and changes nothing (about 1 YouTube quota unit a key). Runs when pressed,
+# channel id (Myths in Ink linked Dec 11, 2026). Uploads nothing and changes nothing (about 1 YouTube quota unit a key). Runs when pressed,
 # and by itself whenever the upload code changes, so a change can't quietly break a channel's key.
 on:
   workflow_dispatch:

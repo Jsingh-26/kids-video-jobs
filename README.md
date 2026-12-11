@@ -81,7 +81,9 @@ this Desktop app client: tested Dec 11, 2026, "Invalid client type".)
 4. The script checks that the key is for Glow Films and saves the three `YT_` secrets in this repo
    with `gh`. Nothing secret is shown on screen or needs pasting anywhere.
 
-While the Google Cloud project is in **Testing** mode, Google makes the key expire 7 days after
+**Expiry, as seen:** the project (glow-films) was published to **In production** on Nov 30, 2026, and the
+Glow Films key made that morning still worked on Dec 11, so keys from this client no longer expire after 7 days.
+Rerun step 2 only if the button says a key expired or was revoked. Background: while a project is in **Testing** mode, Google makes the key expire 7 days after
 step 3. When the button says the key has expired, run step 2 again (about a minute). Google's
 documentation states the 7-day limit only for Testing; it doesn't say that switching the project
 to In production removes it, so don't count on that.
