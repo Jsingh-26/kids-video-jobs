@@ -1,0 +1,24 @@
+{
+ "video_id": "J5NTS5XP260",
+ "url": "https://youtu.be/J5NTS5XP260",
+ "title": "Karna's Gold | Wisdom Tales | A Folk Tale of the Mahabharata",
+ "privacy": "private",
+ "publish_at": "2027-01-04T18:30:00+05:30",
+ "uploaded_at": "2026-12-11T08:14:45+00:00",
+ "sha256": "b603ba13d0a031fdc79469473a164e29a7313511796b18ce50b08ff27fed33da",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/karna-gold.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2027-01-04T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2027-01-04T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
