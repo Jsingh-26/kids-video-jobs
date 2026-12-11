@@ -1,6 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 0:42 - Stray line artifacts (an unattached head/beard outline and vertical line) appear in the center of the frame right before Zeus is drawn in at 0:43.
 
-VERDICT: PASS
+VERDICT: FIX

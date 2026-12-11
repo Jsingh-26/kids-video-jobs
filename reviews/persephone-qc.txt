@@ -1,14 +1,14 @@
-[FAIL] loudness film: -17.2 LUFS, true peak -1.2 dBTP (want -14 +/-1, <= -1.0)
-[PASS] loudness short1: -15.9 LUFS, true peak -2.4 dBTP (want -16 +/-1)
-[FAIL] loudness short2: -17.1 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] loudness film: -15.0 LUFS, true peak -1.2 dBTP (want -14 +/-1, <= -1.0)
+[PASS] loudness short1: -16.0 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] loudness short2: -16.0 LUFS, true peak -2.4 dBTP (want -16 +/-1)
 [PASS] loudness short3: -16.0 LUFS, true peak -2.3 dBTP (want -16 +/-1)
 [PASS] black frames: none
 [PASS] frozen picture: only the end card holds
 [PASS] pops: none outside planned cuts
-[NOTE] hard cuts: 172 cuts; 56 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[NOTE] hard cuts: 172 cuts; 58 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
 [NOTE] cut sheets: 29 sheets written (two frames per cut)
-[FAIL] mix vs script: parts 1-33: 3.4% of words differ; 1 stretches of 3+ words: replace: script "nineteen fourteen after the hymn" / heard "1914" (details in transcript.txt)
+[FAIL] mix vs script: parts 1-33: 3.6% of words differ; 2 stretches of 3+ words: insert: script "" / heard "has a reason to stop" | replace: script "maiden" / heard "ma made in" (details in transcript.txt)
 [NOTE] mix vs script: parts 34-69 have no voice yet, not checked
-[FAIL] captions: 151 captions, 1 problems: #17 20 characters a second
+[PASS] captions: 151 captions, all clean
 [PASS] voice gaps: every part ends 0.4 s or more before the next
 [NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)
