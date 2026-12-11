@@ -54,12 +54,14 @@ jobs:
               m = re.search(r'href="([^"]+\.zip)"', get(page))
               if not m:
                   print("no zip", pack); continue
-              z = zipfile.ZipFile(io.BytesIO(get(urllib.parse.urljoin(page, html.unescape(m.group(1))), raw=True)))
+              zu = urllib.parse.urljoin(page, html.unescape(m.group(1)))
+              z = zipfile.ZipFile(io.BytesIO(get(zu, raw=True)))
+              print(pack, zu, len(z.namelist()), z.namelist()[:12])
               for zi in z.infolist():
                   name = os.path.basename(zi.filename); low = name.lower()
                   if low in ("license.txt", "licence.txt"):
                       open(f"{out}/{pack}-License.txt", "wb").write(z.read(zi))
-                  elif low.endswith(".ogg") and any(k in low for k in ("click", "switch", "select", "tick")):
+                  elif low.endswith((".ogg", ".wav", ".mp3")) and any(k in low for k in ("click", "switch", "select", "tick")):
                       open(f"{out}/{pack}-{name}", "wb").write(z.read(zi))
           print(sorted(os.listdir(out)))
           PY
