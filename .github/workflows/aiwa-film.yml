@@ -39,11 +39,26 @@ jobs:
             curl -fsSL -o "$out" "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$f.mp3" && echo "got $t" || echo "::warning::missed $t"
           done
           ls -la films/aiwa-sheet-to-ppt/music
+      - name: Sound effects (Kenney, CC0)
+        if: steps.req.outputs.mode == 'sfx'
+        run: |
+          mkdir -p films/aiwa-sheet-to-ppt/sfx /tmp/k
+          for pack in ui-audio interface-sounds; do
+            url=$(curl -fsSL "https://kenney.nl/assets/$pack" | grep -oE 'href="[^"]+\.zip"' | head -1 | sed 's/href="//; s/"$//')
+            case "$url" in http*) ;; *) url="https://kenney.nl$url" ;; esac
+            echo "$pack -> $url"
+            curl -fsSL -o /tmp/k/$pack.zip "$url" && unzip -q -o /tmp/k/$pack.zip -d /tmp/k/$pack || echo "::warning::missed $pack"
+          done
+          find /tmp/k -iname 'license*' | head -2 | while read f; do cp "$f" films/aiwa-sheet-to-ppt/sfx/; done
+          for f in $(find /tmp/k -iname '*click*.ogg' -o -iname '*switch*.ogg' -o -iname '*tick*.ogg' -o -iname '*select*.ogg' | head -24); do
+            cp "$f" "films/aiwa-sheet-to-ppt/sfx/$(basename $(dirname $(dirname $f)))-$(basename $f)"
+          done
+          ls -la films/aiwa-sheet-to-ppt/sfx
       - name: Commit
-        if: steps.req.outputs.mode == 'music'
+        if: steps.req.outputs.mode == 'music' || steps.req.outputs.mode == 'sfx'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add films/aiwa-sheet-to-ppt/music
-          git commit -q -m "AIWA: music" || exit 0
+          git add films/aiwa-sheet-to-ppt/music films/aiwa-sheet-to-ppt/sfx 2>/dev/null || true
+          git commit -q -m "AIWA: ${{ steps.req.outputs.mode }}" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
