@@ -58,7 +58,7 @@ playlist_id: ""
 playlist_name: "Office Files From Your Sheets"
 playlist_create: true                       # first video of the series makes the playlist
 playlist_description: "Build Office files (PowerPoint, Word, Excel, PDF) from a Google Sheet with Google Apps Script. Claude writes the script once; after that it runs for $0."
-thumbnail: uploads/aiwa-one-click-powerpoint-deck.jpg
+thumbnail: uploads/aiwa-one-click-powerpoint-deck.jpg   # "Stop building decks by hand" (his pick, Dec 11); A/B alternate for Studio Test & compare: uploads/aiwa-one-click-powerpoint-deck-ab.jpg ("AI once, deck every week")
 captions: []
 video:
   render: films/aiwa-one-click-powerpoint-deck/render.sh
