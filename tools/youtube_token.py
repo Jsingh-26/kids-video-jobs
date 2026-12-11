@@ -17,6 +17,7 @@ Run it again whenever the button says the key has expired (every 7 days while th
 project is in Testing mode). Needs only Python 3 and gh (logged in to GitHub as the repo owner).
 """
 import base64
+import glob
 import hashlib
 import http.server
 import json
@@ -56,20 +57,49 @@ def main():
         slug = args[i + 1]
         del args[i:i + 2]
     channel_id, channel_name, secret_names = CHANNELS[slug]
+    if not args:
+        # No file named: use the newest client_secret*.json in Downloads (Windows, Mac or Linux).
+        found = sorted(glob.glob(os.path.join(os.path.expanduser('~'), 'Downloads', 'client_secret*.json')),
+                       key=os.path.getmtime, reverse=True)
+        if found:
+            args = [found[0]]
+            print('Using the client file ' + found[0])
     if len(args) != 1 or not os.path.isfile(args[0]):
-        fail('give the path of the client_secret JSON file you downloaded, e.g.\n'
-             '  python3 tools/youtube_token.py ~/Downloads/client_secret_XXXX.json' +
+        fail('no client_secret JSON file found. Download it from Google Cloud (Clients, GitHub uploader) into '
+             'your Downloads folder, or give its path, e.g.\n'
+             '  python tools/youtube_token.py C:\\Users\\you\\Downloads\\client_secret_XXXX.json' +
              ('' if slug == 'glow-films' else f' --channel {slug}'))
     if not shutil.which('gh'):
         fail('the gh command (GitHub CLI) is not installed.')
     if subprocess.run(['gh', 'auth', 'status'], capture_output=True).returncode:
         fail('gh is not logged in. Run: gh auth login')
+    r = subprocess.run(['gh', 'api', f'repos/{REPO}', '--jq', '.permissions.admin'], capture_output=True, text=True)
+    if r.stdout.strip() != 'true':
+        fail(f'gh is not logged in as the owner of {REPO} (needed to save the key there). '
+             'Run: gh auth switch, or gh auth login, and pick your personal GitHub account (Jsingh-26).')
     conf = json.load(open(args[0]))
     client = conf.get('installed')
     if not client:
         fail('this is not a "Desktop app" client file. In Google Cloud > Credentials, create an '
              'OAuth client ID of type Desktop app and download its JSON.')
     cid, csecret = client['client_id'], client['client_secret']
+    # Check the client secret before the sign-in: Google answers invalid_client to a wrong or deleted
+    # secret, and invalid_grant to a right secret with this made-up code.
+    probe = urllib.parse.urlencode({'client_id': cid, 'client_secret': csecret, 'code': 'check',
+                                    'redirect_uri': 'http://127.0.0.1', 'grant_type': 'authorization_code'}).encode()
+    try:
+        urllib.request.urlopen('https://oauth2.googleapis.com/token', probe, timeout=60)
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.load(e).get('error', '')
+        except ValueError:
+            err = ''
+        if err in ('invalid_client', 'unauthorized_client'):
+            fail('Google does not accept the secret in this client file (it was probably replaced since you '
+                 'downloaded it). In Google Cloud, open Clients, GitHub uploader, Add secret, download the JSON '
+                 'it offers, and run this again.')
+    except OSError:
+        pass
 
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
