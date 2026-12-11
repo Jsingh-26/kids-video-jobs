@@ -428,7 +428,11 @@ def d029_narcissus(TM):
         sk = S.sk
         A = _meadow(sk, pre=True)
         g = A['ground']
-        _fig(sk, cast.persephone('stand', expr='smile', tilt=0.16, bow=0.06), PX, g(PX), 1.12, 1, layer=60)
+        # fix round 3: her near hand drawn up to her chest as she sees the flower (elbow down and in); the plain
+        # hanging arm under its pinned sleeve read as a square 'L' arm at review size
+        _fig(sk, cast.persephone('stand', expr='smile', tilt=0.16, bow=0.06,
+                                 arm_n=cast._A((40, -178), 'cup', wrist=-0.9), arm_f=cast._A((8, -118))),
+             PX, g(PX), 1.12, 1, layer=60)
         t_n = S.t(TM.w(14, 'narcissus'))
         _ink(sk, t_n - 0.15, 2.6, lambda: cast.narcissus(sk, NX, NY, s=1.22, blooms=100, seed=8), layer=40)
         t_j = S.t(TM.w(14, 'sky and earth'))
@@ -487,7 +491,9 @@ def d030_cutaway(TM):
         sk = S.sk
         A = sets.set_meadow(sk, 'cutaway', pre=True, x0=0, width=1920, layer=0)
         nx, gy = A['root_top']
-        _fig(sk, cast.persephone('stand', expr='smile', tilt=0.16, bow=0.06), nx - 190, gy, 0.8, 1, layer=30)
+        _fig(sk, cast.persephone('stand', expr='smile', tilt=0.16, bow=0.06,
+                                 arm_n=cast._A((40, -178), 'cup', wrist=-0.9), arm_f=cast._A((8, -118))),
+             nx - 190, gy, 0.8, 1, layer=30)     # as 029 left her (fix round 3: hand to her chest, no 'L' arm)
         _ink(sk, -50, 1, lambda: cast.narcissus(sk, nx, gy, s=0.85, blooms=100, seed=8), layer=20)
         t_z = S.t(TM.w(15, 'will of Zeus'))
         t_l = S.t(TM.w(15, 'lord of the dead'))
@@ -742,7 +748,9 @@ def d035_scream(TM):
         sets.sky(sk, -300, 3200, -200, 1200, SKYW, 0.38)
         for (x, y, s_) in [(380, 170, 1.0), (1250, 120, 0.8), (2050, 260, 1.1), (2700, 150, 0.9)]:
             sets.cloud(sk, x, y, s_, a=0.5)
-        B = cast.bust('persephone', 'fear', 'profile', seed=7)
+        # fix round 3: a hand raised to her mouth as she cries out (elbow down and in), so the near sleeve no longer
+        # stands out from the shoulder as a boxy, square-looking arm
+        B = cast.bust('persephone', 'fear', 'profile', gesture='hand_chin', seed=7)
         bx, by, bs = 560, 1120, 1.18
         _fig(sk, B, bx, by, bs, 1, layer=20)
         mx, my = cast.anchor(B, 'mouth', bx, by, bs, 1)

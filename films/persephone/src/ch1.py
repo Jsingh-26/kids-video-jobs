@@ -158,6 +158,26 @@ def ch1_ink_topdown(sk, i0, t0, dur=1.8):
     sk.items[i0:] = out
 
 
+def ch1_head_on_body(sk, i0, fig, k=0.45):
+    """after cast.put (head/hair pens first, then the body pen, all from the same start): hold the head and hair
+    strokes back until the body pen is k of the way through its line, so the head lands on drawn shoulders instead
+    of floating alone beside an empty seat"""
+    n_head = sum(1 for p in fig.parts if p['k'] == 's' and p.get('hb'))
+    its = sk.items[i0:]
+    lines = [j for j, it in enumerate(its) if it[0] in ('s', 'r')]
+    if n_head == 0 or len(lines) <= n_head:
+        return
+    head, body = lines[:n_head], lines[n_head:]
+    b0 = min(its[j][-2] for j in body)
+    b1 = max(its[j][-2] + its[j][-1] for j in body)
+    d = b0 + k * (b1 - b0) - min(its[j][-2] for j in head)
+    if d <= 0:
+        return
+    for j in head:
+        its[j] = its[j][:-2] + (its[j][-2] + d, its[j][-1])
+    sk.items[i0:] = its
+
+
 def ch1_put(sk, fig, x, y, s=1.0, f=1, layer=None, t=None):
     """place a figure in the storybook line"""
     if layer is not None:
@@ -499,9 +519,13 @@ def s015(TM):
         sk.on(20)
         sk.at(0.15)
         i0 = len(sk.items)
-        cast.put(sk, cast.zeus('point_down', expr='stern'), 900, FL15, 1.55, f=1)
+        zeus = cast.zeus('point_down', expr='stern')
+        cast.put(sk, zeus, 900, FL15, 1.55, f=1)
         ch1_soft(sk, i0)
-        ch1_ink_topdown(sk, i0, -0.1, 1.9)
+        # fix round 3: Zeus and his throne ink as one drawing in ~1 s (the kit's pens: throne and body contours, the
+        # head joining as the shoulders arrive), never a head or scepter piece alone in the empty hall
+        ch1_head_on_body(sk, i0, zeus, 0.45)
+        ch1_ink_then_wash(sk, i0, 1.0)
         S.cam = ch1_cam([(0.0, (1.45, 900, 430)), (1.6, (1.45, 920, 440)), (S.dur, (1.4, 1080, 640))])
         win = ch1_window()
         ch1_with_window(S, win)

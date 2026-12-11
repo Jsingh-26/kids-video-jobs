@@ -374,14 +374,17 @@ def ch3_cloak(x, y, s, f, t0, layer=30, seed=4):
     edge = smooth((-12, -322), (-96, -300), (-170, -246), (-212, -150), (-226, 10))
     front = smooth((-12, -322), (40, -296), (96, -232), (150, -150), (196, -60), (214, 10))
     body = np.vstack([edge, [(-226, 40), (214, 40)], front[::-1]])
-    sk.occ(ch3_bust_pts(x, y, s, f, body), dur=0.9)
+    # fix round 3: the cloak's paper and its dark wash come in together (paper first left a pale grey ghost shape
+    # over the shoulders for over a second)
+    sk.occ(ch3_bust_pts(x, y, s, f, body), dur=0.6)
+    sk.wash(ch3_bust_pts(x, y, s, f, body), DARK, 0.62, dur=0.6)
+    sk.at(t0)
     sk.add(ch3_bust_pts(x, y, s, f, edge), w=3.2)
     sk.at(t0 + 0.15)
     sk.add(ch3_bust_pts(x, y, s, f, front), w=3.2)
     for k in range(4):
         sk.add(ch3_bust_pts(x, y, s, f, smooth((-60 + 44 * k, -280 + 30 * k), (-90 + 70 * k, -160 + 10 * k),
                                                  (-120 + 90 * k, 20))), w=1.3, a=0.55)
-    sk.wash(ch3_bust_pts(x, y, s, f, body), DARK, 0.62, dur=1.3)
     return sk.items
 
 
@@ -1080,15 +1083,19 @@ def shots(TM):
     # 058 In the house of Celeus the goddess will not take the fine chair Metaneira offers her.
     def d_house(S):
         sk = S.sk
-        an = sets.set_house(sk, 'day', t0=0.0, dur=0.9, layer=0)
+        # fix round 3: the two women ink first on the bare paper with their own paper down from their first stroke
+        # (opaque at once, and invisible against the blank page), then the room inks in behind them, so no wall,
+        # dado or door line ever shows through a figure
+        an = sets.set_house(sk, 'day', t0=0.35, dur=0.9, layer=0)
         gr = an['ground']
         t_ref = S.t(w(27, 'will not take'))
         sk.at(1.2)
-        sk.items.extend(ch3_build(cast.matron('speak'), 900, gr(900) + 4, 1.6, 1, 20, t0=0.0, dur=0.9, fill_at=0.75))
+        sk.items.extend(ch3_build(cast.matron('speak'), 900, gr(900) + 4, 1.6, 1, 20, t0=0.0, dur=0.8))
         nx = 1610
-        A = ch3_build(cast.demeter('stand', form='nurse', expr='down'), nx, gr(nx) + 4, 1.6, -1, 40, t0=0.1, dur=0.9,
-                      fill_at=0.8)
-        B = ch3_build(cast.demeter('refuse', form='nurse', expr='down', arm_n=_A((70, -196), 'palm_out')),
+        A = ch3_build(cast.demeter('stand', form='nurse', expr='down'), nx, gr(nx) + 4, 1.6, -1, 40, t0=0.05, dur=0.8)
+        # she declines with her head turned away and her near hand drawing the veil's edge to her chin (elbow down
+        # and in; the raised palm made a square elbow)
+        B = ch3_build(cast.demeter('refuse', form='nurse', expr='down', arm_n=_A((40, -196), 'grip', wrist=-1.2)),
                       nx, gr(nx) + 4, 1.6, -1, 40)
         S.dyn = lambda u: ch3_phases(u, [(0, A), (t_ref, B)])
         S.cam = drift(1.0, (960, 540), 1.07, (1000, 560), S.dur)
