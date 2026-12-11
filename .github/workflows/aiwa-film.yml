@@ -1,0 +1,49 @@
+name: AI Workflows Academy film (music, build, review)
+
+# Push films/aiwa-sheet-to-ppt/request.txt on a branch to run. First word picks the job:
+#   music <Track Name>|<Track Name>...   download CC BY tracks from incompetech into films/aiwa-sheet-to-ppt/music/
+#   build                                draw the film on the runner (render.sh), then Gemini watches it
+on:
+  push:
+    paths: ['films/aiwa-sheet-to-ppt/request.txt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiwa-film-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read request
+        id: req
+        run: |
+          read -r mode rest < films/aiwa-sheet-to-ppt/request.txt
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "rest=$rest" >> "$GITHUB_OUTPUT"
+      - name: Music
+        if: steps.req.outputs.mode == 'music'
+        env:
+          REST: ${{ steps.req.outputs.rest }}
+        run: |
+          mkdir -p films/aiwa-sheet-to-ppt/music
+          IFS='|' read -ra T <<< "$REST"
+          for t in "${T[@]}"; do
+            t="$(echo "$t" | xargs)"; f="$(echo "$t" | sed 's/ /%20/g')"
+            out="films/aiwa-sheet-to-ppt/music/$(echo "$t" | tr ' ' '-' | tr 'A-Z' 'a-z').mp3"
+            curl -fsSL -o "$out" "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$f.mp3" && echo "got $t" || echo "::warning::missed $t"
+          done
+          ls -la films/aiwa-sheet-to-ppt/music
+      - name: Commit
+        if: steps.req.outputs.mode == 'music'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add films/aiwa-sheet-to-ppt/music
+          git commit -q -m "AIWA: music" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
