@@ -43,9 +43,15 @@ def title_card(t, dur, p, b):
             yy = 700 + (1 - k) * 40 + 6 * math.sin(t * 1.3 + i)
             im.paste(Image.blend(Image.new('RGB', th.size, NAVY), th, k), (int(x), int(yy)))
         d = ImageDraw.Draw(im, 'RGBA')
+    ny = 760
+    if p.get('subscribe_prompt') and 'stay subscribed' in b['narration'].lower():
+        sa2 = fade_in(t, key_time(b['narration'], 'stay subscribed', dur), 0.5)
+        pill(d, cx, 760, 'Stay subscribed', F('s', 34), TEAL + (int(255 * sa2),), NAVY + (int(255 * sa2),), anchor='c',
+             outline=TEAL + (int(255 * sa2),))
+        ny = 850
     if p.get('next_up'):
         na = fade_in(t, key_time(b['narration'], 'In the next video', dur), 0.5)
-        pill(d, cx, 760, p['next_up'], F('s', 34), NAVY + (int(255 * na),), AMBER + (int(255 * na),), anchor='c')
+        pill(d, cx, ny, p['next_up'], F('s', 34), NAVY + (int(255 * na),), AMBER + (int(255 * na),), anchor='c')
     if p.get('lower_third'):
         la = fade_in(t, 1.6, 0.5)
         pill(d, cx, 920, p['lower_third'], F('s', 30), NAVY + (int(255 * la),), AMBER + (int(255 * la),), anchor='c')

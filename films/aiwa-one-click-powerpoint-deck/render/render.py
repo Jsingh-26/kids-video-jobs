@@ -57,6 +57,28 @@ def drift(im, b, t, dur):
     return im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
 
 
+def hook(im, b, t, dur):
+    """A 'future video' pill near the bottom, from the moment the narration says it until the beat ends."""
+    h = b['params'].get('hook')
+    if not h:
+        return im
+    t0 = scenes.key_time(b['narration'], h['at'], dur)
+    a = scenes.fade_in(t, t0, 0.4)
+    if a <= 0:
+        return im
+    from PIL import ImageDraw
+    from core import F, NAVY, AMBER, pill
+    im = im.convert('RGBA')
+    d = ImageDraw.Draw(im, 'RGBA')
+    rise = (1 - scenes.eout(scenes.prog(t, t0, 0.4))) * 24
+    f = F('s', 36)
+    box = pill(d, W / 2, 0, h['text'], f, NAVY + (0,), NAVY + (0,), pad=(30, 16), anchor='c')
+    y = h.get('y', 985) + rise
+    pill(d, W / 2 + 3, y + 5, h['text'], f, (0, 0, 0, 0), (0, 0, 0, int(90 * a)), pad=(30, 16), anchor='c')
+    pill(d, W / 2, y, h['text'], f, NAVY + (int(255 * a),), AMBER + (int(255 * a),), pad=(30, 16), anchor='c')
+    return im
+
+
 def frame_at(T):
     i = max(k for k, e in enumerate(TL) if e['start'] <= T + 1e-9)
     e = TL[i]
@@ -64,6 +86,7 @@ def frame_at(T):
     t = T - e['start']
     im, _ = scenes.KINDS[b['kind']](t, e['dur'], b['params'], b)
     im = drift(im, b, t, e['dur'])
+    im = hook(im, b, t, e['dur'])
     if i > 0 and t < XF:
         pe = TL[i - 1]
         pb = BY_ID[pe['id']]

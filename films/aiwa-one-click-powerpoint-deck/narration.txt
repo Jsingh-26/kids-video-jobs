@@ -9,7 +9,7 @@
 [b09] You use AI one time, to write the script. You don't need to read code to follow along. You need to copy, paste and click.
 [b10] This is the data. The company is made up. It is called Quillmoor Outfitters, an outdoor gear retailer. There is one tab, named Sales, with six columns.
 [b11] Week, Region, Revenue, Orders, Returns and Target. One row per region, per week. Four regions and twelve weeks, so forty eight rows.
-[b12] Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column.
+[b12] Your sheet will look different, and that's fine. What matters is one tidy table. Headers in the first row, one row per record, and real dates in the date column. If your data lives in another tool, like Jira or Salesforce, a future video pulls it straight in. Stay subscribed for that one.
 [b13] Note your tab name and your column names, exactly as they appear. The prompt needs them.
 [b14] Now open Claude and describe the report. Here is the prompt I used. It is in the free template, so you don't need to pause and type it out.
 [b15] It starts with the data. The tab name, the columns in order, and what one row means. Claude can't see your sheet, so this part has to be exact.
@@ -49,8 +49,8 @@
 [b48] Claude sent back the updated file. The change is small. A function that used to assume up is good now takes one extra flag, called lower is better.
 [b49] Paste, save, build again. Now it's red. That is how you maintain this. You describe the change in plain words, and you paste what comes back.
 [b50] So what does next Monday look like? Add the new week's rows to the sheet. Here, four rows.
-[b51] Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover.
+[b51] Click Reports, then Build Monday deck. About thirty seconds from start to finish, and you have a new deck with the new week on the cover. Sending it to your team by email, with no click at all, is coming in a future video.
 [b52] No AI ran, and nothing was charged. The script did the same job on new data. That is the idea behind every workflow on this channel. Build it once with AI, then run it for free.
 [b53] Two honest limits. It needs an internet connection, because the slide library loads from the web. And it follows your columns. If you rename or reorder them, ask Claude to update the script.
 [b54] The free template has the sample sheet, both script files and the prompt. The link is in the description. Fill in the short form, and it arrives by email.
-[b55] If this saves you a Monday morning, subscribe. In the next video, the same button gives you Word, Excel and PDF. Built once with AI, then free to run.
+[b55] If this saved you a Monday morning, stay subscribed. In the next video, the same button gives you Word, Excel and PDF. Built once with AI, then free to run.

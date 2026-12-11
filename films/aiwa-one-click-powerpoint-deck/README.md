@@ -6,3 +6,8 @@ and scene for each), the voice is `render/assets/voice/` (Kokoro af_heart, speed
 `python3 render/shorts.py s1|s2|s3 out.mp4` makes the three vertical Shorts; `python3 render/thumb.py out.jpg` the
 thumbnail. The demo kit (Apps Script files, sample data) is the free template; the deck slides in
 `render/assets/slides/` were rendered from it with PptxGenJS 3.12.0 + LibreOffice. Credits: CREDITS.md.
+
+## Links to other videos (Dec 11)
+- b12 and b51 carry "future video" lines with an amber pill (params.hook in beats.json): Jira or Salesforce data, and emailing the report.
+- b55 says "stay subscribed" and names the next video, Word, Excel and PDF in One Click. The right half of the last 20 s is empty for the YouTube end screen.
+- Description has UP NEXT and the series playlist "Office Files From Your Sheets" (created at upload).

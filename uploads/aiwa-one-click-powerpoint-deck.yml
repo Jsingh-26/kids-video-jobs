@@ -17,12 +17,17 @@ description: |
   0:00 The finished deck
   0:50 How it works and why it costs nothing
   1:48 The Google Sheet
-  2:27 The prompt for Claude
-  3:46 Paste the two files into Apps Script
-  5:11 First run and authorization
-  6:21 Open the deck and edit a chart
-  8:02 Change it by asking Claude
-  8:46 Next Monday and the free template
+  2:36 The prompt for Claude
+  3:55 Paste the two files into Apps Script
+  5:20 First run and authorization
+  6:30 Open the deck and edit a chart
+  8:11 Change it by asking Claude
+  8:55 Next Monday and the free template
+
+  UP NEXT
+  Word, Excel and PDF in One Click: the same button makes a Word file, an Excel file and a PDF. Coming Friday, January 1. Subscribe so you don't miss it.
+  Later in this series: pulling your data in from Jira or Salesforce, and emailing the report to your team automatically.
+  Full series playlist: Office Files From Your Sheets
 
   TOOLS (ALL FREE)
   Google Sheets
@@ -48,7 +53,9 @@ privacy: private
 publish_at: ""
 made_for_kids: false
 playlist_id: ""
-playlist_name: ""
+playlist_name: "Office Files From Your Sheets"
+playlist_create: true                       # first video of the series makes the playlist
+playlist_description: "Build Office files (PowerPoint, Word, Excel, PDF) from a Google Sheet with Google Apps Script. Claude writes the script once; after that it runs for $0."
 thumbnail: uploads/aiwa-one-click-powerpoint-deck.jpg
 captions: []
 video:
@@ -57,7 +64,7 @@ review:
   prompt: films/aiwa-one-click-powerpoint-deck/review-prompt.txt
   context: [films/aiwa-one-click-powerpoint-deck/narration.txt]
 expect:
-  duration_s: 601.3
+  duration_s: 616.4
   tolerance_s: 2
   min_height: 1080
   has_audio: true
