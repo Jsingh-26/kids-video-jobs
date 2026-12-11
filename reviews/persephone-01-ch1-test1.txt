@@ -1,0 +1,8 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+
+NOTES:
+1. 0:00–0:01: A stray map of Greece/Eleusis appears for about one second before cutting abruptly to the Chapter I title sequence. Cut this stray frame so the video starts cleanly on the title card.
+
+VERDICT: FIX
