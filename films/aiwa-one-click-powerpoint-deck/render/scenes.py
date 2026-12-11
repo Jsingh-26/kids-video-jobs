@@ -19,19 +19,20 @@ def title_card(t, dur, p, b):
     end = p.get('subscribe_prompt')
     a = fade_in(t, 0.0, 0.5)
     rise = (1 - eout(prog(t, 0, 0.7))) * 30
-    cx = W / 2 if not end else 760
+    cx = W / 2 if not end else 140
     if p.get('show_logo'):
-        draw_mark(d, cx, 300 + rise, 190)
-    tf = F('db', 84 if not end else 64)
-    lines = [(x, 0) for x in p['title'].split('|')] if '|' in p['title'] else wrap(p['title'], tf, 1500 if not end else 820)
-    y = 450 + rise
+        draw_mark(d, cx if not end else cx + 70, 240 + rise if end else 300 + rise, 150 if end else 190)
+    tf = F('db', 84 if not end else 60)
+    lines = [(x, 0) for x in p['title'].split('|')] if '|' in p['title'] else wrap(p['title'], tf, 1500 if not end else 720)
+    y = (390 if end else 450) + rise
+    al = 'lt' if end else 'mt'
     for ln, _ in lines:
-        text(d, (cx, y), ln, tf, WHITE + (int(255 * a),), 'mt')
+        text(d, (cx, y), ln, tf, WHITE + (int(255 * a),), al)
         y += tf.size * 1.18
     sub = p.get('subtitle', '')
     if sub:
         sa = fade_in(t, 0.35, 0.5)
-        text(d, (cx, y + 18), sub, F('dm', 40), TEAL + (int(255 * sa),), 'mt')
+        text(d, (cx, y + 18), sub, F('dm', 40 if not end else 36), TEAL + (int(255 * sa),), al)
         y += 80
     if p.get('preview_strip'):
         for i in range(6):
@@ -44,12 +45,21 @@ def title_card(t, dur, p, b):
             im.paste(Image.blend(Image.new('RGB', th.size, NAVY), th, k), (int(x), int(yy)))
         d = ImageDraw.Draw(im, 'RGBA')
     ny = 760
+    anc = 'l' if end else 'c'
     if p.get('subscribe_prompt') and 'stay subscribed' in b['narration'].lower():
         sa2 = fade_in(t, key_time(b['narration'], 'stay subscribed', dur), 0.5)
-        pill(d, cx, 760, 'Stay subscribed', F('s', 34), TEAL + (int(255 * sa2),), NAVY + (int(255 * sa2),), anchor='c',
+        pill(d, cx, 700, 'Stay subscribed', F('s', 32), TEAL + (int(255 * sa2),), NAVY + (int(255 * sa2),), anchor=anc,
              outline=TEAL + (int(255 * sa2),))
-        ny = 850
-    if p.get('next_up'):
+        ny = 790
+    if p.get('next_up') and end:
+        na = fade_in(t, key_time(b['narration'], 'Next video', dur), 0.5)
+        head, _, rest = p['next_up'].partition(': ')
+        f1, f2 = F('s', 28), F('db', 36)
+        wbox = max(tw(f1, head), tw(f2, rest)) + 56
+        rr(d, (cx, ny, cx + wbox, ny + 120), 18, fill=AMBER + (int(255 * na),))
+        text(d, (cx + 28, ny + 34), head, f1, NAVY + (int(255 * na),), 'lm')
+        text(d, (cx + 28, ny + 82), rest, f2, NAVY + (int(255 * na),), 'lm')
+    elif p.get('next_up'):
         na = fade_in(t, key_time(b['narration'], 'Next video', dur), 0.5)
         pill(d, cx, ny, p['next_up'], F('s', 34), NAVY + (int(255 * na),), AMBER + (int(255 * na),), anchor='c')
     if p.get('lower_third'):
@@ -113,7 +123,7 @@ def highlight_boxes_for(slide_no, labels):
             out.append((86, y, 1814, y + 86))
         elif slide_no == 6:
             i = 0 if l.startswith('west') else 1 if l.startswith('south') else 2
-            y = 322 + i * 80.5
+            y = 241.5 + i * 80.5
             out.append((150, y, 1100, y + 56))
         elif slide_no == 1:
             out.append((100, 480, 1250, 650))
@@ -195,7 +205,7 @@ def deck_slide(t, dur, p, b):
             if t < tn - 0.3:
                 pill(d, W / 2, 965, 'Paste. Save. Build again.', F('s', 32), WHITE, NAVY, anchor='c')
     if b['id'] == 'b38':
-        im = camera(im, s2box((40, 180, 1880, 640)), 0.85 * zoom_k(t, dur, 0.3, 0.8, out=False))
+        im = camera(im, s2box((40, 180, 1880, 640)), zoom_k(t, dur, 0.3, 0.8, out=False))
     # zoom
     zt = p.get('zoom_target')
     if zt:
@@ -205,7 +215,7 @@ def deck_slide(t, dur, p, b):
         elif n == 1:
             zb = s2box((0, 150, 1500, 900))
         elif n == 5:
-            zb = s2box((80, 220, 1820, 700))
+            zb = s2box((60, 150, 1860, 1163))   # whole table with a margin, 16:9 so no column is cut
         else:
             zb = None
         if zb:
@@ -829,8 +839,8 @@ def auth_overlay(im, step, a, sel=None):
         return im, (X + 300, ry + 58)
     if step == 1:
         text(d, (X, bx[1] + 90), "Google hasn't verified this app", F('s', 40), INK + (A_,), 'lm')
-        for j, ln in enumerate(['The app is requesting access to information in your', 'Google Account. Continue only if you trust the',
-                                'developer. Here, the developer is you.']):
+        for j, ln in enumerate(['The app is requesting access to sensitive info in your', 'Google Account. Until the developer (your email)',
+                                "verifies this app with Google, you shouldn't use it."]):
             text(d, (X, bx[1] + 170 + j * 40), ln, F('r', 27), MUTED + (A_,), 'lm')
         text(d, (X, bx[1] + 330), 'Advanced', F('s', 27), BLUE, 'lm')
         adv = (X + 60, bx[1] + 330)

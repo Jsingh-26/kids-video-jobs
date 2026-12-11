@@ -64,7 +64,7 @@ review:
   prompt: films/aiwa-one-click-powerpoint-deck/review-prompt.txt
   context: [films/aiwa-one-click-powerpoint-deck/narration.txt]
 expect:
-  duration_s: 615.5
+  duration_s: 614.0
   tolerance_s: 2
   min_height: 1080
   has_audio: true

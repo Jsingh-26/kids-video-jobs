@@ -13,7 +13,7 @@ import scenes
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEATS = json.load(open(os.path.join(A, 'beats.json')))
 VOICE = os.path.join(A, 'voice')
-LEAD, END_HOLD, XF = 0.2, 8.0, 0.25
+LEAD, END_HOLD, XF = 0.2, 6.5, 0.25
 
 
 def wav_len(p):
@@ -46,8 +46,9 @@ def drift(im, b, t, dur):
     """A slow push-in (2.5% over the beat) so no shot sits frozen; skipped where a beat zooms on its own."""
     p = b['params']
     if b['id'] in NO_DRIFT:
-        return im
-    amt = 0.015 if (p.get('zoom') or p.get('zoom_target')) else 0.025
+        amt = 0.008   # these beats zoom on their own; a very slow push keeps the held part from freezing
+    else:
+        amt = 0.015 if (p.get('zoom') or p.get('zoom_target')) else 0.025
     k = amt * scenes.ease(min(1.0, t / max(dur, 0.1)))
     if k <= 0.0005:
         return im
