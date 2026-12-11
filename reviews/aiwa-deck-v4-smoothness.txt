@@ -1,0 +1,73 @@
+Model: gemini-3.8-flash
+
+Here is an editorial review of the tutorial cut, focusing on visual smoothness, pacing, consistency, and mobile readability.
+
+---
+
+### 1. Intro (0:00 to 0:20)
+* **0:00 – 0:04.4 (Logo & Channel Tagline):** 
+  * The text *"AI Workflows Academy"* and *"Build it once with AI. Run it for free."* only resolves into view around **0:02.5** and cuts at **0:04.4** (visible for ~1.9 s). For a first-time mobile viewer, reading a 3-word title plus a 9-word tagline requires at least **3.5 to 4.0 seconds** of static hold time. 
+* **0:04.4 – 0:14.8 (Teaser Slide Montage):**
+  * In ~10 seconds, the cut cycles through **6 distinct views**: Slide Grid (0:04) $\rightarrow$ Cover (0:06) $\rightarrow$ Bar Chart (0:08) $\rightarrow$ Scorecard (0:10) $\rightarrow$ Open Actions Table (0:12) $\rightarrow$ Data Table Dialog (0:14). 
+  * Each slide only stays for **1.8 – 2.0 s**, while the lower pill badge persists with static text. Viewers cannot absorb what is unique about each slide before the next one hits. Each feature slide needs at least **2.5 – 3.0 s**, or reduce the montage to 3 key slides (Scorecard, Chart with Data Table, Open Actions).
+
+---
+
+### 2. Screen Switches & Framing Inconsistencies
+* **0:41 to 0:50 (Claude $\rightarrow$ Sheet jump):** Hard cut from Claude chat at 0:48 straight into the middle of Google Sheets with no cursor lead-in or gentle dissolve.
+* **1:14 to 1:26 (Sheet $\rightarrow$ Claude $\rightarrow$ Sheet):** 
+  * At 1:14, we are on Sheets; at 1:20, a hard cut to Claude chat; at 1:26, a hard cut back to Sheets. The window frame and scale jump abruptly.
+* **2:28 to 2:39 (Claude input box $\rightarrow$ Sheet):** Centered prompt input cuts instantaneously into a dense, full-screen Google Sheet table with no visual bridge.
+* **5:10 to 5:26 (Ping-pong between Claude prompt and Impress slides):**
+  * 5:11 cuts to prompt text $\rightarrow$ 5:15 cuts to Slide 2 (headline cards) $\rightarrow$ 5:20 cuts back to prompt text $\rightarrow$ 5:23 cuts to Slide 3 (column chart).
+  * This rapid alternation between light-grey web interface and dark-green presentation deck every 3–4 seconds feels visually chaotic.
+* **Framing / Window Chrome Discrepancies:**
+  * LibreOffice Impress is shown with full OS window chrome and application toolbars in some shots (0:06, 5:23, 6:23), but cropped cleanly to the slide canvas in others (5:15, 6:58). Standardize whether UI toolbars are shown or cropped throughout.
+
+---
+
+### 3. Pacing & Structural Inconsistencies
+* **Chapter 7 Workflow Inconsistency (6:00 – 8:00):**
+  * In Iteration 1 (Revenue trend line, 6:07–6:22), the video shows: Prompt $\rightarrow$ Claude Response $\rightarrow$ Apps Script paste $\rightarrow$ Sheet build trigger $\rightarrow$ Output deck.
+  * In Iteration 2 (Return rate bar chart, 6:30–6:38) and Iteration 3 (Scorecard, 6:46–6:58), the cut skips the Apps Script copy/paste and Sheet trigger entirely, jumping straight from prompt to finished slide.
+  * In Iteration 4 (Actions tab, 7:20–7:44), it shows the Sheet source tab and both code files again.
+  * While skipping repetitive steps is good, jumping straight from prompt to slide without even a 0.5 s transition overlay of the build dialogue makes Iterations 2 & 3 feel like missing footage.
+
+---
+
+### 4. Zoom & Motion Drift
+* **Code Editor Shots (1:02–1:12, 2:03–2:17, 3:44–4:06, 6:16):**
+  * Full-screen views of Apps Script code contain tiny 12pt syntax that is virtually unreadable on mobile screens. 
+  * The fast scroll at 6:16–6:17 is too quick to comprehend and adds visual noise. A static, cropped punch-in zoom (140–160%) focused on the relevant 5–6 lines is needed whenever code is displayed.
+
+---
+
+### 5. Labels, Captions & Highlights
+* **Overlapping Text Badges:**
+  * At 1:15–1:25, 1:41–1:50, and 8:43–8:54, the bottom-center subtitle callout sits uncomfortably close to the bottom-left app source badge (`Google Sheets · Sales tab`, `Apps Script · Code.gs`).
+  * In the Chapter 3 list (1:36–1:41), numbered bullets stack on the right side while the narrator addresses them, but the transition timing lags ~0.5 s behind the spoken number.
+
+---
+
+### 6. Polish & Pro Channel Feel
+* When LibreOffice Impress is used, the system title bar and standard menu icons look dated compared to modern web tooling. Cropping the viewport to the slide canvas (with a subtle shadow or clean border) gives a much more modern look.
+* Audio cuts: The transition between narration beats is slightly abrupt in silent pauses (e.g., between 0:48.38 and 0:49.75). A subtle, continuous room-tone or low background ambient bed would bind the edits together.
+
+---
+
+### Top 10 Prioritized Fix List
+
+1. **0:00 – 0:04.5 [Intro Logo/Tagline]:** Extend the hold of the logo and tagline by **1.5 seconds** (or resolve the text by 0:01.0) so viewers have at least 3.5 s of legible screen time.
+2. **0:04.5 – 0:14.8 [Teaser Slide Montage]:** Slow the teaser slide cuts. Show 3 slides instead of 6, giving each slide ~3.0 s hold time so mobile viewers can register the charts and scorecard.
+3. **5:10 – 5:26 [Prompt / Slide Ping-Pong]:** Eliminate the rapid switching between Claude text and Impress slides. Put the prompt excerpt as a floating split-screen card or corner lower-third on the slide itself rather than cutting back and forth.
+4. **1:02 – 1:12 & 3:46 – 4:06 [Apps Script Code Framing]:** Apply a 140% punch-in crop to the specific lines being discussed (e.g., `SETTINGS` block, `DeckBuilder` HTML script tag) instead of showing the entire browser window with micro-text.
+5. **0:41 – 0:50 [Scene Transition Claude $\rightarrow$ Sheets]:** Add a 0.3 s cross-dissolve and align the mouse position so the cursor doesn't instantly jump across the screen.
+6. **2:02 – 2:16 [BigQuery Script Display]:** Zoom in on `function refreshFromBigQuery()` lines 5–12 so mobile viewers can read the SQL query call.
+7. **6:30 – 6:40 & 6:46 – 6:58 [Iterations 2 & 3 Consistency]:** Insert a quick 0.5 s cut or whip/glide showing the "Build Monday deck" modal so the prompt-to-slide progression visually matches the workflow taught in Beat 1.
+8. **Slide Framing Uniformity (Across entire video):** Crop out the OS title bar and LibreOffice window menus across all presentation preview shots; display slides in a consistent 16:9 framed container.
+9. **1:37 – 1:42 [4 Ways to Fill a Sheet Overlay]:** Align the entrance animation of items 1–4 to sync precisely with the narration beat ("One", "Two", "Three", "Four").
+10. **9:15 – 9:35 [Outro / End Screen]:** Ensure the next-video card and subscribe prompt at 9:26 have a clean 0.5 s fade-in rather than popping onto screen abruptly.
+
+---
+
+VERDICT: FIX
