@@ -1,5 +1,5 @@
 # AI Workflows Academy, video 1 (pilot). Built by films/aiwa-one-click-powerpoint-deck/render.sh on the runner.
-# v2 cut (Dec 11, real screens, Charon voice). NOT QUEUED: Jaspreet okays the cut first; then set publish_at (a Friday evening slot) and add it to the queue.
+# v3 cut (Dec 11: real screens, Charon voice, 2 s brand intro, music only at start/end, highlights, screen labels, no form). NOT QUEUED: Jaspreet okays the cut first; then set publish_at (a Friday evening slot) and add it to the queue.
 channel_id: UCmX3JNyhsnruBFRfSEl28gA       # AI Workflows Academy (its own key, YT_AIWA_*)
 title: "One Click PowerPoint Deck with Claude ($0)"
 description: |
@@ -8,18 +8,19 @@ description: |
   Every chart is a real PowerPoint chart you can edit. In this video we build it from scratch in Google Apps Script, then customize it one sentence at a time: a 4-week average line, a new editable bar chart, a scorecard picture drawn from your numbers, a slide from your own Actions tab, and a whole Region deep dive section.
 
   FREE TEMPLATE
-  The sample sheet, both script files (Code.gs and DeckBuilder.html) and every prompt from this video, sent by email: [TEMPLATE FORM LINK]
+  Make your own copy in one click. You get the sample sheet with both script files (Code.gs and DeckBuilder.html) already inside, and every prompt from this video on the Start here tab. No sign-up, no form:
+  https://docs.google.com/spreadsheets/d/145grCNmQjuK_Be9LwWITtKtT-4Pts9AIL88Q-vIdlN8/copy
 
   CHAPTERS
   0:00 The finished deck
-  0:55 How it works: build once, run free
-  1:31 Four ways to get data into the Sheet
-  2:55 Tell Claude what you want
-  3:44 Paste two files and run it
-  5:04 You get what you asked for
-  6:03 Customize it, one sentence at a time
-  8:22 Next week: one click, no AI
-  8:57 Free template and what's next
+  0:47 How it works: build once, run free
+  1:23 Four ways to get data into the Sheet
+  2:47 Tell Claude what you want
+  3:36 Paste two files and run it
+  4:59 You get what you asked for
+  5:57 Customize it, one sentence at a time
+  8:17 Next week: one click, no AI
+  8:52 Free template and what's next
 
   FOUR WAYS TO GET DATA INTO YOUR SHEET
   1. Paste it in, or File > Import a CSV or Excel export
@@ -29,7 +30,7 @@ description: |
   Data somewhere else? Ask Claude once how to bring it into a Google Sheet automatically.
 
   UP NEXT
-  Word, Excel and PDF in One Click: the same button makes a Word file, an Excel file and a PDF. We'll also set up clasp, so code goes from your computer straight into Apps Script with no copy and paste. Coming January 1. Subscribe so you don't miss it.
+  Word, Excel and PDF in One Click: the same idea makes a Word file, an Excel file and a PDF. We'll also set up clasp, so code goes from your computer straight into Apps Script with no copy and paste. Coming January 1. Subscribe so you don't miss it.
   Full series playlist: Office Files From Your Sheets
 
   TOOLS (ALL FREE)
