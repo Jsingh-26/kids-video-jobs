@@ -167,6 +167,9 @@ def ts(t):
     return f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(round(t % 1 * 1000)) % 1000:03d}'
 
 
+CAPTION_SPELL = {'Evelyn White': 'Evelyn-White'}   # the voice script's plain spellings -> the printed ones
+SMALL = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'and', 'or', 'but', 'for', 'at', 'by', 'with', 'from', 'her', 'his',
+         'their', 'its', 'that', 'is', 'was', 'as', 'into'}
 W = T.W[:T.idx[T.k_real][1]] if T.k_real else []
 cues, cur = [], []
 for w in W:
@@ -180,11 +183,14 @@ if cur:
 with open(os.path.join(OUT, 'captions.en.srt'), 'w') as fh:
     for i, c in enumerate(cues, 1):
         text = ' '.join(x[0] for x in c)
-        if len(text) > 42:          # two balanced lines
+        for plain, shown in CAPTION_SPELL.items():
+            text = text.replace(plain, shown)
+        if len(text) > 42:          # two balanced lines, never ending the first on a little word, best after a comma
             words = text.split(); best = None
             for k in range(1, len(words)):
                 a, b = ' '.join(words[:k]), ' '.join(words[k:])
-                s = max(len(a), len(b))
+                s = max(len(a), len(b)) + (14 if words[k - 1].lower() in SMALL else 0) - \
+                    (8 if words[k - 1][-1] in ',;:' else 0) + (100 if max(len(a), len(b)) > 42 else 0)
                 if best is None or s < best[0]:
                     best = (s, a + '\n' + b)
             text = best[1]
