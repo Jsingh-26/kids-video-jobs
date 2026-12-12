@@ -56,9 +56,9 @@ def main():
         if j.get('task'):                       # fetch an earlier clip again: no new generation, nothing spent
             tasks[j['name']] = j['task']; continue
         imgs = j.get('images', [])
-        if '/' in j.get('model', ''):           # kie.ai market model
+        if '/' in j.get('model', '') or j.get('market'):   # kie.ai market model
             body = {'model': j['model'], 'callBackUrl': 'https://example.com/kie-callback',
-                    'input': dict(j.get('input', {}), prompt=j['prompt'], image_urls=imgs)}
+                    'input': dict(j.get('input', {}), prompt=j['prompt'], **({'image_urls': imgs} if imgs else {}))}
             r = call('POST', '/jobs/createTask', body)
             print('SUBMIT', j['name'], json.dumps(r)[:400], flush=True)
             if r.get('code') == 200 and (r.get('data') or {}).get('taskId'):
