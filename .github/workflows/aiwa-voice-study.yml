@@ -78,6 +78,7 @@ jobs:
         if: inputs.job == 'samples' && inputs.kokoro_voices != ''
         env:
           VOICES: ${{ inputs.kokoro_voices }}
+          KOKORO_SPEED: "1.0"
           SCRIPT_PATH: ${{ inputs.script_path }}
           OUT_NAME: ${{ inputs.out_name }}
         run: |
