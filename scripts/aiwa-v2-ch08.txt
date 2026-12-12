@@ -4,4 +4,4 @@ Click Reports, Build Monday deck. A new file, with the new week on the cover.
 
 And look at the scorecard. South went from amber to green. Nobody edited a slide. And no AI ran.
 
-Three honest limits. It needs an internet connection, because the slide library loads from the web. It follows your column names, so if they change, tell Claude. And a picture stays a picture.
+It needs an internet connection, because the slide library loads from the web. It follows your column names, so if they change, tell Claude.
