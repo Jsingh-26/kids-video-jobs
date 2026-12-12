@@ -1,0 +1,23 @@
+{
+ "video_id": "4gsQTsQ-cEw",
+ "url": "https://youtu.be/4gsQTsQ-cEw",
+ "title": "One Click PowerPoint Deck with Claude ($0)",
+ "privacy": "public",
+ "publish_at": null,
+ "uploaded_at": "2026-12-12T11:08:46+00:00",
+ "sha256": "90751ea8a031be55acf63ad9bd61d6816209e7cbe5ce2152c887da80057adf06",
+ "steps": {
+  "thumbnail": "failed: YouTube refused the custom thumbnail: the channel may need phone verification.",
+  "playlist": "done",
+  "captions uploads/aiwa-one-click-powerpoint-deck.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "on",
+  "read back": "privacy public, publish time none, made for kids no, comments on"
+ },
+ "read_back": {
+  "privacy": "public",
+  "publish_at": null,
+  "made_for_kids": false,
+  "comments": "on"
+ }
+}
