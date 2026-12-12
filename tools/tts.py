@@ -24,6 +24,11 @@ body = {
         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
     },
 }
+# Optional: lower temperature and a fixed seed keep one voice steadier across separate calls.
+if os.environ.get("TTS_TEMPERATURE", "").strip():
+    body["generationConfig"]["temperature"] = float(os.environ["TTS_TEMPERATURE"])
+if os.environ.get("TTS_SEED", "").strip():
+    body["generationConfig"]["seed"] = int(os.environ["TTS_SEED"])
 def list_tts_models():
     try:
         r = urllib.request.urlopen(urllib.request.Request(

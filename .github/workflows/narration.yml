@@ -23,6 +23,12 @@ on:
       kokoro_voice:
         description: Kokoro voice (af_heart warm US, bf_emma UK, or a blend like af_heart:60,bf_emma:40)
         default: af_heart
+      temperature:
+        description: Optional Gemini temperature (blank = model default)
+        default: ""
+      seed:
+        description: Optional fixed seed (blank = random)
+        default: ""
       style:
         description: Style direction read by the model, not spoken
         default: "Say gently and warmly, like a calm young woman telling a bedtime story to small children. Unhurried pace, soft and soothing, no dramatic acting:"
@@ -51,6 +57,8 @@ jobs:
           TTS_VOICE: ${{ inputs.voice }}
           TTS_MODEL: ${{ inputs.model }}
           TTS_STYLE: ${{ inputs.style }}
+          TTS_TEMPERATURE: ${{ inputs.temperature }}
+          TTS_SEED: ${{ inputs.seed }}
           SCRIPT_PATH: ${{ inputs.script_path }}
           OUT_NAME: ${{ inputs.out_name }}
         run: |
