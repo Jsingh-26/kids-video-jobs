@@ -1,10 +1,10 @@
-Open the file. I'm using LibreOffice Impress, because it's free. It's a normal PowerPoint file, so PowerPoint opens it too.
+Open the file. It's a normal PowerPoint file, so it opens in PowerPoint. I'm showing it in DeckCraft, a free app that opens PowerPoint files.
 
 I'm not going to read you every slide. Look at it this way instead. I asked for four headline numbers against last week. There they are.
 
 I asked for a column chart of revenue against target, by region. There it is. South is the one under target.
 
-And I asked for editable. Double click the chart, open its data table, change a number, and the bar moves. In PowerPoint, that's right click, Edit Data.
+And I asked for editable. Open the chart's data, change a number, and the bar moves. In PowerPoint, that's right click, Edit Data.
 
 The summary slide? Fixed rules in the script. The best region, the worst region. No AI writes it, so it can't invent a number.
 
