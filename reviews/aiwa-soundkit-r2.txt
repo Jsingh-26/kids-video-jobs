@@ -1,0 +1,41 @@
+Model: gemini-3.8-flash
+
+### File-by-File Detailed Review
+
+#### 1. `intro-A-felt.mp4`
+* **Quality & Tone:** Cleanly produced, but still retains a light, music-box/toy-like character. The celesta and harp cascade across 0:00–0:01 feels playful and whimsical—more appropriate for a lifestyle/wellness app than a premium, authoritative channel for business professionals building AI workflows.
+* **Sync & Balance:** Timing with the visual reveal is accurate, but the frequency profile lacks lower-mid weight and executive presence.
+
+#### 2. `intro-B-cinematic.mp4`
+* **Quality & Tone:** **Premium, polished, and confident.** The 450 Hz mud cut has drastically cleaned up the swell, giving the reversed air rise crisp definition. The low sub transient at 0:01 has a tight, controlled tail that does not rumble or overwhelm small speakers. The combination of piano octaves, subtle pizzicato snap, and top-end shimmer sounds expensive and bespoke.
+* **Sync & Balance:** Spot-on impact alignment with the orange crossbar strike and red dot landing at ~0:01.0.
+
+#### 3. `chapter-card.mp4`
+* **Quality & Tone:** **Premium and polished.** 
+* **Round 1 Check:** The felt note (0:00.4) is no longer dry; it has natural acoustic space and warmth. The pen tick is no longer a harsh digital glitch, but an organic, rounded micro-tap. The exit whoosh (0:01.3) decays smoothly into black without clicks or abrupt gating.
+
+#### 4. `one-line-preview-with-end-screen.mp4`
+* **Music Bed (0:04–0:15):** The ambient Rhodes/electric piano progression is warm, lush, and sets a calm, sophisticated mood.
+* **Pen Foley (0:05.0–0:08.0):** Much better level balance than Round 1 (no longer abrasive sandpaper), but the sound is still a relatively static friction wash. Because the visual path loops and arcs dynamically, the sound needs velocity/pitch modulation that follows the pen tip rather than sounding like a continuous static loop.
+* **Dot Finish (0:08.0):** When the line reaches the red terminal dot, there is no distinct organic dot tap/lift-off transient to conclude the motion.
+* **Text Accents (0:04.2–0:05.6):** The three text lines (*"Build with AI."* at 0:04.2, *"Your workflow,"* at 0:05.0, and *"your way."* at 0:05.6) still lack dedicated, tactile UI/foley accents. They depend purely on where the music bed notes happen to fall, missing the crisp micro-impact needed for modern motion branding.
+
+---
+
+### Intro Selection (A vs. B)
+
+**Intro B is significantly better for AI Workflows Academy.** Its cinematic piano weight, controlled sub hit, and refined shimmer project executive authority and modern technical craft, whereas Intro A’s celesta and harp arpeggio sound too delicate, casual, and toy-like for a serious business audience.
+
+---
+
+### Top 5 Concrete Fixes Across the Kit (In Priority Order)
+
+1. **Add End-Screen Text Accents (0:04.2, 0:05.0, 0:05.6):** Layer three subtle, organic micro-accents (e.g., soft felt key taps or low-passed UI clicks) aligned exactly to the visual snap of *"Build with AI."*, *"Your workflow,"*, and *"your way."*
+2. **Modulate Pen Foley on End Screen (0:05.0–0:08.0):** Automate subtle volume and filter variations on the pen-on-paper sound to match the line's loops and speed changes instead of maintaining a flat friction bed.
+3. **Add Terminal Pen Dot Impact (0:08.0):** Place a crisp, organic pen-dot tap right as the trailing line strikes the red dot beside "Watch next" to provide an auditory full stop.
+4. **Tighten Intro B Strike Sync (0:00.9–0:01.0):** Advance the pizzicato/strike transient by 1–2 frames so the transient peak aligns precisely with the visual impact frame of the orange bar and red dot.
+5. **Retire or Re-voice Intro A:** Remove Intro A from the core brand kit, or replace the high celesta/harp lead with a muted Rhodes or lower-octave felt piano to eliminate the music-box timbre.
+
+---
+
+VERDICT: FIX
