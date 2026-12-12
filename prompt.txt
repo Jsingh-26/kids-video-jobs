@@ -19,5 +19,7 @@ Check and report with timestamps (mm:ss):
 6. The ending: does it end cleanly on "subscribe" with a usable 5-8 s end-screen hold?
 7. Anything a viewer following along would get wrong; anything naming a real company, person or email.
 
+Also listen closely for any word whose first or last sound is cut off anywhere in the video.
+
 End with a prioritized must-fix list (only real problems, each with timestamp and a concrete fix), then one line:
 PASS if it is ready to publish, otherwise FIX.
