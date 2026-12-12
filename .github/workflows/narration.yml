@@ -23,6 +23,11 @@ on:
       kokoro_voice:
         description: Kokoro voice (af_heart warm US, bf_emma UK, or a blend like af_heart:60,bf_emma:40)
         default: af_heart
+      key:
+        description: "Gemini key: default (Glow Films, Myths in Ink) or aiwa (AI Workflows Academy only)"
+        default: default
+        type: choice
+        options: [default, aiwa]
       temperature:
         description: Optional Gemini temperature (blank = model default)
         default: ""
@@ -53,7 +58,7 @@ jobs:
         env:
           ENGINE: ${{ inputs.engine }}
           KOKORO_VOICE: ${{ inputs.kokoro_voice }}
-          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          GEMINI_API_KEY: ${{ inputs.key == 'aiwa' && secrets.GEMINI_API_KEY_AIWA || secrets.AISTUDIO_API_KEY }}
           TTS_VOICE: ${{ inputs.voice }}
           TTS_MODEL: ${{ inputs.model }}
           TTS_STYLE: ${{ inputs.style }}

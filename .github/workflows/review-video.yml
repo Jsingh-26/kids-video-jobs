@@ -19,6 +19,11 @@ on:
       models:
         description: Gemini models to try in turn (blank = the free Flash list in tools/gemini_chain.py)
         default: ""
+      key:
+        description: "Gemini key: default (Glow Films, Myths in Ink) or aiwa (AI Workflows Academy only)"
+        default: default
+        type: choice
+        options: [default, aiwa]
       force:
         description: Check again even if this exact file already passed
         type: boolean
@@ -46,7 +51,7 @@ jobs:
       - name: Review
         id: review
         env:
-          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          GEMINI_API_KEY: ${{ inputs.key == 'aiwa' && secrets.GEMINI_API_KEY_AIWA || secrets.AISTUDIO_API_KEY }}
           REVIEW_MODELS: ${{ inputs.models }}
           FORCE: ${{ inputs.force }}
           OUT_NAME: ${{ inputs.out_name }}
