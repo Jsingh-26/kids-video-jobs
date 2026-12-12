@@ -26,7 +26,7 @@ description: |
   9:47 What's coming next
 
   FOUR WAYS TO GET DATA INTO YOUR SHEET
-  1. Paste it in, or File > Import a CSV or Excel export
+  1. Paste it in, or File, then Import, for a CSV or Excel export
   2. =IMPORTRANGE from another Google Sheet
   3. A short Apps Script that runs your BigQuery query (needs a Google Cloud project)
   4. A script that picks up the newest CSV from a Drive folder, on a daily timer
