@@ -104,10 +104,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          [ -d reviews ] && git add reviews || exit 0
-          git commit -m "Review: $OUT_NAME" || exit 0
+          [ -f "reviews/$OUT_NAME.txt" ] || exit 0
+          cat "reviews/$OUT_NAME.txt" >> "$GITHUB_STEP_SUMMARY"
+          # Write the review onto main itself, whichever branch this run was started from
+          cp "reviews/$OUT_NAME.txt" /tmp/review.txt; [ -f reviews/index.jsonl ] && cp reviews/index.jsonl /tmp/index.jsonl || true
           for i in 1 2 3 4 5; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git fetch -q origin main && git checkout -q -f -B review-main origin/main && mkdir -p reviews \
+              && cp /tmp/review.txt "reviews/$OUT_NAME.txt" && git add "reviews/$OUT_NAME.txt" \
+              && { git commit -q -m "Review: $OUT_NAME" || exit 0; } && git push origin HEAD:main && exit 0
             sleep $((i * 7))
           done
           exit 1
