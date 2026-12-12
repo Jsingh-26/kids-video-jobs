@@ -1,4 +1,0 @@
-You are a demanding sound designer reviewing the final brand sound for a YouTube tutorial channel, "AI Workflows Academy" (calm, premium, business audience). LISTEN carefully and WATCH the picture. This is round 3; round 2 asked for: soft tactile accents on the three end-screen text lines, pen foley that follows the pen's speed through loops and corners, a tap when the line lands on the red dot by "Watch next", and intro B's beat transients a frame earlier.
-Files: intro-B-cinematic.mp4 (intro sting), chapter-card.mp4 (chapter sound; the picture is a stand-in), one-line-preview-with-end-screen.mp4 (intro B, one second of tutorial, then the 12.5 s end screen).
-Say for each round-2 item whether it is now fixed. Name any moment (in seconds) that still sounds cheap, synthetic, harsh, muddy, too loud or out of sync. List at most 3 remaining fixes, most important first.
-End with "VERDICT: PASS" if this would read as premium to a viewer, otherwise "VERDICT: FIX".
