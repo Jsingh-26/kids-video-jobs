@@ -1,28 +1,8 @@
-You are a demanding video editor reviewing a finished ~10.4-minute YouTube tutorial before upload, for a new faceless
-channel "AI Workflows Academy" (business viewers, many on phones). Watch the WHOLE video with sound. The attached
-timeline.txt lists where each beat starts and what the narrator says.
-
-This cut changed after the channel owner's review:
-- chapters 3 onward were re-voiced to match the narrator of chapters 1-2 (same voice "Charon");
-- all sound effects removed; quiet music plays only where nobody speaks (intro, chapter cards, end-screen hold);
-- a new cream "One Line" channel intro at 0:45 and a cream end screen at 10:08 with a 'Coming next' panel and a Subscribe circle;
-- the cursor appears only around clicks;
-- new "Ledger" chapter cards (paper wipe with a numbered tick rule);
-- new motion graphics at 1:31-ish (four ways), around 8:0x (six to fourteen, ask anything) and in the final chapter;
-- PowerPoint screens now come from a PowerPoint-like viewer instead of LibreOffice;
-- a new last chapter "What's coming next" with a teaser, then "subscribe" and an end screen with room for a Subscribe
-  button and a "Next" video box.
-
-Check and report with timestamps (mm:ss):
-1. VOICE: does it sound like ONE narrator throughout? Point to any chapter where tone, pace, pitch or loudness clearly
-   changes compared with 0:00-1:31. Any word cut off, garbled, doubled or mispronounced?
-2. Chapter cards: readable, right length, clean transitions in and out?
-3. Motion graphics: do they match what the narrator says at that moment, and are they readable on a phone?
-4. Smoothness: abrupt screen switches, zoom jumps, cursor jumps, black or frozen frames, cuts in the middle of a word.
-5. Sync: what is on screen matches what is being said.
-6. Previous review found: a clipped 'tell Claude' before the 9:31 card, a stray 's' after 'cover' near 10:08, and no end-screen hold. Confirm each is fixed.
-7. The ending: does the teaser read clearly, does it end cleanly on "subscribe", and is there a usable 5-8 s end-screen hold?
-8. Anything a viewer following along would get wrong; anything naming a real company, person or email.
-
-End with a prioritized must-fix list (only real problems, each with timestamp and a concrete fix), then one line:
-PASS if it is ready to publish, otherwise FIX.
+This is the last 36 seconds of a YouTube tutorial (it starts at 9:45 of the full video). A previous review heard a faint
+stray "s" sound right after the narrator says "That's what the next videos cover." (about 22-23 s into this clip),
+just before "So for more workflows you build once with AI and use every week, subscribe."
+Listen closely with sound. Report with timestamps (seconds into this clip):
+1. Is there any stray sound, clipped syllable or click after the word "cover"? Is "cover" itself complete?
+2. Is any other word cut off at the start or end?
+3. Does the end screen hold cleanly with quiet music until the end?
+End with one line: PASS if the audio is clean, otherwise FIX.
