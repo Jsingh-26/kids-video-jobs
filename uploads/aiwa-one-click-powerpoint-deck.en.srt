@@ -1,0 +1,869 @@
+1
+00:00:00,350 --> 00:00:02,357
+This is a weekly sales deck.
+
+2
+00:00:02,377 --> 00:00:04,963
+Charts, a scorecard, an action list.
+
+3
+00:00:04,983 --> 00:00:06,700
+Nobody built it by hand.
+
+4
+00:00:06,720 --> 00:00:10,030
+It came out of a Google Sheet, from one
+click.
+
+5
+00:00:10,750 --> 00:00:12,523
+And it's a real PowerPoint file.
+
+6
+00:00:12,543 --> 00:00:16,110
+Open a chart, and the numbers behind it
+are right there to edit.
+
+7
+00:00:16,830 --> 00:00:20,049
+Now, you already know Claude can make a
+PowerPoint for you.
+
+8
+00:00:20,069 --> 00:00:24,550
+But did you know Claude can build a
+workflow that makes your decks without
+Claude?
+
+9
+00:00:25,270 --> 00:00:26,846
+No AI runs when you click.
+
+10
+00:00:26,866 --> 00:00:30,591
+So you're not spending your AI
+subscription, or your morning,
+
+11
+00:00:30,611 --> 00:00:32,310
+on the same deck every week.
+
+12
+00:00:33,030 --> 00:00:36,737
+Weekly, monthly, whatever you rebuild on a
+schedule, this works.
+
+13
+00:00:36,757 --> 00:00:39,009
+Today's example is a weekly sales deck.
+
+14
+00:00:39,029 --> 00:00:43,610
+And the real lesson is how to keep
+changing the prompt until the deck is
+yours.
+
+15
+00:00:44,330 --> 00:00:44,830
+Let's build it.
+
+16
+00:00:53,700 --> 00:00:55,164
+Here's the whole idea.
+
+17
+00:00:55,184 --> 00:00:57,593
+Your numbers live in a Google Sheet.
+
+18
+00:00:57,613 --> 00:01:02,586
+Every Google Sheet has a free scripting
+tool built in, called Apps Script.
+
+19
+00:01:02,606 --> 00:01:05,420
+We're building this from scratch in there.
+
+20
+00:01:06,190 --> 00:01:08,472
+Claude writes two small files, once.
+
+21
+00:01:08,492 --> 00:01:09,622
+You paste them in.
+
+22
+00:01:09,642 --> 00:01:10,326
+After that,
+
+23
+00:01:10,346 --> 00:01:15,184
+a menu in your sheet builds the deck right
+in your browser and downloads it.
+
+24
+00:01:15,204 --> 00:01:17,550
+No AI, no add-on, nothing to install.
+
+25
+00:01:18,320 --> 00:01:23,260
+You need a free Google account, and about
+fifteen minutes for the first setup.
+
+26
+00:01:23,280 --> 00:01:26,758
+And there's a free template at the end,
+with the sheet,
+
+27
+00:01:26,778 --> 00:01:28,920
+both files and every prompt I use.
+
+28
+00:01:34,690 --> 00:01:36,154
+First, the data.
+
+29
+00:01:36,174 --> 00:01:40,606
+This is a made-up company, Quillmoor
+Outfitters.
+
+30
+00:01:40,626 --> 00:01:42,647
+One tab, called Sales.
+
+31
+00:01:42,667 --> 00:01:45,337
+One row per region, per week.
+
+32
+00:01:45,357 --> 00:01:46,450
+Six columns.
+
+33
+00:01:47,220 --> 00:01:50,731
+And you don't have to type this in by hand
+every week.
+
+34
+00:01:50,751 --> 00:01:53,020
+Here are four ways to fill a sheet.
+
+35
+00:01:54,390 --> 00:01:54,890
+One.
+
+36
+00:01:54,761 --> 00:02:01,055
+Paste it in, or use File, Import, to bring
+in a CSV or Excel export.
+
+37
+00:02:01,075 --> 00:02:01,705
+Simple.
+
+38
+00:02:01,725 --> 00:02:03,190
+But it's manual.
+
+39
+00:02:04,560 --> 00:02:05,060
+Two.
+
+40
+00:02:04,847 --> 00:02:10,715
+If the numbers already sit in another
+Google Sheet, one formula pulls them
+across.
+
+41
+00:02:10,735 --> 00:02:12,510
+It's called import range.
+
+42
+00:02:12,530 --> 00:02:16,100
+Allow access once, and it keeps itself up
+to date.
+
+43
+00:02:17,470 --> 00:02:17,970
+Three.
+
+44
+00:02:17,862 --> 00:02:20,784
+If your data is in a warehouse like
+BigQuery,
+
+45
+00:02:20,804 --> 00:02:25,686
+a short Apps Script can run your query and
+write the result into the sheet.
+
+46
+00:02:25,706 --> 00:02:30,196
+Turn on the BigQuery service, and you'll
+need a Google Cloud project.
+
+47
+00:02:30,216 --> 00:02:34,510
+I'm not running this one today, but this
+is all the code it takes.
+
+48
+00:02:35,880 --> 00:02:36,380
+Four.
+
+49
+00:02:36,198 --> 00:02:38,597
+If your system can only export a file,
+
+50
+00:02:38,617 --> 00:02:42,543
+a short script can pick up the newest CSV
+from a Drive folder.
+
+51
+00:02:42,563 --> 00:02:47,380
+And any of these scripts can run on a
+timer, every morning before you start.
+
+52
+00:02:48,100 --> 00:02:50,296
+Your data lives somewhere else?
+
+53
+00:02:50,316 --> 00:02:51,440
+Ask Claude once.
+
+54
+00:02:51,460 --> 00:02:53,300
+My data is in this system.
+
+55
+00:02:53,320 --> 00:02:56,874
+How do I get it into a Google Sheet
+automatically?
+
+56
+00:02:56,894 --> 00:02:59,520
+Then you can stop copying it by hand.
+
+57
+00:03:00,290 --> 00:03:04,025
+Whichever way it arrives, end up with one
+tidy table.
+
+58
+00:03:04,045 --> 00:03:06,788
+Headers in row one, one row per record.
+
+59
+00:03:06,808 --> 00:03:09,551
+Note the tab name and the column names.
+
+60
+00:03:09,571 --> 00:03:11,110
+The prompt needs them.
+
+61
+00:03:16,880 --> 00:03:19,988
+Now open Claude and describe the deck you
+want.
+
+62
+00:03:20,008 --> 00:03:21,186
+This is my prompt.
+
+63
+00:03:21,206 --> 00:03:24,380
+It's in the template, so don't pause to
+copy it.
+
+64
+00:03:25,150 --> 00:03:26,519
+It has three parts.
+
+65
+00:03:26,539 --> 00:03:28,859
+First, what the data looks like.
+
+66
+00:03:28,879 --> 00:03:32,150
+The tab, the columns, and what one row
+means.
+
+67
+00:03:32,920 --> 00:03:36,189
+Second, the slides I want, in plain words.
+
+68
+00:03:36,209 --> 00:03:36,815
+A cover.
+
+69
+00:03:36,835 --> 00:03:38,538
+Four headline numbers.
+
+70
+00:03:38,558 --> 00:03:39,713
+A column chart.
+
+71
+00:03:39,733 --> 00:03:40,731
+A trend line.
+
+72
+00:03:40,751 --> 00:03:41,357
+A table.
+
+73
+00:03:41,377 --> 00:03:42,140
+A summary.
+
+74
+00:03:42,910 --> 00:03:44,177
+Third, the rules.
+
+75
+00:03:44,197 --> 00:03:48,267
+Every chart must be a real, editable
+PowerPoint chart.
+
+76
+00:03:48,287 --> 00:03:50,008
+Add a menu to my sheet.
+
+77
+00:03:50,028 --> 00:03:51,750
+And no AI when it runs.
+
+78
+00:03:53,170 --> 00:03:53,706
+Send it.
+
+79
+00:03:53,726 --> 00:03:57,665
+Claude answers with two files: a script
+file called Code,
+
+80
+00:03:57,685 --> 00:04:02,457
+and an HTML file called Deck Builder, plus
+the steps to install them.
+
+81
+00:04:02,477 --> 00:04:08,291
+Those are the two kinds of file you add in
+Apps Script, script files and HTML files.
+
+82
+00:04:08,311 --> 00:04:09,680
+Hold on to one idea.
+
+83
+00:04:09,700 --> 00:04:13,570
+Every line in that prompt becomes
+something in the deck.
+
+84
+00:04:19,340 --> 00:04:20,608
+Back in the sheet.
+
+85
+00:04:20,628 --> 00:04:22,326
+Extensions, Apps Script.
+
+86
+00:04:22,346 --> 00:04:26,120
+An editor opens in a new tab, attached to
+this sheet.
+
+87
+00:04:26,890 --> 00:04:30,384
+Select what's there, delete it, and paste
+the first file.
+
+88
+00:04:30,404 --> 00:04:34,330
+Near the top, change the company name and
+the tab name to yours.
+
+89
+00:04:35,750 --> 00:04:37,252
+Then the second file.
+
+90
+00:04:37,272 --> 00:04:41,602
+Click plus, choose HTML, and name it Deck
+Builder, one word.
+
+91
+00:04:41,622 --> 00:04:43,198
+Paste, and click save.
+
+92
+00:04:43,218 --> 00:04:45,590
+That's all the code you'll touch.
+
+93
+00:04:46,460 --> 00:04:49,296
+Go back to the sheet, and reload the page
+once.
+
+94
+00:04:49,316 --> 00:04:51,180
+This is where people get stuck.
+
+95
+00:04:51,200 --> 00:04:54,400
+After the reload, there's a new menu,
+called Reports.
+
+96
+00:04:55,170 --> 00:04:56,562
+Click Build Monday deck.
+
+97
+00:04:56,582 --> 00:04:59,387
+The first time only, Google asks for
+permission.
+
+98
+00:04:59,407 --> 00:05:01,270
+Click OK, and pick your account.
+
+99
+00:05:02,190 --> 00:05:05,522
+Next you'll see a warning that Google
+hasn't verified this app.
+
+100
+00:05:05,542 --> 00:05:08,289
+Google shows that for any script it hasn't
+reviewed,
+
+101
+00:05:08,309 --> 00:05:10,523
+including one you just pasted in yourself.
+
+102
+00:05:10,543 --> 00:05:13,290
+Click Advanced, then the link to go to
+your project.
+
+103
+00:05:14,060 --> 00:05:17,834
+It asks to work with this one spreadsheet,
+and to show a small window.
+
+104
+00:05:17,854 --> 00:05:18,354
+Allow it.
+
+105
+00:05:18,341 --> 00:05:20,760
+Only do this for code you put there
+yourself.
+
+106
+00:05:22,380 --> 00:05:23,705
+Now click the menu again.
+
+107
+00:05:23,725 --> 00:05:26,395
+A small window reads the sheet, builds the
+slides,
+
+108
+00:05:26,415 --> 00:05:29,300
+and a few seconds later the deck is in
+your downloads.
+
+109
+00:05:34,870 --> 00:05:35,676
+Open the file.
+
+110
+00:05:35,696 --> 00:05:39,038
+It's a normal PowerPoint file, so it opens
+in PowerPoint.
+
+111
+00:05:39,058 --> 00:05:43,050
+I'm showing it in DeckCraft, a free app
+that opens PowerPoint files.
+
+112
+00:05:43,820 --> 00:05:46,280
+I'm not going to read you every slide.
+
+113
+00:05:46,300 --> 00:05:48,107
+Look at it this way instead.
+
+114
+00:05:48,127 --> 00:05:51,501
+I asked for four headline numbers against
+last week.
+
+115
+00:05:51,521 --> 00:05:52,480
+There they are.
+
+116
+00:05:53,250 --> 00:05:57,529
+I asked for a column chart of revenue
+against target, by region.
+
+117
+00:05:57,549 --> 00:05:58,335
+There it is.
+
+118
+00:05:58,355 --> 00:06:00,350
+South is the one under target.
+
+119
+00:06:01,970 --> 00:06:03,755
+And I asked for editable.
+
+120
+00:06:03,775 --> 00:06:07,942
+Open the chart's data, change a number,
+and the bar moves.
+
+121
+00:06:07,962 --> 00:06:11,190
+In PowerPoint, that's right click, Edit
+Data.
+
+122
+00:06:11,960 --> 00:06:13,067
+The summary slide?
+
+123
+00:06:13,087 --> 00:06:14,694
+Fixed rules in the script.
+
+124
+00:06:14,714 --> 00:06:16,823
+The best region, the worst region.
+
+125
+00:06:16,843 --> 00:06:19,640
+No AI writes it, so it can't invent a
+number.
+
+126
+00:06:20,410 --> 00:06:22,851
+So the deck isn't the clever part.
+
+127
+00:06:22,871 --> 00:06:23,865
+The prompt is.
+
+128
+00:06:23,885 --> 00:06:26,977
+You told Claude, and it built exactly
+that.
+
+129
+00:06:26,997 --> 00:06:30,090
+Which means you can tell it something
+else.
+
+130
+00:06:35,960 --> 00:06:37,898
+Go back to the same chat.
+
+131
+00:06:37,918 --> 00:06:41,030
+From here, every change is one sentence.
+
+132
+00:06:41,050 --> 00:06:42,440
+Let's start small.
+
+133
+00:06:43,160 --> 00:06:44,212
+Ask for an average.
+
+134
+00:06:44,232 --> 00:06:48,220
+On the trend chart, add a third line, the
+four week average of revenue.
+
+135
+00:06:49,790 --> 00:06:51,864
+Claude sends back the updated file.
+
+136
+00:06:51,884 --> 00:06:54,796
+Paste it over the old one, save, and build
+again.
+
+137
+00:06:54,816 --> 00:06:56,830
+That's the whole loop, every time.
+
+138
+00:06:57,600 --> 00:07:00,633
+And there's the average, smoothing out the
+weekly bumps.
+
+139
+00:07:00,653 --> 00:07:03,740
+It's still a real chart, so the new line
+is editable too.
+
+140
+00:07:05,460 --> 00:07:07,115
+Next, ask for a new chart.
+
+141
+00:07:07,135 --> 00:07:12,140
+Add a slide with a bar chart of return
+rate by region, editable in PowerPoint.
+
+142
+00:07:12,860 --> 00:07:14,860
+You said bar chart, you get a bar chart.
+
+143
+00:07:14,880 --> 00:07:17,940
+You said editable, so its data opens just
+like the first one.
+
+144
+00:07:19,660 --> 00:07:21,091
+Now ask for a picture.
+
+145
+00:07:21,111 --> 00:07:22,542
+Add a scorecard image.
+
+146
+00:07:22,562 --> 00:07:25,641
+One card per region, showing percent of
+target.
+
+147
+00:07:25,661 --> 00:07:29,400
+Green at a hundred or more, amber from
+ninety, red below.
+
+148
+00:07:30,120 --> 00:07:34,238
+The script draws that scorecard from your
+numbers, on every run.
+
+149
+00:07:34,258 --> 00:07:35,726
+Three regions in green.
+
+150
+00:07:35,746 --> 00:07:38,700
+South is at ninety one percent, so it's
+amber.
+
+151
+00:07:40,120 --> 00:07:41,405
+Notice the difference.
+
+152
+00:07:41,425 --> 00:07:42,711
+This one is a picture.
+
+153
+00:07:42,731 --> 00:07:46,805
+You can move it and resize it, but you
+can't edit the numbers inside.
+
+154
+00:07:46,825 --> 00:07:48,882
+Ask for an image, you get an image.
+
+155
+00:07:48,902 --> 00:07:50,840
+Ask for a chart, you get a chart.
+
+156
+00:07:51,710 --> 00:07:54,069
+Now something that's only yours.
+
+157
+00:07:54,089 --> 00:07:56,745
+I keep a second tab, called Actions.
+
+158
+00:07:56,765 --> 00:08:00,090
+An action, an owner, a due date and a
+status.
+
+159
+00:08:00,860 --> 00:08:01,397
+So I ask.
+
+160
+00:08:01,417 --> 00:08:04,680
+Add a slide called Open actions, from my
+Actions tab.
+
+161
+00:08:04,700 --> 00:08:08,520
+Leave out anything that's done, and show
+overdue dates in red.
+
+162
+00:08:10,090 --> 00:08:14,722
+This time Claude changed both files,
+because the script now reads a new tab.
+
+163
+00:08:14,742 --> 00:08:17,538
+Paste both, build, and there's my action
+list.
+
+164
+00:08:17,558 --> 00:08:20,170
+A real table, with the overdue date in
+red.
+
+165
+00:08:21,890 --> 00:08:22,440
+One more.
+
+166
+00:08:22,460 --> 00:08:24,848
+Add a section called Region deep dive.
+
+167
+00:08:24,868 --> 00:08:30,170
+A divider slide, then one slide for every
+region, with its own trend against target.
+
+168
+00:08:30,890 --> 00:08:32,643
+Six slides became fourteen.
+
+169
+00:08:32,663 --> 00:08:34,875
+And I didn't write a line of code.
+
+170
+00:08:34,895 --> 00:08:37,370
+I described what I wanted, five times.
+
+171
+00:08:38,240 --> 00:08:39,943
+That's the part to take away.
+
+172
+00:08:39,963 --> 00:08:43,210
+A number, a chart, a picture, a table, a
+whole section.
+
+173
+00:08:43,230 --> 00:08:46,478
+If it's in your sheet, you can ask for it
+in your deck.
+
+174
+00:08:46,498 --> 00:08:50,280
+Keep changing the prompt until the deck
+fits the way you report.
+
+175
+00:08:56,250 --> 00:08:59,056
+So what does next week look like?
+
+176
+00:08:59,076 --> 00:09:03,080
+The new rows arrive, by any of those four
+ways.
+
+177
+00:09:03,100 --> 00:09:04,450
+Here, four rows.
+
+178
+00:09:06,070 --> 00:09:08,864
+Click Reports, Build Monday deck.
+
+179
+00:09:08,884 --> 00:09:12,530
+A new file, with the new week on the
+cover.
+
+180
+00:09:13,300 --> 00:09:15,695
+And look at the scorecard.
+
+181
+00:09:15,715 --> 00:09:18,575
+South went from amber to green.
+
+182
+00:09:18,595 --> 00:09:20,619
+Nobody edited a slide.
+
+183
+00:09:20,639 --> 00:09:21,920
+And no AI ran.
+
+184
+00:09:22,690 --> 00:09:27,513
+It needs an internet connection, because
+the slide library loads from the web.
+
+185
+00:09:27,533 --> 00:09:31,300
+It follows your column names, so if they
+change, tell Claude.
+
+186
+00:09:37,070 --> 00:09:39,767
+The free template is linked in the
+description.
+
+187
+00:09:39,787 --> 00:09:42,658
+One click makes your own copy of the
+sample sheet,
+
+188
+00:09:42,678 --> 00:09:46,820
+with both script files already inside, and
+every prompt from this video.
+
+189
+00:09:52,490 --> 00:09:58,165
+Did you know Claude can also push your
+Code and Deck Builder files into Apps
+Script
+
+190
+00:09:58,185 --> 00:09:58,713
+for you,
+
+191
+00:09:58,733 --> 00:10:00,292
+with no copy and paste?
+
+192
+00:10:00,312 --> 00:10:02,281
+And it's not just PowerPoint.
+
+193
+00:10:02,301 --> 00:10:05,437
+Claude can make Word, Excel and PDF files
+too.
+
+194
+00:10:05,457 --> 00:10:07,770
+That's what the next videos cover.
+
+195
+00:10:08,890 --> 00:10:13,700
+So for more workflows you build once with
+AI and use every week, subscribe.
