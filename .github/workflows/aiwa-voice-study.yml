@@ -1,0 +1,98 @@
+name: AIWA voice study (Gemini listens to YouTube; voice samples)
+
+# AI Workflows Academy only: uses its own Gemini key (secret GEMINI_API_KEY_AIWA).
+# job=listen: Gemini watches and listens to each YouTube URL with prompt_path; saved as aiwa/voice-study/<out_name>.txt
+# job=samples: reads script_path aloud in each Gemini voice and each Kokoro voice; saved as aiwa/voice-study/<out_name>-<voice>.wav
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: listen or samples
+        required: true
+        default: listen
+      urls:
+        description: (listen) space-separated YouTube URLs
+        default: ""
+      prompt_path:
+        description: (listen) prompt file in this repo
+        default: ""
+      script_path:
+        description: (samples) text file to read aloud
+        default: ""
+      gemini_voices:
+        description: (samples) space-separated Gemini voices
+        default: ""
+      tts_model:
+        description: (samples) Gemini TTS model
+        default: gemini-3.1-flash-tts-preview
+      style:
+        description: (samples) style direction for Gemini voices (not spoken)
+        default: ""
+      kokoro_voices:
+        description: (samples) space-separated Kokoro voices
+        default: ""
+      out_name:
+        description: Output name
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiwa-voice-study
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Listen
+        if: inputs.job == 'listen'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_AIWA }}
+          URLS: ${{ inputs.urls }}
+          PROMPT_PATH: ${{ inputs.prompt_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: python3 tools/gemini_youtube.py "$URLS" "$PROMPT_PATH" "aiwa/voice-study/$OUT_NAME.txt"
+      - name: Gemini voices
+        if: inputs.job == 'samples' && inputs.gemini_voices != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_AIWA }}
+          VOICES: ${{ inputs.gemini_voices }}
+          TTS_MODEL: ${{ inputs.tts_model }}
+          TTS_STYLE: ${{ inputs.style }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          mkdir -p aiwa/voice-study
+          for v in $VOICES; do
+            TTS_VOICE="$v" python3 tools/tts.py "$SCRIPT_PATH" "aiwa/voice-study/$OUT_NAME-$v.wav" || echo "::warning::$v failed"
+          done
+      - name: Kokoro voices
+        if: inputs.job == 'samples' && inputs.kokoro_voices != ''
+        env:
+          VOICES: ${{ inputs.kokoro_voices }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          pip -q install kokoro-onnx soundfile
+          mkdir -p aiwa/voice-study
+          for v in $VOICES; do
+            KOKORO_VOICE="$v" python3 tools/tts_kokoro.py "$SCRIPT_PATH" "aiwa/voice-study/$OUT_NAME-$v.wav" || echo "::warning::$v failed"
+          done
+      - name: Commit
+        if: always()
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add aiwa/voice-study || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "AIWA voice study: $OUT_NAME"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

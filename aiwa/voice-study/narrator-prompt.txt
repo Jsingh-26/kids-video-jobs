@@ -1,0 +1,8 @@
+Listen closely to the narration in this video. I make a faceless tutorial channel and want a narrator with a similar overall STYLE (not a copy of this person's voice). Describe, concretely:
+1. Voice: male or female, apparent age range, accent (be specific: e.g. southern British, RP, General American, Australian), pitch (low / mid / high), timbre (warm, bright, breathy, crisp), how "human vs synthetic" it sounds and why.
+2. Delivery: pace in words per minute (count the words in one 30-second stretch and say which stretch), pauses, emphasis, intonation, energy (calm, upbeat, conversational, newsreader), first-person or not.
+3. Recording sound: close-mic or roomy, compression, any reverb, noise, loudness relative to music.
+4. Music and sound: is there music under the voice (style, how loud relative to the voice, where it stops), sound effects (whooshes, clicks, risers) and where.
+5. The first 20 seconds: what is said and how the audio is built (logo sound, cold open, music in/out).
+6. Five adjectives a casting director would use for this narrator's style, and the closest typical text-to-speech voice style that would match (e.g. "warm British male in his 30s, conversational explainer").
+Be factual and give timestamps. Do not name or guess who the narrator is.

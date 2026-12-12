@@ -1,0 +1,3 @@
+This is a weekly sales deck. Charts, a scorecard, an action list. Nobody built it by hand. It came out of a Google Sheet, from one click.
+
+And it's a real PowerPoint file. Open a chart, and the numbers behind it are right there to edit.
