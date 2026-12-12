@@ -35,3 +35,4 @@
 {"sha256": "79a5f5e6803d19017304f4eb8975ddd15dd311047662b439498775b6ad16d9c6", "out": "reviews/aiwa-deck-v4-smoothness.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-11 19:27 UTC"}
 {"sha256": "e7ef31489fe08fff5be412cfb752f96914ee2c61472676af3ca54b244ba29039", "out": "reviews/aiwa-deck-v4b-smoothness.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-11 19:57 UTC"}
 {"sha256": "23c5b565ca90b884e80c3e0285413524fb516e042fd41da3f9fcd208940b93b3", "out": "reviews/aiwa-deck-v5.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-12 03:24 UTC"}
+{"sha256": "46ab4464306c5fea821dae01bac7557eddc9dea600c22e87277346f48cc83b41", "out": "reviews/aiwa-deck-v5b.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-12 03:36 UTC"}
