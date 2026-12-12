@@ -1,0 +1,42 @@
+Model: gemini-3.8-flash
+
+### 1. `eleven-Daniel_Steady_Broadcaster.mp3`
+* **Accent:** British (RP / traditional broadcaster).
+* **Gender & Age Feel:** Male, late 40s to 50s.
+* **Pitch:** Mid-to-low, deep and resonant.
+* **Pace:** ~149 WPM (18.6 seconds). Pauses are measured and slightly too long.
+* **Natural / Human Score:** 7/10 (Clean synthesis, but locked into an artificial BBC documentary cadence).
+* **Mispronunciations / Glitches:** None.
+* **Target Style Match:** 5/10
+  * *Reason:* Sounds like a formal, older newsreader rather than a relaxed 30s peer-to-peer tech explainer.
+
+---
+
+### 2. `eleven-George_Warm_Captivating_Storyteller.mp3`
+* **Accent:** British (Southern English / modern RP).
+* **Gender & Age Feel:** Male, mid-30s.
+* **Pitch:** Mid-to-low, warm and grounded.
+* **Pace:** ~181 WPM (15.2 seconds). Tight, natural pauses; sits just above your preferred top end (175 WPM).
+* **Natural / Human Score:** 9/10 (Extremely organic inflection, vocal fry, and realistic conversational rhythm).
+* **Mispronunciations / Glitches:** None.
+* **Target Style Match:** 9/10
+  * *Reason:* Perfectly hits the warm, articulate 30s tech explainer tone with dry studio fidelity; only needs a fractional slowdown to sit squarely at 165–170 WPM.
+
+---
+
+### 3. `dop-style-bm_fable.wav`
+* **Accent:** British (Southern English).
+* **Gender & Age Feel:** Male, late 20s to early 30s.
+* **Pitch:** Mid-range (lacks the lower chest resonance of the target).
+* **Pace:** ~186 WPM (14.8 seconds). Rushed with clipped phrasing.
+* **Natural / Human Score:** 6.5/10 (Noticeable TTS breathiness and synthetic compression artifacts).
+* **Mispronunciations / Glitches:** "Google Sheet, from one click" feels rushed and slightly slurred together.
+* **Target Style Match:** 6.5/10
+  * *Reason:* Energy and age fit the tutorial genre, but the voice sounds distinctly synthetic, lacks low-end warmth, and runs too fast.
+
+---
+
+### Ranking (Closest to Furthest)
+1. **`eleven-George_Warm_Captivating_Storyteller.mp3`** (Clear winner; convincingly human, right age, right warmth).
+2. **`dop-style-bm_fable.wav`** (Right modern vibe, but audibly synthetic, thin, and rushed).
+3. **`eleven-Daniel_Steady_Broadcaster.mp3`** (Far too stiff, slow, and middle-aged for a modern tech channel).
