@@ -1,10 +1,11 @@
 {
  "video": "aiwa-one-click-powerpoint-deck",
- "run_id": 48772968833,
+ "run_id": 48965548308,
  "artifact": "checked-aiwa-one-click-powerpoint-deck",
- "built_at": "2026-12-11 11:53 UTC",
+ "built_at": "2026-12-12 10:55 UTC",
  "files": {
-  "out/final.mp4": "a2cf03ab2770c7caf3e9a288d99d1163fc7b4eb630a7e02e6664ded8035be077",
-  "uploads/aiwa-one-click-powerpoint-deck.jpg": "3fd3cd83f95cb140fba7656098d5191c3f17bb1f3b3ebfc3d838504450665581"
+  "out/final.mp4": "90751ea8a031be55acf63ad9bd61d6816209e7cbe5ce2152c887da80057adf06",
+  "uploads/aiwa-one-click-powerpoint-deck.jpg": "33127ae79bf0dc2bd144e93df7bed4846a219b79fbaf348c655da1dc2a8b7a62",
+  "uploads/aiwa-one-click-powerpoint-deck.en.srt": "564837c6d83c850ec9ecae8a44d57b14a8b0f280212b84358d88f935e9db0489"
  }
 }
