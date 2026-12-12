@@ -57,8 +57,8 @@ description: |
 tags: [google sheets to powerpoint, weekly report, monthly report, automate powerpoint reports, claude ai, google apps script, pptxgenjs, weekly report automation, editable powerpoint charts, ai workflow]
 category_id: "27"                           # Education
 language: en
-privacy: private
-publish_at: "2026-12-12T19:30:00+05:30"
+privacy: public
+publish_at: ""                             # his Dec 12 pick: public as soon as it uploads
 made_for_kids: false
 playlist_id: ""
 playlist_name: "Office Files From Your Sheets"
