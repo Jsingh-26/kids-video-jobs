@@ -1,0 +1,23 @@
+You are a demanding video editor reviewing a finished ~9.8-minute YouTube tutorial before upload, for a new faceless
+channel "AI Workflows Academy" (business viewers, many on phones). Watch the WHOLE video with sound. The attached
+timeline.txt lists where each beat starts and what the narrator says.
+
+This cut changed after the channel owner's review:
+- no on-screen caption pills that repeat what the narrator says (only chapter cards, small app labels bottom-left,
+  yellow highlights on words being read, and one "next video" pill);
+- a full-screen numbered chapter card before each chapter;
+- the "limits" part now names two limits plainly;
+- the video ends on "For more workflows like this, subscribe." with the last scene on the left half and the right half
+  empty for YouTube's end screen, no logo after it.
+
+Check and report with timestamps (mm:ss):
+1. Do the chapter cards read well (time on screen, wording, transitions in and out)? Do any feel too long or too short?
+2. Is there any place where on-screen text still repeats the voice, or where removing captions left something unclear?
+3. Smoothness: abrupt screen switches, zoom jumps, cursor jumps, cuts in the middle of a word.
+4. Sync: what is on screen matches what is being said.
+5. Narration: anything cut off or garbled, especially around 8:43-8:52 (the limits) and at the very end.
+6. The ending: does it end cleanly on "subscribe" with a usable 5-8 s end-screen hold?
+7. Anything a viewer following along would get wrong; anything naming a real company, person or email.
+
+End with a prioritized must-fix list (only real problems, each with timestamp and a concrete fix), then one line:
+PASS if it is ready to publish, otherwise FIX.
