@@ -1,0 +1,11 @@
+You are a demanding sound designer and motion designer reviewing a brand sound kit for a YouTube tutorial channel, "AI Workflows Academy" (calm, premium, business audience; tagline "Build with AI. Your workflow, your way."). The channel owner said the earlier sounds felt "very basic, very raw" and wants premium sound. LISTEN carefully to each file's audio and WATCH the picture.
+
+Files:
+1. intro-A-felt.mp4 : intro sting, version A (celesta, soft piano, harp, warm pad, pen-on-paper foley).
+2. intro-B-cinematic.mp4 : the same picture, version B (reversed swell, piano octaves with pizzicato and bell, string swell, soft sub hit with an air whoosh, piano chord with shimmer).
+3. chapter-card.mp4 : the chapter card sound (paper whoosh, a felt note, a pen tick, a soft exit). The picture here is only a stand-in card; judge the sound.
+4. one-line-preview-with-end-screen.mp4 : intro A, one second of a tutorial, then the 12.5 s end screen with its music bed and pen sound as the logo writes itself and runs on into a signature line.
+
+For each file: does it sound premium and polished, or cheap, synthetic, MIDI-like or raw? Name exact moments (seconds) that sound cheap, harsh, muddy, too loud, too quiet, out of sync with the picture, or clipped. Is the pen-on-paper sound convincing or does it sound like noise/static? Are the beats in sync with the three text beats and the strokes?
+Then: which intro, A or B, is better for this channel, and why, in two sentences. Give the 5 most important concrete fixes across the kit, in order.
+End with a line "VERDICT: PASS" if the kit would read as premium to a viewer, otherwise "VERDICT: FIX".
