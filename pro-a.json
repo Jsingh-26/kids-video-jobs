@@ -1,0 +1,26 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "f36f4a92cbc92d8312b1df2e50109816",
+  "model": "nano-banana-pro",
+  "state": "success",
+  "param": "{\"input\":\"{\\\"aspect_ratio\\\":\\\"16:9\\\",\\\"output_format\\\":\\\"png\\\",\\\"resolution\\\":\\\"2K\\\",\\\"prompt\\\":\\\"YouTube thumbnail, 16:9, ultra detailed glossy 3D render, dark near-black background with a deep orange-red glow and a glossy reflective floor. Huge bold condensed sans-serif headline across the top in two lines: first line \\\\\\\"STOP BUILDING\\\\\\\" in pure white, second line \\\\\\\"DECKS BY HAND\\\\\\\" in bright yellow (#FFD400). Spell the headline exactly, every letter correct. Below the headline, left to right: a glossy rounded-square 3D app tile in Google Sheets green with a white spreadsheet grid symbol, a chunky glossy white plus sign, a glossy rounded-square 3D app tile in warm terracotta orange with a white starburst asterisk symbol, a thick glossy yellow arrow pointing right. On the right, the hero: a big glossy 3D presentation deck bursting open, many presentation slides fanning out and flying through the air with green and amber bar charts, line charts and scorecards on them, an orange-red presentation app tile with a white letter P behind the slides, sparkles, motion trails and a splash of light particles, strong rim light, reflections of the tiles and slides on the floor. Leave the bottom-right corner dark and empty. No other text, no watermark.\\\"}\",\"callBackUrl\":\"https://example.com/kie-callback\",\"model\":\"nano-banana-pro\"}",
+  "resultJson": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/af43423e/c3ae25465600dfe309973e3399c12f56.png\"]}",
+  "failCode": null,
+  "failMsg": null,
+  "costTime": 53,
+  "completeTime": 1797044127079,
+  "createTime": 1797044074417,
+  "creditsConsumed": 18.0,
+  "operationType": "nano-banana-pro",
+  "paramJson": "{\"input\":\"{\\\"aspect_ratio\\\":\\\"16:9\\\",\\\"output_format\\\":\\\"png\\\",\\\"resolution\\\":\\\"2K\\\",\\\"prompt\\\":\\\"YouTube thumbnail, 16:9, ultra detailed glossy 3D render, dark near-black background with a deep orange-red glow and a glossy reflective floor. Huge bold condensed sans-serif headline across the top in two lines: first line \\\\\\\"STOP BUILDING\\\\\\\" in pure white, second line \\\\\\\"DECKS BY HAND\\\\\\\" in bright yellow (#FFD400). Spell the headline exactly, every letter correct. Below the headline, left to right: a glossy rounded-square 3D app tile in Google Sheets green with a white spreadsheet grid symbol, a chunky glossy white plus sign, a glossy rounded-square 3D app tile in warm terracotta orange with a white starburst asterisk symbol, a thick glossy yellow arrow pointing right. On the right, the hero: a big glossy 3D presentation deck bursting open, many presentation slides fanning out and flying through the air with green and amber bar charts, line charts and scorecards on them, an orange-red presentation app tile with a white letter P behind the slides, sparkles, motion trails and a splash of light particles, strong rim light, reflections of the tiles and slides on the floor. Leave the bottom-right corner dark and empty. No other text, no watermark.\\\"}\",\"callBackUrl\":\"https://example.com/kie-callback\",\"model\":\"nano-banana-pro\"}",
+  "successFlag": 1,
+  "response": {
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/af43423e/c3ae25465600dfe309973e3399c12f56.png"
+   ]
+  },
+  "errorMessage": "success"
+ }
+}

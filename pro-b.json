@@ -1,0 +1,26 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "eb756779b4da6ae524279a340f1cb176",
+  "model": "nano-banana-pro",
+  "state": "success",
+  "param": "{\"input\":\"{\\\"aspect_ratio\\\":\\\"16:9\\\",\\\"output_format\\\":\\\"png\\\",\\\"resolution\\\":\\\"2K\\\",\\\"prompt\\\":\\\"YouTube thumbnail, 16:9, hyper-detailed cinematic 3D render. Dark background with a purple-to-orange glow, glossy reflective black floor. Left half: huge bold heavy sans-serif headline stacked in four lines, \\\\\\\"STOP\\\\\\\" white, \\\\\\\"BUILDING\\\\\\\" white, \\\\\\\"DECKS\\\\\\\" bright yellow (#FFD400), \\\\\\\"BY HAND\\\\\\\" bright yellow; spell every letter exactly. Right half: a glossy 3D Google-Sheets-green spreadsheet tile with a white grid symbol on the far left of the scene, a thick glowing yellow arrow, then an explosion of presentation slides: a glossy orange-red 3D presentation app tile with a white letter P in the center, and a dozen crisp white 16:9 slides bursting out of it in a spiral, each slide showing a clean chart (dark green and amber bar charts, line charts, a scorecard with big percentages), with light rays, sparkles, glowing particles and reflections on the floor. Very sharp, high contrast, vivid. Leave the bottom-right corner dark and empty. No other text, no watermark.\\\"}\",\"callBackUrl\":\"https://example.com/kie-callback\",\"model\":\"nano-banana-pro\"}",
+  "resultJson": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/c38843c7/402e1d0088cea029ee3b5804f68b8295.png\"]}",
+  "failCode": null,
+  "failMsg": null,
+  "costTime": 39,
+  "completeTime": 1797044114952,
+  "createTime": 1797044074525,
+  "creditsConsumed": 18.0,
+  "operationType": "nano-banana-pro",
+  "response": {
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/c38843c7/402e1d0088cea029ee3b5804f68b8295.png"
+   ]
+  },
+  "paramJson": "{\"input\":\"{\\\"aspect_ratio\\\":\\\"16:9\\\",\\\"output_format\\\":\\\"png\\\",\\\"resolution\\\":\\\"2K\\\",\\\"prompt\\\":\\\"YouTube thumbnail, 16:9, hyper-detailed cinematic 3D render. Dark background with a purple-to-orange glow, glossy reflective black floor. Left half: huge bold heavy sans-serif headline stacked in four lines, \\\\\\\"STOP\\\\\\\" white, \\\\\\\"BUILDING\\\\\\\" white, \\\\\\\"DECKS\\\\\\\" bright yellow (#FFD400), \\\\\\\"BY HAND\\\\\\\" bright yellow; spell every letter exactly. Right half: a glossy 3D Google-Sheets-green spreadsheet tile with a white grid symbol on the far left of the scene, a thick glowing yellow arrow, then an explosion of presentation slides: a glossy orange-red 3D presentation app tile with a white letter P in the center, and a dozen crisp white 16:9 slides bursting out of it in a spiral, each slide showing a clean chart (dark green and amber bar charts, line charts, a scorecard with big percentages), with light rays, sparkles, glowing particles and reflections on the floor. Very sharp, high contrast, vivid. Leave the bottom-right corner dark and empty. No other text, no watermark.\\\"}\",\"callBackUrl\":\"https://example.com/kie-callback\",\"model\":\"nano-banana-pro\"}",
+  "successFlag": 1,
+  "errorMessage": "success"
+ }
+}

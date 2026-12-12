@@ -1,0 +1,26 @@
+{
+ "code": 200,
+ "msg": "success",
+ "data": {
+  "taskId": "586513c1b7e6a3d87bd230de964a6ca4",
+  "model": "google/nano-banana",
+  "state": "success",
+  "param": "{\"input\":\"{\\\"output_format\\\":\\\"png\\\",\\\"image_size\\\":\\\"16:9\\\",\\\"prompt\\\":\\\"YouTube thumbnail, 16:9, ultra detailed glossy 3D render, dark near-black background with a deep orange-red glow and a glossy reflective floor. Huge bold condensed sans-serif headline across the top in two lines: first line \\\\\\\"STOP BUILDING\\\\\\\" in pure white, second line \\\\\\\"DECKS BY HAND\\\\\\\" in bright yellow. Spell the headline exactly. Below it, left to right: a glossy rounded-square 3D app tile in green with a white spreadsheet grid symbol, a glossy white plus sign, a glossy rounded-square 3D app tile in terracotta orange with a white starburst symbol, a thick glossy yellow arrow pointing right, and on the right a big glossy 3D presentation deck bursting open with slides flying out showing green and amber bar charts, an orange-red tile with a white letter P, sparkles and light particles, reflections on the floor. Bottom-right corner dark and empty. No other text.\\\"}\",\"callBackUrl\":\"https://example.com/kie-callback\",\"model\":\"google/nano-banana\"}",
+  "resultJson": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/models/nano-banana/6df39682-ddc9-43f5-be0c-1f43d96ec9e8.png\"]}",
+  "failCode": null,
+  "failMsg": null,
+  "costTime": 9,
+  "completeTime": 1797044084556,
+  "createTime": 1797044074620,
+  "creditsConsumed": 4.0,
+  "operationType": "google/nano-banana",
+  "paramJson": "{\"input\":\"{\\\"output_format\\\":\\\"png\\\",\\\"image_size\\\":\\\"16:9\\\",\\\"prompt\\\":\\\"YouTube thumbnail, 16:9, ultra detailed glossy 3D render, dark near-black background with a deep orange-red glow and a glossy reflective floor. Huge bold condensed sans-serif headline across the top in two lines: first line \\\\\\\"STOP BUILDING\\\\\\\" in pure white, second line \\\\\\\"DECKS BY HAND\\\\\\\" in bright yellow. Spell the headline exactly. Below it, left to right: a glossy rounded-square 3D app tile in green with a white spreadsheet grid symbol, a glossy white plus sign, a glossy rounded-square 3D app tile in terracotta orange with a white starburst symbol, a thick glossy yellow arrow pointing right, and on the right a big glossy 3D presentation deck bursting open with slides flying out showing green and amber bar charts, an orange-red tile with a white letter P, sparkles and light particles, reflections on the floor. Bottom-right corner dark and empty. No other text.\\\"}\",\"callBackUrl\":\"https://example.com/kie-callback\",\"model\":\"google/nano-banana\"}",
+  "successFlag": 1,
+  "response": {
+   "resultUrls": [
+    "https://tempfile.aiquickdraw.com/models/nano-banana/6df39682-ddc9-43f5-be0c-1f43d96ec9e8.png"
+   ]
+  },
+  "errorMessage": "success"
+ }
+}
