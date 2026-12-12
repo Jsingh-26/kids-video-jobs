@@ -2,6 +2,7 @@ name: AIWA voice study (Gemini listens to YouTube; voice samples)
 
 # AI Workflows Academy only: uses its own Gemini key (secret GEMINI_API_KEY_AIWA).
 # job=listen: Gemini watches and listens to each YouTube URL with prompt_path; saved as aiwa/voice-study/<out_name>.txt
+# job=eleven: ElevenLabs stock voices (gemini_voices = voice ids, blank = British male picks) + Gemini judge.
 # job=judge: Gemini listens to the audio files listed in urls (repo paths) with prompt_path.
 # job=samples: reads script_path aloud in each Gemini voice and each Kokoro voice; saved as aiwa/voice-study/<out_name>-<voice>.wav
 
@@ -69,6 +70,23 @@ jobs:
           PROMPT_PATH: ${{ inputs.prompt_path }}
           OUT_NAME: ${{ inputs.out_name }}
         run: python3 tools/gemini_audio_judge.py "$PROMPT_PATH" "aiwa/voice-study/$OUT_NAME.txt" $FILES
+      - name: ElevenLabs stock voices
+        if: inputs.job == 'eleven'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY || secrets.ELEVENLABS_API || secrets.ELEVENLABS_KEY || secrets.ELEVENLABS }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+          IDS: ${{ inputs.gemini_voices }}
+        run: python3 tools/elevenlabs_tts.py "$SCRIPT_PATH" aiwa/voice-study "$OUT_NAME" $IDS
+      - name: Judge ElevenLabs takes
+        if: inputs.job == 'eleven' && inputs.prompt_path != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_AIWA }}
+          PROMPT_PATH: ${{ inputs.prompt_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          ls aiwa/voice-study/$OUT_NAME-*.mp3 >/dev/null 2>&1 || exit 0
+          python3 tools/gemini_audio_judge.py "$PROMPT_PATH" "aiwa/voice-study/$OUT_NAME-judge.txt" aiwa/voice-study/$OUT_NAME-*.mp3 aiwa/voice-study/dop-style-bm_fable.wav
       - name: Gemini voices
         if: inputs.job == 'samples' && inputs.gemini_voices != ''
         env:

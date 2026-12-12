@@ -1,0 +1,3 @@
+These takes read the same script for a faceless YouTube tutorial channel. The file dop-style-bm_fable.wav is our current best free voice, for reference. The target narrator style is: a warm British man in his 30s (southern English, possibly a slight Welsh lilt), mid-to-low pitch, relaxed conversational tech explainer, articulate, about 155-175 words a minute, tight pauses, light natural emphasis, close dry studio sound, sounds human.
+For each take: accent you actually hear, gender and age feel, pitch, pace (words per minute), how natural/human it sounds (1-10), any mispronunciation or glitch, and how close it is to the target style (1-10) with one reason.
+Then rank all takes from closest to furthest. Be blunt.
