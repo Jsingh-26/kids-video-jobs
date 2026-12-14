@@ -1,0 +1,5 @@
+Here's the plan. One: a Google Sheet with your numbers. Two: a free tool called clasp, which links a folder on your computer to that sheet's script. Three: Claude writes the files. Four: one command pushes them in. Five: three new buttons in your menu.
+
+This is the same Reports menu that builds a PowerPoint deck in an earlier video. The link's in the description. You don't need to have watched it. The template has that button too.
+
+And here's how to picture it. Your sheet is one bowl of dough. Each file type is a cookie cutter. Same dough, three shapes: a Word shape, an Excel shape, a P D F shape. The cutters are free libraries that run in your browser. So your numbers stay in your browser, and nothing gets installed in your sheet.

@@ -1,0 +1,17 @@
+Normally, code gets into Apps Script by copy and paste. That's fine for two files. But every change means pasting again. clasp removes that step. It's free and open source, from Google's developers. And you set it up once per computer.
+
+Fair warning: this part uses the terminal, the window where you type commands. It's five short commands, and I'll show every one. If you'd rather keep pasting, that still works, and the rest of the video is the same.
+
+First, clasp needs Node, a free program that runs tools like this. Download it from nodejs dot org, and install it with the default options. Then open a terminal. On Windows, that's PowerShell. On a Mac, it's Terminal.
+
+Command one installs clasp. Type n p m, install, dash g, at google slash clasp. Every command is in the template, so you can copy them from there.
+
+Next, one setting in your Google account. Go to script dot google dot com, open Settings, and turn on Google Apps Script API. That lets clasp talk to your scripts.
+
+Command two: clasp login. Your browser opens. Pick your account, and Google lists what clasp will be allowed to do. It's a long list, because managing your script files is clasp's whole job. Click Allow. One caution: only do this on your own computer, because the login is saved there.
+
+Now tell clasp which script. In the Apps Script editor, open Project Settings, the gear on the left, and copy the Script ID.
+
+Command three: make a folder, and step into it. Command four: clasp clone-script, then paste the ID. And there are my files, copied down from the sheet. One surprise: Code dot G S is called Code dot J S on your computer. It's the same file.
+
+From now on, this folder and your sheet's script are linked. Clasp pull brings the files down. Clasp push sends them up. That's command five, and it's the only one you'll use every time.

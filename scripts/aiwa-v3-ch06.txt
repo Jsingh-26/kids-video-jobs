@@ -1,0 +1,11 @@
+Now the honest part: what this can't do. Five things, quickly.
+
+One. The Word file is built fresh every time. It doesn't fill in your company's Word template. So the look, your colours, your header, has to be described in the prompt.
+
+Two. The Excel file gets colours, formulas and links, but not charts. This free library can't draw Excel charts. If you need one, add it in Excel afterwards.
+
+Three. The P D F uses built-in fonts that only cover Western letters. For other scripts, or a symbol like the rupee sign, ask Claude to embed a font.
+
+Four. Clasp push replaces everything in your sheet's script with what's in your folder. So if you edit in the browser editor, run clasp pull first, or that edit is gone.
+
+And five. The libraries load from the web, so you need to be online when you click.

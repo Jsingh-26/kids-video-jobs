@@ -1,0 +1,13 @@
+Click Build Word report. A small window reads the sheet, builds the file in the browser, and it lands in your downloads.
+
+Open it. It's a normal Word file. I'm showing it in WordCraft, a free app that opens Word files. A title and the week. A summary written by fixed rules, not AI, so it can't invent a number. And a table, with anything under target picked out in colour.
+
+And it's all editable. Click into the summary, change a sentence, add your own comment, and send it.
+
+Next, Build Excel file. Same click, a different cutter. I'm opening it in GridCraft, a free app for Excel files. A coloured header that stays put when you scroll. Money formatted as money. And green, amber and red against target.
+
+The totals row is real formulas, so change a number and the total follows. And each region name is a link that jumps to that region's own sheet.
+
+And Build P D F. One page: the headline numbers, the table, the colours. Ready to attach to an email, and it looks the same on every screen.
+
+Three clicks, three files. And notice what didn't happen. I didn't open Word. I didn't open Excel. And no AI ran.

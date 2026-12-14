@@ -1,0 +1,19 @@
+Now the fun part. Same chat. From here, every change is one sentence.
+
+Start with Word. Add a page for each region, with its last four weeks and a one-line verdict.
+
+Claude sends the file back. Download it, and clasp push.
+
+And there they are. One page per region. If you've ever done a mail merge, that's what this is, without the mail merge.
+
+Excel next. Add a sheet called Returns, every region and week, worst first, with the five highest in red.
+
+Download, push, click. A new sheet, worst first, and the top five in red.
+
+Now the P D F. Make it landscape, and add a bar for each region showing percent of target, with a line at one hundred.
+
+Push, click. The bars are drawn from your numbers, on every run. South is the short one.
+
+And the last one. Add a menu item called Build all three. The first time, your browser asks if this page may download several files. Click Allow. Now one click gives you all three.
+
+A page, a sheet, a chart, a button. If it's in your sheet, you can ask for it in the file. And every change was one sentence, one download, one push.
