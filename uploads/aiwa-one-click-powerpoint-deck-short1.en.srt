@@ -1,0 +1,69 @@
+1
+00:00:00,370 --> 00:00:02,440
+This is a weekly sales deck.
+
+2
+00:00:02,460 --> 00:00:04,570
+Charts, a scorecard, an action list.
+
+3
+00:00:04,590 --> 00:00:06,280
+Nobody built it by hand.
+
+4
+00:00:06,300 --> 00:00:10,040
+It came out of a Google
+Sheet, from one click.
+
+5
+00:00:10,137 --> 00:00:11,687
+And it's a real PowerPoint file.
+
+6
+00:00:11,707 --> 00:00:15,740
+Open a chart, and the numbers
+behind it are right there to edit.
+
+7
+00:00:15,760 --> 00:00:17,220
+No AI runs when you click.
+
+8
+00:00:17,240 --> 00:00:19,960
+So you're not spending
+your AI subscription,
+
+9
+00:00:19,980 --> 00:00:22,850
+or your morning, on the
+same deck every week.
+
+10
+00:00:22,870 --> 00:00:24,950
+So what does next week look like?
+
+11
+00:00:24,993 --> 00:00:27,733
+Click Reports, Build Monday deck.
+
+12
+00:00:27,947 --> 00:00:30,927
+A new file, with the
+new week on the cover.
+
+13
+00:00:31,060 --> 00:00:33,280
+And look at the scorecard.
+
+14
+00:00:33,300 --> 00:00:35,820
+South went from amber to green.
+
+15
+00:00:35,840 --> 00:00:38,590
+Nobody edited a slide.
+
+16
+00:00:38,610 --> 00:00:39,780
+And no AI ran.
+
