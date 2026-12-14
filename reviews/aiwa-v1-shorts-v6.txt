@@ -1,0 +1,66 @@
+Model: gemini-3.8-flash
+
+### Short 1 (`short1.mp4`)
+
+1. **Hook (0:00–0:02):** Strong and clear. The opening headline *"Your weekly deck, in one click"* immediately communicates the core value proposition. Showing the multi-slide grid establishes instant visual proof. To make it even punchier, a quick 1-second cursor click triggering an instant download animation before showing the full slide spread could heighten curiosity.
+2. **Readability on a phone:** Excellent. While the initial bird's-eye slide overview (0:00–0:02) has small text by nature, the video immediately cuts into high-contrast 1080p close-ups:
+   - Chart zoom (0:02–0:05): Axis labels and target bars are easily legible.
+   - Scorecard cards (0:05–0:07 & 0:31–0:36): Large 100%+ percentages are bold and prominent.
+   - Table / Action list (0:07–0:10): Text is large, sharp, and centered.
+   - PowerPoint native chart edit modal (0:10–0:13): Data grid numbers are crisp and legible.
+   - Sheets UI & pop-ups (0:16–0:27): The prompt/modal windows are framed tightly for mobile screens.
+3. **Smoothness:** Transitions are crisp and deliberate with no frozen frames, unintended black frames, or abrupt jump cuts. 
+4. **Audio:** Voiceover is natural, clean, well-mixed, and intelligible with zero clipped words, stray syllables, or volume jumps.
+5. **Standalone clarity & payoff:** Highly effective. The viewer clearly understands the workflow: triggering a native script from Google Sheets exports a fully editable PowerPoint deck without recurring AI API charges.
+6. **Privacy / Real entities:** Safe. Uses a fictional demo entity (*"Quillmoor Outfitters"*), generic first names (*Priya, Marcus, Elena, Aisha*), and mock business metrics. No real emails or company identities are revealed.
+
+**Must-fix list:**
+- None.
+
+**Short 1: PASS**
+
+---
+
+### Short 2 (`short2.mp4`)
+
+1. **Hook (0:00–0:02):** Outstanding. The animated counter rapidly ticking from *"6 slides"* to *"14 slides"* paired with *"Change your deck with one sentence"* creates an immediate curiosity gap that halts scrolling.
+2. **Readability on a phone:** Very good mobile reframing:
+   - Prompt input boxes (0:07–0:16, 0:23–0:29): Framed large enough to read the exact prompt text easily on a mobile display.
+   - Generated PowerPoint line chart (0:17–0:22) and horizontal bar chart (0:29–0:35): Numbers, axes, and legend items remain sharp and readable.
+   - Conceptual diagram (0:36–0:42): Bold graphics and clean contrast.
+3. **Smoothness:** Perfectly timed kinetic typography, zooms, and cuts.
+4. **Audio:** Consistent audio levels, crisp narration, and seamless background pacing.
+5. **Standalone clarity & payoff:** Very clear. It demonstrates that modifying or extending automated slide decks requires only a single natural-language prompt back into the LLM chat, which automatically produces native, editable presentation elements.
+6. **Privacy / Real entities:** Safe. Demo data references *"Quillmoor Outfitters"* and generic regional tags (*East, North, South, West*). No sensitive information or real emails.
+
+**Must-fix list:**
+- None.
+
+**Short 2: PASS**
+
+---
+
+### Short 3 (`short3.mp4`)
+
+1. **Hook (0:00–0:02):** Strong. Directly targets a common workflow frustration with the text *"Stop pasting data into Google Sheets"* alongside an animated data ingestion pipeline diagram.
+2. **Readability on a phone:**
+   - Sheets menus and import dialogs (0:06–0:12): Clear, scaled up appropriately.
+   - `IMPORTRANGE` formula (0:13–0:23): Zoomed in right onto the formula bar, making the syntax readable.
+   - Apps Script snippets (0:24–0:38): Although code density is higher, the camera crops onto the relevant function headers and key queries (`refreshFromBigQuery`, `importNewestCsv`).
+   - Trigger configuration screen (0:39–0:44): Large UI elements with easily readable toggle menus.
+3. **Smoothness:** Smooth vector animations and UI screen transitions. No visual artifacts or dropped frames.
+4. **Audio:** Excellent voiceover clarity, pacing, and sound balance.
+5. **Standalone clarity & payoff:** Complete and actionable. It clearly outlines four automation routes (manual CSV import, `IMPORTRANGE`, BigQuery Apps Script, Drive CSV trigger) and finishes with prompting Claude to write the custom script.
+6. **Privacy / Real entities:** Safe. Uses placeholder IDs (`your-cloud-project-id`, generic Drive folder names) and mock apparel brand data (*"Quillmoor Outfitters"*).
+
+**Must-fix list:**
+- None.
+
+**Short 3: PASS**
+
+---
+
+### Ranking
+**Short 2 > Short 1 > Short 3**
+
+VERDICT: PASS
