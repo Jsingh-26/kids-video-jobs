@@ -1,0 +1,26 @@
+# AI Workflows Academy, Short 1 from video 1 (One Click PowerPoint Deck). Gemini PASS (reviews/aiwa-v1-shorts-v6.txt).
+# Approved by Jaspreet Dec 14 ("look good"). Slot Wed 16 Dec 2026, 7:30 PM IST. Related video (set in Studio): https://youtu.be/4gsQTsQ-cEw
+channel_id: UCmX3JNyhsnruBFRfSEl28gA
+title: "This PowerPoint deck builds itself every week #shorts"
+description: |
+  One click in a Google Sheet builds a real, editable PowerPoint deck: charts, a scorecard, an action list. Claude writes the script once; after that no AI runs.
+  Full step-by-step tutorial:
+  https://youtu.be/4gsQTsQ-cEw
+tags: [google sheets to powerpoint, automate powerpoint, claude ai, google apps script, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-16T19:30:00+05:30"    # Wed 16 Dec 2026, 7:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: ""
+captions:
+  - {file: uploads/aiwa-one-click-powerpoint-deck-short1.en.srt, language: en, name: English}
+video:
+  repo_branch: claude/project-thread-cz6bdr
+  repo_path: films/aiwa-one-click-powerpoint-deck/shorts/short-1.mp4
+expect:
+  duration_s: 42.400000
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
