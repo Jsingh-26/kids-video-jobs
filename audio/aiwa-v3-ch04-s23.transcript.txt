@@ -1,0 +1,51 @@
+Now, open Claude.
+
+I attach my code file from that folder, so Claude can see the menu I already have.
+
+Then the prompt. It's in the template, so don't pause to copy it.
+
+It has three parts.
+
+First, the data, the tab, the columns, and what one row means.
+
+Second, the three files I want, in plain words.
+
+A word report with a summary in a table,
+
+an the rules.
+
+Add three items to my reports menu, build everything in the browser with no AI when it runs,
+
+and I name the three free libraries with exact versions so Claude doesn't guess an old one.
+
+Send it,
+
+Claude answers with two files, my code file with three new menu items, and one new file called File Builder.
+
+I download both into my Clasp folder.
+
+Back in the terminal,
+
+Clasp push. Push.
+
+Four files pushed.
+
+That's it. No editor. No paste. No save.
+
+Reload the sheet once and open reports.
+
+Three new buttons, right under Build Monday Deck.
+
+And Google didn't ask for permission again, because the script still only touches this one spreadsheet.
+
+If it's your first run, Google asks once.
+
+Approve it only for code you put there yourself.
+
+One more thing. If you pay for Claude and use Claude Code, its terminal app,
+
+Claude can save the files and run that push itself.
+
+You just type the sentence.
+
+On the free plan it's download and push like I did.
