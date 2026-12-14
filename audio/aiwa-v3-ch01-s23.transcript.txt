@@ -1,0 +1,21 @@
+This is a Word report.
+
+This is an Excel file with colors, formulas, and working links.
+
+And this is a PDF.
+
+All three came out of a Google Sheet.
+
+One click each from this menu.
+
+No AI runs when you click, so it costs nothing to run every week.
+
+Claude wrote the code behind that menu once.
+
+And today, that code goes from your computer straight into Google Sheets with no copy and paste. By the end of this video, your sheet will have the same buttons.
+
+It works for any report you repeat.
+
+Weekly, monthly, whatever you rebuild on a schedule.
+
+And there's a free template at the end, with everything in it. Let's build it.
