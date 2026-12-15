@@ -432,9 +432,11 @@ def ch5_count_table(sk, TM, S):
         for j in range(n):
             tj = t_seeds0 + (t_seeds1 - t_seeds0) * (j / (n - 1) if n > 1 else 0.0)
             sk.at(tj)
-            ch5_seed(sk, COLS[1] + 52 + j * sp, ym, 0.8, k * 10 + j, red=not ghost, a=1.0 if not ghost else 1.6)
+            ch5_seed(sk, COLS[1] + 120 + j * sp, ym, 0.8, k * 10 + j, red=not ghost, a=1.0 if not ghost else 1.6)
         sk.at(t_num)
-        C._text(sk, str(n), COLS[2] - 24, ym + 2, size=50, font='serif_i', anchor='rm', a=0.85, dur=0.2)
+        # build 8 (Gemini): the count sits at the start of its own SEEDS cell, before the seeds, so it never reads as
+        # part of the next column's 'half'
+        C._text(sk, str(n), COLS[1] + 40, ym + 2, size=54, font='serif', anchor='lm', a=0.9, dur=0.2)
         if below:
             sk.at(t_below)
             C._text(sk, below, COLS[2] + 22, ym, size=46, font='serif_i', anchor='lm', dur=0.35)

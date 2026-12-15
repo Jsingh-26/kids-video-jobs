@@ -87,7 +87,8 @@ def caption_groups(ws):
         txt = ' '.join(x[0] for x in cur)
         nxt = ws[i + 1][0] if i + 1 < len(ws) else ''
         # a short word that closes the phrase ("hall,") stays with it rather than opening the next caption alone
-        if nxt and nxt[-1] in '.?!,;:' and len(txt) + 1 + len(nxt) <= 34 and w[0][-1] not in '.?!,;:':
+        if nxt and nxt[-1] in '.?!,;:' and len(nxt) <= 7 and len(cur) <= 5 and len(txt) + 1 + len(nxt) <= 38 \
+                and w[0][-1] not in '.?!,;:':
             continue
         if len(cur) >= 5 or w[0][-1] in '.?!,;:' or len(txt) > 24:
             out.append(cur); cur = []

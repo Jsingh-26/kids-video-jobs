@@ -4680,8 +4680,9 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         torches(h, lean=8.0 if kind == 'ceres' else 0.0)
         out['head'] = P(6, -262)
     elif kind == 'proserpina_pick':
-        # reaching up to the fruit; the other arm hangs relaxed, its hand just showing at the hip
-        h = person(hair='long', arms=(('f', [(40, -270), (60, -330)]), ('b', [(-6, -174), (24, -146)])))
+        # reaching up to the fruit; the other arm hangs straight down at her side (build 8: a forearm brought forward
+        # to the hip read as a square elbow)
+        h = person(hair='long', arms=(('f', [(40, -270), (60, -330)]), ('b', [(-14, -170), (-18, -132)])))
         out['hand'] = h[0]
     elif kind == 'jupiter':
         # enthroned: a block throne, the seated figure, the sceptre held forward at chest height with the arm open,
