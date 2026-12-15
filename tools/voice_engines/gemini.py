@@ -2,9 +2,9 @@
 (the workflow maps the AIWA secret GEMINI_API_KEY_AIWA to it; no other key is ever used).
 
 job.json:
-  {"engine": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Charon",
+  {"engine": "gemini", "model": "...", "voice": "...",
    "style": "short constant style line or empty", "style_mode": "metadata" | "prefix" | "none",
-   "api": "generate" | "interactions", "temperature": 0.7, "seed": 11, "gap_s": 25,
+   "api": "generate" | "interactions", "temperature": ..., "seed": ..., "gap_s": ...,
    "calls": [{"id": "c1", "text": "c1.txt"}, ...]}
 One model, one voice, no fallback to another model. Each call is made once; a per-minute 429 waits
 and tries again (twice at most), a 500/503 tries twice more, a daily 429 stops the whole job with

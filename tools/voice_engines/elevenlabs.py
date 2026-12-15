@@ -3,9 +3,9 @@ Key: ELEVENLABS_API_KEY. The AIWA key is on the FREE plan: listening tests only,
 video (the free plan bars commercial use).
 
 job.json:
-  {"engine": "elevenlabs", "voice_id": "...", "models": ["eleven_v4", "eleven_v3", "eleven_multilingual_v2"],
-   "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": true, "speed": 1.0},
-   "seed": 11, "output_format": "mp3_44100_128", "gap_s": 5, "max_chars": 7000,
+  {"engine": "elevenlabs", "voice_id": "...", "models": ["...", "..."],
+   "settings": {...},
+   "seed": ..., "output_format": "...", "gap_s": ..., "max_chars": ...,
    "calls": [{"id": "c1", "text": "c1.txt"}, ...]}
 The model is the first entry of "models" that the account lists for text to speech; if that model is
 refused as paid-only (402/403, nothing charged) the next is tried for the FIRST call only, then the

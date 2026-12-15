@@ -21,8 +21,6 @@ import json, math, os, re, subprocess, sys, tempfile
 DEPS = ["numpy", "soundfile", "onnxruntime", "kaldi-native-fbank", "faster-whisper", "praat-parselmouth",
         "pyloudnorm", "jiwer", "huggingface_hub", "imageio-ffmpeg"]
 TARGET_DBFS = -20.0
-NAMES = ["claude", "clasp", "apps script", "code dot gs", "code dot js", "google sheet", "word", "excel",
-         "pdf", "npm", "google"]
 
 
 def needed_files(job):
@@ -245,7 +243,7 @@ def run(job, in_dir, out_dir):
                         errs.append({"type": al.type,
                                      "ref": " ".join(out.references[0][al.ref_start_idx:al.ref_end_idx]),
                                      "hyp": " ".join(out.hypotheses[0][al.hyp_start_idx:al.hyp_end_idx])})
-                name_err = {n: name_count(ref_n, n) - name_count(hyp_n, n) for n in NAMES
+                name_err = {n: name_count(ref_n, n) - name_count(hyp_n, n) for n in job.get("names", [])
                             if name_count(ref_n, n) != name_count(hyp_n, n)}
                 dur = len(a) / 16000
                 nref = len(ref_n.split())

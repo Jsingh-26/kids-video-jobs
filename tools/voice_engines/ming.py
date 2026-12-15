@@ -1,8 +1,9 @@
 """Ming-3.0-tts-0.5b engine for the encrypted voice relay: runs on a PRIVATE Kaggle GPU notebook.
-Needs the Kaggle token in KAGGLE_SECRET (repository secret KAGGLE_KEY); user jsingh2602.
+Needs the Kaggle token in KAGGLE_SECRET (repository secret KAGGLE_KEY); the account name comes from
+the encrypted job ("kaggle_user").
 
 job.json:
-  {"engine": "ming", "voice": "UK_George", "seed": 11, "temperature": 0.0, "cfg": 2.0, "sigma": 0.25,
+  {"engine": "ming", "kaggle_user": "...", "voice": "...", "seed": ..., "temperature": ..., "cfg": ..., "sigma": ...,
    "accelerator": "NvidiaTeslaT4", "calls": [{"id": "c1", "text": "c1.txt"}, ...]}
 The kernel code is kaggle/aiwa_voice_ming.py with the job (texts included) embedded as base64; the
 notebook is private, gets a random neutral name, and is deleted after its output is collected.
@@ -12,7 +13,6 @@ Output: OUT/<id>.wav, OUT/ming.json (kernel steps), OUT/worker.json, OUT/kaggle.
 import base64, json, os, secrets, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-USER = "jsingh2602"
 
 
 def needed_files(job):
@@ -35,10 +35,11 @@ def run(job, in_dir, out_dir):
         return 1
     rc, o = sh([sys.executable, "-m", "pip", "install", "-q", "kaggle"], dict(os.environ))
     print("pip kaggle", rc, o[-300:])
+    USER = job["kaggle_user"]
     env = dict(os.environ, KAGGLE_USERNAME=USER)
     env.pop("KAGGLE_SECRET", None)
     env["KAGGLE_API_TOKEN" if tok.startswith("KGAT_") else "KAGGLE_KEY"] = tok
-    kjob = {k: job[k] for k in ("voice", "seed", "temperature", "cfg", "sigma", "repo", "split", "gap_s") if k in job}
+    kjob = {k: job[k] for k in ("voice", "seed", "seed_per", "temperature", "cfg", "sigma", "repo", "split", "gap_s") if k in job}
     kjob["calls"] = [{"id": c["id"], "text": open(os.path.join(in_dir, c["text"]), encoding="utf-8").read().strip()}
                      for c in job["calls"]]
     code = open(os.path.join(ROOT, "kaggle", "aiwa_voice_ming.py"), encoding="utf-8").read()

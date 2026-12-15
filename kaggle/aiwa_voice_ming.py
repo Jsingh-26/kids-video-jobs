@@ -39,12 +39,13 @@ if dtype != "bf16":
 from ming_tts import MingTTS
 model = MingTTS(sys.argv[5], text_normalization=False)
 res = {"dtype": dtype, "sample_rate": model.sample_rate, "calls": []}
+def reseed():
+    torch.manual_seed(int(job["seed"])); np.random.seed(int(job["seed"]))
 for c in job["calls"]:
-    torch.manual_seed(int(job.get("seed", 11))); np.random.seed(int(job.get("seed", 11)))
+    reseed()
     t = time.time()
-    kw = dict(task="IP", controls={"ip": job.get("voice", "UK_George")}, use_zero_spk_emb=True,
-              temperature=float(job.get("temperature", 0.0)), cfg=float(job.get("cfg", 2.0)),
-              sigma=float(job.get("sigma", 0.25)))
+    kw = dict(task="IP", controls={"ip": job["voice"]}, use_zero_spk_emb=True,
+              temperature=float(job["temperature"]), cfg=float(job["cfg"]), sigma=float(job["sigma"]))
     if job.get("split") == "sentences":
         # The repo's splitter drops the space after commas and cuts inside sentences; send each sentence as
         # written (raw_text) and join with a fixed gap.
@@ -53,6 +54,8 @@ for c in job["calls"]:
         gap = np.zeros(int(float(job.get("gap_s", 0.3)) * model.sample_rate), dtype=np.float32)
         pieces = []
         for x in parts:
+            if job.get("seed_per") == "sentence":
+                reseed()
             w = model.synthesize(text=x, raw_text=True, **kw).detach().float().cpu().numpy().reshape(-1)
             pieces += [w, gap]
         a = np.concatenate(pieces[:-1])
