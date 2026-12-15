@@ -1,0 +1,8 @@
+Model: gemini-3.6-flash
+
+VERDICT: FIX
+NOTES:
+1. 02:15 – Persephone's left arm shows a stiff right-angle pose (upper arm extended horizontally with forearm pointing straight up) when springing up for joy. Re-animate the arm movement so the elbow bend looks natural.
+2. 04:04 – Demeter's arm posture while addressing the lords of Eleusis features a stiff, square right-angle elbow bend. Adjust the arm to a natural gesture pose.
+
+VERDICT: FIX

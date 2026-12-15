@@ -1,0 +1,10 @@
+Model: gemini-3.6-flash
+
+VERDICT: FIX
+
+NOTES:
+1. 01:18 – Ascalaphus's left arm is drawn with a stiff right angle (elbow lifted horizontally with forearm hanging straight down); redraw in a more natural posture.
+2. 01:27 – Jupiter seated on his throne has a stiff right-angle arm posture (horizontal upper arm with forearm hanging vertically); adjust the arm position.
+3. 02:53 – Persephone on her throne is drawn with stiff right-angle arms (both upper arms horizontal with forearms hanging vertically down); adjust to a natural seated arm posture.
+
+VERDICT: FIX

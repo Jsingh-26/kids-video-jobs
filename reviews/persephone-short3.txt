@@ -1,0 +1,8 @@
+Model: gemini-3.6-flash
+
+VERDICT: FIX
+
+NOTES:
+1. 00:00 - The caption box initially displays "and her daughter." before updating to "For a thousand years,". Fix the start of the caption sequence so the first caption displayed matches the audio.
+
+VERDICT: FIX
