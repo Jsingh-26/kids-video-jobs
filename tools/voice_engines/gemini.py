@@ -125,6 +125,29 @@ def run(job, in_dir, out_dir):
         return 1
     build = _body_interactions if job.get("api") == "interactions" else _body_generate
     log = []
+    if job.get("design"):
+        # Voice design: create one stored voice from a description, then use its voice_... id for every call.
+        req = urllib.request.Request(f"{API}/v1beta/voices", data=json.dumps(job["design"]).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                d = json.load(r)
+            vid = d.get("id") or d.get("name") or (d.get("voice") or {}).get("id")
+            found = _find_audio(d)
+            if found:
+                _write_wav(os.path.join(out_dir, "design-sample.wav"), *found)
+            log.append({"design": "ok", "voice_id": vid, "shape": _shape(d)})
+            if not vid:
+                print("status design-no-id")
+                json.dump(log, open(os.path.join(out_dir, "calls.json"), "w"), indent=1)
+                return 1
+            job = dict(job, voice=str(vid).split("/")[-1])
+            print("status design-ok")
+        except urllib.error.HTTPError as e:
+            log.append({"design": "failed", "http": e.code, "error": e.read().decode(errors="replace")[:1500]})
+            print(f"status design-http-{e.code}")
+            json.dump(log, open(os.path.join(out_dir, "calls.json"), "w"), indent=1)
+            return 75 if e.code == 429 else 1
     for n, call in enumerate(job["calls"], 1):
         if n > 1:
             time.sleep(float(job.get("gap_s", 25)))
