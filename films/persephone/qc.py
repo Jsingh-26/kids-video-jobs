@@ -158,7 +158,12 @@ if k_real and heard is not None:
             'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'and', 'ninetyfive',
             'twentyone', 'fortyfive', 'sixtyfive'}
     ops = []
+    def _close(a, b):
+        # a proper name Whisper spelled its own way ("tryptolamis" for "triptolemus") counts as heard
+        return len(a) == len(b) and all(difflib.SequenceMatcher(a=x, b=y).ratio() >= 0.6 for x, y in zip(a, b))
     for op, a0, a1, b0, b1 in sm.get_opcodes():
+        if op == 'replace' and _close(script[a0:a1], got[b0:b1]):
+            continue
         # Whisper writes numbers as digits ("1914" for "nineteen fourteen"): count those as heard right
         if op == 'replace' and got[b0:b1] and all(re.fullmatch(r'[0-9]+(st|nd|rd|th|s)?', w) for w in got[b0:b1]) \
                 and all(w in NUMW or re.sub(r'(ty|teen)', '', w) in NUMW for w in script[a0:a1]):

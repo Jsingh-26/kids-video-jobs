@@ -1993,8 +1993,10 @@ def zeus(pose='enthroned', expr=None, **kw):
         sp.update(seat='throne', feet_up=12, arm_n=_A((56, -150), 'grip', sleeve='bare'), arm_f=_A((44, -112)),
                   hold_n=lambda F, g, a, s_: _sceptre(F, g, -12, -300, lo=6))
     elif p == 'enthroned_away':
+        # build 6 (Gemini): the far hand grips the sceptre low, near the knee, so that arm hangs from the shoulder
+        # with a long soft elbow instead of a level upper arm and a raised forearm
         sp.update(seat='throne', feet_up=12, hf=-1, tilt=-0.2, bow=-0.05, arm_n=_A((40, -108), wrist=0.3, sleeve='bare'),
-                  arm_f=_A((56, -150), 'grip'), expr=expr or 'stern',
+                  arm_f=_A((40, -122), 'grip'), expr=expr or 'stern',
                   hold_f=lambda F, g, a, s_: _sceptre(F, g, -12, -300, lo=-1))
     elif p == 'point_down':
         sp.update(seat='throne', feet_up=12, arm_n=_A((96, -120), 'point', wrist=0.1, sleeve='bare'),

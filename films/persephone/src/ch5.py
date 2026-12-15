@@ -978,7 +978,7 @@ def shots(TM):
         # being read, and the camera leans gently toward it
         S.dyn = ch5_row_band([t1, t2, t3, t4], until=u_match)
         r = [(_row_y(k)[0] + _row_y(k)[1]) / 2 for k in range(4)]
-        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 960, 540)), (t1 - 0.3, (1.0, 960, 540)), (t1 + 0.5, (1.02, 960, 520)),
+        S.cam = ch5_safe_cam(_cam([(0.0, (1.0, 960, 540)), (t1 - 0.3, (1.012, 960, 532)), (t1 + 0.5, (1.02, 960, 520)),
                                    (t2 + 0.5, (1.02, 960, 535)), (t3 + 0.5, (1.02, 960, 550)), (t4 + 0.5, (1.03, 960, 565)),
                                    (u_match, (1.0, 960, 545)), (S.dur, (1.02, 965, 548))]), sk.items, S.dur)
     sh(TM.ps(52) - 0.25, d_count, '115-116 THE COUNT: one, seven, three; six has no ancient source', 61)

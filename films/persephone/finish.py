@@ -257,7 +257,7 @@ with open(os.path.join(OUT, 'captions.en.srt'), 'w') as fh:
                     best = (s, a + '\n' + b)
             text = best[1]
         a, b = T.v(c[0][1]), T.v(c[-1][2]) + 0.25
-        need = max(0.8, len(text.replace('\n', ' ')) / 19.0)     # at least 0.8 s, and under 20 characters a second
+        need = max(0.85, len(text.replace('\n', ' ')) / 19.0)     # at least 0.8 s, and under 20 characters a second
         if i < len(cues):                       # two frames clear of the next caption
             nxt = T.v(cues[i][0][1])
             b = min(max(b, a + need), nxt - 0.084)

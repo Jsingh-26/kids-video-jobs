@@ -119,7 +119,16 @@ class Timing:
             self.idx[k] = (i, i + len(self.text[k]))
             i += len(self.text[k])
         assert i == len(self.W), (i, len(self.W))
-        self.gaps = [(self.W[self.idx[k][0]][1] - 0.2, CARD_GAP) for k in sorted(CHAPTERS)]
+        def gap_at(k):
+            # the cut for a chapter card goes in the quiet between parts: halfway from the last word to the first,
+            # never later than 0.2 s before the first word's timestamp (Whisper often times a plosive's start late,
+            # and a cut there would leave the "P" of "Pain" behind the card)
+            j = self.idx[k][0]
+            first = self.W[j][1]
+            if j == 0:
+                return first - 0.2
+            return min(first - 0.2, (self.W[j - 1][2] + first) / 2)
+        self.gaps = [(gap_at(k), CARD_GAP) for k in sorted(CHAPTERS)]
         self.narr_end = self.W[-1][2]
         self.DUR = self.v(self.narr_end) + 1.0 + END_CARD
 
@@ -129,7 +138,7 @@ class Timing:
 
     def card_start(self, k):
         """film time where the chapter card before part k (a chapter's first part) starts: the narration pauses for it"""
-        at = self.W[self.idx[k][0]][1] - 0.2
+        at = dict(zip(sorted(CHAPTERS), [a for a, g in self.gaps]))[k]
         return self.v(at - 1e-6)
 
     def card_end(self, k):

@@ -120,29 +120,28 @@ def ch1_soft_items(items, k=0.78):
 
 
 def ch1_ink_then_wash(sk, i0, dur=1.7):
-    """retime a figure's items i0..: the figure's paper (occluders) goes down opaque with its first stroke, so nothing
-    behind shows through it; the line inks over it while the fills and washes soak in, so it never reads as a blank
-    cut-out either"""
+    """retime a figure's items i0..: the whole line inks first (all of it within the first 60% of dur, every figure
+    of a group together, in its own order); the figure's paper comes up under the line while it is still drawing
+    (30-70% of dur) and the washes soak in after it (40-100%). So a figure never shows as a pale ghost of colour
+    before its line (Gemini, build 6), nor as a finished outline with the set showing through it (build 5)"""
     its = sk.items[i0:]
     if not its:
         return
     t0 = min(it[-2] for it in its)
-    cards._fit(sk, i0, t0, dur, stretch=False)
-    its = sk.items[i0:]
     strokes = [it for it in its if it[0] in ('s', 'r')]
-    t_line = max((it[-2] + it[-1] for it in strokes), default=t0)
-    tw = t0 + (t_line - t0) * 0.8
+    t_line = max((it[-2] + it[-1] for it in strokes), default=t0 + dur)
+    k = 0.6 * dur / max(1e-6, t_line - t0)
     out = []
     for it in its:
-        if it[0] == 'f':
-            # fix round 3: the paper is down, opaque, with the first stroke (the meadow showed through the bodies
-            # while they inked); the colour then soaks in under the drawing line, done by the time the line is
-            out.append(it[:-2] + (t0, 0.05))
-        elif it[0] in ('k', 'q', 'w'):
-            out.append(it[:-2] + (t0 + 0.05, max(0.45, 0.55 * (tw - t0))))
+        if it[0] in ('s', 'r', 't'):
+            out.append(it[:-2] + (t0 + (it[-2] - t0) * k, it[-1] * k))
+        elif it[0] == 'f':
+            out.append(it[:-2] + (t0 + 0.3 * dur, 0.4 * dur))
         else:
-            out.append(it)
+            out.append(it[:-2] + (t0 + 0.4 * dur, 0.6 * dur))
     sk.items[i0:] = out
+    if sk.t > t0 + dur:
+        sk.t = t0 + dur
 
 
 def ch1_ink_topdown(sk, i0, t0, dur=1.8):
