@@ -42,10 +42,22 @@ res = {"dtype": dtype, "sample_rate": model.sample_rate, "calls": []}
 for c in job["calls"]:
     torch.manual_seed(int(job.get("seed", 11))); np.random.seed(int(job.get("seed", 11)))
     t = time.time()
-    wav = model.synthesize(task="IP", text=c["text"], controls={"ip": job.get("voice", "UK_George")},
-                           use_zero_spk_emb=True, temperature=float(job.get("temperature", 0.0)),
-                           cfg=float(job.get("cfg", 2.0)), sigma=float(job.get("sigma", 0.25)))
-    a = wav.detach().float().cpu().numpy().reshape(-1)
+    kw = dict(task="IP", controls={"ip": job.get("voice", "UK_George")}, use_zero_spk_emb=True,
+              temperature=float(job.get("temperature", 0.0)), cfg=float(job.get("cfg", 2.0)),
+              sigma=float(job.get("sigma", 0.25)))
+    if job.get("split") == "sentences":
+        # The repo's splitter drops the space after commas and cuts inside sentences; send each sentence as
+        # written (raw_text) and join with a fixed gap.
+        import re
+        parts = [x for x in re.split(r"(?<=[.!?])\s+", c["text"].strip()) if x]
+        gap = np.zeros(int(float(job.get("gap_s", 0.3)) * model.sample_rate), dtype=np.float32)
+        pieces = []
+        for x in parts:
+            w = model.synthesize(text=x, raw_text=True, **kw).detach().float().cpu().numpy().reshape(-1)
+            pieces += [w, gap]
+        a = np.concatenate(pieces[:-1])
+    else:
+        a = model.synthesize(text=c["text"], **kw).detach().float().cpu().numpy().reshape(-1)
     sf.write(os.path.join(out, c["id"] + ".wav"), a, model.sample_rate, subtype="PCM_16")
     res["calls"].append({"id": c["id"], "s": round(time.time() - t, 1), "samples": int(a.shape[0])})
 json.dump(res, open(os.path.join(out, "worker.json"), "w"), indent=1)

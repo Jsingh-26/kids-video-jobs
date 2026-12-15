@@ -38,7 +38,7 @@ def run(job, in_dir, out_dir):
     env = dict(os.environ, KAGGLE_USERNAME=USER)
     env.pop("KAGGLE_SECRET", None)
     env["KAGGLE_API_TOKEN" if tok.startswith("KGAT_") else "KAGGLE_KEY"] = tok
-    kjob = {k: job[k] for k in ("voice", "seed", "temperature", "cfg", "sigma", "repo") if k in job}
+    kjob = {k: job[k] for k in ("voice", "seed", "temperature", "cfg", "sigma", "repo", "split", "gap_s") if k in job}
     kjob["calls"] = [{"id": c["id"], "text": open(os.path.join(in_dir, c["text"]), encoding="utf-8").read().strip()}
                      for c in job["calls"]]
     code = open(os.path.join(ROOT, "kaggle", "aiwa_voice_ming.py"), encoding="utf-8").read()
