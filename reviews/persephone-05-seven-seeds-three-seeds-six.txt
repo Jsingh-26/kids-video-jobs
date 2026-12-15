@@ -1,6 +1,9 @@
 Model: gemini-3.6-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 1:06 - 1:20: Persephone's arm reaching for the fruit is drawn in a stiff right-angle position (upper arm extending horizontally from shoulder with forearm pointing vertically upward).
+2. 1:46 - 2:08: In the summary table ("How many pomegranate seeds did Persephone eat?"), the numeric seed counts ("1", "7", "3", "6") are incorrectly placed inside the "TIME BELOW" column (e.g., "7 half", "3 half", "6 six months") rather than inside the "SEEDS" column.
+
+VERDICT: FIX

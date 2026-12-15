@@ -1,8 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: FIX
-NOTES:
-1. 2:16–2:23: An unintended fourth circular frame is partially visible and cut off at the far right edge of the screen next to the three vignette circles. Remove this stray circle.
-2. 2:33–2:44: A landscape line is layered on top of the foreground character layer, causing a line to run directly across Demeter's torso and dress as she walks across the shot. Adjust the layer order so Demeter is rendered in front of the background landscape line.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

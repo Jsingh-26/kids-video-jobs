@@ -1,7 +1,6 @@
 Model: gemini-3.8-flash
 
-VERDICT: FIX
-NOTES:
-1. 0:00 – A flash frame showing the fully filled-in comparison table appears for a split second before cutting to the empty table at 0:01. Remove this stray frame so the video opens cleanly on the blank table.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
