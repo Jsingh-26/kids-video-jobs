@@ -1,0 +1,20 @@
+{
+ "video_id": "QUCgUrmcbm0",
+ "url": "https://youtu.be/QUCgUrmcbm0",
+ "title": "Moon Puddle | Jelly and Beam",
+ "privacy": "public",
+ "publish_at": null,
+ "uploaded_at": "2026-12-15T22:46:14+00:00",
+ "sha256": "2685b09db8280208cf3784da79d07712095ad78d69b8cffd7d9021c03453c4b2",
+ "steps": {
+  "thumbnail": "failed: YouTube refused the custom thumbnail: the channel may need phone verification.",
+  "playlist": "done",
+  "read back": "privacy public, publish time none, made for kids yes, comments off (made for kids)"
+ },
+ "read_back": {
+  "privacy": "public",
+  "publish_at": null,
+  "made_for_kids": true,
+  "comments": "off (made for kids)"
+ }
+}
