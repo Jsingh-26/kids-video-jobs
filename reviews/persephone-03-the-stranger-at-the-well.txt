@@ -1,8 +1,7 @@
-Model: gemini-3.6-flash
+Model: gemini-3.8-flash
 
 VERDICT: FIX
 NOTES:
-1. 0:01 – The chapter title card cuts off the final letter of "WELL" at the right margin, displaying "THE STRANGER AT THE WEL". Adjust the text position/spacing so "WELL" is fully visible.
-2. 2:51 – The text label for Demophon is cut off at the right edge of the screen, displaying only "Demop". Shift the text to the left so the full name "Demophon" is readable.
+1. 0:04 – The start of the narration clip is trimmed too tightly: the initial 'P' of the word "Pain" is cut off, so the narrator is heard saying "—ain seizes Demeter's heart." Restore the head of the audio track so the full word "Pain" is heard.
 
 VERDICT: FIX
