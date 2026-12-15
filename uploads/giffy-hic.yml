@@ -3,6 +3,8 @@
 # films/giffy-hic/build.sh joins the four parts and adds the approved Shorts sound mix.
 # 3D preview okayed by Jaspreet and passed by Gemini Dec 2, 2026; finished cut passed Gemini Dec 3 (reviews/giffy-hic-kaggle.txt).
 # Okayed by Jaspreet Dec 3, 2026 with the slot: "Schedule for today 9:30 pm" (Thu Dec 3, 9:30 PM IST), YouTube + Instagram.
+# Dec 15, 2026: he had deleted the Dec 3 upload (RJpJR4_kbRg); re-upload asked for his portfolio site, public on Glow Films
+# in the Giffy playlist (Jaspreet: "Public"). YouTube only; the Instagram Reel from Dec 3 is unchanged.
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Giffy in HIC! | Giffy the Baby Giraffe #shorts"
 description: |
@@ -12,11 +14,12 @@ description: |
 tags: [giffy, baby giraffe, giraffe cartoon, hiccups, funny cartoon, kids cartoon, shorts, glow films]
 category_id: "1"
 language: en
-privacy: private
-publish_at: "2026-12-03T21:30:00+05:30"    # Thu 3 Dec 2026, 9:30 PM IST
+privacy: public
+publish_at: ""                             # public on upload (Dec 15 re-upload)
 made_for_kids: true                        # a cartoon made for children (like Jelly and Beam)
 playlist_id: ""
-playlist_name: ""
+playlist_name: "Giffy"
+playlist_create: true                      # if he removed the Giffy playlist too, make it again
 thumbnail: uploads/giffy-hic.jpg
 captions: []                               # wordless
 video:
