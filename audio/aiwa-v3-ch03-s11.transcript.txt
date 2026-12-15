@@ -1,0 +1,49 @@
+Normally, code gets into Apps Script by copy and paste. That's fine for two files. But every change means pasting again.
+
+Clasp removes that step. It's free and open source from Google's developers, and you set it up once per computer.
+
+Fair warning. This part uses the terminal, the window where you type commands. It's five short commands, and I'll show everyone.
+
+If you'd rather keep pasting, that still works, and the rest of the video is the same.
+
+First,
+
+Clasp needs Node, a free program that runs tools like this.
+
+Download it from nodejs .org and install it with the default options.
+
+Then open a terminal. On Windows, that's PowerShell. On a Mac, it's terminal.
+
+Command -1 installs Clasp.
+
+Type npm install -g at google -clasp.
+
+Every command is in the template, so you can copy them from there.
+
+Next, one setting in your Google account. Go to script .google .com,
+
+open Settings,
+
+and turn on Google Apps Script API. That lets Clasp talk to your scripts.
+
+Command -2,
+
+Clasp Login.
+
+Your browser opens, pick your account, and Google lists what Clasp will be allowed to do. It's a long list because managing your script files is Clasp's whole job.
+
+Click Allow. one caution only do this on your own computer because the login is saved there now tell clasp which script in the app script editor open project settings the gear on the WAFT and copy the script ID command 3 make a folder and step into it command 4 clasp clone script then paste the ID and there are files copied down from the sheet.
+
+One surprise,
+
+code .js is called code .js on your computer.
+
+It's the same file.
+
+From now on, this folder and your sheet script are linked.
+
+Clasp pull brings the files down.
+
+Clasp push sends them up.
+
+That's command 5, and it's the only one you'll use every time.
