@@ -1,6 +1,9 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:05, 0:11, 0:13, 0:15, 0:23: The small text labels in the illustrations and charts (e.g., "a father's bargain", "lines 40-342: Persephone unseen") are too small to be easily readable on a phone screen.
+2. 0:00-0:37: The "Myths in Ink" branding at y 1520 is located within the bottom 22% of the frame (which starts at y 1497.6), meaning it will be obscured by the YouTube Shorts user interface and phone buttons.
+
+VERDICT: FIX

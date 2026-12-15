@@ -1,7 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
 
-VERDICT: FIX
-NOTES:
-1. 0:33 - The caption omits the spoken word "hall". Update the caption from "they entered a great pillared" to "they entered a great pillared hall," to match the narration.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

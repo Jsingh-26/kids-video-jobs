@@ -1,6 +1,10 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 00:31: Procession animation. The man in the middle of the line has a very stiff right-angle arm (elbow lifted square with the forearm pointing up). Per instructions, this should be fixed to look more natural.
+2. 00:34: The man at the end of the procession also has a stiff right-angle arm.
+3. 00:52: The torch bearer entering the Telesterion has a stiff right-angle arm.
+4. 03:44: Demeter walking with torches has both arms in stiff right-angle poses. While this might be a stylistic choice for holding torches, it matches the specific "problem" description in the instructions and should be softened.
 
-VERDICT: PASS
+VERDICT: FIX
