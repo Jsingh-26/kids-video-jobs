@@ -136,7 +136,7 @@ def run(job, in_dir, out_dir):
             found = _find_audio(d)
             if found:
                 _write_wav(os.path.join(out_dir, "design-sample.wav"), *found)
-            log.append({"design": "ok", "voice_id": vid, "shape": _shape(d)})
+            log.append({"design": "ok", "ok": True, "voice_id": vid, "shape": _shape(d)})
             if not vid:
                 print("status design-no-id")
                 json.dump(log, open(os.path.join(out_dir, "calls.json"), "w"), indent=1)
