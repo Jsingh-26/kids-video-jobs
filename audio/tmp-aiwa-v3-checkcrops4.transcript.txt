@@ -1,5 +1,0 @@
-to do. It's a long list because managing your script files is Clasp's whole job.
-
-Click allow.
-
-One caution, only do this on your own computer because the login is saved there.
