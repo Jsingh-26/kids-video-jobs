@@ -191,7 +191,10 @@ if k_real and heard is not None:
         for op, a0, a1, b0, b1 in ops:
             e = f'{op}: script "{" ".join(script[a0:a1])}" / heard "{" ".join(got[b0:b1])}"'
             sw = [w for w in script[a0:a1] if not (w in NUMW or re.sub(r'(ty|teen)', '', w) in NUMW)]
-            if e in big and sw and (' ' + ' '.join(sw) + ' ') in vtext and \
+            phrase = ' '.join(sw)
+            j = vtext.find(' ' + ' '.join(sw[:2]) + ' ') if len(sw) >= 2 else -1
+            near = j >= 0 and difflib.SequenceMatcher(a=phrase, b=vtext[j + 1:j + 1 + len(phrase)]).ratio() >= 0.85
+            if e in big and sw and ((' ' + phrase + ' ') in vtext or near) and \
                     mix_db(WT[a0][1], WT[a1 - 1][2]) > -32:
                 missed.append(e)
     if missed:

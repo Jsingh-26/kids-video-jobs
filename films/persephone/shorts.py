@@ -64,7 +64,7 @@ WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'ca
 
 
 # shots whose drawing spreads across the whole frame (roundels in a row, a procession): show them whole
-WIDE_SHOTS = ('039 ', '601 ', '602 ')
+WIDE_SHOTS = ('039 ', '601 ', '602 ', '605 ', '606 ')   # 605/606: their labels sit near the frame's edges
 
 
 def layout(shot):
@@ -82,9 +82,13 @@ def words_between(a, b):
 
 def caption_groups(ws):
     out, cur = [], []
-    for w in ws:
+    for i, w in enumerate(ws):
         cur.append(w)
         txt = ' '.join(x[0] for x in cur)
+        nxt = ws[i + 1][0] if i + 1 < len(ws) else ''
+        # a short word that closes the phrase ("hall,") stays with it rather than opening the next caption alone
+        if nxt and nxt[-1] in '.?!,;:' and len(txt) + 1 + len(nxt) <= 34 and w[0][-1] not in '.?!,;:':
+            continue
         if len(cur) >= 5 or w[0][-1] in '.?!,;:' or len(txt) > 24:
             out.append(cur); cur = []
     if cur:
@@ -142,10 +146,13 @@ def make(S):
     # drawing takes over at COVER
     first = myth.shot_at(t0 + 0.4)
     t_cov = min(t1 - 0.5, (first.end or t0 + 6) - 0.25)
-    cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2))
+    if layout(first)[0] == 'wide':
+        # a card or table that builds up is the point of its opening: no finished cover (Gemini read it as a flash)
+        t_cov = None
+    cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2)) if t_cov is not None else None
     for i, fr in enumerate(frames(os.path.join(D, 'film.mp4'), t0, dur)):
         t = tc = t0 + i / FPS                # tc: the sound's time, which the captions follow even under the cover
-        if i < int(COVER * FPS):
+        if cover is not None and i < int(COVER * FPS):
             fr, t = cover, t_cov
         shot = myth.shot_at(t)
         kind, cx = layout(shot)

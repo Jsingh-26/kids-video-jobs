@@ -938,8 +938,9 @@ def d039_emblems(TM):
         ch2_roundel(sk, 1500, ys, r, t3 - 0.2,
                     lambda: _fig(sk, cast.bust('persephone', 'fear', 'profile'), 1490, ys + r - 10, 0.5, 1, layer=70,
                                  t0=t3 - 0.15, dur=0.9), 'unwilling', t3 + 1.2, 70, t_ring=-0.35)
-        S.cam = _cam_keys([(0.0, (1.12, 620, 520)), (t2 - 0.4, (1.1, 700, 520)), (t3 - 0.2, (1.02, 960, 530)),
-                           (S.dur, (1.0, 960, 540))])
+        # build 7 (Gemini): all three roundels whole in frame from the start (a ring cut by the frame edge read as a
+        # stray fourth circle); a slow push instead of the pan
+        S.cam = _cam_keys([(0.0, (1.0, 960, 540)), (S.dur, (1.05, 960, 520))])
     return draw
 
 
@@ -995,7 +996,10 @@ def d042_demeter(TM):
                                   pose='walk', expr='grief')
             else:
                 fig = STAND
-            return fig + sea(u) + wind(u)
+            # build 7 (Gemini): her cloak is wash only, so the hill line showed through it while she walked; paper
+            # under each of her washes keeps everything behind her hidden
+            paper = [('f', it[1], 1.0, it[4] - 0.001) for it in fig if it[0] == 'w' and it[4] >= 15]
+            return paper + fig + sea(u) + wind(u)
         S.dyn = dyn
         S.cam = _cam_keys([(0.0, (1.0, 900, 540)), (T - 1.0, (1.08, 820, 560)), (S.dur, (2.2, hx + 30, hy + 120))])
         S.night = 0.62
