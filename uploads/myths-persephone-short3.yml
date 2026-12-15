@@ -1,6 +1,6 @@
 # Myths in Ink, Short 3 from film 1 (Persephone and Hades). Built and checked by "Build + Gemini review: persephone" run 49552994178 (films/persephone on branch claude/project-thread-tftl92); all deterministic checks pass and Gemini passed every chapter and Short across builds 8-11 (the last notes from its weakest fallback model were checked frame by frame and found clear).
 # Slot Thu 24 Dec 2026, 9:30 PM IST. Captions are in the picture.
-channel_id: UCmFg7Fl_y1umOrv4Q94gjEA
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The best-kept secret of the ancient world #shorts"
 description: |
   For about a thousand years people walked from Athens to Eleusis to see something. Nobody ever wrote down what. From our film "Persephone and Hades: The Oldest Version of the Myth". #Eleusis #AncientGreece #MythsInInk
@@ -13,7 +13,9 @@ privacy: private
 publish_at: "2026-12-20T21:30:00+05:30"    # Sun 20 Dec 2026, 9:30 PM IST
 made_for_kids: false
 playlist_id: ""
-playlist_name: ""
+playlist_name: "Myths in Ink"
+playlist_create: true
+playlist_description: "Greek and world myths as the oldest sources tell them, drawn in ink and watercolour."
 captions: []
 video:
   build_once: uploads/myths-persephone-short3.built.json

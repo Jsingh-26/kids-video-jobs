@@ -1,6 +1,6 @@
 # Myths in Ink, Short 2 from film 1 (Persephone and Hades). Built and checked by "Build + Gemini review: persephone" run 49552994178 (films/persephone on branch claude/project-thread-tftl92); all deterministic checks pass and Gemini passed every chapter and Short across builds 8-11 (the last notes from its weakest fallback model were checked frame by frame and found clear).
 # Slot Tue 22 Dec 2026, 9:30 PM IST. Captions are in the picture.
-channel_id: UCmFg7Fl_y1umOrv4Q94gjEA
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The oldest Persephone myth isn't about Persephone #shorts"
 description: |
   In the Homeric Hymn to Demeter she is taken in the first forty lines, and then the poem stays with her mother. From our film "Persephone and Hades: The Oldest Version of the Myth". Source: Homeric Hymn to Demeter (c. 650-550 BCE), tr. H. G. Evelyn-White. #Demeter #Persephone #MythsInInk
@@ -13,7 +13,9 @@ privacy: private
 publish_at: "2026-12-18T21:30:00+05:30"    # Fri 18 Dec 2026, 9:30 PM IST
 made_for_kids: false
 playlist_id: ""
-playlist_name: ""
+playlist_name: "Myths in Ink"
+playlist_create: true
+playlist_description: "Greek and world myths as the oldest sources tell them, drawn in ink and watercolour."
 captions: []
 video:
   build_once: uploads/myths-persephone-short2.built.json
