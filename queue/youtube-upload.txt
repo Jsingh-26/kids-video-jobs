@@ -2,4 +2,3 @@
 # Only films that passed Gemini and were okayed. A press with the video box empty uploads the first line; it comes off once uploaded.
 myths-persephone
 myths-persephone-short2
-myths-persephone-short3
