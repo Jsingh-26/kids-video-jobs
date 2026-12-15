@@ -41,7 +41,7 @@ function openFileBuilder_(kind, title) {
   // The sheet is read here and handed to the window with it. (Asking for it from
   // the window fails when the browser is signed in to two Google accounts.)
   try {
-    template.data = JSON.stringify(getSalesData()).replace(/</g, '\\u003c');
+    template.data = JSON.stringify(getSalesData()).replace(/</g, '\\x3c');
   } catch (err) {
     template.data = JSON.stringify({ error: err.message });
   }
