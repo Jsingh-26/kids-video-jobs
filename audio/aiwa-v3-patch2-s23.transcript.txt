@@ -1,0 +1,15 @@
+One click,
+
+three files, a Word report, an Excel file, and a PDF.
+
+First we build each button on its own, then this one.
+
+The cutters are free libraries.
+
+Each time you click, they load into your browser and run there, once the setup is done. So your numbers stay in your browser, and nothing gets installed in your sheet.
+
+Now the PDF.
+
+Make it landscape,
+
+and add a bar for each region, showing percent of target, with the vertical line at 100 % of target.
