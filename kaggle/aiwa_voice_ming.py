@@ -1,10 +1,10 @@
-# Kaggle kernel template for the AIWA voice relay (tools/voice_engines/ming.py fills JOB_B64 and
+# Kaggle kernel template for the AIWA voice relay (tools/voice_engines/ming.py fills __JOB_B64__ and
 # pushes the result as a PRIVATE GPU notebook; this file in the repo holds no script text).
 # Ming-3.0-tts-0.5b (MIT), built-in voice, one fixed setting for every call. Writes
 # /kaggle/working/<id>.wav (mono 16-bit, the model's own sample rate) and /kaggle/working/ming.json.
 import base64, json, os, subprocess, sys, time, traceback
 
-JOB = json.loads(base64.b64decode("JOB_B64").decode())
+JOB = json.loads(base64.b64decode("__JOB_B64__").decode())
 W = "/kaggle/working"
 T = "/kaggle/tmp"
 os.makedirs(T, exist_ok=True)

@@ -42,7 +42,7 @@ def run(job, in_dir, out_dir):
     kjob["calls"] = [{"id": c["id"], "text": open(os.path.join(in_dir, c["text"]), encoding="utf-8").read().strip()}
                      for c in job["calls"]]
     code = open(os.path.join(ROOT, "kaggle", "aiwa_voice_ming.py"), encoding="utf-8").read()
-    code = code.replace("JOB_B64", base64.b64encode(json.dumps(kjob).encode()).decode(), 1)
+    code = code.replace("\"__JOB_B64__\"", "\"" + base64.b64encode(json.dumps(kjob).encode()).decode() + "\"", 1)
     slug = "vr-" + secrets.token_hex(5)
     kd = tempfile.mkdtemp()
     open(os.path.join(kd, "k.py"), "w", encoding="utf-8").write(code)
