@@ -402,6 +402,9 @@ def _draw_text_off(img, pay, z, cx, cy, frac, a, o):
         soft = max(8.0, 0.08 * wpx)
         edge = px + frac * (wpx + soft)
         m = np.clip((edge - np.arange(T.shape[1])) / soft, 0, 1).astype(np.float32)
+        # the whole line shows faintly from the first moment (as wet ink soaking through), so a frame caught mid-way
+        # never reads as a cut-off word; the pen then darkens it left to right
+        m = np.maximum(m, 0.45 * min(1.0, frac * 5.0))
         T = T * m[None, :]
     return Image.fromarray(np.maximum(np.asarray(img, np.float32), T).astype(np.uint8))
 
