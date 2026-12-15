@@ -167,11 +167,29 @@ def ch5_safe_cam(cam, items, dur, look=1.0, smooth=0.45, pad=10.0, extra=None, z
             cache[k] = ch5_union(boxes[:k])
         return cache[k]
 
-    def f(u):
+    def g(u):
         c0 = cf(u)
         d = [float(np.interp(u, us, D[:, j])) for j in range(3)]
-        c = (c0[0] + d[0], c0[1] + d[1], c0[2] + d[2])
-        return ch5_clamp(c, box_now(u), pad * 0.5, zmin)     # a last, tiny correction where smoothing fell short
+        return (c0[0] + d[0], c0[1] + d[1], c0[2] + d[2])
+
+    # the last correction where smoothing fell short: worked out per 1/48 s and eased in ahead of the moment it is
+    # needed (and out after), at most RATE per step, so a new word never shoves the frame in a single frame
+    ug = np.arange(-0.5, dur + 0.55, 1 / 48)
+    G = np.array([g(u) for u in ug])
+    R = np.array([np.array(ch5_clamp(tuple(c), box_now(u), pad * 0.5, zmin)) - c for u, c in zip(ug, G)])
+    rate = np.array([0.0015, 1.2, 1.2])
+    Sx = R.copy()
+    for i in range(len(ug) - 2, -1, -1):
+        cand = Sx[i + 1] - np.sign(Sx[i + 1]) * np.minimum(rate, np.abs(Sx[i + 1]))
+        Sx[i] = np.where(np.abs(R[i]) >= np.abs(cand), R[i], cand)
+    for i in range(1, len(ug)):
+        cand = Sx[i - 1] - np.sign(Sx[i - 1]) * np.minimum(rate, np.abs(Sx[i - 1]))
+        Sx[i] = np.where(np.abs(Sx[i]) >= np.abs(cand), Sx[i], cand)
+    F = G + Sx
+
+    def f(u):
+        c = tuple(float(np.interp(u, ug, F[:, j])) for j in range(3))
+        return ch5_clamp(c, box_now(u), pad * 0.25, zmin)    # only a sliver can be left for this
     return f
 
 
