@@ -19,7 +19,7 @@ Output: OUT/gate.json. Prints "status ..." words only.
 import json, math, os, re, subprocess, sys, tempfile
 
 DEPS = ["numpy", "soundfile", "onnxruntime", "kaldi-native-fbank", "faster-whisper", "praat-parselmouth",
-        "pyloudnorm", "jiwer", "huggingface_hub"]
+        "pyloudnorm", "jiwer", "huggingface_hub", "imageio-ffmpeg"]
 TARGET_DBFS = -20.0
 NAMES = ["claude", "clasp", "apps script", "code dot gs", "code dot js", "google sheet", "word", "excel",
          "pdf", "npm", "google"]
@@ -80,9 +80,17 @@ def name_count(t, name):
 
 
 # ---------------------------------------------------------------- audio
+def ffmpeg():
+    import shutil
+    if shutil.which("ffmpeg"):
+        return "ffmpeg"
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def load16(path, sr=16000):
     import numpy as np
-    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
+    r = subprocess.run([ffmpeg(), "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
                        capture_output=True, check=True)
     return np.frombuffer(r.stdout, dtype=np.float32).copy()
 
