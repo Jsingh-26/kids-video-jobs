@@ -3,3 +3,4 @@
 2026-12-11T08:01:39Z batch 3 (Dec 11 window)
 2026-12-12T08:08:16Z batch 4 (Dec 12 window)
 2026-12-15T04:41:49Z batch 5 (Dec 14-15 window): p51-p69
+2026-12-15T08:00:30Z batch 6 (Dec 15-16 window): p64-p69
