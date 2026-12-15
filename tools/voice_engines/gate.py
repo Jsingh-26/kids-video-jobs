@@ -203,6 +203,11 @@ def run(job, in_dir, out_dir):
         r = subprocess.run([sys.executable, "-m", "pip", "install", "-q"] + DEPS, capture_output=True, text=True)
         print("pip", r.returncode, (r.stdout + r.stderr)[-800:])
         print("status deps-" + ("ok" if r.returncode == 0 else "failed"))
+        import importlib, site
+        for d in [site.getusersitepackages()] + site.getsitepackages():
+            if d not in sys.path:
+                sys.path.append(d)
+        importlib.invalidate_caches()
     import numpy as np, jiwer
     from faster_whisper import WhisperModel
     emb = Embedder()
