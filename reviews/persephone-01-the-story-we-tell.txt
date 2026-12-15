@@ -1,8 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: FIX
-NOTES:
-1. 0:42 – Zeus fades in as a see-through, ghostly figure on his throne rather than appearing fully opaque or drawing in stroke by stroke like the surrounding architecture. Render Zeus fully opaque from his entrance.
-2. 1:12 – Persephone appears semi-transparent and ghostly as she approaches Demeter, with the landscape and Demeter's dress clearly visible through her body before she snaps to full opacity during the embrace. Ensure Persephone renders fully opaque as she enters the frame.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

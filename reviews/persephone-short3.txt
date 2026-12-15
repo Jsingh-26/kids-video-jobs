@@ -1,6 +1,9 @@
-Model: gemini-3.6-flash
+Model: gemini-3.8-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 0:27 – In the kykeon shot, the handwritten label on the bottom left is cut off by the left crop edge, reading "...ley meal, water and mint" instead of "Barley meal, water and mint". Adjust the crop or position so the full text is visible.
+2. 0:33 – The caption reads "they entered a great pillared", omitting the spoken word "hall". Change the caption to "they entered a great pillared hall".
+3. 0:36 – In the Telesterion shot, the label on the bottom right is cut off by the right crop edge ("the Telesterion, the hall of initia..."). Adjust the crop or position so the full text is visible.
 
-VERDICT: PASS
+VERDICT: FIX
