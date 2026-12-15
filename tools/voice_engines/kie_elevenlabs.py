@@ -4,7 +4,8 @@ Key: KIE_API_KEY. Kie bills in credits; this engine enforces a hard spend cap fr
 job.json (every model, voice and setting comes from the job; nothing is defaulted here):
   {"engine": "kie_elevenlabs", "max_credits": N, "poll_s": ..., "timeout_s": ...,
    "calls": [{"id": "k1", "model": "...", "text": "k1.txt", "input": {...}}, ...]}
-"input" holds the provider fields other than the text (voice, settings); the text file fills "text".
+"input" holds the provider fields other than the text (voice, settings); the text file fills "text",
+or, when the call has "text_at" (a list of keys and list indexes into "input"), that nested field.
 An empty "calls" list only reads the balance.
 Before each call the balance is read; the run stops if it cannot be read or if the credits spent
 since the start plus the call's "est_credits" would pass max_credits. A task is created once and
@@ -74,7 +75,15 @@ def run(job, in_dir, out_dir):
             return 75
         text = open(os.path.join(in_dir, c["text"]), encoding="utf-8").read().strip()
         entry["chars"] = len(text)
-        body = {"model": c["model"], "input": dict(c["input"], text=text)}
+        inp = json.loads(json.dumps(c["input"]))
+        if c.get("text_at"):
+            node = inp
+            for k in c["text_at"][:-1]:
+                node = node[k]
+            node[c["text_at"][-1]] = text
+        else:
+            inp["text"] = text
+        body = {"model": c["model"], "input": inp}
         cr = _call(key, "/api/v1/jobs/createTask", body)
         entry["create"] = cr
         tid = (cr.get("data") or {}).get("taskId") if isinstance(cr, dict) and cr.get("code") == 200 else None
