@@ -878,7 +878,7 @@ def _mother(TM):
 
 def frieze_at(sk, kind, x, fr, t0, f=1):
     i0 = len(sk.items)
-    r = sets.frieze_figure(sk, kind, x, fr=fr, f=f, t0=t0)
+    r = cast.frieze_figure(sk, kind, x, fr=fr, f=f, t0=t0)
     # retime: ink the figure over about 1.2 s from t0
     its = sk.items[i0:]
     if its:

@@ -257,6 +257,12 @@ def ch5_tl_base(sk, upto='hymn'):
 
 
 # =================================================================== frieze extras
+def ch5_snap_fills(sk, i0, d=0.1):
+    """fix round 3: a black-figure silhouette's ink fills land solid, part by part (a fill fading in over half a
+    second showed a see-through ghost throne and a ghost Dis over the frieze)"""
+    sk.items[i0:] = [it[:-1] + (min(it[-1], d),) if it[0] in ('k', 'q') else it for it in sk.items[i0:]]
+
+
 def ch5_frieze_dis(sk, x, fr, f=-1, s=1.0, t0=None):
     """Dis standing in black figure: long dark robe, beard, a cloak over the back shoulder, a tall sceptre held
     forward (the elbow below the hand, never square). Returns key points."""
@@ -282,13 +288,14 @@ def ch5_frieze_dis(sk, x, fr, f=-1, s=1.0, t0=None):
     St._incise(sk, smooth(P(-24, hy + 60), P(-34, -150), P(-36, -60)), w=1.6, L=L2)
     St._limb(sk, [P(4, hy + 22), P(4, hy + 40)], 13 * sc)
     St._head(sk, *P(6, hy), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
-    # the sceptre arm: shoulder, elbow low and open, hand at chest height
-    St._limb(sk, [P(18, hy + 46), P(36, -186), P(56, -204)], 11 * sc)
+    # the sceptre arm reaching forward and down to the staff, nearly straight (fix round 3: the elbow folded at
+    # about 70 deg read as square)
+    St._limb(sk, [P(18, hy + 46), P(36, -196), P(58, -176)], 11 * sc)
     sk.add(np.array([P(58, -346), P(60, -4)]), w=4 * sc, a=1.0, wob=0.05)
     sk.inkfill(ellpoly(*P(58, -352), 7 * sc, 9 * sc, 10), a=1.0)
     St._incise(sk, seg(P(-12, hy + 50), P(14, hy + 48)), w=1.6, L=L2)
     sk.on(Ls)
-    return dict(head=P(6, hy), chest=P(4, -230), hand=P(56, -204))
+    return dict(head=P(6, hy), chest=P(4, -230), hand=P(58, -176))
 
 
 def ch5_arrow_items(tip, ang, sc, L=6, a=1.0):
@@ -711,7 +718,7 @@ def shots(TM):
         u_off = t(TM.w(49, 'carried off'))
         # Venus, then Cupid with his bow
         i0 = len(sk.items)
-        St.frieze_figure(sk, 'venus', 380, fr=fr, t0=0.0)
+        cast.frieze_figure(sk, 'venus', 380, fr=fr, t0=0.0)
         _fit(sk, i0, max(0.8, u_v + 0.1), max(0.8, u_v + 0.1) + 1.1)
         i0 = len(sk.items)
         co = St.frieze_figure(sk, 'cupid', 640, fr=fr, t0=0.0)
@@ -765,7 +772,7 @@ def shots(TM):
         fr = St.set_frieze(sk, 'band', pre=True, x0=-700, width=3700, layer=0)
         sc, base = fr['scale'], fr['base']
         sk.at(PRE)
-        St.frieze_figure(sk, 'venus', 380, fr=fr)
+        cast.frieze_figure(sk, 'venus', 380, fr=fr)
         co = St.frieze_figure(sk, 'cupid', 640, fr=fr)
         sk.items.pop()                         # the arrow has gone from the bow
         frieze_abduction(sk, fr, pre=True)
@@ -822,7 +829,7 @@ def shots(TM):
         u_asc = t(TM.w(50, 'Ascalaphus'))
         u_owl = t(TM.w(50, 'turned into an owl'))
         i0 = len(sk.items)
-        po = St.frieze_figure(sk, 'proserpina_pick', xp, fr=fr, t0=0.0)
+        po = cast.frieze_figure(sk, 'proserpina_pick', xp, fr=fr, t0=0.0)
         _fit(sk, i0, 0.8, max(1.8, min(u_in + 0.6, 2.0)))
         # the fruit she picks, in her raised hand
         hand = np.array(po['hand'])
@@ -885,14 +892,17 @@ def shots(TM):
         u_j = t(TM.w(51, 'Jupiter divides'))
         u_b = t(TM.w(51, "both of Ovid's"))
         i0 = len(sk.items)
-        St.frieze_figure(sk, 'ceres', 520, fr=fr, f=1, t0=0.0)
+        cast.frieze_figure(sk, 'ceres', 520, fr=fr, f=1, t0=0.0)
         _fit(sk, i0, 0.1, 1.2)
+        ch5_snap_fills(sk, i0)
         i0 = len(sk.items)
         ch5_frieze_dis(sk, 1430, fr, f=-1, t0=0.0)
         _fit(sk, i0, 0.5, 1.6)
+        ch5_snap_fills(sk, i0)
         i0 = len(sk.items)
-        St.frieze_figure(sk, 'jupiter', 960, fr=fr, f=1, t0=0.0)
+        cast.frieze_figure(sk, 'jupiter', 960, fr=fr, f=1, t0=0.0)
         _fit(sk, i0, max(1.0, u_j - 0.1), max(1.0, u_j - 0.1) + 1.1)
+        ch5_snap_fills(sk, i0)
         ov = Sketch(6)
         C.caption(ov, 'in both poems', x=130, y=957, size=40, t0=u_b + 0.1, dur=0.6,
                   sub='Metamorphoses, Book 5 · Fasti, Book 4')
@@ -1154,7 +1164,12 @@ def shots(TM):
         ov.on(80)
         C.caption(ov, '‘dread Persephone’', x=110, y=962, size=44, t0=u_dr + 0.05, dur=0.7, sub='Homer, Odyssey',
                   lift=1.0)
-        cam = _cam([(0.0, (1.75, tx, dais - 70)), (u_dr - 0.8, (1.75, tx, hy + 60)), (u_dr + 0.4, (1.6, tx - 40, hy + 120)),
+        # fix round 3: she is framed whole, crown to footstool, from the first frame (the old opening on her feet
+        # showed a headless queen for a second), then the camera closes in on her face as she is named
+        hf = dais - 330 * sq          # the sceptre's top
+        z0 = min(1.45, 1080 * 0.86 / (dais + 30 - hf))
+        cam = _cam([(0.0, (z0, tx, (hf + dais + 30) / 2)), (max(0.5, u_dr - 0.9), (z0 * 1.04, tx - 10, (hf + dais + 30) / 2 + 10)),
+                    (u_dr + 0.4, (1.6, tx - 40, hy + 120)),
                     (S.dur, (1.5, tx - 60, hy + 140))])
         S.cam = cam
         fl = A['dyn']['flames']

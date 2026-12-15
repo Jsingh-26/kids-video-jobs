@@ -135,7 +135,16 @@ if k_real:
     except Exception as e:  # no model download here, or no faster-whisper
         heard = None
         say('mix vs script', None, f'not checked: Whisper could not run ({type(e).__name__})')
+    import soundfile as _sf
+    MIX16, _ = _sf.read(wav, dtype='float32')
     os.remove(wav)
+
+
+def mix_db(t0, t1):
+    # loudness of the final mix over a stretch (dBFS RMS), to tell a voice that is there from one that is missing
+    a, b = int(max(0, t0) * 16000), int(max(t0 + 0.05, t1) * 16000)
+    x = MIX16[a:b]
+    return -120.0 if len(x) == 0 else float(20 * np.log10(np.sqrt(np.mean(x * x)) + 1e-9))
 if k_real and heard is not None:
     norm = lambda w: re.sub(r"[^a-z0-9']", '', w.lower())
     script = [norm(w) for k in range(1, k_real + 1) for w in T.text[k]]
@@ -162,6 +171,28 @@ if k_real and heard is not None:
     with open(os.path.join(QC, 'transcript.txt'), 'w') as fh:
         fh.write(' '.join(w[0] for w in heard) + '\n\n' + '\n'.join(errs) + '\n')
     big = [e for e in errs if len(e.split('"')[1].split()) >= 3 or len(e.split('"')[3].split()) >= 3]
+    # Whisper on a music-bedded mix drops the first words after a pause now and then. A stretch it missed counts as
+    # heard when the voice-only transcript (narration.whisper.json) has those words and the mix is loud there.
+    try:
+        vw = json.load(open(os.path.join(HERE, 'src', 'narration.whisper.json')))
+        vflat = [norm(w[0]) for w in (vw if isinstance(vw, list) else [x for v in vw.values() for x in v])
+                 if isinstance(w, (list, tuple))]
+        vtext = ' ' + ' '.join(w for w in vflat if w) + ' '
+        WT = [(norm(w[0]), T.v(w[1]), T.v(w[2])) for w in T.W[:T.idx[k_real][1]] if norm(w[0])]
+    except Exception:
+        vtext, WT = '', []
+    missed = []
+    if vtext and len(WT) == len(script):
+        for op, a0, a1, b0, b1 in ops:
+            e = f'{op}: script "{" ".join(script[a0:a1])}" / heard "{" ".join(got[b0:b1])}"'
+            sw = [w for w in script[a0:a1] if not (w in NUMW or re.sub(r'(ty|teen)', '', w) in NUMW)]
+            if e in big and sw and (' ' + ' '.join(sw) + ' ') in vtext and \
+                    mix_db(WT[a0][1], WT[a1 - 1][2]) > -32:
+                missed.append(e)
+    if missed:
+        big = [e for e in big if e not in missed]
+        say('mix vs script', None, f'{len(missed)} stretches Whisper missed on the mix but the voice-only transcript '
+            'has and the mix is loud there: ' + ' | '.join(missed[:6]))
     say('mix vs script', wer < 0.06 and not big, f'parts 1-{k_real}: {wer:.1%} of words differ; {len(big)} '
         f'stretches of 3+ words' + (': ' + ' | '.join(big[:6]) if big else '') + ' (details in transcript.txt)')
     if k_real < T.n:

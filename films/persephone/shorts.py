@@ -144,7 +144,7 @@ def make(S):
     t_cov = min(t1 - 0.5, (first.end or t0 + 6) - 0.25)
     cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2))
     for i, fr in enumerate(frames(os.path.join(D, 'film.mp4'), t0, dur)):
-        t = t0 + i / FPS
+        t = tc = t0 + i / FPS                # tc: the sound's time, which the captions follow even under the cover
         if i < int(COVER * FPS):
             fr, t = cover, t_cov
         shot = myth.shot_at(t)
@@ -165,7 +165,7 @@ def make(S):
         im = Image.fromarray(img.astype(np.uint8))
         dd = ImageDraw.Draw(im)
         for txt, a, b in caps:
-            if a - 0.05 <= t <= b + 0.15:
+            if a - 0.05 <= tc <= b + 0.15:
                 fc = fcap
                 tw = dd.textlength(txt, font=fc)
                 if tw > 990:                       # a long group: shrink to fit rather than run off the frame

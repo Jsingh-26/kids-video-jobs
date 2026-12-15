@@ -718,31 +718,79 @@ def _is_square(th, phi):
     return True
 
 
-def _arm_solve(S, H, L1, L2, prefer='down', free=False):
-    """the elbow and the wrist actually reached for a hand wanted at H. With prefer='down' (the default) an arm
-    whose solve would show a square elbow (upper arm out level, forearm bent up or down at about 90 deg) moves
-    its wrist to the nearest natural place (elbow dropped, or the arm opened). Returns (E, W, moved)."""
+# fix round 3 (the owner's standing rule, flagged by Gemini on every instance): no elbow whose inside angle lies in
+# the right-angle band, whichever way the arm points (upper arm level with the forearm hanging or raised, upper arm
+# hanging with the forearm level, a raised arm folded at 90 deg), unless the hand rests on the body or the face or
+# holds something close against the chest, with the elbow low and in.
+BAND_LO, BAND_HI = 70.0, 124.0
+NEAR_PHI = 50.0            # a hand on the body is allowed a folded elbow only with the upper arm hanging this low
+ELBOW_LOG = None           # a list to append (theta, phi, near) of every arm drawn (the film-wide elbow scan)
+
+
+def _elbow_bad(th, phi, near):
+    if _is_square(th, phi) and not near:
+        return True
+    if BAND_LO <= th <= BAND_HI:
+        return not (near and phi >= NEAR_PHI)
+    return False
+
+
+def _near_body_fn(S, seated=False):
+    """hand-near-body test for a rig arm (posed coords, figure facing +x), from the shoulder S: the hand on the chest
+    or belly (or holding something close against them), on the hip or back, at the face, or on the lap"""
+    sx, sy = float(S[0]), float(S[1])
+
+    def near(wx, wy):
+        dx, dy = wx - sx, wy - sy
+        if math.hypot(dx - 2.0, dy + 39.0) < 42.0:        # at the face / head
+            return True
+        if -32.0 <= dx <= 44.0 and -15.0 < dy < 80.0:      # against the chest, belly, hip or back, or close in front
+            return True
+        if seated and dx <= 80.0 and 40.0 <= dy <= 95.0:   # on the lap / thigh
+            return True
+        return False
+    return near
+
+
+def _arm_solve(S, H, L1, L2, prefer='down', free=False, near=None):
+    """the elbow and the wrist actually reached for a hand wanted at H. The two-bone solve keeps the elbow on the
+    `prefer` side; then a pose whose elbow would be square (see _elbow_bad: the right-angle band, or the upper arm
+    out level with the forearm folded) has its wrist moved to the nearest natural place (elbow dropped, the arm
+    opened, or the hand brought in against the body). free=True no longer turns that off (fix round 3): nothing
+    draws a square elbow. near(x, y) -> True where the hand would rest on the body. Returns (E, W, moved)."""
     sx, sy = float(S[0]), float(S[1])
     hx, hy = float(H[0]), float(H[1])
+    nr = near or (lambda x, y: False)
     ex, ey, wx, wy, th, phi = _ik2(sx, sy, hx, hy, L1, L2, prefer)
-    if free or prefer != 'down' or not _is_square(th, phi):
+    n0 = nr(wx, wy)
+    if not _elbow_bad(th, phi, n0):
+        if ELBOW_LOG is not None:
+            ELBOW_LOG.append((th, phi, n0))
         return np.array([ex, ey]), np.array([wx, wy]), False
     best = None
-    for r in range(4, 100, 4):
-        for k in range(24):
-            t = k * TAU / 24
+    for r in range(4, 120, 4):
+        for k in range(36):
+            t = k * TAU / 36
             cx, cy = hx + r * math.cos(t), hy + r * math.sin(t)
             e2x, e2y, w2x, w2y, th2, ph2 = _ik2(sx, sy, cx, cy, L1, L2, prefer)
-            if _is_square(th2, ph2):
+            n2 = nr(w2x, w2y)
+            if _elbow_bad(th2, ph2, n2):
                 continue
-            # prefer dropping the elbow (moving the wrist down/in) over flinging the arm out
+            # prefer opening the arm (dropping the elbow, the hand lower and further out) over closing it, and
+            # keep a hand that was meant away from the body away from it (no torch pulled through the chest)
             cost = r + 0.25 * math.hypot(w2x - cx, w2y - cy) + (0.0 if cy >= hy else 1.0 * (hy - cy))
+            cost += 14.0 if th2 < BAND_LO else 0.0
+            cost += 12.0 if (n2 and not n0) else 0.0
             if best is None or cost < best[0]:
-                best = (cost, e2x, e2y, w2x, w2y)
+                best = (cost, e2x, e2y, w2x, w2y, th2, ph2, n2)
         if best is not None and best[0] <= r + 4:
             break
     if best is None:
+        if ELBOW_LOG is not None:
+            ELBOW_LOG.append((th, phi, n0))
         return np.array([ex, ey]), np.array([wx, wy]), False
+    if ELBOW_LOG is not None:
+        ELBOW_LOG.append((best[5], best[6], best[7]))
     return np.array([best[1], best[2]]), np.array([best[3], best[4]]), True
 
 
@@ -818,7 +866,8 @@ def _arm(F, sp, X, side, hand, kind='relaxed', sleeve='short', col=LINEN, skin=S
     S = X.bend(np.array([sh], float))[0]
     kk = sp.arm_k or 1.0
     H0 = np.asarray(hand, float)
-    E, Hh, moved = _arm_solve(S, H0, L_UP * kk, L_FORE * kk, prefer, free)
+    E, Hh, moved = _arm_solve(S, H0, L_UP * kk, L_FORE * kk, prefer, free,
+                              near=_near_body_fn(S, seated=sp.seat is not None and sp.seat != 'chariot'))
     lo = lo if lo is not None else (5 if side == 'n' else -1)
     far = side == 'f'
     hv = 1.12 if sp.heavy else 1.0
@@ -1724,7 +1773,9 @@ def demeter(pose='stand', form='goddess', veil=True, stride=0.0, lift=(0.0, 0.0)
         sp.update(arm_n=_A((40, -150), 'cup', wrist=-0.8), arm_f=_A((30, -160), 'cup'),
                   extra=lambda F, X: _sheaf_in_arms(F, (30, -160)))
     elif p == 'speak':
-        sp.update(arm_n=_A((76, -176), 'open', wrist=-0.2), arm_f=_A((0, -116)), expr=expr or 'speak')
+        # an open speaking gesture: the hand low and out, palm turned up, the elbow wide open (fix round 3: the
+        # level forearm on a hanging upper arm read as a square elbow)
+        sp.update(arm_n=_A((80, -156), 'open', wrist=-0.35), arm_f=_A((0, -116)), expr=expr or 'speak')
     elif p == 'stand_over':
         sp.update(arm_n=_A((70, -138), 'open', wrist=0.4), arm_f=_A((0, -116)), tilt=0.22, expr=expr or 'stern')
     else:
@@ -1816,8 +1867,10 @@ def persephone(pose='stand', crown=False, stride=0.0, lift=(0.0, 0.0), expr=None
         sp.update(seat=kw.pop('seat', 'couch'), tilt=0.34, bow=0.16, expr=expr or 'down', arm_n=_A((44, -106), wrist=0.3),
                   arm_f=_A((36, -104)))
     elif p == 'spring_up':
-        sp.update(lean=-0.06, stride=0.3, lift=(0, 14), arm_n=_A((64, -270), 'open', wrist=-0.3),
-                  arm_f=_A((-40, -150), 'open'), tilt=-0.14, expr=expr or 'smile')
+        # fix round 3: one arm lifted high for joy, nearly straight with a soft elbow; the other relaxed at her side,
+        # a little back (it pointed stiffly down and back)
+        sp.update(lean=-0.06, stride=0.3, lift=(0, 14), arm_n=_A((58, -282), 'open', wrist=-0.25),
+                  arm_f=_A((-20, -120), 'relaxed', wrist=0.2), tilt=-0.14, expr=expr or 'smile')
     elif p == 'leap':
         sp.update(lean=0.18, stride=0.9, lift=(26, 44), dy=-30, arm_n=_A((84, -222), 'open'), arm_f=_A((70, -236), 'open'),
                   flying=0.6, flying_col=LINEN, expr=expr or 'smile')
@@ -2281,11 +2334,15 @@ def _place_ordered(sk, fig, x, y, s=1.0, f=1, bow=0.0, waist=-150, pivot=(8, -15
         hb = b < 4
         te = t_head if hb else t_body
         if p['k'] == 'f':
-            sk.items.append(('f', P, 1.0, L, t_start, max(0.05, te - t_start) if occ_ramp else 0.01))
+            # fix round 3: the figure's paper is down, opaque, with its first stroke (a paper that faded in over the
+            # inking let the set's lines and flowers show through the body for a second or two); its washes start
+            # with it and soak in while the contours are drawn, so the shape never reads as a blank cut-out
+            sk.items.append(('f', P, 1.0, L, t_start, 0.05))
         elif p['k'] == 'k':
-            sk.items.append(('k', P, p['a'], L, te, 0.3))
+            sk.items.append(('k', P, p['a'], L, min(te, t_start + 0.25), 0.3))
         elif p['k'] == 'w' and wash:
-            sk.items.append(('w', P, tuple(p['col']), p['a'], L, te + wash_delay, 0.35 if hb else 0.6))
+            tw = t_start + 0.05 + wash_delay
+            sk.items.append(('w', P, tuple(p['col']), p['a'], L, tw, max(0.35 if hb else 0.6, te - tw)))
     sk.layer = base
     sk.t = t_end
     return t_end
@@ -3219,7 +3276,9 @@ def _bust_gesture(F, hd, gesture, skin, col, col2, tq=False, sleeve_col=None, sl
         Ww = W
         Sx = None
     else:
-        E, Ww, _ = _arm_solve(J, W, Lu, Lf, prefer, free)
+        # a hand at the face rests on it (a folded elbow is allowed there, with the elbow low)
+        at_face = gesture in ('hand_ear', 'hand_eyes', 'finger_lips', 'hand_chin')
+        E, Ww, _ = _arm_solve(J, W, Lu, Lf, prefer, free, near=(lambda x_, y_: at_face))
         Sx = J
     va = np.asarray(aim, float) - Ww
     ang = math.atan2(va[1], va[0])
@@ -4526,11 +4585,11 @@ def persephone_front(expr='calm', sceptre_=True, throne_=True):
     _head_front(F, 0, -272, 24.5, expr, lo=2, skin=skin)
     F.anchors['head'] = (0, -272)
     # arms: right (viewer's left) holds the sceptre, left (viewer's right) rests on the lap
-    for sg, hand, kind in ((-1, (-56, -150), 'grip'), (1, (18, -132), 'relaxed')):
+    # fix round 3: both upper arms hang close beside the body (elbows low and in, no 'chicken wing' out to the side);
+    # the sceptre hand rests low and a little out, the other forearm slopes in to lie on the lap (elbows 140-165 deg)
+    for sg, hand, elbow, kind in ((-1, (-58, -134), (-44, -174), 'grip'), (1, (14, -128), (44, -172), 'relaxed')):
         S = np.array([sg * 36, -222])
-        E, Hh = _ik(S, np.array(hand, float), 44, 40, 'down' if sg < 0 else 'down')
-        if sg > 0:
-            E = np.array([50.0, -170.0])
+        E, Hh = np.array(elbow, float), np.array(hand, float)
         pts = [tuple(S), tuple((S + E) / 2), tuple(E), tuple((E + Hh) / 2), tuple(Hh)]
         A, B, O = _limb_outline(pts, [16, 14, 12, 10, 8])
         F.occ(O, g=g, lo=4)
@@ -4553,3 +4612,94 @@ def persephone_front(expr='calm', sceptre_=True, throne_=True):
     for p in F.parts:
         p['g'] = 'body'
     return F
+
+
+# ======================================================================= black-figure frieze people with natural arms
+def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
+    """sets.frieze_figure with natural arms (fix round 3). The kit's frieze people 'venus', 'ceres', 'torchbearer',
+    'jupiter' and 'proserpina_pick' had square elbows (a goalpost pair of torch arms, a forearm folded up level with
+    the shoulder, a stub of forearm across the chest); they are drawn here with the same silhouette, head and
+    incisions and open arms (every elbow 140-170 deg). Every other kind goes to sets.frieze_figure unchanged.
+    Returns the same key points."""
+    import sets as St
+    if kind not in ('venus', 'ceres', 'torchbearer', 'jupiter', 'proserpina_pick'):
+        return St.frieze_figure(sk, kind, x, y=y, s=s, f=f, fr=fr, t0=t0, k=k)
+    sc = (fr['scale'] if fr else 1.0) * s
+    yb = y if y is not None else (fr['base'] if fr else 900)
+    Ls = sk.layer
+    FL = fr['fig_layer'] if fr else Ls
+    sk.on(FL)
+    if t0 is not None:
+        sk.at(t0)
+    L2 = FL + 1
+    out = {}
+
+    def P(dx, dy):
+        return (x + f * dx * sc, yb + dy * sc)
+
+    def person(head_y=-262, hair='bun', stride=0.0, arms=()):
+        sh_b, sh_f = P(-16, head_y + 46), P(18, head_y + 44)
+        waist = (P(-14, -150), P(16, -150))
+        sk.inkfill(np.array([sh_b, sh_f, waist[1], waist[0]]), a=1.0, dur=0.3)
+        sk.inkfill(np.array([waist[0], waist[1], P(34 + stride * 40, -4), P(-30 - stride * 30, -4)]), a=1.0, dur=0.3)
+        for j in range(3):
+            St._incise(sk, seg(P(-6 + j * 12, -140), P(-12 + j * 18 + stride * 10, -14)), w=1.8, L=L2)
+        sk.inkfill(np.array([P(28 + stride * 40, -6), P(54 + stride * 40, -6), P(50 + stride * 40, 0),
+                             P(26 + stride * 40, 0)]), a=1.0)
+        St._limb(sk, [P(4, head_y + 22), P(4, head_y + 40)], 13 * sc)
+        St._head(sk, *P(6, head_y), sc, f=f, beard=False, hair=hair, L2=L2, female=True)
+        hands = []
+        for sh, pts in arms:
+            base_ = sh_f if sh == 'f' else sh_b
+            Pl = [base_] + [P(*q) for q in pts]
+            St._limb(sk, Pl, 11 * sc)
+            hands.append(Pl[-1])
+        St._incise(sk, seg(P(-12, head_y + 50), P(14, head_y + 48)), w=1.6, L=L2)
+        return hands
+
+    def torches(h, lean=0.0):
+        for j, hand in enumerate(h):
+            top = (hand[0] + f * lean * sc, hand[1] - 62 * sc)
+            sk.add(np.array([(hand[0] - f * lean * 0.25 * sc, hand[1] + 14 * sc), top]), w=6 * sc, a=1.0, wob=0.05)
+            out['torch' if j == 0 else 'torch2'] = (top[0], top[1] - 2 * sc)
+        for tp in (out['torch'], out['torch2']):
+            sk.redfill(St.flame_poly(tp[0], tp[1] + 4 * sc, 0.6 * sc), a=0.95)
+
+    if kind == 'venus':
+        # the instructing arm out and a little raised, open at the elbow; the other hand at her hip
+        h = person(arms=(('f', [(50, -200), (86, -208)]), ('b', [(-8, -170), (6, -150)])))
+        out['hand'] = h[0]
+        out['head'] = P(6, -262)
+    elif kind in ('ceres', 'torchbearer'):
+        # a torch in each hand as the painters drew it: the front arm reaching forward at chest height, the back arm
+        # lowered behind her, both nearly straight (no 'goalpost' of level upper arms and upright forearms)
+        st_ = 0.5 if kind == 'ceres' else 0.3
+        h = person(stride=st_, arms=(('f', [(42, -206), (68, -202)]), ('b', [(-28, -186), (-44, -162)])))
+        torches(h, lean=8.0 if kind == 'ceres' else 0.0)
+        out['head'] = P(6, -262)
+    elif kind == 'proserpina_pick':
+        # reaching up to the fruit; the other arm hangs relaxed, its hand just showing at the hip
+        h = person(hair='long', arms=(('f', [(40, -270), (60, -330)]), ('b', [(-6, -174), (24, -146)])))
+        out['hand'] = h[0]
+    elif kind == 'jupiter':
+        # enthroned: a block throne, the seated figure, the sceptre held forward at chest height with the arm open,
+        # the other hand resting on the lap
+        sk.inkfill(np.array([P(-60, -150), P(-40, -150), P(-40, 0), P(-60, 0)]), a=1.0)
+        sk.inkfill(np.array([P(-70, -300), P(-50, -300), P(-46, -150), P(-66, -150)]), a=1.0)
+        sk.inkfill(np.array([P(-60, -160), P(50, -160), P(50, -140), P(-60, -140)]), a=1.0)
+        St._limb(sk, [P(40, -150), P(46, -4)], 10 * sc)
+        sk.inkfill(np.array([P(-40, -270), P(-4, -272), P(10, -150), P(-46, -150)]), a=1.0)
+        sk.inkfill(np.array([P(-46, -160), P(40, -160), P(60, -100), P(60, -6), P(30, -6), P(20, -110), P(-46, -130)]),
+                   a=1.0)
+        St._incise(sk, seg(P(-30, -150), P(50, -136)), w=1.8, L=L2)
+        St._incise(sk, seg(P(40, -110), P(42, -12)), w=1.6, L=L2)
+        St._limb(sk, [P(-20, -296), P(-20, -276)], 13 * sc)
+        St._head(sk, *P(-14, -310), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
+        St._limb(sk, [P(-4, -260), P(18, -232), P(52, -222)], 11 * sc)
+        sk.add(np.array([P(54, -340), P(56, -4)]), w=4 * sc, a=1.0, wob=0.05)
+        sk.inkfill(ellpoly(*P(54, -346), 7 * sc, 9 * sc, 10), a=1.0)
+        St._limb(sk, [P(-30, -250), P(-16, -200), P(16, -168)], 11 * sc)
+        out['hand'] = P(52, -222)
+        out['head'] = P(-14, -310)
+    sk.on(Ls)
+    return out

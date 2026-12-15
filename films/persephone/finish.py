@@ -184,12 +184,29 @@ CAPTION_SPELL = {'Evelyn White': 'Evelyn-White'}   # the voice script's plain sp
 SMALL = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'and', 'or', 'but', 'for', 'at', 'by', 'with', 'from', 'her', 'his',
          'their', 'its', 'that', 'is', 'was', 'as', 'into'}
 W = T.W[:T.idx[T.k_real][1]] if T.k_real else []
+def _ends_sentence(w):
+    return w[0][-1] in '.?!' or w[0].endswith('."')
+
+
+def _left_in_sentence(i):
+    # words after W[i] up to and including the end of its sentence
+    n = 0
+    for w in W[i + 1:]:
+        n += 1
+        if _ends_sentence(w):
+            break
+    return n
+
+
 cues, cur = [], []
-for w in W:
+for i, w in enumerate(W):
     cur.append(w)
     text = ' '.join(x[0] for x in cur)
-    end_s = w[0][-1] in '.?!' or w[0].endswith('."')
-    if end_s or len(text) > 74 or (w[0][-1] in ',;:' and len(text) > 40):
+    left = _left_in_sentence(i)
+    if _ends_sentence(w):
+        cues.append(cur); cur = []
+    elif left >= 4 and (len(text) > 74 or (w[0][-1] in ',;:' and len(text) > 40)):
+        # never leaves the last word or three of a sentence to stand alone as a caption ("mother.", "for ever.")
         cues.append(cur); cur = []
 if cur:
     cues.append(cur)
@@ -221,9 +238,10 @@ for c in cues:                   # a caption that can't make two lines of 42 bec
                          p not in ' '.join(x[0] for x in c[:k]) and p not in ' '.join(x[0] for x in c[k:])
                          for p in CAPTION_SPELL)] or list(range(1, len(c)))
         k = min(ks, key=lambda k: abs(len(_shown(c[:k])) - len(_shown(c[k:]))) -
-                (6 if c[k - 1][0][-1] in ',;:' else 0))
+                (6 if c[k - 1][0][-1] in ',;:' else 0) + (30 if min(k, len(c) - k) < 3 else 0))
         todo[:0] = [c[:k], c[k:]]
 cues = split
+prev_b = -1.0
 with open(os.path.join(OUT, 'captions.en.srt'), 'w') as fh:
     for i, c in enumerate(cues, 1):
         text = ' '.join(x[0] for x in c)
@@ -239,9 +257,13 @@ with open(os.path.join(OUT, 'captions.en.srt'), 'w') as fh:
                     best = (s, a + '\n' + b)
             text = best[1]
         a, b = T.v(c[0][1]), T.v(c[-1][2]) + 0.25
-        if i < len(cues):                       # two frames clear of the next caption, and at least 0.8 s long
+        need = max(0.8, len(text.replace('\n', ' ')) / 19.0)     # at least 0.8 s, and under 20 characters a second
+        if i < len(cues):                       # two frames clear of the next caption
             nxt = T.v(cues[i][0][1])
-            b = min(max(b, a + 0.8), nxt - 0.084)
+            b = min(max(b, a + need), nxt - 0.084)
+        if b - a < need:                        # still short: start it a little earlier, into the quiet before it
+            a = max(prev_b + 0.084, b - need)
+        prev_b = b
         fh.write(f'{i}\n{ts(a)} --> {ts(b)}\n{text}\n\n')
 
 # ------------------------------------------------------------------ chapters (for the description) and review clips

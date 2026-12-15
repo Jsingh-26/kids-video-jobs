@@ -120,8 +120,9 @@ def ch1_soft_items(items, k=0.78):
 
 
 def ch1_ink_then_wash(sk, i0, dur=1.7):
-    """retime a figure's items i0..: the line is inked first over the picture, then its paper (occluders), fills
-    and washes come in together, so it never shows as a blank cut-out while being drawn"""
+    """retime a figure's items i0..: the figure's paper (occluders) goes down opaque with its first stroke, so nothing
+    behind shows through it; the line inks over it while the fills and washes soak in, so it never reads as a blank
+    cut-out either"""
     its = sk.items[i0:]
     if not its:
         return
@@ -133,8 +134,12 @@ def ch1_ink_then_wash(sk, i0, dur=1.7):
     tw = t0 + (t_line - t0) * 0.8
     out = []
     for it in its:
-        if it[0] in ('f', 'k', 'q', 'w'):
-            out.append(it[:-2] + (tw + 0.25 * max(0.0, it[-2] - t0) / max(1e-6, t_line - t0), 0.45))
+        if it[0] == 'f':
+            # fix round 3: the paper is down, opaque, with the first stroke (the meadow showed through the bodies
+            # while they inked); the colour then soaks in under the drawing line, done by the time the line is
+            out.append(it[:-2] + (t0, 0.05))
+        elif it[0] in ('k', 'q', 'w'):
+            out.append(it[:-2] + (t0 + 0.05, max(0.45, 0.55 * (tw - t0))))
         else:
             out.append(it)
     sk.items[i0:] = out
@@ -761,21 +766,49 @@ def s020(TM):
         i0 = len(sk.items)
         cast.put(sk, B, 760, 1060, 1.08, f=1)
         ch1_soft(sk, i0, 0.85)
-        # the hand with the fruit, drawn once, then lifted
+        # fix round 3: her own arm lifts the fruit. Her far shoulder and upper arm (in the chiton sleeve, pinned like
+        # the other) hang down her side to the elbow, inside the picture; the forearm and hand turn up about that elbow, from hanging
+        # down to the fruit at her lips, so the hand plainly joins her arm (it rose alone from the frame edge before).
+        # The hand is life-size to her face now (it was nearly twice that).
+        EL = np.array([962.0, 926.0])
+        HS, HL = 0.56, 330.0
+
+        def wpt(p):      # a point placed by eye on the final framing (zoom 1.34 at 850, 640) -> world
+            return ((p[0] - 960.0) / 1.34 + 850.0, (p[1] - 540.0) / 1.34 + 640.0)
+        sk.on(50)
+        outer = smooth(*[wpt(p) for p in ((1036, 746), (1078, 752), (1114, 780), (1136, 832), (1150, 900), (1162, 990))])
+        inner = smooth(*[wpt(p) for p in ((1044, 800), (1050, 880), (1054, 990))])
+        sleeve = np.vstack([outer, inner[::-1], [wpt((1036, 760))]])
+        i_ua = len(sk.items)
+        sk.occ(sleeve, dur=0.01)
+        sk.wash(sleeve, (232, 204, 164), a=0.5, dur=0.01)
+        sk.add(outer, w=3.0, dur=0.01)
+        for p in ((1060, 758), (1090, 766), (1116, 790)):         # the sleeve's pins, as on her other shoulder
+            q = wpt(p)
+            sk.add(ell(q[0], q[1] + 4, 3.4, 3.4), w=1.6, dur=0.01)
+        for k in range(3):                                         # folds hanging from the pins
+            sk.add(smooth(wpt((1066 + 26 * k, 772 + 8 * k)), wpt((1072 + 22 * k, 850)), wpt((1076 + 18 * k, 930))),
+                   w=1.2, a=0.45, dur=0.01)
+        ch1_soft(sk, i_ua, 0.85)
+        sk.items[i_ua:] = [it[:-2] + (PRE, 0.01) for it in sk.items[i_ua:]]
         hs = Sketch(5)
         hs.at(PRE)
-        cast.big_hand(hs, 0, 0, s=1.0, pose='cup', ang=-1.78, f=1, flip=-1, fruit=True, sleeve='chiton', layer=60, L=330)
+        # built pointing straight up with its forearm's end at the origin (the elbow): turned about it each frame
+        fa = 0.75 * HL * HS
+        cast.big_hand(hs, 0, -fa, s=HS, pose='cup', ang=-math.pi / 2, f=1, flip=-1, fruit=True, sleeve='chiton',
+                      layer=60, L=HL)
         hand = ch1_soft_items(at_time(hs.items, 0.0), 0.85)
         t_eat = S.t(TM.w(10, 'She eats the seeds'))
+        a_lips = -1.95
 
-        def pos(u):
-            return env(u, [(0.0, (1060.0, 1250.0)), (0.4, (1060.0, 1250.0)), (t_eat + 0.2, (1035.0, 960.0)),
-                           (S.dur, (1030.0, 945.0))])
+        def ang(u):
+            # from hanging at her side, up across the front of her body to her lips (no swing out to the side)
+            return env(u, [(0.0, 1.72), (0.4, 1.72), (t_eat + 0.2, a_lips + 2 * math.pi), (S.dur, a_lips + 2 * math.pi - 0.03)])
 
         def dyn(u):
-            x, y = pos(u)
-            return [(it[0], it[1] + (x, y)) + tuple(it[2:]) if it[0] != 't' else it for it in hand]
-        S.cam = ch1_cam([(0.0, (1.25, 1080, 760)), (t_eat - 0.4, (1.22, 1040, 720)), (S.dur, (1.32, 920, 620))])
+            its = ch1_rot(hand, (0.0, 0.0), ang(u) + math.pi / 2)
+            return [(it[0], it[1] + EL) + tuple(it[2:]) if it[0] != 't' else it for it in its]
+        S.cam = ch1_cam([(0.0, (1.22, 900, 720)), (t_eat - 0.4, (1.24, 880, 690)), (S.dur, (1.34, 850, 640))])
         win = ch1_window()
         ch1_with_window(S, win, dyn)
     return Shot(t_start, draw, name='020 her own hand lifts the fruit', seed=120)
