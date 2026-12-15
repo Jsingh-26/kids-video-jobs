@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; color: #22262A; }
+    #status { font-size: 15px; }
+    #status.error { color: #C0392B; }
+  </style>
+</head>
+<body data-kind="<?= kind ?>">
+  <div id="status">Reading the sheet...</div>
+  <script>
+// Which file to make: 'word', 'excel', 'pdf', or 'all' for all three.
+// Code.gs sets it when it opens this window.
+const KIND = document.body.dataset.kind;
+const GREEN = '1F4E46', AMBER = 'E8A33D', RED = 'C0392B', INK = '22262A', GREY = '8A9296';
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+
+// Each file: its name, its extension, the libraries it needs (loaded in this order) and its builder
+const JOBS = {
+  word: { name: 'Weekly report', ext: 'docx', libs: ['docx@9.16.2/dist/index.iife.js'], make: makeWord },
+  excel: { name: 'Weekly sales', ext: 'xlsx', libs: ['exceljs@4.4.0/dist/exceljs.min.js'], make: makeExcel },
+  pdf: { name: 'Weekly summary', ext: 'pdf', make: makePdf, libs: ['jspdf@4.2.1/dist/jspdf.umd.min.js',
+    'jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js'] },
+};
+
+// ---- Small helpers ----
+function setStatus(text, isError) {
+  const el = document.getElementById('status');
+  el.textContent = text;
+  el.className = isError ? 'error' : '';
+}
+
+function loadScript(path) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = CDN + path;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Could not download the ' + path.split('@')[0] + ' library. ' +
+      'Check that you are online, then try again.'));
+    document.head.appendChild(s);
+  });
+}
+
+function download(blob, fileName) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const percent = (n, digits = 0) => (n * 100).toFixed(digits) + '%';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const niceDate = iso => MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10)) + ', ' + iso.slice(0, 4);
+const toDate = iso => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)));
+// Green at 100% of target or more, amber from 90%, red below
+const statusColor = ratio => (ratio >= 1 ? GREEN : ratio >= 0.9 ? AMBER : RED);
+const textOn = color => (color === AMBER ? INK : 'FFFFFF');
+
+function totals(rows) {
+  const sum = key => rows.reduce((s, r) => s + r[key], 0);
+  const t = { revenue: sum('revenue'), target: sum('target'), orders: sum('orders'), returns: sum('returns') };
+  return { ...t, ratio: t.revenue / t.target, aov: t.revenue / t.orders, returnRate: t.returns / t.orders };
+}
+
+// ---- The numbers every file uses: plain rules, no library, no AI ----
+function buildModel(data) {
+  const all = data.rows.map(r => ({ ...r, ratio: r.revenue / r.target, returnRate: r.returns / r.orders }));
+  const weeks = [...new Set(all.map(r => r.week))].sort();
+  const thisWeek = weeks[weeks.length - 1], lastWeek = weeks[weeks.length - 2];
+  const inWeek = w => all.filter(r => r.week === w).sort((a, b) => a.region.localeCompare(b.region));
+  const rows = inWeek(thisWeek);
+  const now = totals(rows);
+  const prev = lastWeek ? totals(inWeek(lastWeek)) : null;
+
+  // The four summary sentences
+  const best = rows.reduce((a, b) => (b.ratio > a.ratio ? b : a));
+  const worst = rows.reduce((a, b) => (b.ratio < a.ratio ? b : a));
+  const move = prev ? (now.revenue - prev.revenue) / prev.revenue : 0;
+  const summary = [
+    'Total revenue was ' + money(now.revenue) + (prev ? ', ' + (move >= 0 ? 'up ' : 'down ') +
+      percent(Math.abs(move), 1) + ' on last week (' + money(prev.revenue) + ').' : '.'),
+    best.region + ' was the best region at ' + percent(best.ratio) + ' of target.',
+    worst.ratio < 1
+      ? worst.region + ' was furthest from target at ' + percent(worst.ratio) + ', ' +
+        money(worst.target - worst.revenue) + ' short.'
+      : 'Every region met target; ' + worst.region + ' was lowest at ' + percent(worst.ratio) + '.',
+    'The return rate was ' + percent(now.returnRate, 1) + (prev ? ', against ' + percent(prev.returnRate, 1) + ' last week.' : '.'),
+  ].join(' ');
+
+  return { company: data.company, all, weeks, thisWeek, rows, now, summary };
+}
+
+// ---- Word report (.docx) ----
+async function makeWord(m) {
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, Footer, PageNumber,
+    AlignmentType, HeadingLevel, ShadingType, WidthType, BorderStyle } = docx;
+  const line = { style: BorderStyle.SINGLE, size: 4, color: 'DDE3E1' };
+  const run = (text, opts = {}) => new TextRun({ text: String(text), font: 'Arial', ...opts });
+  const cell = (text, opts = {}) => new TableCell({
+    shading: opts.fill ? { type: ShadingType.CLEAR, color: 'auto', fill: opts.fill } : undefined,
+    margins: { top: 80, bottom: 80, left: 120, right: 120 },
+    children: [new Paragraph({ alignment: opts.right ? AlignmentType.RIGHT : AlignmentType.LEFT,
+      children: [run(text, { bold: opts.bold, color: opts.color })] })],
+  });
+  // Verdict: this week against target, and how many of the four weeks hit it
+  const verdict = weeks => {
+    const now = weeks[weeks.length - 1], hits = weeks.filter(r => r.ratio >= 1).length;
+    const word = now.ratio >= 1 ? 'on track' : now.ratio >= 0.9 ? 'close' : 'behind';
+    return 'Verdict: ' + word + ', at ' + percent(now.ratio) + ' of target this week and on target in ' +
+      hits + ' of the last ' + weeks.length + ' weeks.';
+  };
+  // A table with a dark green header row; the % of target cell is shaded by status
+  const table = (first, rows) => new Table({
+    width: { size: 9360, type: WidthType.DXA },
+    columnWidths: [2160, 1800, 1800, 1800, 1800],
+    borders: { top: line, bottom: line, left: line, right: line, insideHorizontal: line, insideVertical: line },
+    rows: [
+      new TableRow({ tableHeader: true, children: [first, 'Revenue', 'Target', '% of target', 'Orders']
+        .map((h, i) => cell(h, { fill: GREEN, color: 'FFFFFF', bold: true, right: i > 0 })) }),
+      ...rows.map(r => new TableRow({ children: [
+        cell(first === 'Week' ? niceDate(r.week) : r.region),
+        cell(money(r.revenue), { right: true }),
+        cell(money(r.target), { right: true }),
+        cell(percent(r.ratio), { right: true, bold: true, fill: statusColor(r.ratio), color: textOn(statusColor(r.ratio)) }),
+        cell(r.orders.toLocaleString('en-US'), { right: true }),
+      ] })),
+    ],
+  });
+
+  const doc = new Document({
+    sections: [{
+      properties: { page: { size: { width: 12240, height: 15840 } } },   // US Letter
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
+        children: [new TextRun({ font: 'Arial', size: 18, color: GREY,
+          children: ['Page ', PageNumber.CURRENT, ' of ', PageNumber.TOTAL_PAGES] })] })] }) },
+      children: [
+        new Paragraph({ heading: HeadingLevel.HEADING_1,
+          children: [run(m.company + ' weekly report', { size: 40, bold: true, color: GREEN })] }),
+        new Paragraph({ spacing: { after: 240 }, children: [run('Week of ' + niceDate(m.thisWeek), { size: 26, color: GREY })] }),
+        new Paragraph({ spacing: { after: 240, line: 300 }, children: [run(m.summary, { size: 22 })] }),
+        table('Region', m.rows),
+        // Then one page per region: its last four weeks and a one-line verdict
+        ...m.rows.flatMap(({ region }) => {
+          const last4 = m.all.filter(r => r.region === region).sort((a, b) => a.week.localeCompare(b.week)).slice(-4);
+          return [
+            new Paragraph({ heading: HeadingLevel.HEADING_2, pageBreakBefore: true, spacing: { after: 240 },
+              children: [run(region + ': last four weeks', { size: 32, bold: true, color: GREEN })] }),
+            table('Week', last4),
+            new Paragraph({ spacing: { before: 240 }, children: [run(verdict(last4), { size: 22 })] }),
+          ];
+        }),
+      ],
+    }],
+  });
+  return Packer.toBlob(doc);
+}
+
+// ---- Excel file (.xlsx) ----
+const COLUMNS = {   // header, width, number format
+  week: ['Week', 14, 'mmm d, yyyy'], region: ['Region', 14], revenue: ['Revenue', 14, '$#,##0'],
+  target: ['Target', 14, '$#,##0'], ratio: ['% of target', 13, '0%'], orders: ['Orders', 11, '#,##0'],
+  returns: ['Returns', 11, '#,##0'], returnRate: ['Return rate', 13, '0.0%'],
+};
+
+async function makeExcel(m) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = m.company;
+  const fill = hex => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + hex } });
+  const link = { underline: true, color: { argb: 'FF0563C1' } };
+  const colour = (cell, hex) => {
+    cell.fill = fill(hex);
+    cell.font = { bold: true, color: { argb: 'FF' + textOn(hex) } };
+  };
+  // Sets the columns and adds a bold white-on-green header row
+  const addHeader = (ws, keys) => {
+    ws.columns = keys.map(key => ({ key, width: COLUMNS[key][1], style: { numFmt: COLUMNS[key][2] } }));
+    ws.addRow(keys.map(k => COLUMNS[k][0])).eachCell(c => {
+      colour(c, GREEN);
+      c.alignment = { horizontal: COLUMNS[keys[c.col - 1]][2] ? 'right' : 'left' };   // numbers sit right
+    });
+  };
+
+  // Summary: the latest week, one row per region, then a totals row of real formulas
+  const ws = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 1 }] });
+  addHeader(ws, ['region', 'revenue', 'target', 'ratio', 'orders', 'returnRate']);
+  m.rows.forEach((r, i) => {
+    const row = ws.addRow({ ...r, ratio: { formula: `B${i + 2}/C${i + 2}`, result: r.ratio } });
+    row.getCell('region').value = { formula: `HYPERLINK("#'${r.region}'!A1","${r.region}")`, result: r.region };
+    row.getCell('region').font = link;
+    colour(row.getCell('ratio'), statusColor(r.ratio));
+  });
+  const last = m.rows.length + 1, t = m.now;
+  const total = ws.addRow({
+    region: 'Total',
+    revenue: { formula: `SUM(B2:B${last})`, result: t.revenue },
+    target: { formula: `SUM(C2:C${last})`, result: t.target },
+    ratio: { formula: `B${last + 1}/C${last + 1}`, result: t.ratio },
+    orders: { formula: `SUM(E2:E${last})`, result: t.orders },
+    returnRate: { formula: `SUMPRODUCT(E2:E${last},F2:F${last})/E${last + 1}`, result: t.returnRate },
+  });
+  total.eachCell(c => { c.font = { bold: true }; c.border = { top: { style: 'thin' } }; });
+  colour(total.getCell('ratio'), statusColor(t.ratio));
+
+  // One sheet per region with all its weeks, and a link back to Summary
+  m.rows.forEach(({ region }) => {
+    const rs = wb.addWorksheet(region, { views: [{ state: 'frozen', ySplit: 2 }] });
+    rs.getCell('A1').value = { formula: 'HYPERLINK("#\'Summary\'!A1","Back to Summary")', result: 'Back to Summary' };
+    addHeader(rs, ['week', 'revenue', 'target', 'ratio', 'orders', 'returns', 'returnRate']);
+    rs.getCell('A1').font = link;
+    m.all.filter(r => r.region === region).sort((a, b) => a.week.localeCompare(b.week)).forEach(r => {
+      colour(rs.addRow({ ...r, week: toDate(r.week) }).getCell('ratio'), statusColor(r.ratio));
+    });
+  });
+
+  // Returns: the return rate for every region and week, worst first, the five highest in red
+  const rt = wb.addWorksheet('Returns', { views: [{ state: 'frozen', ySplit: 1 }] });
+  addHeader(rt, ['week', 'region', 'orders', 'returns', 'returnRate']);
+  [...m.all].sort((a, b) => b.returnRate - a.returnRate).forEach((r, i) => {
+    const row = rt.addRow({ ...r, week: toDate(r.week) });
+    if (i < 5) row.eachCell(c => colour(c, RED));
+  });
+
+  const buffer = await wb.xlsx.writeBuffer();
+  return new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+// ---- PDF (one US Letter page, landscape) ----
+async function makePdf(m) {
+  const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });   // 792 x 612 pt
+  const W = doc.internal.pageSize.getWidth();
+  const t = m.now;
+
+  // Green band with the company and week
+  doc.setFillColor('#' + GREEN).rect(0, 0, W, 84, 'F');
+  doc.setTextColor('#FFFFFF').setFont('helvetica', 'bold').setFontSize(24).text(m.company, 40, 44);
+  doc.setFont('helvetica', 'normal').setFontSize(13).text('Weekly summary, week of ' + niceDate(m.thisWeek), 40, 66);
+
+  // Four headline numbers
+  const tiles = [['Revenue', money(t.revenue)], ['Orders', t.orders.toLocaleString('en-US')],
+    ['Average order', '$' + t.aov.toFixed(2)], ['Return rate', percent(t.returnRate, 1)]];
+  const tileW = (W - 80 - 36) / 4;
+  tiles.forEach(([label, value], i) => {
+    const x = 40 + i * (tileW + 12);
+    doc.setFillColor('#F4F6F5').setDrawColor('#DDE3E1').roundedRect(x, 104, tileW, 76, 6, 6, 'FD');
+    doc.setTextColor('#' + GREY).setFont('helvetica', 'normal').setFontSize(11).text(label, x + 12, 126);
+    doc.setTextColor('#' + INK).setFont('helvetica', 'bold').setFontSize(22).text(value, x + 12, 162);
+  });
+
+  // Left: the region table, % of target coloured by status
+  doc.autoTable({
+    startY: 208,
+    margin: { left: 40 },
+    tableWidth: 380,
+    head: [['Region', 'Revenue', 'Target', '% of target', 'Orders']],
+    body: m.rows.map(r => [r.region, money(r.revenue), money(r.target), percent(r.ratio), r.orders.toLocaleString('en-US')]),
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 12, cellPadding: 8, textColor: '#' + INK, lineColor: '#DDE3E1' },
+    headStyles: { fillColor: '#' + GREEN, textColor: '#FFFFFF', fontStyle: 'bold' },
+    didParseCell: d => {
+      if (d.column.index > 0) d.cell.styles.halign = 'right';   // numbers line up on the right
+      if (d.section === 'body' && d.column.index === 3) {
+        const c = statusColor(m.rows[d.row.index].ratio);
+        Object.assign(d.cell.styles, { fillColor: '#' + c, textColor: '#' + textOn(c), fontStyle: 'bold' });
+      }
+    },
+  });
+  doc.setTextColor('#' + GREY).setFont('helvetica', 'normal').setFontSize(10)
+    .text('Green: at or above target. Amber: 90 to 99%. Red: below 90%.', 40, doc.lastAutoTable.finalY + 24);
+
+  // Right: a bar per region for % of target, with a thin line at 100%
+  const x0 = 520, barMax = 232, top = 238, step = 40;
+  const scale = Math.max(1.5, ...m.rows.map(r => r.ratio));   // 150%, or the highest, fills the width
+  doc.setTextColor('#' + GREEN).setFont('helvetica', 'bold').setFontSize(14).text('Percent of target', 460, 222);
+  const x100 = x0 + barMax / scale;   // the 100% line goes first, so the bars sit on top of it
+  doc.setDrawColor('#' + INK).setLineWidth(1).line(x100, top - 8, x100, top + m.rows.length * step - 12);
+  doc.setTextColor('#' + GREY).setFont('helvetica', 'normal').setFontSize(10)
+    .text('100%', x100, top + m.rows.length * step + 2, { align: 'center' });
+  m.rows.forEach((r, i) => {
+    const y = top + i * step, c = statusColor(r.ratio), w = (r.ratio / scale) * barMax;
+    doc.setTextColor('#' + INK).setFont('helvetica', 'normal').setFontSize(12).text(r.region, 460, y + 14);
+    doc.setFillColor('#' + c).rect(x0, y, w, 20, 'F');
+    doc.setTextColor('#' + textOn(c)).setFont('helvetica', 'bold').setFontSize(11)
+      .text(percent(r.ratio), x0 + w - 6, y + 14, { align: 'right' });
+  });
+  return doc.output('blob');
+}
+
+// ---- Run: read the sheet, load the library, build, download ----
+async function build(kind, model) {
+  const job = JOBS[kind];
+  const fileName = model.company + ' - ' + job.name + ' - ' + model.thisWeek + '.' + job.ext;
+  setStatus('Loading the tools for ' + fileName + '...');
+  for (const lib of job.libs) await loadScript(lib);   // in order: autoTable needs jsPDF first
+  setStatus('Building ' + fileName + '...');
+  download(await job.make(model), fileName);
+  return fileName;
+}
+
+async function run(data) {
+  try {
+    if (!data.rows.length) throw new Error('The Sales tab has no rows yet.');
+    const model = buildModel(data);
+    const kinds = KIND === 'all' ? ['word', 'excel', 'pdf'] : [KIND];
+    const made = [];
+    for (const kind of kinds) {
+      made.push(await build(kind, model));
+      await new Promise(r => setTimeout(r, 500));   // a short pause between downloads
+    }
+    setStatus('Done: ' + (made.length > 1 ? 'all three files are' : made[0] + ' is') + ' in your Downloads.');
+  } catch (err) {
+    setStatus('Sorry, the file was not made. ' + err.message, true);
+  }
+}
+
+const DATA = <?!= data ?>;
+if (DATA.error) {
+  setStatus('Could not read the Sales tab. Check that it exists and has the six columns. ' +
+    '(' + DATA.error + ')', true);
+} else {
+  run(DATA);
+}
+  </script>
+</body>
+</html>
