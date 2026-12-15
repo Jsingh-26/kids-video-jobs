@@ -1,0 +1,13 @@
+You are reviewing the first full cut of a 10-minute faceless YouTube tutorial for the channel AI Workflows Academy, video 2: "One Click Word, Excel and PDF with Claude". The viewer is an office worker (often on a phone) who wants a Word report, an Excel file and a PDF built from a Google Sheet with one click, using code Claude wrote once. The company "Quillmoor Outfitters" is made up. The narrator is one synthetic voice (Charon). Chapters: 0:00 Three files, one click; 0:47 How it works; 1:38 Set up clasp once; 3:50 Ask Claude once; 5:24 The Word report; 6:02 The Excel file; 6:27 The PDF; 6:46 What it can't do; 7:41 Change one sentence; 9:03 Next week, one click; 9:45 What's coming next. Some Claude chat screens, a Chrome download prompt and a few terminal steps are recreated drawings, and that is intended.
+
+Watch the whole video and answer, with timestamps:
+1. Does the hook show the result in the first 10 seconds, and does the first minute make you want to keep watching?
+2. Does what is on screen match what the narrator says at that moment? List every mismatch.
+3. Voice consistency: does the narrator's voice (tone, pitch, speed, loudness) stay the same from start to end? Name any place where it sounds like a different take, has a clipped or stray sound, or an odd long pause.
+4. Readability: is any code, menu or text too small or too fast to read on a phone? Any text cut off at the frame edge?
+5. Pacing: any part that drags, or where screens change too fast to follow?
+6. Privacy: do you see any email address, account avatar, file list or ID that is not covered?
+7. Anything confusing, wrong, or that a beginner could not follow.
+8. Audio: any music under the voice, any sound effects, any loudness jumps?
+
+End with one line: VERDICT: PASS (ready for the owner's review) or VERDICT: FIX, then the top 5 fixes in order of importance.
