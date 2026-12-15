@@ -826,6 +826,7 @@ def _mother(TM):
             en = max(it[-2] + it[-1] for it in its)
             k_ = min(1.0, 1.2 / max(1e-6, en - st))
             sk.items[i0:] = [it[:-2] + (T['father'] + (it[-2] - st) * k_, it[-1] * k_) for it in its]
+            ch5.ch5_snap_fills(sk, i0)
         frieze_at(sk, 'torchbearer', 830, fr, P if pre else T['mother'])
         frieze_at(sk, 'wedding', 1330, fr, P if pre else T['cart'])
         _frieze_house(sk, 2000, fr, P if pre else T['house'])
@@ -862,9 +863,13 @@ def _mother(TM):
     def u_refuse(S):
         sk = S.sk
         an = sets.set_olympus(sk, 'far', pre=True, layer=0)          # Olympus far off, as in Chapter II
-        # a raised palm at shoulder height, the elbow bent and low (never a straight, rigid arm)
-        F = cast.demeter('refuse', hf=1, expr='stern', arm_n=cast._A((80, -232), 'palm_out', wrist=-0.15))
-        ch6_put(sk, F, 520, 1260, 2.15, 1, t0=0.1, dur=1.0, layer=30)
+        # a raised palm: the whole arm lifts on a long diagonal, the elbow soft and open (~155 deg). Fix round 4
+        # (build 10): the hand at shoulder height left the upper arm level with the forearm raised (read as square)
+        F = cast.demeter('refuse', hf=1, expr='stern', arm_n=cast._A((100, -262), 'palm_out', wrist=-0.1))
+        i0 = len(sk.items)
+        ch6_put(sk, F, 520, 1260, 2.15, 1, t0=0.0, dur=0.6, layer=30)
+        # fix round 4: her paper is down from the first frame (no clouds showing through a half-drawn figure)
+        sk.items[i0:] = [it[:-2] + (0.0, 0.05) if it[0] == 'f' else it for it in sk.items[i0:]]
         sm = an['dyn']['smoke']
         t_h = S.t(TM.w(66, 'and to be heard'))
         S.dyn = lambda u: sm(u, k=env(u, [(0, 1.0), (t_h, 1.0), (S.dur, 0.25)]))
@@ -886,6 +891,7 @@ def frieze_at(sk, kind, x, fr, t0, f=1):
         en = max(it[-2] + it[-1] for it in its)
         k = min(1.0, 1.2 / max(1e-6, en - st))
         sk.items[i0:] = [it[:-2] + (t0 + (it[-2] - st) * k, it[-1] * k) for it in its]
+        ch5.ch5_snap_fills(sk, i0)          # fix round 4: silhouettes land solid (no see-through ghost)
     return r
 
 

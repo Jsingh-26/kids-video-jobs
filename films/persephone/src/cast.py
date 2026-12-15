@@ -1728,10 +1728,13 @@ def demeter(pose='stand', form='goddess', veil=True, stride=0.0, lift=(0.0, 0.0)
         sp.update(arm_n=_A((14 + 22 * sw, -114 + 3 * abs(sw))), arm_f=_A((4 - 20 * sw, -114)))
     elif p == 'torches':
         # build 9 (Gemini): torches held low and forward, arms long and open (hands at chest height folded the
-        # elbows square)
-        sp.update(arm_n=_A((64, -122), 'grip'), arm_f=_A((-20, -124), 'grip'),
-                  hold_n=lambda F, g, a, s_: _torch_shaft(F, g, 0.10, lo=5, name='torch_n'),
-                  hold_f=lambda F, g, a, s_: _torch_shaft(F, g, -0.14, lo=-1, name='torch_f'))
+        # elbows square). Fix round 4 (build 10, shots 623/624): the long upright shafts still put the flames above
+        # her shoulders and read as forearms raised square; now both arms hang long and open (elbows ~170 deg), the
+        # near hand forward at the hip, the far hand back and clear of the cloak, and the shorter shafts lean out
+        # along the arms, so the flames burn at chest height, ahead of and behind her, clear of her head
+        sp.update(arm_n=_A((90, -104), 'grip'), arm_f=_A((-50, -108), 'grip'),
+                  hold_n=lambda F, g, a, s_: _torch_shaft(F, g, 0.22, lo=5, L=92, name='torch_n'),
+                  hold_f=lambda F, g, a, s_: _torch_shaft(F, g, -0.24, lo=-1, L=92, name='torch_f'))
         if form == 'goddess':
             sp.update(expr=expr or 'stern')
     elif p == 'stand_torch':
@@ -1772,8 +1775,11 @@ def demeter(pose='stand', form='goddess', veil=True, stride=0.0, lift=(0.0, 0.0)
     elif p == 'sit_well':
         sp.update(seat='low', bow=0.18, tilt=0.2, expr=expr or 'down', arm_n=_A((46, -98), wrist=0.3), arm_f=_A((40, -94)))
     elif p == 'hold_sheaf':
-        sp.update(arm_n=_A((40, -150), 'cup', wrist=-0.8), arm_f=_A((30, -160), 'cup'),
-                  extra=lambda F, X: _sheaf_in_arms(F, (30, -160)))
+        # fix round 4 (build 10, shot 011): the sheaf cradled at the chest folded the near elbow into an L (upper arm
+        # hanging, forearm level); now the sheaf is held by its stalks in the near hand at the hip, the arm long and
+        # open (elbow ~160 deg), the ears rising and fanning forward before her chest; the far arm hangs relaxed
+        sp.update(arm_n=_A((46, -118), 'grip'), arm_f=_A((0, -114)),
+                  hold_n=lambda F, g, a, s_: _sheaf_in_hand(F, g))
     elif p == 'speak':
         # an open speaking gesture: the hand low and out, palm turned up, the elbow wide open (fix round 3: the
         # level forearm on a hanging upper arm read as a square elbow)
@@ -1823,6 +1829,21 @@ def _veil_before_face(F, X):
         F.s(smooth((hcx + r * (0.6 + 0.25 * k), hcy - r * 0.7), (hcx + r * (0.8 + 0.2 * k), hcy + r * 0.3),
                    (g[0] - 2 + 5 * k, g[1] + 30)), w=1.0, a=0.5, g='ground', lo=6)
     _hand(F, g + np.array([-6, 2]), F.anchors['ang_n'], 'grip', sc=0.86, lo=7, g='ground')
+
+
+def _sheaf_in_hand(F, g, lean=0.34, lo=7):
+    """a sheaf of wheat held by its stalks in one hand at g: the stalk ends below the fist, the ears fanning up and
+    a little forward (lean, radians from upright, + = forward), a binding twist just above the hand"""
+    g = np.asarray(g, float)
+    for k in range(7):
+        a = -math.pi / 2 + lean + math.radians((k - 3) * 6)
+        d = np.array([math.cos(a), math.sin(a)])
+        base = g - d * 30 + np.array([(k - 3) * 1.6, 0])
+        _wheat_ear(F, base, a, 112 + 8 * math.cos(k * 1.7), lw=1.0, g='ground', lo=lo, wash=0.35)
+    d0 = np.array([math.sin(lean), -math.cos(lean)])
+    n0 = np.array([-d0[1], d0[0]])
+    c = g + d0 * 14
+    F.s(seg(c - n0 * 9, c + n0 * 9), w=2.0, g='ground', lo=lo)
 
 
 def _sheaf_in_arms(F, c):
@@ -4642,9 +4663,14 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         return (x + f * dx * sc, yb + dy * sc)
 
     def person(head_y=-262, hair='bun', stride=0.0, arms=()):
-        sh_b, sh_f = P(-16, head_y + 46), P(18, head_y + 44)
+        # fix round 4 (build 10): the torso's flat, square-cornered top read at phone size as an upper arm held out
+        # level, with the real arm below it as a hanging forearm; the shoulders now slope and round off, and each arm
+        # leaves from the rounded shoulder, continuing its slope
+        sh_b, sh_f = P(-15, head_y + 50), P(17, head_y + 50)
         waist = (P(-14, -150), P(16, -150))
-        sk.inkfill(np.array([sh_b, sh_f, waist[1], waist[0]]), a=1.0, dur=0.3)
+        sk.inkfill(np.array([P(-17, head_y + 58), P(-14, head_y + 46), P(-8, head_y + 41), P(10, head_y + 40),
+                             P(17, head_y + 43), P(21, head_y + 50), P(21, head_y + 58), waist[1], waist[0]]),
+                   a=1.0, dur=0.3)
         sk.inkfill(np.array([waist[0], waist[1], P(34 + stride * 40, -4), P(-30 - stride * 30, -4)]), a=1.0, dur=0.3)
         for j in range(3):
             St._incise(sk, seg(P(-6 + j * 12, -140), P(-12 + j * 18 + stride * 10, -14)), w=1.8, L=L2)
@@ -4661,25 +4687,32 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         St._incise(sk, seg(P(-12, head_y + 50), P(14, head_y + 48)), w=1.6, L=L2)
         return hands
 
-    def torches(h, lean=0.0):
+    def torches(h, lean=0.0, ln=78):
+        # each torch leans away from the body (the front one forward, the back one back), so the shaft never stands
+        # straight up off the hand like a raised forearm
         for j, hand in enumerate(h):
-            top = (hand[0] + f * lean * sc, hand[1] - 62 * sc)
-            sk.add(np.array([(hand[0] - f * lean * 0.25 * sc, hand[1] + 14 * sc), top]), w=6 * sc, a=1.0, wob=0.05)
+            lj = lean if j == 0 else -lean
+            top = (hand[0] + f * lj * sc, hand[1] - ln * sc)
+            sk.add(np.array([(hand[0] - f * lj * 0.2 * sc, hand[1] + 14 * sc), top]), w=6 * sc, a=1.0, wob=0.05)
             out['torch' if j == 0 else 'torch2'] = (top[0], top[1] - 2 * sc)
         for tp in (out['torch'], out['torch2']):
             sk.redfill(St.flame_poly(tp[0], tp[1] + 4 * sc, 0.6 * sc), a=0.95)
 
     if kind == 'venus':
-        # the instructing arm out and a little raised, open at the elbow; the other hand at her hip
-        h = person(arms=(('f', [(50, -196), (88, -184)]), ('b', [(-14, -170), (-18, -132)])))
+        # the instructing arm reaching forward and a little down in one long, nearly straight line from the rounded
+        # shoulder (fix round 4: no level shoulder ledge above a dropping forearm); the other arm hangs at her side
+        h = person(arms=(('f', [(56, -200), (98, -190)]), ('b', [(-16, -170), (-18, -132)])))
         out['hand'] = h[0]
         out['head'] = P(6, -262)
     elif kind in ('ceres', 'torchbearer'):
         # a torch in each hand as the painters drew it: the front arm reaching forward at chest height, the back arm
         # lowered behind her, both nearly straight (no 'goalpost' of level upper arms and upright forearms)
+        # fix round 4 (build 10, shot 618): an arm out level at chest height with the torch upright off the hand still
+        # read as a goalpost; both arms now hang long and straight, the front hand forward at the hip, the back hand
+        # behind her, each torch leaning out so the flames burn beside her shoulders, clear of her head
         st_ = 0.5 if kind == 'ceres' else 0.3
-        h = person(stride=st_, arms=(('f', [(42, -206), (68, -202)]), ('b', [(-28, -186), (-44, -162)])))
-        torches(h, lean=8.0 if kind == 'ceres' else 0.0)
+        h = person(stride=st_, arms=(('f', [(40, -176), (62, -136)]), ('b', [(-34, -176), (-52, -138)])))
+        torches(h, lean=16.0)
         out['head'] = P(6, -262)
     elif kind == 'proserpina_pick':
         # reaching up to the fruit; the other arm hangs straight down at her side (build 8: a forearm brought forward
@@ -4700,7 +4733,7 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         St._incise(sk, seg(P(40, -110), P(42, -12)), w=1.6, L=L2)
         St._limb(sk, [P(-20, -296), P(-20, -276)], 13 * sc)
         St._head(sk, *P(-14, -310), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
-        St._limb(sk, [P(-4, -260), P(18, -232), P(52, -222)], 11 * sc)
+        St._limb(sk, [P(-4, -260), P(24, -238), P(52, -222)], 11 * sc)
         sk.add(np.array([P(54, -340), P(56, -4)]), w=4 * sc, a=1.0, wob=0.05)
         sk.inkfill(ellpoly(*P(54, -346), 7 * sc, 9 * sc, 10), a=1.0)
         St._limb(sk, [P(-30, -250), P(-16, -200), P(16, -168)], 11 * sc)

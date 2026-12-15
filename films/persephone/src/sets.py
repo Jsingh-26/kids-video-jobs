@@ -3523,8 +3523,9 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         neck = P(4, head_y + 22)
         sh_b, sh_f = P(-16, head_y + 46), P(18, head_y + 44)
         waist = (P(-14, -150), P(16, -150))
-        torso = np.array([sh_b, sh_f, waist[1], waist[0]])
-        sk.inkfill(torso, a=1.0, dur=0.3)
+        torso = np.array([P(-17, head_y + 56), P(-14, head_y + 44), P(-8, head_y + 40), P(10, head_y + 39),
+                          P(17, head_y + 42), P(21, head_y + 49), P(21, head_y + 56), waist[1], waist[0]])
+        sk.inkfill(torso, a=1.0, dur=0.3)                # rounded shoulders (fix round 4)
         if dress == 'long':
             skirt = np.array([waist[0], waist[1], P(34 + stride * 40, -4), P(-30 - stride * 30, -4)])
             sk.inkfill(skirt, a=1.0, dur=0.3)
@@ -3564,7 +3565,8 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         for j in range(4):
             _incise(sk, quad(P(-18, -136 + j * 2), P(-50 - j * 6, -170 + j * 8), P(-88 - j * 4, -226 + j * 22)), w=1.5, L=L2)
         _limb(sk, [P(18, -140), P(60, -130), P(96, -132)], 10 * sc)
-        _limb(sk, [P(10, -140), P(24, -122), P(40, -132)], 10 * sc)
+        # the drawing hand at the string, the arm short and straight against the chest (fix round 4: no folded V)
+        _limb(sk, [P(10, -140), P(26, -136), P(40, -132)], 10 * sc)
         bow = arc(*P(96, -132), 18 * sc, 70 * sc, -80, 80, 14)
         if f < 0:
             bow = arc(*P(96, -132), 18 * sc, 70 * sc, 100, 260, 14)
@@ -3619,7 +3621,7 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
             sk.inkfill(np.array([P(-50, -290), P(-10, -294), P(0, -120), P(-64, -120)]), a=1.0)
             _limb(sk, [P(-30, -310), P(-30, -290)], 13 * sc)
             _head(sk, *P(-24, -326), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
-            _limb(sk, [P(-10, -270), P(46, -232), P(110, -224)], 10 * sc)
+            _limb(sk, [P(-10, -270), P(50, -244), P(110, -224)], 10 * sc)       # the rein arm, long and straight
             for m in mouths:
                 sk.add(smooth(P(110, -224), ((P(110, -224)[0] + m[0]) / 2, (P(110, -224)[1] + m[1]) / 2 + 10 * sc), m),
                        w=1.6, a=1.0, wob=0.05)
@@ -3628,7 +3630,8 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
             sk.inkfill(np.array([P(-120, -170), P(-60, -170), P(-40, -120), P(-130, -116)]), a=1.0)
             _limb(sk, [P(-96, -300), P(-96, -284)], 12 * sc)
             _head(sk, *P(-100, -314), sc * 0.95, f=-f, hair='long', L2=L2, female=True)
-            _limb(sk, [P(-100, -270), P(-140, -330), P(-150, -390)], 10 * sc)
+            # her flung arm: one long, nearly straight line up and back (fix round 4: no kink at the elbow)
+            _limb(sk, [P(-100, -270), P(-128, -330), P(-150, -390)], 10 * sc)
             _limb(sk, [P(-44, -260), P(-80, -220)], 10 * sc)
             out['hand_raised'] = P(-150, -390)
             out['head'] = P(-24, -326)
@@ -3678,14 +3681,18 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
             m = k
         if m < 0.5:
             hump = m * 2
-            sk.inkfill(np.array([P(-18, -250 + 60 * hump), P(20, -250 + 70 * hump), P(26, -96), P(-24, -96)]), a=1.0)
+            sk.inkfill(np.array([P(-22, -236 + 60 * hump), P(-16, -248 + 60 * hump), P(-6, -252 + 62 * hump),
+                                 P(10, -252 + 66 * hump), P(20, -246 + 70 * hump), P(24, -234 + 70 * hump),
+                                 P(26, -96), P(-24, -96)]), a=1.0)
             sk.inkfill(np.array([P(-22, -110), P(24, -110), P(28, -70), P(-26, -70)]), a=1.0)
             _limb(sk, [P(8, -76), P(14, -40), P(20, -4)], 12 * sc)
             _limb(sk, [P(-6, -76), P(-12, -40), P(-20, -4)], 12 * sc)
             _limb(sk, [P(2, -284 + 60 * hump), P(2, -262 + 60 * hump)], 12 * sc)
             _head(sk, *P(6, -298 + 70 * hump), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
-            _limb(sk, [P(16, -236 + 60 * hump), P(60, -230 + 40 * hump), P(110 - 40 * hump, -240 + 40 * hump)], 10 * sc)
-            out['hand'] = P(110 - 40 * hump, -240 + 40 * hump)
+            # pointing up at the tree in one straight line from the shoulder (fix round 4, build 10: the level arm
+            # beside the upright neck read as a right angle)
+            _limb(sk, [P(16, -236 + 60 * hump), P(58, -262 + 50 * hump), P(100 - 20 * hump, -290 + 60 * hump)], 10 * sc)
+            out['hand'] = P(100 - 20 * hump, -290 + 60 * hump)
         else:
             g = (m - 0.5) * 2
             ob = ellpoly(*P(0, -110 - 40 * (1 - g)), 46 * sc, 80 * sc, 26)
@@ -3736,7 +3743,7 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
         _head(sk, *P(-66, -314), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
         cloak = np.array([P(-50, -270), P(20, -240), P(40, -200), P(-20, -160)])
         sk.inkfill(cloak, a=1.0)
-        _limb(sk, [P(-40, -260), P(0, -250), P(26, -262)], 10 * sc)
+        _limb(sk, [P(-40, -260), P(-4, -254), P(28, -258)], 10 * sc)
         sk.inkfill(np.array([P(10, -250), P(46, -252), P(52, -150), P(0, -150)]), a=1.0)
         _limb(sk, [P(30, -268), P(32, -250)], 11 * sc)
         _head(sk, *P(40, -264), sc * 0.95, f=-f, hair='long', L2=L2, female=True)

@@ -135,8 +135,8 @@ def make(S):
     d.line([(W / 2 - 60, 425), (W / 2 + 60, 425)], fill=RED, width=4)
     if S['sub']:
         centered(d, 440, S['sub'], fsub, INK)
-    # the channel name above the hook, clear of the Shorts player's buttons and captions at the bottom (build 9)
-    centered(d, 170, 'Myths in Ink', fsub, (120, 100, 80))
+    # no channel name on the frame: the Shorts player already shows it, and both top and bottom bands sit under the
+    # player's own buttons (Gemini, builds 9 and 10)
     base_arr = np.asarray(base, np.float32)
     pic_top = 500 if S['sub'] else 470
     tmp = os.path.join(D, S['name'] + '.raw.mp4')

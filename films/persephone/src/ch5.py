@@ -278,7 +278,9 @@ def ch5_frieze_dis(sk, x, fr, f=-1, s=1.0, t0=None):
     def P(dx, dy):
         return (x + f * dx * sc, yb + dy * sc)
     hy = -270
-    sk.inkfill(np.array([P(-17, hy + 46), P(21, hy + 44), P(19, -150), P(-16, -150)]), dur=0.3)
+    # sloped, rounded shoulders (fix round 4: a flat square torso top read as an arm held out level)
+    sk.inkfill(np.array([P(-18, hy + 56), P(-15, hy + 46), P(-8, hy + 41), P(12, hy + 40), P(19, hy + 43),
+                         P(23, hy + 50), P(22, hy + 58), P(19, -150), P(-16, -150)]), dur=0.3)
     sk.inkfill(np.array([P(-16, -152), P(19, -152), P(38, -4), P(-34, -4)]), dur=0.3)
     for j in range(3):
         St._incise(sk, seg(P(-8 + j * 12, -140), P(-16 + j * 20, -14)), w=1.8, L=L2)
@@ -290,12 +292,13 @@ def ch5_frieze_dis(sk, x, fr, f=-1, s=1.0, t0=None):
     St._head(sk, *P(6, hy), sc, f=f, beard=True, hair='bun', L2=L2, female=False)
     # the sceptre arm reaching forward and down to the staff, nearly straight (fix round 3: the elbow folded at
     # about 70 deg read as square)
-    St._limb(sk, [P(18, hy + 46), P(36, -196), P(58, -176)], 11 * sc)
+    # fix round 4 (build 10, shot 618): the hand now rests lower on the staff, at the hip, the arm one long straight line
+    St._limb(sk, [P(18, hy + 46), P(39, -184), P(58, -142)], 11 * sc)
     sk.add(np.array([P(58, -346), P(60, -4)]), w=4 * sc, a=1.0, wob=0.05)
     sk.inkfill(ellpoly(*P(58, -352), 7 * sc, 9 * sc, 10), a=1.0)
     St._incise(sk, seg(P(-12, hy + 50), P(14, hy + 48)), w=1.6, L=L2)
     sk.on(Ls)
-    return dict(head=P(6, hy), chest=P(4, -230), hand=P(58, -176))
+    return dict(head=P(6, hy), chest=P(4, -230), hand=P(58, -142))
 
 
 def ch5_arrow_items(tip, ang, sc, L=6, a=1.0):
@@ -722,9 +725,11 @@ def shots(TM):
         i0 = len(sk.items)
         cast.frieze_figure(sk, 'venus', 380, fr=fr, t0=0.0)
         _fit(sk, i0, max(0.8, u_v + 0.1), max(0.8, u_v + 0.1) + 1.1)
+        ch5_snap_fills(sk, i0)          # fix round 4: no see-through ghost of her while she inks in
         i0 = len(sk.items)
         co = St.frieze_figure(sk, 'cupid', 640, fr=fr, t0=0.0)
         _fit(sk, i0, u_cu - 0.2, u_cu + 0.9)
+        ch5_snap_fills(sk, i0)
         # lift the nocked arrow out of the drawing: it is dynamic until it flies
         nock = sk.items.pop()
         # the chariot comes into view as the camera follows the arrow
@@ -833,6 +838,7 @@ def shots(TM):
         i0 = len(sk.items)
         po = cast.frieze_figure(sk, 'proserpina_pick', xp, fr=fr, t0=0.0)
         _fit(sk, i0, 0.8, max(1.8, min(u_in + 0.6, 2.0)))
+        ch5_snap_fills(sk, i0)
         # the fruit she picks, in her raised hand
         hand = np.array(po['hand'])
         fc = hand + np.array((10 * sc, -12 * sc))
@@ -865,7 +871,11 @@ def shots(TM):
             return s_.items
         asc0 = figure_items('ascalaphus', 0.0)
         end0 = max(it[-2] + it[-1] for it in asc0)
-        asc0 = [it[:-2] + (it[-2] * 0.8 / end0, it[-1] * 0.8 / end0) for it in asc0]
+        # fix round 4 (build 10): inked over 0.8 s in drawing order, the half-drawn man showed a see-through body and
+        # a level arm beside the bare neck stub (read as a right-angle arm). Now his silhouette (body, head) lands
+        # solid at once and only the strokes (legs, arm, incisions) draw on over the next half second
+        asc0 = [(it[:-2] + (0.0, 0.1)) if it[0] == 'k' else
+                (it[:-2] + (0.08 + 0.45 * it[-2] / end0, max(0.06, it[-1] * 0.45 / end0))) for it in asc0]
         ks = np.linspace(0.04, 0.96, 12)
         morph = [at_time(figure_items('ascalaphus', float(k)), 1e9) for k in ks]
         owl = at_time(figure_items('owl', 1.0), 1e9)
