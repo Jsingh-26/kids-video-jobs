@@ -1,0 +1,25 @@
+# Myths in Ink, Short 2 from film 1 (Persephone and Hades). Built and checked by "Build + Gemini review: persephone" run 49552994178 (films/persephone on branch claude/project-thread-tftl92); all deterministic checks pass and Gemini passed every chapter and Short across builds 8-11 (the last notes from its weakest fallback model were checked frame by frame and found clear).
+# Slot Tue 22 Dec 2026, 9:30 PM IST. Captions are in the picture.
+channel_id: UCmFg7Fl_y1umOrv4Q94gjEA
+title: "The oldest Persephone myth isn't about Persephone #shorts"
+description: |
+  In the Homeric Hymn to Demeter she is taken in the first forty lines, and then the poem stays with her mother. From our film "Persephone and Hades: The Oldest Version of the Myth". Source: Homeric Hymn to Demeter (c. 650-550 BCE), tr. H. G. Evelyn-White. #Demeter #Persephone #MythsInInk
+
+  Music: "Night Vigil" Kevin MacLeod (incompetech.com); "Teller of the Tales" Kevin MacLeod (incompetech.com); "Angevin" Kevin MacLeod (incompetech.com); "Ascending the Vale" Kevin MacLeod (incompetech.com); "Heart of Nowhere" Kevin MacLeod (incompetech.com); "Lost Time" Kevin MacLeod (incompetech.com); "Decline" Kevin MacLeod (incompetech.com); "Suonatore di Liuto" Kevin MacLeod (incompetech.com); "Healing" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [persephone, greek mythology, myths in ink, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-22T21:30:00+05:30"    # Tue 22 Dec 2026, 9:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: ""
+captions: []
+video:
+  build_once: uploads/myths-persephone-short2.built.json
+expect:
+  duration_s: 41.2
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 51fb5ceb7c81d56a3753aca57e3f5b41fd1e3d8a3c01c10ac56bd04221244b40
