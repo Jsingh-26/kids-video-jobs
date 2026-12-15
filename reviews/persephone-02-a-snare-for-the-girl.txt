@@ -1,6 +1,9 @@
-Model: gemini-3.5-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:51: The daughters of Ocean have stiff right-angle arms (elbows lifted square with forearms hanging down) while picking flowers.
+2. 2:00: Helios' arms are stiff right-angles (elbows lifted square with forearms pointing up).
+
+VERDICT: FIX

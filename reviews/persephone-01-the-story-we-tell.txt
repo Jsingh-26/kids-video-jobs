@@ -1,8 +1,11 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
 VERDICT: FIX
 
 NOTES:
-1. 0:14 - Demeter's arm holding the grain has a stiff right-angle pose (upper arm extended horizontally square with the shoulder and forearm hanging vertically straight down). Adjust the arm pose to look more natural.
+1. 00:25 Hades' right arm is stiff (elbow lifted square with the forearm hanging down).
+2. 00:43 Zeus's right arm is stiff (elbow lifted square with the forearm hanging down).
+3. 01:29 Persephone's right arm is stiff (elbow lifted square with the forearm hanging down).
+4. 01:35 Persephone's right arm in the book illustration is stiff (elbow lifted square with the forearm hanging down).
 
 VERDICT: FIX

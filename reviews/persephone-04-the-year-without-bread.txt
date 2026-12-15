@@ -1,7 +1,14 @@
-Model: gemini-3.5-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
+VERDICT: FIX
 
-NOTES: none
+NOTES:
+1. 0:10 - Background watercolor wash flickers noticeably during the zoom out.
+2. 0:43 - The three women walking across the field are sliding; their footfalls do not match their movement speed across the screen.
+3. 1:11 - The gods walking in with gifts are sliding; their footfalls do not match their movement speed across the screen.
+4. 1:26 - Background watercolor wash flickers in the field scene.
+5. 2:43 - Demeter is floating above the ground line while running, and her feet are sliding.
+6. 2:51 - Persephone is floating above the ground line while running, and her feet are sliding.
+7. 3:48 - Persephone is floating above the ground line while walking, and her feet are sliding.
 
-VERDICT: PASS
+VERDICT: FIX

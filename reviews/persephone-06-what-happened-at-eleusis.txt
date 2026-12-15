@@ -1,12 +1,6 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.5-flash-lite
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 02:45: In the terracotta band sequence, the figure on the left has a stiff right-angle arm (upper arm horizontal, forearm vertical).
-2. 02:48: In the terracotta band sequence, the figure with torches has stiff right-angle arms.
-3. 02:52: In the terracotta band sequence, the figure in the chariot has a stiff right-angle arm.
-4. 03:01: Demeter has a stiff right-angle arm raised (upper arm horizontal, forearm vertical).
-5. 03:44: Demeter has stiff right-angle arms while walking with torches.
-
-VERDICT: FIX
+VERDICT: PASS

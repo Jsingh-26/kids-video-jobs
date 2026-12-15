@@ -7,8 +7,7 @@
 [PASS] pops: none outside planned cuts
 [NOTE] hard cuts: 172 cuts; 58 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
 [NOTE] cut sheets: 29 sheets written (two frames per cut)
-[NOTE] mix vs script: 1 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: delete: script "she leaves olympus she takes the shape of an old woman the kind who nurses the children of kings and walks unrecognised among mortals until she comes" / heard ""
-[PASS] mix vs script: parts 1-69: 2.7% of words differ; 0 stretches of 3+ words (details in transcript.txt)
+[FAIL] mix vs script: parts 1-69: 2.3% of words differ; 1 stretches of 3+ words: insert: script "" / heard "to the world she is the one who is the one who is the one who is" (details in transcript.txt)
 [PASS] captions: 302 captions, all clean
 [PASS] voice gaps: every part ends 0.4 s or more before the next
 [NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)
