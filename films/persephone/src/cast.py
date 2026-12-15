@@ -1727,13 +1727,15 @@ def demeter(pose='stand', form='goddess', veil=True, stride=0.0, lift=(0.0, 0.0)
         sw = -stride
         sp.update(arm_n=_A((14 + 22 * sw, -114 + 3 * abs(sw))), arm_f=_A((4 - 20 * sw, -114)))
     elif p == 'torches':
-        sp.update(arm_n=_A((56, -146), 'grip'), arm_f=_A((-8, -138), 'grip'),
+        # build 9 (Gemini): torches held low and forward, arms long and open (hands at chest height folded the
+        # elbows square)
+        sp.update(arm_n=_A((64, -122), 'grip'), arm_f=_A((-20, -124), 'grip'),
                   hold_n=lambda F, g, a, s_: _torch_shaft(F, g, 0.10, lo=5, name='torch_n'),
                   hold_f=lambda F, g, a, s_: _torch_shaft(F, g, -0.14, lo=-1, name='torch_f'))
         if form == 'goddess':
             sp.update(expr=expr or 'stern')
     elif p == 'stand_torch':
-        sp.update(arm_n=_A((54, -150), 'grip'), arm_f=_A((0, -114)),
+        sp.update(arm_n=_A((62, -126), 'grip'), arm_f=_A((0, -114)),
                   hold_n=lambda F, g, a, s_: _torch_shaft(F, g, 0.04, lo=5, name='torch_n'))
     elif p == 'run':
         sp.update(stride=stride or 1.1, lift=lift if any(lift) else (6, 26), lean=0.2, flying=1.0,
@@ -2222,10 +2224,10 @@ def girl(pose='stand', role='daughter', variant=0, stride=0.0, lift=(0.0, 0.0), 
         sp.update(stride=0.4, lift=(18, 0), lean=-0.08, bow=-0.04, arm_n=_A((70, -236), 'open', wrist=-0.4),
                   arm_f=_A((-24, -150), 'fist', wrist=1.0), tilt=-0.1, expr=expr or 'smile')
     elif p == 'procession':
-        sp.update(arm_n=_A((52, -168), 'grip'), arm_f=_A((4 + 18 * stride, -114)),
+        sp.update(arm_n=_A((60, -132), 'grip'), arm_f=_A((4 + 18 * stride, -114)),
                   hold_n=lambda F, g, a, s_: _branch(F, g, lo=6))
     elif p == 'torch':
-        sp.update(arm_n=_A((54, -150), 'grip'), arm_f=_A((4 + 18 * stride, -114)),
+        sp.update(arm_n=_A((62, -126), 'grip'), arm_f=_A((4 + 18 * stride, -114)),
                   hold_n=lambda F, g, a, s_: _torch_shaft(F, g, 0.05, lo=5, name='torch_n'))
     elif p == 'finger_to_lips':
         sp.update(arm_n=_A((38, -206), 'point', aim=(34, -232)), arm_f=_A((0, -114)), expr=expr or 'calm')
@@ -4669,7 +4671,7 @@ def frieze_figure(sk, kind, x, y=None, s=1.0, f=1, fr=None, t0=None, k=1.0):
 
     if kind == 'venus':
         # the instructing arm out and a little raised, open at the elbow; the other hand at her hip
-        h = person(arms=(('f', [(50, -200), (86, -208)]), ('b', [(-8, -170), (6, -150)])))
+        h = person(arms=(('f', [(50, -196), (88, -184)]), ('b', [(-14, -170), (-18, -132)])))
         out['hand'] = h[0]
         out['head'] = P(6, -262)
     elif kind in ('ceres', 'torchbearer'):

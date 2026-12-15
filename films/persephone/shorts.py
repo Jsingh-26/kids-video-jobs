@@ -135,7 +135,8 @@ def make(S):
     d.line([(W / 2 - 60, 425), (W / 2 + 60, 425)], fill=RED, width=4)
     if S['sub']:
         centered(d, 440, S['sub'], fsub, INK)
-    d.text((W - 40 - d.textlength('Myths in Ink', font=fsub), 1520), 'Myths in Ink', font=fsub, fill=(120, 100, 80))
+    # the channel name above the hook, clear of the Shorts player's buttons and captions at the bottom (build 9)
+    centered(d, 170, 'Myths in Ink', fsub, (120, 100, 80))
     base_arr = np.asarray(base, np.float32)
     pic_top = 500 if S['sub'] else 470
     tmp = os.path.join(D, S['name'] + '.raw.mp4')
