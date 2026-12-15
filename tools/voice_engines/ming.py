@@ -31,7 +31,7 @@ def sh(cmd, env, timeout=600):
 def run(job, in_dir, out_dir):
     tok = os.environ.get("KAGGLE_SECRET", "").strip()
     if not tok:
-        print("status no-kaggle-key")
+        print("status no-gpu-key")
         return 1
     rc, o = sh([sys.executable, "-m", "pip", "install", "-q", "kaggle"], dict(os.environ))
     print("pip kaggle", rc, o[-300:])
@@ -57,10 +57,10 @@ def run(job, in_dir, out_dir):
     rec["steps"].append({"push": rc, "out": o})
     shutil.rmtree(kd, ignore_errors=True)
     if rc != 0 or "error" in o.lower() and "successfully" not in o.lower():
-        print("status kaggle-push-failed")
+        print("status gpu-job-start-failed")
         json.dump(rec, open(os.path.join(out_dir, "kaggle.json"), "w"), indent=1)
         return 1
-    print("status kaggle-pushed")
+    print("status gpu-job-started")
     t0, state = time.time(), ""
     while time.time() - t0 < float(job.get("timeout_min", 90)) * 60:
         time.sleep(45)
@@ -71,7 +71,7 @@ def run(job, in_dir, out_dir):
             break
     rec["state"] = state
     rec["wait_s"] = round(time.time() - t0)
-    print("status kaggle-" + state)
+    print("status gpu-job-" + state)
     od = tempfile.mkdtemp()
     rc, o = sh(["kaggle", "kernels", "output", f"{USER}/{slug}", "-p", od], env, timeout=900)
     rec["steps"].append({"output": rc, "out": o[-500:]})
@@ -83,8 +83,8 @@ def run(job, in_dir, out_dir):
     shutil.rmtree(od, ignore_errors=True)
     rc, o = sh(["kaggle", "kernels", "delete", f"{USER}/{slug}", "-y"], env, timeout=120)
     rec["steps"].append({"delete": rc, "out": o[-300:]})
-    print("status kaggle-deleted" if rc == 0 else "status kaggle-not-deleted")
+    print("status gpu-job-removed" if rc == 0 else "status gpu-job-not-removed")
     json.dump(rec, open(os.path.join(out_dir, "kaggle.json"), "w"), indent=1)
     ok = got == len(job["calls"])
-    print("status ming-audio-" + ("complete" if ok else "missing"))
+    print("status audio-" + ("complete" if ok else "missing"))
     return 0 if ok else 1
