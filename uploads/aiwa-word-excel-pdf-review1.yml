@@ -1,0 +1,21 @@
+# AI Workflows Academy, video 2 REVIEW CUT 1 (private, no publish time). Gemini PASS (reviews/aiwa-v2-cut1.txt).
+# Jaspreet chose a private YouTube upload for his review (Dec 15) and okayed the push of the file to this repo.
+channel_id: UCmX3JNyhsnruBFRfSEl28gA
+title: "[Review cut 1] One Click Word, Excel and PDF with Claude"
+description: |
+  Private review copy of video 2. Not for publishing.
+tags: []
+category_id: "27"
+language: en
+privacy: private
+made_for_kids: false
+playlist_id: ""
+playlist_name: ""
+video:
+  repo_branch: claude/project-thread-cz6bdr
+  repo_path: films/aiwa-word-excel-pdf/review/video2-cut1.mp4
+expect:
+  duration_s: 621.710000
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
