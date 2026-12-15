@@ -1,8 +1,8 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: PASS
+VERDICT: FIX
 
 NOTES:
-none
+1. 0:14 - Demeter's arm holding the grain has a stiff right-angle pose (upper arm extended horizontally square with the shoulder and forearm hanging vertically straight down). Adjust the arm pose to look more natural.
 
-VERDICT: PASS
+VERDICT: FIX

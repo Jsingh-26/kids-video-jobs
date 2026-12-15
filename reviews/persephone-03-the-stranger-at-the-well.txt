@@ -1,8 +1,9 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
+VERDICT: FIX
 
 NOTES:
-none
+1. 0:58: Narration. The narrator deviates from the script, saying "None other of the deathless gods is to blame... but only cloud-gathering Zeus" instead of the script's "No one is to blame... but Zeus". While this matches the text on the quote card, it is a discrepancy from the provided script.
+2. 3:48: Picture quality. During the transformation scene, Demeter's arms are held in the prohibited "stiff right-angle" pose (elbows lifted square with the forearms hanging down). This looks like a stiff animation glitch and should be adjusted to a more natural posture as per the style guide.
 
-VERDICT: PASS
+VERDICT: FIX
