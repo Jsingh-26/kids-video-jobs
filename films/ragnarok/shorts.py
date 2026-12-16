@@ -1,4 +1,5 @@
-"""The three vertical Shorts of Myths in Ink film 1, cut from the finished film (no new drawing).
+"""The three vertical Shorts of Myths in Ink film 2 (Ragnarok), cut from the finished film (no new drawing).
+Film 2: a Short can join several stretches of the film (segs), as plan section 7 asks.
 
   python3 shorts.py FILM_OUT_DIR      (the folder finish.py wrote: film.mp4, voice_stem.wav, music_stem.wav)
 Writes short1.mp4, short2.mp4, short3.mp4 (1080x1920, under 60 s) and shorts.json (ranges and layout facts).
@@ -22,7 +23,7 @@ FPS = 24
 W, H = 1080, 1920
 PAPER = (241, 230, 208)
 INK = (43, 29, 20)
-RED = (158, 27, 50)
+RED = (47, 107, 79)      # film 2 accent: mistletoe green
 FD = os.path.join(HERE, 'fonts')
 
 
@@ -50,12 +51,15 @@ def font(name, size, bold=False):
 
 
 SHORTS = [
-    dict(name='short1', hook=['SIX SEEDS?', 'NOT IN GREEK.'], sub=None, t0=T.ps(52) - 0.3, t1=T.pe(54) + 0.6, last_part=54,
-         title='Persephone didn\'t eat six pomegranate seeds'),
-    dict(name='short2', hook=['IT WASN\'T', 'A LOVE STORY'], sub='The Homeric Hymn to Demeter, c. 650-550 BCE',
-         t0=T.ps(18) - 0.3, t1=T.pe(19) + 0.6, last_part=19, title='The oldest Persephone myth isn\'t about Persephone'),
-    dict(name='short3', hook=['THE SECRET', 'NOBODY EVER TOLD'], sub=None, t0=T.ps(58) - 0.3,
-         t1=T.sent_end(60, 2) + 0.6, last_part=60, title='The best-kept secret of the ancient world'),
+    dict(name='short1', hook=['THE GODS', 'WERE TOLD'], sub=None,
+         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(75) - 0.2, T.pe(75) + 0.6)], last_part=75,
+         title='Why the Norse gods knew they would lose'),
+    dict(name='short2', hook=['THE WOLF', 'AND THE SUN'], sub=None,
+         segs=[(T.ps(31) - 0.3, T.pe(32) + 0.5), (T.ps(66) - 0.2, T.pe(66) + 0.6)], last_part=66,
+         title='The wolf that swallows the sun'),
+    dict(name='short3', hook=['TWO PEOPLE', 'SURVIVE RAGNAROK'], sub=None,
+         segs=[(T.ps(50) - 0.3, T.pe(50) + 0.5), (T.ps(64) - 0.2, T.pe(65) + 0.6)], last_part=65,
+         title='The two humans who survive Ragnarok'),
 ]
 END = 3.0
 COVER = 1.2          # seconds the finished first picture shows before the live drawing
@@ -77,7 +81,7 @@ def layout(shot):
 
 
 def words_between(a, b):
-    return [(w[0], T.v(w[1]), T.v(w[2])) for w in T.W if a <= T.v(w[1]) < b]
+    return [(myth.shown(w[0]), T.v(w[1]), T.v(w[2])) for w in T.W if a <= T.v(w[1]) < b]
 
 
 def caption_groups(ws):
@@ -123,9 +127,13 @@ def centered(d, y, txt, f, fill):
 
 
 def make(S):
-    t0, t1 = S['t0'], S['t1']
-    dur = t1 - t0
-    caps = caption_groups(words_between(t0, t1))
+    segs = S['segs']
+    t0, t1 = segs[0][0], segs[-1][1]
+    dur = sum(b - a for a, b in segs)
+    caps, off = [], 0.0                       # captions on the Short's own clock
+    for a, b in segs:
+        caps += [(txt, x - a + off, y - a + off) for txt, x, y in caption_groups(words_between(a, b))]
+        off += b - a
     fh, fsub, fcap = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34), font('EBGaramond[wght].ttf', 74, True)
     fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
     base = Image.new('RGB', (W, H), PAPER)
@@ -147,13 +155,18 @@ def make(S):
     # cover: a Short's first second shows its first picture finished (a scroller decides in that second); the live
     # drawing takes over at COVER
     first = myth.shot_at(t0 + 0.4)
-    t_cov = min(t1 - 0.5, (first.end or t0 + 6) - 0.25)
+    t_cov = min(segs[0][1] - 0.5, (first.end or t0 + 6) - 0.25)
     if layout(first)[0] == 'wide':
         # a card or table that builds up is the point of its opening: no finished cover (Gemini read it as a flash)
         t_cov = None
     cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2)) if t_cov is not None else None
-    for i, fr in enumerate(frames(os.path.join(D, 'film.mp4'), t0, dur)):
-        t = tc = t0 + i / FPS                # tc: the sound's time, which the captions follow even under the cover
+    def seg_frames():
+        off = 0.0
+        for a, b in segs:
+            for j, fr in enumerate(frames(os.path.join(D, 'film.mp4'), a, b - a)):
+                yield a + j / FPS, off + j / FPS, fr
+            off += b - a
+    for i, (t, tc, fr) in enumerate(seg_frames()):     # t: film time; tc: the Short's clock (captions follow it)
         if cover is not None and i < int(COVER * FPS):
             fr, t = cover, t_cov
         shot = myth.shot_at(t)
@@ -188,10 +201,11 @@ def make(S):
     end = Image.new('RGB', (W, H), PAPER)
     de = ImageDraw.Draw(end)
     centered(de, 700, 'Full film:', fend1, INK)
-    centered(de, 770, 'Persephone and Hades,', fend1, INK)
-    centered(de, 830, 'the oldest version', fend1, INK)
+    centered(de, 770, 'Ragnarok,', fend1, INK)
+    centered(de, 830, 'the whole story', fend1, INK)
     de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
     centered(de, 975, 'Myths in Ink', fend2, INK)
+    centered(de, 1085, 'Subscribe for more', fend1, INK)
     e = np.asarray(end, np.uint8).tobytes()
     for _ in range(int(END * FPS)):
         enc.stdin.write(e)
@@ -200,13 +214,23 @@ def make(S):
     import soundfile as sf
     v, _ = sf.read(os.path.join(D, 'voice_stem.wav'), dtype='float32')
     mu, _ = sf.read(os.path.join(D, 'music_stem.wav'), dtype='float32')
-    a0, a1 = int(t0 * SR), int(t1 * SR)
-    n = a1 - a0 + int(END * SR)
-    vv = np.zeros(n, np.float32); seg = v[a0:a1]; vv[:len(seg)] = seg
-    mm = mu[a0:a0 + n].copy()
-    if len(mm) < n:
-        mm = np.concatenate([mm, np.zeros((n - len(mm), 2), np.float32)])
-    tail = np.ones(n, np.float32); k = a1 - a0
+    # voice and music joined segment by segment (the music gets a short crossfade at each join); after the last
+    # segment the music runs on under the end card
+    k = int(round(dur * SR)); n = k + int(END * SR)
+    vv = np.zeros(n, np.float32); mm = np.zeros((n, 2), np.float32); pos = 0; xf = int(0.25 * SR)
+    for si, (a, b) in enumerate(segs):
+        a0, a1 = int(a * SR), int(b * SR)
+        L = min(a1 - a0, n - pos)
+        seg = v[a0:a0 + L]; vv[pos:pos + len(seg)] = seg
+        L2 = (n - pos) if si == len(segs) - 1 else L
+        ms = mu[a0:a0 + L2].copy()
+        if si > 0 and len(ms) > xf:                  # fade the new music in over the old one's tail
+            ms[:xf] *= np.linspace(0, 1, xf)[:, None]
+        if si < len(segs) - 1 and len(ms) > xf:
+            ms[-xf:] *= np.linspace(1, 0, xf)[:, None]
+        mm[pos:pos + len(ms)] += ms
+        pos += L
+    tail = np.ones(n, np.float32)
     tail[k:] = 10 ** (6 / 20) * np.linspace(1, 0, n - k)          # music lifts a little, then fades out on the end card
     fi = int(0.6 * SR); tail[:fi] *= np.linspace(0, 1, fi)
     out = mm * tail[:, None] + vv[:, None]
@@ -218,7 +242,7 @@ def make(S):
                     '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
                     os.path.join(D, S['name'] + '.mp4')], check=True)
     os.remove(tmp); os.remove(wav)
-    open(os.path.join(D, S['name'] + '.txt'), 'w').write('Narration of this Short, as read:\n\n' + ' '.join(w[0] for w in words_between(t0, t1)) + '\n')
+    open(os.path.join(D, S['name'] + '.txt'), 'w').write('Narration of this Short, as read:\n\n' + ' '.join(w[0] for a, b in segs for w in words_between(a, b)) + '\n')
     voiced = T.k_real >= S['last_part']
     return dict(name=S['name'], title=S['title'], voiced=voiced, film_from=round(t0, 2), film_to=round(t1, 2),
                 seconds=round(dur + END, 2), hook=S['hook'], layout=facts)

@@ -323,3 +323,18 @@ def shot_at(t):
 def frame_at(t):
     s = shot_at(t)
     return s.frame(t - s.start)
+
+
+# ------------------------------------------------------------------ caption spellings (film 2)
+# The voice is fed respellings so it says Norse names sensibly (plan 4a); captions and on-screen text use the plain
+# English forms (plan parts_plain.py: same words, same order). shown() maps one script word to its caption form.
+SHOWN = {'Slaypnir': 'Sleipnir', 'Voluspah': 'Voluspa', 'Thock': 'Thokk', 'Siggin': 'Sigyn', "Teer's": "Tyr's",
+         'Teer': 'Tyr', 'Nagulfar': 'Naglfar', 'Hrim': 'Hrym', 'Meemir': 'Mimir', 'Igdrasil': 'Yggdrasil',
+         'Frayr': 'Freyr', 'Veedar': 'Vidar', 'Vahli': 'Vali', 'Vafthroodnir': 'Vafthrudnir', 'Leef': 'Lif',
+         'Leefthrahsir': 'Lifthrasir', 'Howksboke': 'Hauksbok'}
+
+
+def shown(w):
+    m = re.match(r"^(\W*)(.*?)([.,;:!?]*)$", w)
+    a, core, z = m.groups()
+    return a + SHOWN.get(core, core) + z

@@ -1,4 +1,4 @@
-"""Finish Myths in Ink film 1: the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
+"""Finish Myths in Ink film 2 (Ragnarok): the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
 chapter clips Gemini reviews.
 
   python3 finish.py CHUNKS_DIR OUT_DIR
@@ -180,10 +180,10 @@ def ts(t):
     return f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(round(t % 1 * 1000)) % 1000:03d}'
 
 
-CAPTION_SPELL = {'Evelyn White': 'Evelyn-White'}   # the voice script's plain spellings -> the printed ones
+CAPTION_SPELL = {}   # the voice script's plain spellings -> the printed ones
 SMALL = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'and', 'or', 'but', 'for', 'at', 'by', 'with', 'from', 'her', 'his',
          'their', 'its', 'that', 'is', 'was', 'as', 'into'}
-W = T.W[:T.idx[T.k_real][1]] if T.k_real else []
+W = [[myth.shown(w[0])] + list(w[1:]) for w in T.W[:T.idx[T.k_real][1]]] if T.k_real else []   # captions in plain spellings (film 2)
 def _ends_sentence(w):
     return w[0][-1] in '.?!' or w[0].endswith('."')
 
