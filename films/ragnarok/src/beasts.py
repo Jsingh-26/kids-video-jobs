@@ -22,6 +22,10 @@ PUBLIC API
            fenrir_jaws(sk, x, ground_y, s, f, jaw, ...) the giant head framing: lower jaw on the earth, upper jaw
              against (and out of) the sky; furrow, foreleg with snapped fetter. anchors returned as a dict.
            fenrir_jaws_dyn(u, ..., jaw=fn) the jaw closing as the cut
+           wolf_head(jaw, kind, head, ..., big=False|True, s_big) the head alone; big=True is the close-up (s 5-12,
+             put(..., lw=2.2-3)): the same illustrator's head as Fenrir's (_bighead), with a ruff of long locks
+           (fenrir_head / wolf_head(big=True) share _bighead: nose pad and nostril, black lips, a few teeth, brow
+             ridge, glinting eye, reed-pen fur locks and broken hatching, ochre-umber washes)
   sleipnir sleipnir(phase, gait, leap, saddle, col, ...) -> BFig   gait: stand | walk | gallop | leap
              anchors: saddle (seat of a rider), cantle, rein (mouth ring), withers, stirrup
            sleipnir_dyn(u, x, y, s, f, gait, speed, layer) gallop cycle;  sleipnir_leap_dyn(u, x0, x1, y, ...)
@@ -51,7 +55,7 @@ import math
 import numpy as np
 from figs import Fig
 from ink2 import (seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot, wave, Sketch, at_time, GLOW, HIC,
-                  clip_below, clip_poly_below)
+                  clip_below, clip_poly_below, hatch_lines)
 from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, SKIN, SKIN2, SKIN3,
                  LINEN, FIRE, GREENW, EMBER, IRON, GOLDH)
 
@@ -855,9 +859,13 @@ def wolf(pose='stand', phase=0.0, jaw=None, head=None, tail=None, kind='wolf', a
         F.s(ell(rc[0], rc[1], 5.0, 6.0), w=1.8, g='head', lo=W_LO['collar'])
         ring = rc + nrm * 5
     if stain:
-        ch = T([(88, -104)])[0]
-        F.wash(ellpoly(ch[0], ch[1], 9, 14, 16), DARK, 0.55, g='body', lo=0)
-        F.wash(ellpoly(ch[0] + 1, ch[1] + 4, 5, 8, 12), DARK, 0.45, g='body', lo=0)
+        # on the chest's front, under the throat (the sitting body's chest stands further back and higher)
+        ch = T([(50, -118) if sit else (88, -104)])[0]
+        th = np.linspace(0, TAU, 18, endpoint=False)
+        rr = 1 + 0.18 * np.sin(3 * th + 0.7) + 0.1 * np.sin(5 * th + 2.1)
+        blot = np.stack([ch[0] + 8.5 * rr * np.cos(th), ch[1] + 12.5 * rr * np.sin(th)], 1)
+        F.wash(blot, DARK, 0.55, g='body', lo=0)
+        F.wash(np.array([ch + (-3, 8), ch + (2, 9), ch + (1, 22), ch + (-1, 23)]), DARK, 0.6, g='body', lo=0)
     if fetter and 'fore' in joints:
         Jn = joints['fore']
         c = Jn[1] + (Jn[2] - Jn[1]) * 0.3
@@ -886,15 +894,39 @@ def wolf(pose='stand', phase=0.0, jaw=None, head=None, tail=None, kind='wolf', a
     return F
 
 
-def wolf_head(jaw=0.0, kind='wolf', head=0.0, detail=1, tone=1.0, age=1.0, ruff=True):
+def wolf_head(jaw=0.0, kind='wolf', head=0.0, detail=1, tone=1.0, age=1.0, ruff=True, big=False, s_big=9.0, col=None,
+              glaze=1.0, eye=None):
     """the wolf's head alone, for close-ups and emblems (shot 003 'a wolf's open jaw', the timeline emblem, the
     wolf's head struck on the snow): head-local coords, the skull centre at the origin, muzzle toward +x, about
-    75 px long at s=1 (place with s 2-6). jaw opens the mouth (radians); head tilts it (- raises the muzzle).
-    ruff=True adds the shaggy neck behind. Anchors as wolf(): eye, nose, jaw_tip, upper_jaw_tip, jaw_hinge, ear."""
+    75 px long at s=1. jaw opens the mouth (radians, the lower jaw drops); head tilts it (- raises the muzzle).
+    ruff=True adds the shaggy neck behind. Anchors as wolf(): eye, nose, jaw_tip, upper_jaw_tip, jaw_hinge, ear.
+      big=False: the clean small head (place with s 2-4).
+      big=True:  THE CLOSE-UP (place with s 5-12, put(..., lw=2.2-3) for a pen-sized line): the illustrator's head
+                 of fenrir_head (nose pad and nostril, black lips, a few teeth, brow ridge, glinting amber eye, reed-pen
+                 fur and hatching, ochre-umber washes), with a ruff of long locks behind. tone 1.0 a warm umber coat,
+                 1.4-1.8 near brown-black. Layers lo 0..5 (mouth inside lo 0: put anything in the mouth at lo 1).
+                 s_big: the scale it will be placed at (sizes the swelling of lines and the fur locks); col overrides
+                 the coat colour, glaze scales its ochre glaze (0.2: a cold brown-black, the thumbnail's jaw); eye
+                 None = amber, or a wash colour (STONE: a pale, cold eye where the sun must be the only warm thing)."""
     F = BFig()
+    H = lambda P: rot(np.asarray(P, float), (0, 0), head)
+    if big:
+        col = col or {'wolf': (150, 128, 104), 'garm': HOUND, 'fenrir': BH_COL, 'cub': (150, 128, 104)}[kind]
+        J = np.array([16.0, 9.0])
+        c = 0.054
+        G, info = _bighead(jaw_down=jaw, pen=1 / 2.6, detail=detail, col=col, tone=tone,
+                           neck='ruff' if ruff else None, rib=2.6 * 1.15 * (c * s_big / 1.145) ** 0.5 / (c * s_big),
+                           deep=True, glaze=glaze, eye=eye)
+        M = lambda P: H(J[None] + np.asarray(P, float).reshape(-1, 2) * c)
+        for p_ in G.parts:
+            F.parts.append(dict(p_, P=M(p_['P'])))
+        F.anchors.update(eye=tuple(M(info['eye'])[0]), nose=tuple(M(info['nose'])[0]),
+                         jaw_tip=tuple(M(info['lower_tip'])[0]), upper_jaw_tip=tuple(M(info['upper_tip'])[0]),
+                         jaw_hinge=tuple(M([(0.0, 0.0)])[0]), head=tuple(M([(150.0, -200.0)])[0]),
+                         ear=tuple(M(info['ear'])[0]), gape=tuple(M(info['gape'])[0]))
+        return F
     col = {'wolf': WOLFC, 'garm': HOUND, 'fenrir': FENR, 'cub': WOLFC}[kind]
     furamp = {'wolf': 4.0, 'garm': 3.0, 'fenrir': 6.0, 'cub': 3.0}[kind]
-    H = lambda P: rot(np.asarray(P, float), (0, 0), head)
     if ruff:
         crest = _sm((-2, -14), (-18, -12), (-32, -2), (-44, 16))
         throat = _sm((-30, 44), (-12, 38), (2, 28), (8, 22))
@@ -953,185 +985,530 @@ def _gum_line(P0, P1, bow, n=60):
     return C
 
 
+# ======================================================================= THE BIG WOLF HEAD (close-ups, Fenrir)
+# One illustrator's wolf head in profile, authored in "profile" coords: the mouth's hinge (lip corner) at the origin,
+# muzzle toward +x, nose tip at x ~950, y down; the lower jaw's underside on y = 150 (Fenrir's head lies on it).
+# fenrir_head() uses it at frame scale (x k); wolf_head(big=True) maps it into wolf_head's head-local coords.
+_BH_GUM_LO = _gum_line((70.0, -34.0), (850.0, 42.0), -18.0)     # the lower lip edge (Fenrir's anchors stand on it)
+
+
+def _pip(pts, poly):
+    """points inside polygon (ray casting, vectorised)"""
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    P = np.asarray(poly, float)
+    x, y = pts[:, :1], pts[:, 1:]
+    x1, y1 = P[None, :, 0], P[None, :, 1]
+    x2, y2 = np.roll(P[:, 0], -1)[None], np.roll(P[:, 1], -1)[None]
+    c = ((y1 > y) != (y2 > y)) & (x < (x2 - x1) * (y - y1) / np.where(np.abs(y2 - y1) < 1e-12, 1e-12, y2 - y1) + x1)
+    return (c.sum(1) % 2) == 1
+
+
+def _arcpar(P, n=60):
+    return _resample(np.asarray(P, float), max(1.0, plen_(P) / (n - 1)))
+
+
+def plen_(P):
+    P = np.asarray(P, float)
+    return float(np.sum(np.hypot(*np.diff(P, axis=0).T)))
+
+
+def _at(P, fr):
+    """point at arc-length fraction fr of polyline P"""
+    P = np.asarray(P, float)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    s = fr * d[-1]
+    return np.array([np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])])
+
+
+def _sub(P, f0, f1, step=6.0):
+    """the piece of polyline P between arc-length fractions f0..f1"""
+    P = np.asarray(P, float)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    s = np.linspace(f0 * d[-1], f1 * d[-1], max(2, int((f1 - f0) * d[-1] / step) + 2))
+    return np.stack([np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])], 1)
+
+
+def _pen_line(F, P, w, a=1.0, lo=0, g='head', rng=None, breaks=1, taper=0.5, gap=0.035, rib=1.0):
+    """a reed-pen contour: the line broken into runs (small gaps); each run is a thin drawn stroke (it inks on
+    along its path) and a tapered ribbon that swells to width w in the middle (it fades in after)"""
+    P = np.asarray(P, float)
+    if len(P) < 2:
+        return
+    rng = rng if rng is not None else np.random.default_rng(len(P))
+    cuts = np.sort(rng.uniform(0.15, 0.85, breaks)) if breaks else np.array([])
+    edges = [0.0]
+    for c in cuts:
+        edges += [c - gap * rng.uniform(0.4, 1.0), c + gap * rng.uniform(0.2, 0.6)]
+    edges.append(1.0)
+    for i in range(0, len(edges), 2):
+        f0, f1 = edges[i], edges[i + 1]
+        if f1 - f0 < 0.02:
+            continue
+        run = _sub(P, f0, f1, 5.0)
+        F.s(run, w=w * taper * 0.8, a=a, g=g, lo=lo)
+        Q = _ribbon(run, w * rib * rng.uniform(0.85, 1.1), t0=0.25, t1=0.3, lo_w=0.3)
+        if Q is not None:
+            F.ink(Q, g=g, lo=lo, a=a * 0.95)
+
+
+def _fur_field(region, ang_fn, n, L, rng, curl=0.35, jit=0.22, group=2, spread=0.22):
+    """reed-pen fur marks filling a region: clumps of `group` short curved strokes following the flow ang_fn(p)
+    (radians); strokes whose end leaves the region are dropped. Returns a list of polylines."""
+    region = np.asarray(region, float)
+    lo_, hi_ = region.min(0), region.max(0)
+    pts = rng.uniform(lo_, hi_, (n * 4, 2))
+    pts = pts[_pip(pts, region)][:n]
+    out = []
+    for p in pts:
+        a = ang_fn(p) + rng.normal(0, jit)
+        l = L * rng.uniform(0.65, 1.3)
+        d = np.array([math.cos(a), math.sin(a)])
+        nr = np.array([-d[1], d[0]])
+        c = rng.uniform(-curl, curl) * l
+        for j in range(group):
+            q = p + nr * (j - (group - 1) / 2) * spread * l + d * rng.uniform(-0.1, 0.1) * l
+            lj = l * rng.uniform(0.75, 1.05)
+            S = np.array([q, q + d * lj * 0.5 + nr * c * 0.55, q + d * lj + nr * c])
+            if _pip(S[2:], region)[0] and _pip(S[:1], region)[0]:
+                out.append(_sm(*[tuple(v) for v in S]))
+    return out
+
+
+def _ribbon(P, w, t0=0.3, t1=0.35, lo_w=0.18):
+    """a reed-pen stroke as a filled ribbon: full width w in the middle, tapering to lo_w*w over the first t0 and
+    last t1 of its length (draw with F.ink). P: polyline."""
+    S = _resample(np.asarray(P, float), max(1.5, plen_(P) / 40.0))
+    if len(S) < 3:
+        return None
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(S, axis=0).T))])
+    u = d / max(d[-1], 1e-9)
+    prof = np.minimum(np.clip(u / max(t0, 1e-3), 0, 1), np.clip((1 - u) / max(t1, 1e-3), 0, 1))
+    wv = w * (lo_w + (1 - lo_w) * np.sin(prof * math.pi / 2)) / 2
+    N = _normals(S)
+    return np.vstack([S + N * wv[:, None], (S - N * wv[:, None])[::-1]])
+
+
+def _lock(b, tip, w, bend=0.18):
+    """one fur lock as a tapered ink shape from its root b to its tip"""
+    b, tip = np.asarray(b, float), np.asarray(tip, float)
+    d = tip - b
+    nr = np.array([-d[1], d[0]])
+    m = b + d * 0.5 + nr * bend
+    return _ribbon(_sm(tuple(b), tuple(m), tuple(tip)), w, t0=0.15, t1=0.75, lo_w=0.08)
+
+
+def _lock_row(F, P, out_sign, L, every, rng, w, lo, R, lean=0.6, inset=0.35, a=0.85, bend=0.16, skip=0.0, wav=0.0):
+    """a row of tapered fur locks along P (rooted inside, sweeping out past P, leaning back toward P's start).
+    skip drops that share of the locks at random; wav (px) lets the roots wander off the row (clumps)"""
+    S = _resample(np.asarray(P, float), every)
+    N = _normals(S) * out_sign
+    T = np.gradient(S, axis=0)
+    T = T / (np.hypot(T[:, 0], T[:, 1])[:, None] + 1e-9)
+    for i in range(len(S)):
+        if skip and rng.uniform() < skip:
+            continue
+        l = L * rng.uniform(0.6, 1.15)
+        b = S[i] - N[i] * (l * inset + rng.normal(0, wav)) + T[i] * rng.normal(0, every * 0.2)
+        tip = S[i] + N[i] * l * rng.uniform(0.3, 0.65) - T[i] * l * lean
+        Q = _lock(b, tip, w * rng.uniform(0.7, 1.15), bend=bend * rng.uniform(-0.3, 1.0))
+        if Q is not None:
+            F.ink(R(Q), g='head', lo=lo, a=a * rng.uniform(0.8, 1.0))
+
+
+def _big_tooth(F, gum, f0, f1, h, lean, lo, pen, out_sign=1, R=None, kind='cone'):
+    """a tooth standing on the lip edge `gum` between arc fractions f0..f1, pointing along the normal (out_sign
+    picks the side), tip leaning back by `lean` x h; kind cone (canine, incisor) | blade (carnassial, 3 cusps).
+    R maps the result (the jaw's rotation)."""
+    R = R or (lambda P: P)
+    a, b = _at(gum, f0), _at(gum, f1)
+    t = (b - a) / (np.hypot(*(b - a)) + 1e-9)
+    n = np.array([t[1], -t[0]]) * out_sign
+    if kind == 'blade':
+        m1, m2 = a + (b - a) * 0.35, a + (b - a) * 0.72
+        O = np.vstack([[a], [a + (m1 - a) * 0.5 + n * h * 0.45], [m1 + n * h * 0.25 + t * h * lean * 0.3],
+                       [a + (b - a) * 0.55 + n * h * 1.0 + t * h * lean], [m2 + n * h * 0.3], [m2 + (b - m2) * 0.5 + n * h * 0.55],
+                       [b]])
+        O = _sm(*[tuple(v) for v in O])
+        tip = a + (b - a) * 0.55 + n * h + t * h * lean
+    else:
+        tip = (a + b) / 2 + n * h + t * h * lean
+        sa = _sm(tuple(a), tuple(a + (tip - a) * 0.55 + t * h * 0.07 + n * h * 0.04), tuple(tip))
+        sb = _sm(tuple(tip), tuple(b + (tip - b) * 0.5 + t * h * 0.1), tuple(b))
+        O = np.vstack([sa, sb[1:]])
+    O = R(O)
+    F.occ(O, g='head', lo=lo)
+    F.wash(O, OCHRE, 0.2, g='head', lo=lo)
+    sh = R(np.vstack([[a + (b - a) * 0.62], [(a + b) / 2 * 0.3 + tip * 0.7 + t * h * 0.04], [b]]))
+    F.wash(sh, UMBERW, 0.35, g='head', lo=lo)
+    F.s(O, w=1.5 * pen, a=0.95, g='head', lo=lo)
+    if h > 60:
+        F.s(R(_sm(tuple(a + (b - a) * 0.7 + n * h * 0.12), tuple((a + b) / 2 * 0.35 + tip * 0.65 + t * h * 0.06),
+                  tuple(tip - n * h * 0.06))), w=0.9 * pen, a=0.5, g='head', lo=lo)
+    return R(tip[None])[0]
+
+
+def _hatch(poly_, ang, sp, rng, dash=70.0, gap=0.3, wob=2.0):
+    """reed-pen hatching: parallel strokes broken into short dashes with small gaps and a little wobble"""
+    out = []
+    for q in hatch_lines(poly_, ang, sp, rng, shrink=0.3):
+        a, b = q[0], q[1]
+        L = float(np.hypot(*(b - a)))
+        n = max(1, int(round(L / dash)))
+        d = (b - a) / max(L, 1e-9)
+        nr = np.array([-d[1], d[0]])
+        for i in range(n):
+            f0 = (i + rng.uniform(0, gap)) / n
+            f1 = (i + 1 - rng.uniform(0, gap)) / n
+            if f1 - f0 < 0.15 / n:
+                continue
+            p0 = a + (b - a) * f0 + nr * rng.normal(0, wob)
+            p1 = a + (b - a) * f1 + nr * rng.normal(0, wob)
+            out.append(np.array([p0, p1]))
+    return out
+
+
+def _toward(P, c, f):
+    """polygon P shrunk toward point c by factor f"""
+    c = np.asarray(c, float).reshape(1, 2)
+    return c + (np.asarray(P, float) - c) * f
+
+
+BH_COL = (132, 102, 76)     # the close-up wolf's coat: a warm umber (with an ochre glaze over it)
+
+
+def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, neck='ground', seed=3, glint=True,
+             rib=1.0, deep=False, glaze=1.0, eye=None):
+    """the illustrator's wolf head in profile coords (see the note above). jaw_up turns the upper jaw and skull up
+    about the hinge (Fenrir); jaw_down drops the lower jaw (an ordinary wolf). pen: width multiplier (a main
+    contour is ~4.2 x pen px). neck: 'ground' (Fenrir's neck lying behind the jaws) | 'ruff' (a shaggy neck and
+    ruff behind the head, for a head alone) | None. tone scales the coat washes (1.4: near brown-black).
+    Layers lo 0 mouth inside, 1 tongue / neck / lip corner, 2 lower jaw, 3 upper jaw, 4 eye and nose, 5 glints.
+    Returns (F, info): info holds profile-space points for anchors."""
+    F = BFig()
+    rng = np.random.default_rng(seed)
+    col = col or BH_COL
+    I = lambda P: np.asarray(P, float).reshape(-1, 2)
+
+    def Wp(P):
+        # the skull drawn forward over the muzzle's root (a wolf's muzzle, not a crocodile's): points above the lip
+        # and behind the stop shift toward the nose; the lips and the hinge stay put
+        P = I(P)
+        sx = np.clip((560.0 - P[:, 0]) / 260.0, 0, 1)
+        sy = np.clip((-P[:, 1] - 60.0) / 150.0, 0, 1)
+        return np.stack([P[:, 0] + 140.0 * sx * sy, P[:, 1]], 1)
+    Ru = (lambda P: rot(Wp(P), (0.0, 0.0), -jaw_up)) if jaw_up else Wp
+    Rl = (lambda P: rot(I(P), (0.0, 0.0), jaw_down)) if jaw_down else I
+    jaw = jaw_up + jaw_down
+    W1, W2, W3 = 4.2 * pen, 2.6 * pen, 1.5 * pen      # main contour, secondary, fine
+    rw = pen * rib                                     # filled shapes (locks, swells) scale with the geometry
+    g = 150.0
+    ca = min(0.95, 0.5 * tone)
+    # ------------------------------------------------------------------ profile geometry (closed mouth)
+    gum_lo = _BH_GUM_LO
+    ulip = _arcpar(_sm((60, -38), (200, -16), (380, 9), (520, 24), (620, 34), (700, 46), (760, 56), (812, 53),
+                       (852, 40), (882, 24), (906, 12)), 60)
+    nose = _sm((872, -96), (905, -105), (936, -90), (951, -57), (947, -20), (931, 1), (906, 7), (885, -5), (870, -30),
+               (862, -62), (872, -96))
+    mtop = _sm((872, -96), (790, -116), (680, -140), (560, -170), (462, -198), (392, -228), (356, -268), (334, -318),
+               (306, -366), (250, -404), (160, -432), (50, -458), (-60, -478), (-150, -490))
+    ear_f = _sm((-150, -490), (-196, -640), (-256, -800), (-296, -884))
+    ear_b = _sm((-296, -884), (-340, -770), (-394, -610), (-446, -476))
+    skull_b = _sm((-446, -476), (-520, -380), (-570, -220), (-560, -40), (-500, 100), (-430, g))
+    jowl = _sm((-430, g), (-300, 140), (-170, 90), (-70, 30), (10, -22), (60, -38))
+    upper = np.vstack([ulip, [(916, 6), (922, 2), (931, 1), (947, -20), (951, -57), (936, -90), (905, -105)],
+                       mtop, ear_f[1:], ear_b[1:], skull_b[1:], jowl[1:-1]])
+    chin = _sm((850, 42), (886, 52), (906, 76), (907, 106), (888, 136), (858, 150))
+    if deep:
+        under = _sm((858, 150), (640, 168), (360, 192), (80, 206), (-60, 196))
+        back = _sm((-60, 196), (-92, 80), (-40, -12), (20, -30), (70, -34))
+    else:
+        under = _sm((858, 150), (600, 153), (300, 155), (-60, 157))
+        back = _sm((-60, 157), (-82, 60), (-40, -12), (20, -30), (70, -34))
+    lowjaw = np.vstack([gum_lo, chin[1:], under[1:], back[1:]])
+    ex, ey = 205.0, -326.0
+    # ------------------------------------------------------------------ the mouth inside (lo 0)
+    if jaw > 0.02:
+        GL, UL = Rl(gum_lo), Ru(ulip)
+        pv = np.array([8.0, -26.0])
+        fm = (GL[-1] + UL[-1]) / 2 * 0.86 + pv * 0.14
+        front = _sm(tuple(GL[-1]), tuple(fm), tuple(UL[-1]))
+        gape = np.vstack([GL, front[1:-1], UL[::-1], [pv]])
+        F.occ(gape, g='head', lo=0)
+        # the roof of the mouth: a band inside the upper teeth, mid-brown with its ridges; the rest a dark void that
+        # deepens toward the throat
+        NU = _normals(UL)
+        sg_ = 1.0 if np.sum(NU.mean(0) * (GL.mean(0) - UL.mean(0))) > 0 else -1.0
+        wpal = np.interp(np.linspace(0, 1, len(UL)), [0, 0.2, 0.6, 1.0], [0, 46, 62, 30])
+        PI = UL + NU * sg_ * wpal[:, None]
+        pal = np.vstack([UL, PI[::-1]])
+        void = np.vstack([GL, front[1:-1], PI[::-1], [pv]])
+        F.wash(pal, UMBERW, 0.7, g='head', lo=0)
+        F.wash(pal, DARK, 0.3, g='head', lo=0)
+        F.wash(void, DARK, 0.9, g='head', lo=0)
+        F.wash(void, UMBERW, 0.5, g='head', lo=0)
+        # (washes of one colour on one layer do not add up: the later shape's alpha replaces the earlier where they
+        # overlap, so a gradient is built from nested shapes of rising alpha)
+        F.wash(_toward(void, pv, 0.7), DARK, 1.0, g='head', lo=0)
+        vk = min(1.7, max(1.0, tone))          # a darker coat gets a darker mouth, so the gape still reads
+        if vk > 1.0:
+            F.ink(void, g='head', lo=0, a=0.3 * (vk - 1))
+        for f_, a_ in ((0.55, 0.22), (0.38, 0.36), (0.22, 0.5)):
+            F.ink(_toward(void, pv, f_), g='head', lo=0, a=min(0.85, a_ * vk))
+        F.s(PI[8:-2], w=W3, a=0.55, g='head', lo=0)
+        if detail:
+            for fr in np.linspace(0.3, 0.86, 8):
+                i_ = int(fr * (len(UL) - 1))
+                a_, b_ = UL[i_] + NU[i_] * sg_ * 10, PI[i_] - NU[i_] * sg_ * 4
+                t_ = UL[min(i_ + 2, len(UL) - 1)] - UL[max(i_ - 2, 0)]
+                t_ = t_ / (np.hypot(*t_) + 1e-9)
+                F.s(_sm(tuple(a_), tuple((a_ + b_) / 2 - t_ * 10), tuple(b_ - t_ * 4)), w=W3 * 0.9, a=0.5, g='head',
+                    lo=0)
+            # the far side's canines and lip edges, faint: depth
+            for gum_, R_, f0, f1, h, sg in ((gum_lo, Rl, 0.845, 0.875, 84, 1), (ulip, Ru, 0.75, 0.78, 90, -1)):
+                gg = gum_ + np.array([-38.0, -24.0 * sg])
+                a_, b_ = _at(gg, f0), _at(gg, f1)
+                t_ = (b_ - a_) / (np.hypot(*(b_ - a_)) + 1e-9)
+                n_ = np.array([t_[1], -t_[0]]) * sg
+                tp = (a_ + b_) / 2 + n_ * h * min(1.0, jaw / 0.4) - t_ * h * 0.15
+                ft = R_(np.vstack([a_, (a_ + tp) / 2 + t_ * h * 0.04, tp, b_]))
+                F.occ(ft, g='head', lo=1)
+                F.wash(ft, UMBERW, 0.75, g='head', lo=1)
+                F.wash(ft, DARK, min(0.9, 0.5 * max(1.0, tone)), g='head', lo=1)
+                F.s(ft, w=W3, a=0.5, g='head', lo=1)
+        # the tongue lying in the lower jaw, its tip short of the canine
+        tg = Rl(np.vstack([_sm((110, -44), (330, -40), (520, -18), (650, 2), (708, 2), (730, -10)),
+                           _sm((730, -10), (722, 14), (640, 24), (480, 22), (300, 6), (110, -8))]))
+        F.occ(tg, g='head', lo=1)
+        F.wash(tg, UMBERW, 0.55, g='head', lo=1)
+        F.wash(tg, OCHRE, 0.4, g='head', lo=1)
+        F.wash(Rl(np.vstack([_sm((150, -38), (400, -30), (620, -2)), _sm((620, 8), (400, -12), (150, -24))])), HIC, 0.3,
+               g='head', lo=1)
+        F.s(tg, w=W3 * 1.2, a=0.9, g='head', lo=1)
+        F.s(Rl(_sm((170, -26), (420, -18), (650, 10))), w=W3 * 0.8, a=0.45, g='head', lo=1)
+    # ------------------------------------------------------------------ the neck / ruff behind (lo 1)
+    if neck == 'ground':
+        top_n = _sm((-200, -330), (-470, -500), (-760, -520), (-960, -300), (-1000, g + 10))
+        nk = np.vstack([[(40, -20)], top_n, [(0, g + 10)]])
+        F.occ(nk, g='head', lo=1)
+        F.wash(nk, col, ca * 1.1, g='head', lo=1)
+        F.wash(nk, OCHRE, 0.25 * glaze, g='head', lo=1)
+        _lock_row(F, top_n, -1, 110, 30, rng, 10 * rw, 1, I, lean=-0.55)
+        if detail:
+            for r_ in range(1, 4):
+                row = top_n + np.array([60.0 + 30 * r_, 110.0 * r_])
+                _lock_row(F, row, -1, 100, 44, rng, 7 * rw, 1, I, lean=-0.55, inset=0.2, a=0.55)
+    elif neck == 'ruff':
+        rtop = _sm((-430, -470), (-620, -420), (-800, -220), (-870, 60), (-800, 300))
+        rbot = _sm((-800, 300), (-540, 340), (-280, 280), (-60, 180), (60, 120))
+        rf = np.vstack([rtop, rbot[1:], [(60, -20), (-200, -320)]])
+        F.occ(rf, g='head', lo=1)
+        F.wash(rf, col, ca * 1.1, g='head', lo=1)
+        F.wash(rf, OCHRE, 0.25 * glaze, g='head', lo=1)
+        F.wash(np.vstack([rbot, _sm((60, 60), (-280, 200), (-560, 250), (-760, 220))]), DARK, 0.3, g='head', lo=1)
+        for P_, ln in ((rtop, -1.0), (rbot[::-1], -1.0)):
+            _lock_row(F, P_, -1, 130, 34, rng, 11 * rw, 1, I, lean=ln, inset=0.55, skip=0.1, wav=8)
+        if detail:
+            for r_ in range(1, 4):
+                row = rtop + np.array([110.0 * r_, 40.0 * r_])
+                _lock_row(F, row[:len(row) - r_ * 3], -1, 120, 44, rng, 8 * rw, 1, I, lean=-0.95, inset=0.3, a=0.6,
+                          skip=0.2, wav=10)
+    # the stretched lip at the mouth's corner, with its fold
+    if jaw > 0.02:
+        web = np.vstack([Rl(gum_lo[:7]), Rl([(20, -30)]), [(-14, -14)], Ru([(20, -30)]), Ru(ulip[:7])[::-1]])
+        F.occ(web, g='head', lo=1)
+        F.wash(web, col, ca, g='head', lo=1)
+        F.wash(web, DARK, 0.35, g='head', lo=1)
+        F.ink(np.vstack([Rl(gum_lo[:8]), [(-14, -14)], Ru(ulip[:8])[::-1]]), g='head', lo=1, a=0.7)
+        c0 = (Rl(gum_lo[6:7])[0] + Ru(ulip[6:7])[0]) / 2
+        F.s(_sm(tuple(c0), tuple(c0 * 0.5 + np.array([-16.0, -18.0])), (-30.0, -24.0)), w=W2, a=0.9, g='head', lo=1)
+    # ------------------------------------------------------------------ the lower jaw (lo 2)
+    LJ = Rl(lowjaw)
+    F.occ(LJ, g='head', lo=2)
+    F.wash(LJ, col, ca, g='head', lo=2)
+    F.wash(LJ, OCHRE, 0.3 * glaze, g='head', lo=2)
+    F.wash(Rl(np.vstack([_sm((880, 112), (600, 100), (300, 96), (-60, 92)), under[::-1]])), DARK, 0.38, g='head', lo=2)
+    th = np.linspace(24, 9, len(gum_lo))[:, None] * np.array([[0.0, 1.0]])
+    F.ink(Rl(np.vstack([gum_lo - th * 0.45, (gum_lo + th)[::-1]])), g='head', lo=2, a=0.86)
+    _pen_line(F, Rl(gum_lo), W2, lo=2, rng=rng, rib=rib, breaks=1)
+    _pen_line(F, Rl(chin), W1, lo=2, rng=rng, rib=rib, breaks=0)
+    _pen_line(F, Rl(_sub(under, 0.0, 0.75)), W1 * 0.9, lo=2, rng=rng, rib=rib, breaks=2)
+    _lock_row(F, _sub(chin, 0.4, 1.0), -1, 36, 15, rng, 5 * rw, 2, Rl, lean=-0.4)
+    if deep:
+        _lock_row(F, _sub(under, 0.08, 1.0), -1, 70, 26, rng, 7 * rw, 2, Rl, lean=-0.6, skip=0.15)
+    if detail:
+        lj_field = np.vstack([_sm((840, 74), (600, 62), (300, 46), (0, 26)), _sm((-40, 130), (300, 142), (600, 142),
+                                                                             (860, 136))])
+        for q in _fur_field(lj_field, lambda p: math.pi + 0.06, 40, 54, rng, curl=0.25):
+            F.s(Rl(q), w=W3 * 0.9, a=0.5, g='head', lo=2)
+        for q in _hatch(np.vstack([_sm((860, 104), (500, 100), (100, 94)), _sm((100, 150), (500, 152), (860, 146))]),
+                        55, 12.0, rng, dash=40):
+            F.s(Rl(q), w=W3 * 0.85, a=0.36, g='head', lo=2)
+        for q in ((818, 78), (796, 90), (772, 82)):
+            F.ink(Rl(ellpoly(q[0], q[1], 3.4, 3.0, 8)), g='head', lo=2, a=0.6)
+    # lower teeth: two incisors, the canine, two premolars, the carnassial (a few, well placed: not a saw)
+    tk = min(1.0, jaw / 0.35)
+    if jaw > 0.04:
+        for f0, f1, h, ln in ((0.27, 0.33, 52, 0.12), (0.32, 0.355, 34, 0.0), (0.62, 0.66, 32, 0.12), (0.855, 0.905, 128, -0.2), (0.94, 0.96, 28, 0.0),
+                              (0.965, 0.986, 26, 0.05)):
+            _big_tooth(F, gum_lo, f0, f1, h * (0.35 + 0.65 * tk), ln, 2, pen, out_sign=1, R=Rl)
+    # ------------------------------------------------------------------ the upper jaw and skull (lo 3)
+    U = Ru(upper)
+    F.occ(U, g='head', lo=3)
+    F.wash(U, col, ca, g='head', lo=3)
+    F.wash(U, OCHRE, 0.32 * glaze, g='head', lo=3)
+    top_plane = _sm((860, -92), (700, -134), (500, -186), (390, -230), (372, -212), (480, -170), (700, -112),
+                    (850, -76))
+    F.wash(Ru(top_plane), HIC, 0.24, g='head', lo=3)
+    side_sh = np.vstack([ulip[6:54], _sm((850, 0), (820, -30), (620, -44), (400, -70), (220, -92), (110, -64))])
+    sock = np.vstack([_sm((330, -330), (276, -380), (190, -398), (100, -392), (70, -360)),
+                      _sm((70, -360), (130, -356), (200, -372), (262, -350), (330, -330))])
+    cheek_sh = _sm((60, -60), (-60, -140), (-220, -230), (-420, -260), (-560, -150), (-540, 40), (-430, 140),
+                   (-300, 130), (-170, 80), (-70, 22), (60, -60))
+    ear_in = np.vstack([_sm((-190, -540), (-226, -660), (-276, -810)), _sm((-276, -810), (-322, -700), (-380, -520))])
+    thu = np.linspace(20, 7, len(ulip))[:, None] * np.array([[0.0, -1.0]])
+    F.ink(Ru(np.vstack([ulip, (ulip + thu)[::-1]])), g='head', lo=3, a=0.86)
+    # contours: reed-pen, broken; the silhouette roughened by fur locks where the coat is long
+    _pen_line(F, Ru(ulip), W2, lo=3, rng=rng, rib=rib, breaks=1)
+    F.s(Ru(_sm((906, 12), (916, 6), (922, 2))), w=W2, g='head', lo=3)
+    _pen_line(F, Ru(_sub(mtop, 0.0, 0.36)), W1, lo=3, rng=rng, rib=rib, breaks=1)
+    _pen_line(F, Ru(_sub(mtop, 0.36, 0.62)), W1, lo=3, rng=rng, rib=rib, breaks=0)
+    _pen_line(F, Ru(_sub(mtop, 0.62, 1.0)), W1 * 0.9, lo=3, rng=rng, rib=rib, breaks=1)
+    _lock_row(F, _sub(mtop, 0.8, 1.0), -1, 50, 24, rng, 6 * rw, 3, Ru, lean=-0.9)
+    _pen_line(F, Ru(ear_f), W1, lo=3, rng=rng, rib=rib, breaks=0)
+    _pen_line(F, Ru(ear_b), W1 * 0.9, lo=3, rng=rng, rib=rib, breaks=1)
+    _lock_row(F, _sub(ear_b, 0.35, 1.0), -1, 56, 26, rng, 7 * rw, 3, Ru, lean=-0.6)
+    F.s(Ru(_sm((-190, -540), (-226, -660), (-276, -810))), w=W3, a=0.6, g='head', lo=3)
+    _lock_row(F, _sm((-176, -520), (-214, -640), (-262, -790)), 1, 70, 22, rng, 6 * rw, 3, Ru, lean=0.35, inset=0.1,
+              a=0.7)
+    _lock_row(F, _sub(skull_b, 0.0, 0.92), -1, 110, 28, rng, 10 * rw, 3, Ru, lean=-0.65)
+    _lock_row(F, _sub(jowl, 0.0, 0.8), -1, 110, 28, rng, 10 * rw, 3, Ru, lean=-0.6)
+    # the stop, the brow ridge, the muzzle's plane break, the cheek's ruff in rows of locks
+    F.s(Ru(_sm((392, -228), (364, -250), (344, -284))), w=W3, a=0.6, g='head', lo=3)
+    _pen_line(F, Ru(_sm((326, -350), (276, -388), (190, -410), (100, -404))), W2, a=0.95, lo=3, rng=rng, rib=rib, breaks=0)
+    F.s(Ru(_sm((360, -232), (580, -150), (830, -82))), w=W3, a=0.45, g='head', lo=3)
+    rows = (_sm((170, -262), (60, -246), (-80, -272), (-240, -326), (-380, -388)),
+            _sm((130, -170), (10, -150), (-130, -180), (-290, -236), (-440, -300)),
+            _sm((80, -92), (-30, -62), (-170, -82), (-330, -134), (-490, -196)),
+            _sm((-10, -10), (-120, 30), (-260, 24), (-410, -20), (-530, -80)))
+    for i, row in enumerate(rows):
+        sw = np.sin(np.linspace(0, math.pi, len(row)))[:, None] * np.array([[-30.0, 64.0]])
+        F.wash(Ru(np.vstack([row, (row + sw)[::-1]])), DARK, 0.3, g='head', lo=3)
+        _lock_row(F, row, 1, 96 + 12 * i, 26, rng, 8 * rw, 3, Ru, lean=-0.5, inset=0.12, a=0.72, skip=0.2,
+                  wav=7)
+    F.wash(Ru(sock), DARK, 0.28, g='head', lo=3)
+    F.wash(Ru(side_sh), DARK, 0.36, g='head', lo=3)
+    F.wash(Ru(ear_in), DARK, 0.48, g='head', lo=3)
+    if detail:
+        for row_, (y0, n0) in enumerate(((-60, 5), (-38, 6), (-16, 5))):
+            for i in range(n0):
+                x_ = 712 + i * 26 + row_ * 8
+                F.ink(Ru(ellpoly(x_, y0 + rng.normal(0, 2), 3.2, 3.0, 8)), g='head', lo=3, a=0.6)
+        regions = (
+            (np.vstack([_sub(mtop, 0.02, 0.34), _sm((380, -232), (580, -150), (840, -80))]), lambda p: math.pi + 0.32,
+             36, 40),
+            (np.array([(340, -300), (300, -366), (160, -432), (-60, -478), (-150, -490), (-260, -420), (-120, -380),
+                       (60, -410), (200, -398), (300, -340)]), lambda p: math.pi + 0.22, 30, 50),
+            (np.vstack([ulip[12:54] + np.array([0, -26.0]), _sm((830, -40), (600, -72), (300, -100), (140, -110))]),
+             lambda p: math.pi + 0.22, 14, 44),
+        )
+        for reg, fn, n_, L_ in regions:
+            for q in _fur_field(reg, fn, n_, L_, rng):
+                F.s(Ru(q), w=W3 * 0.9, a=0.5, g='head', lo=3)
+        for x_ in np.arange(180.0, 840.0, 30.0):
+            t_ = (x_ - 180) / 660.0
+            ytop = -90 + 70 * t_ + rng.normal(0, 6)
+            yb = np.interp(x_, ulip[:, 0], ulip[:, 1]) - 20 + 4 * t_
+            if yb - ytop < 30:
+                continue
+            P_ = _sm((x_ - 2, ytop), (x_ + 10 + 6 * t_, (ytop + yb) / 2), (x_ + 2, yb))
+            F.s(Ru(P_), w=W3 * 0.8, a=0.4 * rng.uniform(0.7, 1.0), g='head', lo=3)
+        for q in _hatch(cheek_sh, 48, 15.0, rng, dash=55):
+            F.s(Ru(q), w=W3 * 0.85, a=0.3, g='head', lo=3)
+        for q in _hatch(sock, 125, 10.0, rng, dash=40):
+            F.s(Ru(q), w=W3 * 0.8, a=0.36, g='head', lo=3)
+        for q in _hatch(ear_in, 70, 12.0, rng, dash=50):
+            F.s(Ru(q), w=W3 * 0.8, a=0.45, g='head', lo=3)
+    # upper teeth (on the upper lip's edge, pointing into the gape)
+    if jaw > 0.04:
+        for f0, f1, h, ln in ((0.29, 0.35, 56, -0.12), (0.345, 0.38, 34, 0.0), (0.61, 0.645, 34, -0.1), (0.765, 0.825, 150, -0.24), (0.905, 0.93, 32, 0.0),
+                              (0.935, 0.957, 32, 0.02), (0.962, 0.985, 30, 0.05)):
+            _big_tooth(F, ulip, f0, f1, h * (0.35 + 0.65 * tk), ln, 3, pen, out_sign=-1, R=Ru)
+    else:
+        # mouth shut: the canine's tip shows below the hanging lip
+        _big_tooth(F, ulip, 0.77, 0.81, 34, -0.2, 3, pen, out_sign=-1, R=Ru)
+    # ------------------------------------------------------------------ nose, eye (lo 4) and glints (lo 5)
+    F.ink(Ru(nose), g='head', lo=4, a=0.92)
+    F.s(Ru(nose), w=W2, a=1.0, g='head', lo=4)
+    nhl = np.vstack([_sm((882, -92), (906, -99), (930, -87)), _sm((926, -79), (904, -87), (886, -83))])
+    F.occ(Ru(nhl), g='head', lo=5)
+    F.wash(Ru(nhl), UMBERW, 0.4, g='head', lo=5)
+    # the nostril: a dark comma
+    F.ink(Ru(np.vstack([_sm((934, -60), (928, -42), (912, -32), (898, -32)), _sm((900, -40), (920, -48), (930, -62))])),
+          g='head', lo=5, a=1.0)
+    if detail:
+        for i, (dy, dx) in enumerate(((-36, 130), (-18, 160), (0, 140))):
+            p0 = np.array([846.0, dy])
+            F.s(Ru(_sm(tuple(p0), tuple(p0 + (dx * 0.55, -12 - 4 * i)), tuple(p0 + (dx, -4 + 7 * i)))), w=W3 * 0.6,
+                a=0.5, g='head', lo=4)
+    eye_u = _sm((140, -350), (178, -372), (228, -362), (268, -306))
+    eye_l = _sm((140, -350), (188, -322), (234, -306), (268, -306))
+    eyep = np.vstack([eye_u, eye_l[::-1][1:]])
+    F.occ(Ru(eyep), g='head', lo=4)
+    if eye is None:
+        F.wash(Ru(eyep), OCHRE, 0.8, g='head', lo=4)
+        F.wash(Ru(eyep), EMBER, 0.28, g='head', lo=4)
+    else:
+        F.wash(Ru(eyep), eye, 0.6, g='head', lo=4)
+    F.ink(Ru(ellpoly(ex + 2, ey - 6, 12, 13, 18)), g='head', lo=4, a=0.95)
+    F.wash(Ru(np.vstack([eye_u, (eye_u + np.array([0.0, 14.0]))[::-1]])), DARK, 0.55, g='head', lo=4)
+    F.ink(Ru(np.vstack([eye_u, (eye_u + np.array([0.0, 6.0]))[::-1]])), g='head', lo=4, a=0.9)
+    F.s(Ru(eye_u), w=W2 * 1.15, g='head', lo=4)
+    F.s(Ru(eye_l), w=W3 * 1.1, a=0.85, g='head', lo=4)
+    F.s(Ru(_sm((268, -306), (292, -298), (320, -276))), w=W3, a=0.7, g='head', lo=4)    # the tear line
+    F.s(Ru(_sm((140, -350), (116, -352), (92, -346))), w=W3, a=0.6, g='head', lo=4)
+    if glint:
+        hl = ellpoly(ex - 8, ey - 15, 6.0, 5.5, 10)
+        F.occ(Ru(hl), g='head', lo=5)
+        F.wash(Ru(hl), HIC, 0.5, g='head', lo=5)
+    info = dict(eye=Ru([(ex, ey - 6)])[0], nose=Ru([(935, -50)])[0], upper_tip=Ru([(906, 12)])[0],
+                lower_tip=Rl([(900, 70)])[0], ear=Ru([(-296, -884)])[0], gum_lo=Rl(gum_lo), ulip=Ru(ulip),
+                gape=(Ru([(520, 24)])[0] + Rl([(520, 26)])[0]) / 2)
+    return F, info
+
+
 def fenrir_head(jaw=0.9, k=1.0, detail=1):
-    """Fenrir's head as a close-up drawn at frame scale (k=1: the lower jaw is ~1150 px long), the hinge of the
-    jaws at the local origin, muzzle toward +x. The LOWER jaw lies flat on the earth (its underside on y = 120k);
-    the upper jaw and the skull turn up about the hinge by `jaw` radians (0 = mouth shut, the snout lying along
-    the ground; 0.9 = wide open, the upper jaw rising out of the top of a 1080 frame). Layers: the mouth's dark
-    inside lo 0 (put anything being swallowed at lo 1), the lower jaw lo 2, the upper jaw and skull lo 3.
-    Anchors: jaw_tip, upper_jaw_tip, nose, eye, hinge, gape (centre of the open mouth), lower_jaw (points along
-    the lower gum, where a foot can stand), ground."""
+    """Fenrir's head as a close-up drawn at frame scale (k=1: the lower jaw is ~900 px long), the hinge of the
+    jaws (the lip corner) at the local origin, muzzle toward +x. The LOWER jaw lies flat on the earth (its underside
+    on y = 150k); the upper jaw and the skull turn up about the hinge by `jaw` radians (0 = mouth shut, the head
+    lying on its chin; 0.9 = wide open, the upper jaw rising out of the top of a 1080 frame). Drawn as an
+    illustrator's wolf head (_bighead): nose pad and nostril, black lips, a few teeth (incisors, the canines, two
+    premolars, the carnassial), brow ridge and a glinting amber eye, fur in reed-pen marks and hatched shadow,
+    ochre-umber washes. Line widths are frame px (place with put(..., lw=1.0), as fenrir_jaws does).
+    Layers: the mouth's dark inside lo 0 (put anything being swallowed at lo 1), the lower jaw lo 2, the upper jaw
+    and skull lo 3, eye / nose lo 4-5. Anchors: jaw_tip, upper_jaw_tip, nose, eye, hinge, gape (centre of the
+    open mouth), lower_jaw (points along the lower lip's edge, where a foot can stand), ground."""
+    G, info = _bighead(jaw_up=jaw, pen=k ** 0.4, detail=detail, neck='ground')
     F = BFig()
     L1 = 880.0 * k
     g = 150.0 * k
-    lw = 5.0 * k ** 0.5
-    lt = 2.8 * k ** 0.5
-    R = lambda P: rot(np.asarray(P, float), (0.0, 0.0), -jaw)
-    # ---- the lower jaw (on the ground)
-    gum_lo = _gum_line((70 * k, -34 * k), (L1 - 30 * k, 42 * k), -18 * k)
-    chin = _sm((L1 - 30 * k, 42 * k), (L1 + 4 * k, 58 * k), (L1 + 8 * k, 90 * k), (L1 - 14 * k, g + 2 * k))
-    under = _sm((L1 - 14 * k, g + 2 * k), (L1 * 0.6, g + 10 * k), (L1 * 0.25, g + 12 * k), (-60 * k, g + 14 * k))
-    back = _sm((-60 * k, g + 14 * k), (-90 * k, 40 * k), (-40 * k, -30 * k), (70 * k, -34 * k))
-    lowjaw = np.vstack([gum_lo, chin[1:], under[1:], back[1:]])
-    lip_lo = _gum_line((40 * k, 10 * k), (L1 - 40 * k, 70 * k), -12 * k)
-    # ---- the upper jaw and skull (closed shape, then turned up by R)
-    gum_up = _gum_line((70 * k, -40 * k), (L1 - 10 * k, 30 * k), -14 * k)
-    nose_tip = (L1 + 46 * k, -8 * k)
-    muzzle_top = _sm((L1 + 26 * k, -96 * k), (L1 * 0.9, -128 * k), (L1 * 0.7, -150 * k), (L1 * 0.48, -178 * k),
-                     (300 * k, -222 * k), (230 * k, -300 * k), (110 * k, -400 * k), (-120 * k, -450 * k),
-                     (-420 * k, -420 * k))
-    snout_front = _sm((L1 - 10 * k, 30 * k), (L1 + 30 * k, 28 * k), (L1 + 58 * k, 0 * k), (L1 + 56 * k, -56 * k),
-                      (L1 + 26 * k, -96 * k))
-    skull_back = _sm((-420 * k, -420 * k), (-540 * k, -240 * k), (-520 * k, 20 * k), (-420 * k, g))
-    upper = np.vstack([gum_up[::-1], [(40 * k, -20 * k), (-200 * k, 30 * k), (-420 * k, g)],
-                       skull_back[::-1][1:], muzzle_top[::-1][1:], snout_front[::-1][1:]])
-    # ---- mouth interior: between the gums, back into the throat
-    if jaw > 0.02:
-        gape = np.vstack([gum_lo, R(gum_up)[::-1], [(20 * k, -30 * k)]])
-        F.occ(gape, g='head', lo=0)
-        F.wash(gape, DARK, 0.85, g='head', lo=0)
-        F.wash(gape, UMBERW, 0.45, g='head', lo=0)
-        # the far side's gum and teeth, faint, give the mouth its depth
-        far_lo = gum_lo + np.array([-30 * k, -26 * k])
-        far_up = R(gum_up + np.array([-30 * k, 22 * k]))
-        F.s(far_lo[10:], w=lt * 0.8, a=0.45, g='head', lo=0)
-        F.s(far_up[10:], w=lt * 0.8, a=0.45, g='head', lo=0)
-        for fr, h in ((0.86, 120), (0.6, 50), (0.42, 70)):
-            i = int(fr * 59)
-            a_, b_ = far_lo[i - 3], far_lo[i + 3]
-            m_ = (a_ + b_) / 2
-            F.s(np.vstack([a_, m_ + np.array([0, -h * k]), b_]), w=lt * 0.7, a=0.45, g='head', lo=0)
-            a_, b_ = far_up[i + 3], far_up[i - 3]
-            t_ = (b_ - a_) / (np.hypot(*(b_ - a_)) + 1e-9)
-            F.s(np.vstack([a_, (a_ + b_) / 2 + np.array([t_[1], -t_[0]]) * h * k, b_]), w=lt * 0.7, a=0.45, g='head',
-                lo=0)
-        rng = np.random.default_rng(2)
-        back = np.vstack([gum_lo[:24], R(gum_up)[:24][::-1]])
-        for q in __import__('ink2').hatch_lines(back, -50 - math.degrees(jaw) * 0.4, 22 * k, rng):
-            F.s(q, w=1.6 * k ** 0.5, a=0.3, g='head', lo=0)
-        # the throat: darker toward the hinge
-        F.ink(np.vstack([[(60 * k, -36 * k)], R([(260 * k, -70 * k)]), [(300 * k, -40 * k)]]), g='head', lo=0, a=0.55)
-        # tongue lying in the lower jaw
-        tg = np.vstack([_sm((140 * k, -40 * k), (450 * k, -40 * k), (L1 * 0.62, -20 * k), (L1 * 0.7, 0)),
-                        _sm((L1 * 0.7, 0), (L1 * 0.62, 8 * k), (400 * k, -2 * k), (140 * k, -6 * k))])
-        F.occ(tg, g='head', lo=1)
-        F.wash(tg, UMBERW, 0.75, g='head', lo=1)
-        F.wash(tg, DARK, 0.35, g='head', lo=1)
-        F.s(tg, w=lt, a=0.85, g='head', lo=1)
-        F.s(_sm((180 * k, -24 * k), (450 * k, -22 * k), (L1 * 0.6, -10 * k)), w=lt * 0.6, a=0.5, g='head', lo=1)
-    # ---- the neck behind the jaws (it stays on the ground while the skull lifts)
-    neck = np.array([(60 * k, -20 * k), (-300 * k, -260 * k), (-700 * k, -300 * k), (-760 * k, g), (0, g)])
-    F.occ(neck, g='head', lo=1)
-    F.wash(neck, FENR, 0.6, g='head', lo=1)
-    F.s(fur(_sm((-560 * k, -200 * k), (-640 * k, -40 * k), (-700 * k, g)), amp=14 * k, every=44 * k, side=1, seed=9,
-            lean=1.6, jitter=0.9), w=lw, g='head', lo=1)
-    F.s(fur(_sm((-300 * k, -262 * k), (-480 * k, -300 * k), (-700 * k, -300 * k)), amp=12 * k, every=50 * k, side=1,
-            seed=10, lean=1.6, jitter=0.9), w=lw, g='head', lo=1)
-    # ---- lower jaw drawn
-    F.occ(lowjaw, g='head', lo=2)
-    F.wash(lowjaw, FENR, 0.58, g='head', lo=2)
-    F.s(gum_lo, w=lt, g='head', lo=2)
-    F.s(chin, w=lw, g='head', lo=2)
-    F.s(fur(under, amp=12 * k, every=44 * k, side=-1, seed=3, lean=1.4, jitter=0.9), w=lw, g='head', lo=2)
-    F.s(fur(back, amp=16 * k, every=36 * k, side=-1, seed=4, lean=1.4, jitter=0.9), w=lw, g='head', lo=2)
-    F.s(lip_lo, w=lt, a=0.85, g='head', lo=2)
-    lipband = np.vstack([gum_lo, lip_lo[::-1]])
-    F.wash(lipband, DARK, 0.4, g='head', lo=2)
-    for x_ in np.linspace(0.15, 0.85, 7):
-        q = lip_lo[int(x_ * 59)]
-        F.s(_sm(tuple(q), tuple(q + np.array([-14, 10]) * k), tuple(q + np.array([-34, 12]) * k)), w=lt * 0.6,
-            a=0.45, g='head', lo=2)
-    if detail:
-        _hair_flicks(F, [((L1 * 0.9), g - 20 * k), (L1 * 0.5, g - 14 * k), (50 * k, g - 10 * k)], 28, math.pi + 0.15,
-                     38 * k, 2, 61, a=0.4, w=1.8 * k ** 0.5, g='head')
-    # lower teeth: incisors at the tip, the great canine, premolars, the carnassial
-    def gl(fr):
-        return gum_lo[min(59, max(0, int(fr * 59)))]
-    lower_teeth = [(0.985, 0.955, 34, 0.15), (0.95, 0.925, 36, 0.12), (0.91, 0.86, 150, -0.22),
-                   (0.70, 0.64, 58, -0.15), (0.585, 0.52, 66, -0.15), (0.45, 0.36, 92, -0.2),
-                   (0.33, 0.27, 44, -0.1)]
-    tk = min(1.0, 0.3 + jaw / 0.4)
-    for fa, fb, h, ln in lower_teeth:
-        _tooth(F, gl(fb), gl(fa), h * k * tk, ln, 2, lt)
-    # ---- upper jaw and skull, turned up
-    U = R(upper)
-    F.occ(U, g='head', lo=3)
-    F.wash(U, FENR, 0.6, g='head', lo=3)
-    F.s(R(gum_up), w=lt, g='head', lo=3)
-    F.s(R(snout_front), w=lw, g='head', lo=3)
-    F.s(R(fur(muzzle_top, amp=9 * k, every=80 * k, side=-1, seed=6, lean=1.5, jitter=0.9)), w=lw, g='head', lo=3)
-    F.s(R(fur(skull_back, amp=16 * k, every=40 * k, side=-1, seed=7, lean=-1.6, jitter=0.9)), w=lw, g='head', lo=3)
-    lip_up = _gum_line((40 * k, -76 * k), (L1 - 20 * k, -10 * k), 26 * k)
-    F.s(R(lip_up), w=lt, a=0.85, g='head', lo=3)
-    F.wash(R(np.vstack([gum_up, lip_up[::-1]])), DARK, 0.38, g='head', lo=3)
-    nose = np.array([(L1 - 4 * k, -86 * k), (L1 + 30 * k, -96 * k), (L1 + 60 * k, -62 * k), (L1 + 62 * k, -8 * k),
-                     (L1 + 40 * k, 8 * k), (L1 + 10 * k, -2 * k), (L1 - 10 * k, -40 * k)])
-    F.ink(R(nose), g='head', lo=3, a=0.92)
-    F.s(R(_sm((L1 + 40 * k, -16 * k), (L1 + 30 * k, -24 * k), (L1 + 26 * k, -34 * k))), w=lt, a=0.4, g='head', lo=3)
-    def gu(fr):
-        return R(gum_up)[min(59, max(0, int(fr * 59)))]
-    upper_teeth = [(0.955, 0.99, 30, -0.1), (0.92, 0.95, 32, -0.1), (0.85, 0.9, 168, 0.22),
-                   (0.62, 0.68, 60, 0.15), (0.50, 0.565, 64, 0.15), (0.32, 0.43, 104, 0.22), (0.22, 0.29, 40, 0.1)]
-    for fa, fb, h, ln in upper_teeth:
-        _tooth(F, gu(fb), gu(fa), h * k * tk, -ln, 3, lt)
-    if jaw < 0.3:
-        # nearly shut: the upper lip hangs over the lower jaw and hides the teeth (a canine tip shows)
-        hang = (0.3 - jaw) / 0.3
-        lip_edge = _sm((L1 - 4 * k, 34 * k + 40 * k * hang), (L1 * 0.82, 48 * k + 30 * k * hang),
-                       (L1 * 0.55, 30 * k + 30 * k * hang), (L1 * 0.3, 8 * k + 26 * k * hang), (70 * k, -6 * k + 20 * k * hang))
-        flap = np.vstack([_gum_line((60 * k, -60 * k), (L1 - 10 * k, 10 * k), 8 * k), lip_edge])
-        F.occ(R(flap), g='head', lo=4)
-        F.wash(R(flap), FENR, 0.6, g='head', lo=4)
-        F.wash(R(flap), DARK, 0.32, g='head', lo=4)
-        F.s(R(lip_edge), w=lw * 0.8, g='head', lo=4)
-        for fr in (0.25, 0.45, 0.65):
-            q = lip_edge[int(fr * (len(lip_edge) - 1))]
-            F.s(R(_sm(tuple(q), tuple(q + np.array([-30, -26]) * k), tuple(q + np.array([-70, -34]) * k))), w=lt * 0.7,
-                a=0.5, g='head', lo=4)
-    # the eye (amber-less: ink and paper), brow, cheek, ear root and the ruff
-    ex, ey = 170 * k, -280 * k
-    eye_u = _sm((ex - 64 * k, ey + 10 * k), (ex - 24 * k, ey - 22 * k), (ex + 30 * k, ey - 24 * k), (ex + 70 * k, ey - 6 * k))
-    eye_l = _sm((ex - 64 * k, ey + 10 * k), (ex - 10 * k, ey + 20 * k), (ex + 40 * k, ey + 12 * k), (ex + 70 * k, ey - 6 * k))
-    eyep = np.vstack([eye_u, eye_l[::-1][1:]])
-    F.occ(R(eyep), g='head', lo=4)
-    F.wash(R(eyep), OCHRE, 0.55, g='head', lo=4)
-    iris = ellpoly(ex + 4 * k, ey - 2 * k, 30 * k, 26 * k, 24)
-    F.s(R(np.vstack([iris, iris[:1]])), w=lt * 0.6, a=0.6, g='head', lo=4)
-    F.wash(R(iris), EMBER, 0.25, g='head', lo=4)
-    F.ink(R(ellpoly(ex + 6 * k, ey - 2 * k, 13 * k, 14 * k, 18)), g='head', lo=4, a=0.95)
-    hl = ellpoly(ex - 4 * k, ey - 10 * k, 4.5 * k, 4.5 * k, 8)
-    F.occ(R(hl), g='head', lo=5)
-    F.s(R(eye_u), w=lw * 1.1, g='head', lo=4)
-    F.s(R(eye_l), w=lt, g='head', lo=4)
-    F.wash(R(np.vstack([eye_u, (eye_u + np.array([0, -22 * k]))[::-1]])), DARK, 0.45, g='head', lo=4)
-    F.s(R(_sm((ex - 100 * k, ey - 40 * k), (ex - 20 * k, ey - 66 * k), (ex + 70 * k, ey - 50 * k))), w=lt, a=0.75,
-        g='head', lo=4)
-    F.s(R(_sm((ex - 64 * k, ey + 10 * k), (ex - 96 * k, ey + 40 * k), (ex - 150 * k, ey + 64 * k))), w=lt * 0.7, a=0.55,
-        g='head', lo=4)
-    F.s(R(_sm((ex + 70 * k, ey - 6 * k), (ex + 120 * k, ey + 30 * k), (ex + 160 * k, ey + 90 * k))), w=lt * 0.7, a=0.5,
-        g='head', lo=4)
-    if detail:
-        _hair_flicks(F, R([(L1 * 0.85, -80 * k), (L1 * 0.55, -150 * k), (300 * k, -190 * k), (0, -330 * k)]), 34,
-                     math.pi - jaw + 0.35, 40 * k, 3, 62, a=0.38, w=1.8 * k ** 0.5, g='head')
-        _hair_flicks(F, R([(-80 * k, -300 * k), (-300 * k, -200 * k), (-380 * k, 0)]), 30, math.pi * 0.62 - jaw,
-                     60 * k, 3, 63, a=0.4, w=2.0 * k ** 0.5, g='head')
-        F.wash(R(np.vstack([muzzle_top[2:], (muzzle_top[2:] + np.array([0, 60 * k]))[::-1]])), DARK, 0.3, g='head', lo=3)
-    # nothing of the head goes below the earth: clip every part at the ground line
     gcut = g + 3 * k
-    newp = []
-    for p_ in F.parts:
-        P_ = p_['P']
+    for p_ in G.parts:
+        P_ = p_['P'] * k
         if p_['k'] in ('s', 'r'):
             for Q in clip_below(P_, gcut):
-                newp.append(dict(p_, P=Q))
+                F.parts.append(dict(p_, P=Q))
         else:
             Q = clip_poly_below(P_, gcut)
             if Q is not None:
-                newp.append(dict(p_, P=Q))
-    F.parts = newp
+                F.parts.append(dict(p_, P=Q))
+    R = lambda P: rot(np.asarray(P, float), (0.0, 0.0), -jaw)
+    gum_lo = _BH_GUM_LO * k
+
+    def gl(fr):
+        return gum_lo[min(59, max(0, int(fr * 59)))]
     lj = [tuple(gl(fr) + np.array([0, -6 * k])) for fr in (0.8, 0.76, 0.6, 0.55)]
     F.anchors.update(jaw_tip=(L1 + 4 * k, 60 * k), upper_jaw_tip=tuple(R([(L1 + 20 * k, 28 * k)])[0]),
-                     nose=tuple(R([(L1 + 40 * k, -30 * k)])[0]), eye=tuple(R([(ex + 10 * k, ey)])[0]), hinge=(0.0, 0.0),
+                     nose=tuple(info['nose'] * k), eye=tuple(info['eye'] * k), hinge=(0.0, 0.0),
                      gape=tuple(R([(L1 * 0.55, -20 * k)])[0] * 0.5 + np.array([L1 * 0.55, -20 * k]) * 0.5),
                      lower_jaw=lj, ground=(0.0, g))
     return F
@@ -1146,8 +1523,7 @@ def fenrir_jaws(sk, x, ground_y, f=-1, jaw=0.9, k=None, layer=None, furrow=True,
     k=None sizes the head so that, wide open (jaw 0.9), the upper jaw's tip passes top_y (off the top of the
     frame); the size does not change as the jaw closes. Returns the anchors in frame coords."""
     if k is None:
-        F0 = fenrir_head(0.9, 1.0, 0)
-        tip_y = F0.anchors['upper_jaw_tip'][1] - 150.0
+        tip_y = rot(np.array([[900.0, 28.0]]), (0.0, 0.0), -0.9)[0][1] - 150.0    # fenrir_head's upper_jaw_tip
         k = (ground_y - top_y) / max(200.0, -tip_y)
     F = fenrir_head(jaw, k, detail)
     tip = np.array(F.anchors['jaw_tip'])
@@ -1170,37 +1546,45 @@ def fenrir_jaws(sk, x, ground_y, f=-1, jaw=0.9, k=None, layer=None, furrow=True,
 
 
 def _fenrir_furrow(sk, x, gy, f, k, hx):
-    """earth heaped along the jaw where it ploughs (drawn in front of the jaw's underside), clods thrown ahead"""
+    """the earth the jaw ploughs: soil heaped in lumps against the chin and along the front of the jaw (low
+    toward the hinge), broken-line tops, hatched shady sides, clods and dust thrown ahead of the chin"""
     rng = np.random.default_rng(5)
-    x_end = hx - f * 420 * k
-    n = 90
-    xs = np.linspace(x + f * 24 * k, x_end, n)
-    hump = np.zeros(n)
-    for c, h, wd in ((0.04, 34, 0.05), (0.18, 22, 0.08), (0.36, 30, 0.1), (0.55, 18, 0.07), (0.72, 28, 0.09),
-                     (0.9, 20, 0.08)):
-        hump += h * np.exp(-((np.linspace(0, 1, n) - c) / wd) ** 2)
-    top = np.stack([xs, gy + 6 * k - hump * k + rng.normal(0, 2.0 * k, n)], 1)
-    bot = np.stack([xs[::-1], gy + 10 * k + 8 * k * np.abs(np.sin(np.linspace(0, 13, n)))[::-1]], 1)
-    earth = np.vstack([top, bot])
-    sk.occ(earth)
-    sk.wash(earth, UMBERW, 0.55)
-    sk.add(top, w=3.4 * k ** 0.5)
-    for i in range(2, n - 2, 4):
-        c = top[i]
-        sk.add(_sm(tuple(c + [0, 4 * k]), tuple(c + [f * 8 * k, 12 * k]), tuple(c + [f * 12 * k, 18 * k])), w=1.6, a=0.45)
-    for i in range(12):
-        cx = x + f * rng.uniform(30, 240) * k
-        cy = gy - rng.uniform(-6, 80) * k
-        r = rng.uniform(7, 20) * k
+    pen = k ** 0.4
+    # mounds: (position along the jaw 0 = chin .. 1 = hinge, height, half-width), front ones tallest
+    mounds = [(-0.03, 64, 0.05), (0.06, 34, 0.06), (0.15, 24, 0.07), (0.26, 18, 0.06), (0.37, 14, 0.07),
+              (0.5, 10, 0.06), (0.63, 9, 0.07), (0.78, 7, 0.06), (0.92, 6, 0.06)]
+    L = abs(hx - x)
+    for c, h, wd in mounds:
+        h = h * k * rng.uniform(0.85, 1.15)
+        cx = x + f * (24 * k) + (hx - x) * c
+        hw = wd * L
+        n = 24
+        t = np.linspace(-1, 1, n)
+        top = np.stack([cx + f * t * hw, gy + 12 * k - h * (1 - t ** 2) ** 0.8 * (1 + 0.12 * np.sin(t * 7 + c * 9))
+                        + rng.normal(0, 1.2 * k, n)], 1)
+        P = np.vstack([top, [(cx - f * hw, gy + 16 * k), (cx + f * hw, gy + 16 * k)][::-1]])
+        sk.occ(P)
+        sk.wash(P, UMBERW, 0.55)
+        sk.wash(np.vstack([top[n // 2:], [(top[-1][0], gy + 16 * k)]]), DARK, 0.3)
+        j = rng.integers(6, 12)
+        sk.add(top[:j + 4], w=3.2 * pen)
+        sk.add(top[j + 6:], w=2.6 * pen, a=0.9)
+        for i in range(n // 2 + 1, n - 2, 2):
+            q = top[i]
+            sk.add(seg(q + np.array([0, 3 * k]), q + np.array([f * 5 * k, (8 + h / k * 0.4) * k])), w=1.4 * pen, a=0.5)
+    for i in range(14):
+        cx = x + f * rng.uniform(-60, 200) * k
+        cy = gy - rng.uniform(-4, 90) * k
+        r = rng.uniform(6, 18) * k
         P = ellpoly(cx, cy, r, r * 0.72, 11)
         P = P + rng.normal(0, 1.6 * k, P.shape)
         sk.occ(P)
-        sk.add(np.vstack([P, P[:1]]), w=2.2)
-        sk.wash(P, UMBERW, 0.55)
-    for i in range(14):
-        c = np.array([x + f * rng.uniform(10, 160) * k, gy - rng.uniform(0, 60) * k])
+        sk.add(np.vstack([P, P[:1]]), w=2.0 * pen)
+        sk.wash(P, UMBERW, 0.6)
+    for i in range(16):
+        c = np.array([x + f * rng.uniform(-40, 160) * k, gy - rng.uniform(0, 70) * k])
         d = np.array([f * rng.uniform(16, 44), -rng.uniform(4, 30)]) * k
-        sk.add(seg(c, c + d, 3), w=2.0, a=0.55)
+        sk.add(seg(c, c + d, 3), w=1.6 * pen, a=0.5)
 
 
 def fenrir_jaws_dyn(u, x, ground_y, f=-1, jaw=0.9, k=None, layer=50, furrow=True, t_rev=None, detail=1):
