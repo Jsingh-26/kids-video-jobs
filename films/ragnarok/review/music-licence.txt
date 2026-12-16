@@ -1,0 +1,10 @@
+https://incompetech.com/music/royalty-free/faq.html: Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/faq.html: Print out the actual license:  https://creativecommons.org/licenses/by/4.0/legalcode.en
+https://incompetech.com/music/royalty-free/licenses/: "Licensed under Creative Commons: By Attribution 4.0\n" +
+    "http://creativecommons.org/licenses/by/4.0/";
+  document.getElementById("ccBlock").value = titles.length ? block : "";
+}
+
+function renderPreview() {
+  const company = document.getElementByI
