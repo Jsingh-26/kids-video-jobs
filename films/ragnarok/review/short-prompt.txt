@@ -1,0 +1,13 @@
+You are reviewing a vertical (9:16) YouTube Short of under 60 seconds for "Myths in Ink", a channel of long documentary films on myths for adult viewers in the US and UK. It is cut from the channel's 22-minute film "Persephone and Hades: The Oldest Version of the Myth" (pictures drawn by code in brown-black ink and earth watercolour, one calm male narrator, soft music). The Short must stand alone: a first-time viewer should get one complete idea from it without the film. Layout, measured on the 1080x1920 frame: the hook text (two lines of ink capitals with a short red rule) sits between y 245 and 430 (13% to 22% from the top); the film's picture sits in the middle on plain paper with soft edges (drawn scenes are a centre crop of the film; cards, tables and maps are shown across the full width, which makes them shorter, on purpose); the spoken words appear as captions in a pale box at y 1398-1478 (73% to 77% from the top); a small "Myths in Ink" sits at y 1520; the last 3 seconds are an end card naming the full film. The phone's buttons cover the top 12% and the bottom 22%.
+
+Watch and listen to the whole Short and check:
+1. Hook: do the first 2-3 seconds make an adult keep watching?
+2. Standalone: is the idea complete and clear without the film? Is the ending satisfying?
+3. Framing: in every shot the important part of the picture is inside the crop (no figure or card text cut off awkwardly); text readable on a phone; nothing important in the top 12% or bottom 22% (measure against the layout facts above before calling a placement problem).
+4. Captions: the caption words match the speech and change in time with it.
+5. Sound: starts on the first word of a sentence, ends after a sentence has ended; no clipped words; music soft under the voice and comfortable on earphones (nothing bursts); the end card is not abrupt.
+6. Picture quality: soft or blurry to a degree that looks poor on a phone, glitches, broken frames.
+
+Reply in this form:
+VERDICT: PASS or FIX
+NOTES: a numbered list of concrete problems, each with a timestamp (m:ss) and what to change. Write "none" if there are none. Do not list praise or general suggestions.

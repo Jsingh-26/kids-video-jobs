@@ -1,0 +1,3546 @@
+"""Myths in Ink, film 2 (Ragnarok): the NEW RIGS (plan 5b, "New rigs this film truly needs").
+
+Owned by the beasts builder. Uses the engine (ink2), the palette (pal) and figs.Fig; every helper copied from cast.py
+carries a beasts_ / _b prefix, so edits to cast.py never break this module.
+
+CONVENTIONS (same as cast.py)
+  Every rig builds a BFig (a figs.Fig) in side view facing +x, ground at y=0, up is -y, and stores named points in
+  F.anchors (local coords). Write it into a Sketch with  put(sk, F, x, y, s=1, f=1, ang=0)  (f=-1 faces left,
+  ang rotates the whole rig, + clockwise, about its local origin), or get dynamic items for one frame with
+  items(F, x, y, s, f, layer, ang, t_rev, u). anchor(F, name, x, y, s, f, ang) maps an anchor to the frame.
+  Layers: a rig placed at layer L uses L-4 .. L+4. Place rigs that overlap 10 layers apart.
+  Inking order (put): the rig's paper (occluders) goes down with its first stroke, main contours first, fine lines
+  after, washes bleed in from 40% of the inking time.
+  silhouette(F, tone='ink'|'grey') turns any rig into a flat silhouette (scale strokes / incised lines optional).
+
+PUBLIC API
+  wolf     wolf(pose, phase, jaw, head, tail, kind, age, col, collar, chain_to, stain, fetter, detail) -> BFig
+             poses: stand | walk | trot | lope | gallop | howl (sitting) | howl_stand | snarl | stalk | sit
+             kind: wolf | garm (collar, chain, dark chest stain) | fenrir (dark, heavy) | cub (age 0.3-0.6)
+             anchors: head, eye, nose, jaw_tip, jaw_hinge, chest, collar, back, tail_root, paw_ff..
+           wolf_dyn(u, x, y, s, f, gait, speed, layer, ...) one running / walking wolf per frame
+           fenrir_jaws(sk, x, ground_y, s, f, jaw, ...) the giant head framing: lower jaw on the earth, upper jaw
+             against (and out of) the sky; furrow, foreleg with snapped fetter. anchors returned as a dict.
+           fenrir_jaws_dyn(u, ..., jaw=fn) the jaw closing as the cut
+  sleipnir sleipnir(phase, gait, leap, saddle, col, ...) -> BFig   gait: stand | walk | gallop | leap
+             anchors: saddle (seat of a rider), cantle, rein (mouth ring), withers, stirrup
+           sleipnir_dyn(u, x, y, s, f, gait, speed, layer) gallop cycle;  sleipnir_leap_dyn(u, x0, x1, y, ...)
+  serpent  serpent_coils(sk, x0, x1, horizon_y, ...) humps on the sea's rim (silhouette, scale strokes)
+           serpent_head(sk, x, y, s, f, mouth, vapour, u) the head rising, breathing stippled vapour
+           serpent_body(spine, widths, ...) -> BFig (any path: knots, the Manx slab), serpent_swim(u, ...) dyn
+           snake_hanging(sk, x, y, s, f, drop, u) the small snake over the bound figure (anchor fang)
+  ship     longship(view='side'|'three_quarter', kind='plain'|'funeral'|'naglfar', ...) -> BFig
+             anchors: helm (where a steersman stands), tiller, pyre_top, bow, stern, deck (crew points), waterline
+           rollers(sk, x0, x1, y, ...) ; pyre(sk, x, y, w, h, fire, u) ; pyre_fire(u, ...) (ochre, never accent)
+  tree     yggdrasil(sk, x, y, s, green=False, worlds=False, shiver=0, u=0) ; yggdrasil_dyn(u, ...)
+             anchors (returned dict): crown, trunk_top, root_well, root_seat, root_far, worlds
+           hoddmimir_wood(sk, x, y, w, h, ...) close trunks, green, a hollow for two figures (anchor hollow)
+  bird     bird(kind='eagle'|'raven'|'nidhogg', pose, flap, ...) -> BFig
+             eagle poses: glide | flap | stoop | strike | rise (with fish);  raven: perch | fly (silhouette);
+             nidhogg: rise (winged silhouette with small limp shapes on the wings)
+           bird_dyn(u, kind, path, ...) flight along a path
+  sky      sun_disc(sk, x, y, r, drain, veil, ...) ; moon_disc(sk, ...) ; disc_driver(...) a small line driver;
+           sun_drain(u, t0, dur) the 0..1 driver for the ochre draining to umber; ochre_level(...)
+  props    hammer, horn, bowl, net, salmon, fetter, chain, playing_pieces, knife, nail_parings, shoe_sole,
+           shoe_scraps, thick_shoe, balance, (all: fn(sk, x, y, s=1, f=1, ang=0, ...) desk-size free-standing)
+
+COLOUR RULES: accent ink (sk.red, mistletoe green) appears here ONLY in the green Hoddmimir's-wood variant of the
+tree. Fire is ochre / EMBER wash with ink line. No blood colour: Garm's chest stain is an umber (DARK) wash.
+"""
+import math
+import numpy as np
+from figs import Fig
+from ink2 import (seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot, wave, Sketch, at_time, GLOW, HIC,
+                  clip_below, clip_poly_below)
+from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, SKIN, SKIN2, SKIN3,
+                 LINEN, FIRE, GREENW, EMBER, IRON, GOLDH)
+
+TAU = 2 * math.pi
+WOOD = (150, 112, 76)
+WOLFC = (150, 140, 122)     # a wolf's grey-brown coat (a wash, multiplied into the paper)
+HOUND = (118, 98, 80)       # Garm: a darker brown hound
+FENR = (96, 82, 70)         # Fenrir: near-umber
+HORSEG = (150, 146, 136)    # Sleipnir: grey
+SALMON = (176, 150, 120)
+
+
+# ======================================================================= the figure container and placement
+class BFig(Fig):
+    """figs.Fig plus accent-ink parts (k='r' line, k='q' fill) and anchors"""
+
+    def __init__(self):
+        super().__init__()
+        self.anchors = {}
+
+    def red(self, P, w=2.0, a=1.0, g='body', lo=0):
+        self.parts.append(dict(k='r', P=np.asarray(P, float), w=w, a=a, g=g, lo=lo, speed=None))
+
+    def redfill(self, P, a=1.0, g='body', lo=0):
+        self.parts.append(dict(k='q', P=np.asarray(P, float), a=a, g=g, lo=lo))
+
+
+def _xf(P, x, y, s, f, ang, piv=(0.0, 0.0)):
+    P = np.asarray(P, float)
+    if ang:
+        P = rot(P.reshape(-1, 2), piv, ang).reshape(P.shape)
+    return np.stack([x + f * P[..., 0] * s, y + P[..., 1] * s], -1)
+
+
+def anchor(F, name, x, y, s=1.0, f=1, ang=0.0):
+    """a named local anchor of F -> frame coords for a rig placed with put(sk, F, x, y, s, f, ang)"""
+    return tuple(_xf(np.array(F.anchors[name], float), x, y, s, f, ang))
+
+
+def put(sk, F, x, y, s=1.0, f=1, ang=0.0, wash=True, wash_from=0.4, speed=None, lw=None):
+    """write a rig into sketch sk at (x, y), scale s, facing f (+1 right / -1 left), rotated by ang (radians, +
+    clockwise, about the rig's local origin). The rig's paper (occluders) is down with its first stroke; main
+    contours (a >= 0.75, w >= 1.6) are inked first, then the fine lines; washes bleed in from wash_from of the
+    inking time. Line widths scale by s**0.6, or by lw if given (a giant seen huge keeps a pen-sized line).
+    Returns the end time."""
+    ws = s ** 0.6 if lw is None else lw
+    t0 = sk.t
+    base = sk.layer
+    parts = [(p, _xf(p['P'], x, y, s, f, ang), base + p['lo']) for p in F.parts]
+    main = [q for q in parts if q[0]['k'] in ('s', 'r') and q[0]['a'] >= 0.75 and q[0]['w'] >= 1.6]
+    fine = [q for q in parts if q[0]['k'] in ('s', 'r') and not (q[0]['a'] >= 0.75 and q[0]['w'] >= 1.6)]
+    for p, P, L in main + fine:
+        sk.layer = L
+        if p['k'] == 's':
+            sk.add(P, w=p['w'] * ws, a=p['a'], speed=speed or p.get('speed'))
+        else:
+            sk.red(P, w=p['w'] * ws, a=p['a'], speed=speed)
+    t1 = sk.t
+    tw = t0 + (t1 - t0) * wash_from
+    for p, P, L in parts:
+        k = p['k']
+        if k == 'f':
+            sk.items.append(('f', P, 1.0, L, t0, 0.05))
+        elif k == 'k':
+            sk.items.append(('k', P, p['a'], L, t0 + (t1 - t0) * 0.3, 0.35))
+        elif k == 'q':
+            sk.items.append(('q', P, p['a'], L, t0 + (t1 - t0) * 0.3, 0.35))
+        elif k == 'w' and wash:
+            sk.items.append(('w', P, tuple(p['col']), p['a'], L, tw, max(0.5, t1 - tw)))
+    sk.layer = base
+    return t1
+
+
+def items(F, x, y, s=1.0, f=1, layer=50, ang=0.0, t_rev=None, u=0.0, seed=7, lw=None):
+    """dynamic items for one frame: the rig complete (t_rev=None) or revealed stroke by stroke from shot time t_rev"""
+    sk = Sketch(seed)
+    sk.on(layer)
+    sk.at(t_rev if t_rev is not None else -100.0)
+    put(sk, F, x, y, s, f, ang, lw=lw)
+    return at_time(sk.items, u if t_rev is not None else 1e9)
+
+
+def silhouette(F, tone='ink', scales=False, keep_lines=False, a=0.93, col=DARK):
+    """a flat silhouette of any rig: its occluders become solid ink (tone='ink') or a dark wash with an ink edge
+    (tone='grey', for far crews and distant beasts). scales=True keeps the fine lines as pale incisions cut
+    through the ink (scale strokes on the serpent, feathers on a raven). Parts tagged g='sil_keep' survive."""
+    G = BFig()
+    G.anchors = dict(F.anchors)
+    los = [p['lo'] for p in F.parts] or [0]
+    top = max(los) + 1
+    for p in F.parts:
+        if p['k'] == 'f':
+            if tone == 'ink':
+                G.parts.append(dict(k='k', P=p['P'], a=a, g=p['g'], lo=p['lo']))
+            else:
+                G.parts.append(dict(k='w', P=p['P'], col=col, a=0.85, g=p['g'], lo=p['lo']))
+                G.parts.append(dict(k='w', P=p['P'], col=UMBERW, a=0.5, g=p['g'], lo=p['lo']))
+            G.parts.append(dict(k='f', P=p['P'], g=p['g'], lo=p['lo']))
+        elif p['g'] == 'sil_keep' or (keep_lines and p['k'] == 's' and p['w'] >= 1.6):
+            G.parts.append(dict(p))
+    if scales:
+        for p in F.parts:
+            if p['k'] == 's' and p['w'] <= 1.5 and len(p['P']) > 2 and p['g'] != 'sil_keep':
+                P = p['P']
+                N = _normals(P)
+                hw = 0.55 + 0.25 * p['w']
+                rib = np.vstack([P + N * hw, (P - N * hw)[::-1]])
+                G.parts.append(dict(k='f', P=rib, g=p['g'], lo=top))
+                G.parts.append(dict(k='w', P=rib, col=STONE, a=0.55, g=p['g'], lo=top))
+    if tone == 'grey':
+        for p in F.parts:
+            if p['k'] == 's' and p['a'] >= 0.75 and p['w'] >= 1.8:
+                G.parts.append(dict(p, a=0.7))
+    return G
+
+
+# ======================================================================= geometry helpers (beasts_ copies of cast's)
+_RES = [1.0]          # curve resolution multiplier (set > 1 when a rig is built to be seen huge)
+
+
+def _sm(*pts):
+    """smooth curve through pts, sampled finely enough for the current _RES"""
+    P = np.asarray(pts, float)
+    if len(P) < 3:
+        return seg(P[0], P[-1], max(2, int(np.hypot(*(P[-1] - P[0])) * _RES[0] / 6) + 2))
+    n = None
+    if _RES[0] > 1.01:
+        d = float(np.max(np.hypot(*np.diff(P, axis=0).T)))
+        n = max(4, int(d * _RES[0] / 7) + 2)
+    return smooth(*pts, n=n)
+
+
+def beasts_resample(P, step=4.0):
+    P = np.asarray(P, float)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    if d[-1] < 1e-6:
+        return P
+    n = max(3, int(d[-1] / step) + 1)
+    s = np.linspace(0, d[-1], n)
+    return np.stack([np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])], 1)
+
+
+_resample = beasts_resample
+
+
+def _normals(S):
+    T = np.gradient(S, axis=0)
+    L = np.hypot(T[:, 0], T[:, 1])[:, None] + 1e-9
+    T = T / L
+    return np.stack([-T[:, 1], T[:, 0]], 1)
+
+
+def beasts_limb_outline(pts, widths, step=3.0):
+    """a tube along a spine through pts with the given full widths at each point -> (side_a, side_b, closed poly)"""
+    S = _sm(*pts)
+    S = _resample(S, step)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(S, axis=0).T))])
+    cp = []
+    for p in pts:
+        k = int(np.argmin(np.hypot(S[:, 0] - p[0], S[:, 1] - p[1])))
+        cp.append(d[k])
+    cp = np.maximum.accumulate(np.array(cp, float))
+    cp[0], cp[-1] = 0.0, d[-1]
+    wv = np.interp(d, cp, np.asarray(widths, float)) / 2.0
+    N = _normals(S)
+    A = S + N * wv[:, None]
+    B = S - N * wv[:, None]
+    return A, B, np.vstack([A, B[::-1]])
+
+
+def beasts_deloop(P):
+    """remove the small loops a tight bend makes in an offset outline"""
+    P = np.asarray(P, float)
+    for _ in range(4):
+        n = len(P)
+        if n < 5:
+            return P
+        a0, a1 = P[:-1], P[1:]
+        d = a1 - a0
+        I, J = np.triu_indices(n - 1, 2)
+        if len(I) == 0:
+            return P
+        p, r = a0[I], d[I]
+        q, s_ = a0[J], d[J]
+        den = r[:, 0] * s_[:, 1] - r[:, 1] * s_[:, 0]
+        ok = np.abs(den) > 1e-9
+        qp = q - p
+        t = np.where(ok, (qp[:, 0] * s_[:, 1] - qp[:, 1] * s_[:, 0]) / np.where(ok, den, 1), -1)
+        u_ = np.where(ok, (qp[:, 0] * r[:, 1] - qp[:, 1] * r[:, 0]) / np.where(ok, den, 1), -1)
+        hit = ok & (t > 0) & (t < 1) & (u_ > 0) & (u_ < 1)
+        if not hit.any():
+            return P
+        k = int(np.argmax(hit))
+        i, j = int(I[k]), int(J[k])
+        x = p[k] + r[k] * t[k]
+        P = np.vstack([P[:i + 1], [x], P[j + 1:]])
+    return P
+
+
+_limb_outline = beasts_limb_outline
+_deloop = beasts_deloop
+
+
+def fur(P, amp=4.0, every=18.0, side=-1, seed=0, lean=0.7, jitter=0.4, start=0.0):
+    """a contour with sparse fur: small pointed tufts along P every ~`every` px, sticking out to side (+1 / -1 of the
+    path's normal) and leaning back along the path (lean > 0: against the drawing direction), like a brush flick.
+    Between the tufts the line is the plain contour."""
+    S = _resample(P, 1.5)
+    n = len(S)
+    if n < 6 or amp <= 0:
+        return S
+    T = np.gradient(S, axis=0)
+    T = T / (np.hypot(T[:, 0], T[:, 1])[:, None] + 1e-9)
+    N = np.stack([-T[:, 1], T[:, 0]], 1) * side
+    rng = np.random.default_rng(seed)
+    out = []
+    pos = start * every + every * rng.uniform(0.3, 0.8)
+    step = 1.5
+    i = 0
+    while i < n:
+        if i * step >= pos and 2 < i < n - 3:
+            a = amp * (0.55 + jitter * 1.5 * rng.uniform(0, 1))
+            out.append(S[i - 1])
+            out.append(S[i] + N[i] * a - T[i] * a * lean)
+            k = min(n - 1, i + max(2, int(a * 0.9 / step)))
+            out.append(S[k] - N[k] * 0.4)
+            i = k + 1
+            pos = i * step + every * rng.uniform(0.6, 1.4)
+            continue
+        out.append(S[i])
+        i += 1
+    return np.array(out)
+
+
+def _cross_polylines(P, Q):
+    """first crossing of polyline P with polyline Q -> (i, j, point) (segment indices) or None"""
+    P, Q = np.asarray(P, float), np.asarray(Q, float)
+    a0, a1 = P[:-1], P[1:]
+    b0, b1 = Q[:-1], Q[1:]
+    r = a1 - a0
+    sq = b1 - b0
+    for i in range(len(r)):
+        den = r[i, 0] * sq[:, 1] - r[i, 1] * sq[:, 0]
+        ok = np.abs(den) > 1e-9
+        qp = b0 - a0[i]
+        t = np.where(ok, (qp[:, 0] * sq[:, 1] - qp[:, 1] * sq[:, 0]) / np.where(ok, den, 1), -1)
+        u = np.where(ok, (qp[:, 0] * r[i, 1] - qp[:, 1] * r[i, 0]) / np.where(ok, den, 1), -1)
+        hit = ok & (t >= 0) & (t <= 1) & (u >= 0) & (u <= 1)
+        if hit.any():
+            j = int(np.argmax(hit))
+            return i, j, a0[i] + r[i] * t[j]
+    return None
+
+
+def _dilate(P, d):
+    """offset a closed polygon outward by d px (vertex normals; orientation detected)"""
+    P = np.asarray(P, float)
+    A = 0.5 * np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+    Q = np.vstack([P[-1:], P, P[:1]])
+    T = Q[2:] - Q[:-2]
+    T = T / (np.hypot(T[:, 0], T[:, 1])[:, None] + 1e-9)
+    N = np.stack([T[:, 1], -T[:, 0]], 1) * (1 if A > 0 else -1)
+    return P + N * d
+
+
+def _hair_flicks(F, region_pts, n, ang, L, lo, seed, a=0.34, w=0.9, g='body'):
+    """short hair strokes (an illustrator's fur shading) scattered along a path of region points, pointing at ang
+    (radians, screen) with length ~L"""
+    rng = np.random.default_rng(seed)
+    R = _resample(np.asarray(region_pts, float), 3.0)
+    for _ in range(n):
+        c = R[rng.integers(0, len(R))] + rng.normal(0, 2.5, 2)
+        an = ang + rng.normal(0, 0.18)
+        l = L * rng.uniform(0.6, 1.2)
+        d = np.array([math.cos(an), math.sin(an)])
+        q = c + d * l
+        m = (c + q) / 2 + np.array([-d[1], d[0]]) * l * 0.12
+        F.s(_sm(tuple(c), tuple(m), tuple(q)), w=w, a=a * rng.uniform(0.7, 1.1), g=g, lo=lo)
+
+
+def _d(a):
+    """unit vector at angle a from straight down, + toward +x (forward)"""
+    return np.array([math.sin(a), math.cos(a)])
+
+
+def _paw(F, heel, toe_dir, L, wdt, lo, col, tone, lw, ground=False, claws=True):
+    """a canine paw from the heel point along toe_dir (unit): a compact rounded foot with two knuckle bumps on top,
+    a flat sole and short claws at the tip"""
+    td = np.asarray(toe_dir, float)
+    td = td / (np.hypot(*td) + 1e-9)
+    nn = np.array([-td[1], td[0]])
+    if nn[1] < 0:
+        nn = -nn                                      # nn points to the sole (down-ish)
+    h = np.asarray(heel, float)
+    P = lambda a, b: tuple(h + td * L * a + nn * wdt * b)
+    top = _sm(P(-0.05, -0.45), P(0.3, -0.62), P(0.55, -0.55), P(0.7, -0.62), P(0.88, -0.5), P(1.02, -0.12),
+              P(1.0, 0.25))
+    sole = _sm(P(1.0, 0.25), P(0.8, 0.5), P(0.45, 0.52), P(0.12, 0.5), P(-0.08, 0.2), P(-0.05, -0.45))
+    O = np.vstack([top, sole[1:]])
+    F.occ(O, g='ground', lo=lo)
+    F.s(top, w=lw, g='ground', lo=lo)
+    F.s(sole, w=lw * 0.9, g='ground', lo=lo)
+    F.wash(O, col, 0.48 * tone, g='ground', lo=lo)
+    F.s(_sm(P(0.62, -0.5), P(0.66, -0.1), P(0.62, 0.3)), w=0.8, a=0.5, g='ground', lo=lo)
+    if claws:
+        for b in (0.15, 0.35):
+            q = np.array(P(1.0, b))
+            F.s(seg(q, q + td * 3.6 + nn * 2.6, 3), w=1.0, a=0.85, g='ground', lo=lo)
+    return O
+
+
+def _leg_chain(F, S, angs, lens, wids, lo, col, tone, lw, y_in, paw_L, paw_w, plant, gaps=None, furry=0.0,
+               seed=0, mark_joint=True, back_fur=0.0):
+    """one canine / equine leg from S down through joints at absolute angles angs (from straight down, + forward):
+    3 segments (upper, lower, foot). The outline starts at y_in (where the leg leaves the body), so no seam is drawn
+    across the body. Returns (lowest point, joint points)."""
+    S = np.asarray(S, float)
+    J = [S]
+    for a, L in zip(angs[:2], lens[:2]):
+        J.append(J[-1] + _d(a) * L)
+    d0 = _d(angs[0])
+    d1 = _d(angs[1])
+    pts = [tuple(S - d0 * 12), tuple(S + d0 * lens[0] * 0.35), tuple(S + d0 * lens[0] * 0.75), tuple(J[1]),
+           tuple(J[1] + d1 * lens[1] * 0.4), tuple(J[2])]
+    wid = [wids[0] * 1.2, wids[0] * 1.05, wids[0] * 0.72, wids[1] * 1.3, wids[1] * 0.95, wids[2]]
+    A, B, _ = _limb_outline(pts, wid, step=2.5)
+    A, B = _deloop(A), _deloop(B)
+    O = np.vstack([A, B[::-1]])
+    if y_in is None:
+        y_in = -1e9
+    flipy = np.array([1.0, -1.0])
+    Ow = clip_poly_below(O * flipy, -(y_in - 2))
+    Oo = clip_poly_below(O * flipy, -(y_in + 2))
+    Ow = Ow * flipy if Ow is not None else O
+    Oo = Oo * flipy if Oo is not None else O
+    F.occ(Oo, g='ground', lo=lo)
+    xr = []
+    for si, side in enumerate((A, B)):
+        keep = side[:, 1] > y_in
+        if keep.any():
+            i0 = int(np.argmax(keep))
+            seg_ = side[i0:]
+            # the back of the leg (side A for a leg running down) is feathered with a few tufts below the body
+            if furry > 0 and si == 0 and len(seg_) > 12:
+                k0, k1 = int(len(seg_) * 0.18), int(len(seg_) * 0.62)
+                ff = fur(seg_[k0:k1], amp=furry, every=12, side=1, seed=seed + si, lean=-0.5)
+                F.s(np.vstack([seg_[:k0], ff, seg_[k1:]]), w=lw, g='ground', lo=lo)
+            else:
+                F.s(seg_, w=lw, g='ground', lo=lo)
+            xr.append(float(side[i0][0]))
+    F.wash(Ow, col, 0.5 * tone, g='ground', lo=lo)
+    if gaps is not None and len(xr) == 2:
+        gaps.append((min(xr) + 1.0, max(xr) - 1.0))
+    # the foot
+    if plant:
+        td = np.array([1.0, 0.08])
+    else:
+        td = _d(angs[2])
+    heel = J[2] + d1 * 2
+    Pw = _paw(F, heel, td, paw_L, paw_w, lo, col, tone, lw)
+    if mark_joint:
+        F.s(arc(J[1][0], J[1][1], 3.6, 3.2, 20, 160) if lo >= 0 else arc(J[1][0], J[1][1], 3.2, 3, 20, 160), w=0.9,
+            a=0.45, g='ground', lo=lo)
+    low = Pw[np.argmax(Pw[:, 1])]
+    return low, J
+
+
+def _split_line(F, idx, gaps, ymin_off=18):
+    """cut a stored contour (F.parts[idx]) where legs grow out of it"""
+    P = F.parts[idx]['P']
+    keep = np.ones(len(P), bool)
+    for (xa, xb) in gaps:
+        keep &= ~((P[:, 0] > xa) & (P[:, 0] < xb) & (P[:, 1] > P[:, 1].min() + ymin_off))
+    runs, cur = [], []
+    for q, k_ in zip(P, keep):
+        if k_:
+            cur.append(q)
+        elif cur:
+            runs.append(np.array(cur)); cur = []
+    if cur:
+        runs.append(np.array(cur))
+    base = F.parts[idx]
+    F.parts[idx:idx + 1] = [dict(base, P=r_) for r_ in runs if len(r_) >= 2]
+
+
+def _shift(F, dy=0.0, dx=0.0):
+    for p in F.parts:
+        p['P'] = p['P'] + np.array([dx, dy])
+    for k, v in list(F.anchors.items()):
+        if isinstance(v, tuple) and len(v) == 2:
+            F.anchors[k] = (v[0] + dx, v[1] + dy)
+        elif isinstance(v, list):
+            F.anchors[k] = [(q[0] + dx, q[1] + dy) for q in v]
+
+
+# ======================================================================= gaits (copied from cast._leg_pose)
+def beasts_leg_pose(p, gait, fore):
+    """(upper angle, flex) for one leg at cycle phase p (0..1). Angles from straight down, + forward."""
+    p = p % 1.0
+    if gait == 'stand':
+        return (0.05 if fore else -0.12), 0.0
+    if gait in ('gallop', 'lope'):
+        st = 0.42 if gait == 'gallop' else 0.5
+        amp = 1.0 if gait == 'gallop' else 0.8
+        if p < st:
+            a = (0.55 - 1.15 * (p / st)) * amp
+            flex = 0.08 * math.sin(math.pi * p / st)
+        else:
+            q = (p - st) / (1 - st)
+            a = (-0.60 + 1.15 * (0.5 - 0.5 * math.cos(math.pi * q))) * amp
+            flex = (1.45 * math.sin(math.pi * min(1.0, q * 1.15)) if fore else 1.1 * math.sin(math.pi * q)) * (0.6 + 0.4 * amp)
+        return a, flex
+    st = 0.62 if gait != 'trot' else 0.5
+    amp = {'walk': 0.30, 'plod': 0.24, 'trot': 0.38}.get(gait, 0.3)
+    if p < st:
+        a = amp - 2 * amp * (p / st)
+        flex = 0.0
+    else:
+        q = (p - st) / (1 - st)
+        a = -amp + 2 * amp * (0.5 - 0.5 * math.cos(math.pi * q))
+        flex = (0.9 if fore else 0.7) * math.sin(math.pi * q) * (1.25 if gait == 'trot' else 1.0)
+    return a, flex
+
+
+# hind far, hind near, fore far, fore near
+LEG_PHASE = {'gallop': (0.0, 0.11, 0.50, 0.61), 'lope': (0.0, 0.14, 0.42, 0.62), 'walk': (0.0, 0.5, 0.25, 0.75),
+             'trot': (0.0, 0.5, 0.5, 0.0), 'plod': (0.0, 0.5, 0.25, 0.75), 'stand': (0, 0, 0, 0)}
+
+
+# ======================================================================= THE WOLF
+# a canine in side view facing +x, ground at y=0. At s=1 the shoulder stands ~160 px, nose to tail-root ~290 px.
+W_TOP = [(-98, -146), (-84, -153), (-60, -154), (-30, -150), (0, -149), (30, -155), (52, -162), (66, -162),
+         (80, -158)]
+W_UNDER = [(98, -128), (103, -112), (94, -94), (72, -84), (42, -85), (14, -90), (-12, -100), (-32, -112),
+           (-46, -113), (-56, -106), (-70, -101), (-88, -105), (-98, -117), (-103, -132), (-98, -146)]
+W_HIP = (-76, -116)
+W_NECKPIV = (92, -140)
+W_HEAD0 = (124, -166)          # the head's local origin (skull centre) with the head level
+W_FORE = ((64, -106), (71, -108))   # near / far elbow points
+W_HIND = ((-80, -104), (-74, -106))  # near / far stifle points
+SIT_TOP = [(-84, -16), (-87, -46), (-80, -82), (-62, -116), (-38, -144), (-12, -166), (10, -180), (26, -186)]
+SIT_UNDER = [(58, -152), (66, -128), (63, -104), (48, -92), (28, -86), (12, -74), (14, -50), (9, -26), (-2, -9),
+             (-36, -2), (-68, -4), (-84, -16)]
+SIT_HEAD0 = (66, -200)
+SIT_NECKPIV = (42, -172)
+SIT_FORE = ((44, -104), (50, -106))
+W_LO = dict(far=-4, tail=-3, near=-2, body=0, head=1, mouth=2, collar=3, fetter=4)
+
+
+def _wolf_head(F, H, jaw, lo, col, tone, kind, hs, detail, furamp, ear_back=0.0, muzzle=1.0):
+    """the head in head-local coords (skull centre at 0, muzzle along +x), mapped by H (local -> rig). jaw: opening
+    angle in radians (0 shut .. ~1.1 gaping). Returns anchors."""
+    lw = 2.3
+    J = np.array([16.0, 9.0])
+
+    def Jr(P):
+        return rot(np.asarray(P, float), J, jaw)
+    upper = _sm((-8, 4), (-7, -6), (2, -14), (14, -17), (26, -14.5), (34, -9), (46, -5), (57, -2), (63, 0.5))
+    nose_tip = _sm((63, 0.5), (66.5, 3.5), (64, 7))
+    ulip = _sm((64, 7), (58, 9.8), (46, 11.6), (34, 13.0), (23, 13.6))
+    llip = _sm((23, 13.8), (38, 14.4), (52, 14.2), (58.5, 15.2))
+    chin = _sm((58.5, 15.2), (57.5, 19.4), (48, 22), (34, 23.4), (20, 23.6), (9, 21.5))
+    cheek = _sm((9, 21.5), (1, 18), (-5, 12), (-8, 4))
+    skull = np.vstack([upper, nose_tip[1:], ulip[1:], [(16, 14)], [(9, 21.5)], cheek[1:]])
+    jawpoly = np.vstack([Jr(llip), Jr(chin)[1:], [Jr([(9, 21.5)])[0]], [Jr([J])[0]], [Jr([(23, 13.8)])[0]]])
+    def Hs(P):
+        P = np.asarray(P, float)
+        if muzzle != 1.0:
+            # a cub's short muzzle and domed skull: everything ahead of the eye pulled back toward it
+            x = P[..., 0]
+            P = np.stack([np.where(x > 24, 24 + (x - 24) * muzzle, x),
+                          P[..., 1] - np.where(x < 30, 4.0 * (1 - muzzle) * np.clip((30 - np.abs(x - 8)) / 30, 0, 1)
+                                               * (P[..., 1] < 0), 0)], -1)
+        return H(P * hs)
+    lm = lo + 1
+    # far ear (behind the head)
+    fe = rot(_sm((0, -13), (-5, -27), (-7, -40), (-12, -25), (-16, -10)), (-6, -12), -ear_back)
+    F.occ(Hs(np.vstack([fe, [(-4, 0)]])), g='head', lo=lo - 2)
+    F.s(Hs(fe), w=1.9, g='head', lo=lo - 2)
+    F.wash(Hs(np.vstack([fe, [(-4, 0)]])), col, 0.62 * tone, g='head', lo=lo - 2)
+    F.occ(Hs(skull), g='head', lo=lo)
+    F.occ(Hs(jawpoly), g='head', lo=lo)
+    if jaw > 0.04:
+        web = np.vstack([[(24, 13.2)], [(12, 17)], [(6, 21)], Jr([(9, 21.5)]), Jr([(16, 16)]), Jr([(24, 14.2)])])
+        F.occ(Hs(web), g='head', lo=lo)
+        F.wash(Hs(web), col, 0.45 * tone, g='head', lo=lo)
+        F.s(Hs(_sm((22, 13.5), tuple(0.5 * (np.array([22, 13.5]) + Jr([(22, 14.5)])[0]) + np.array([-3.0, 1.0])),
+                   tuple(Jr([(22, 14.5)])[0]))), w=1.4, g='head', lo=lo)
+        mouth = np.vstack([ulip[::-1], Jr(llip)])
+        F.ink(Hs(mouth), g='head', lo=lo, a=0.86)
+        tg = np.vstack([Jr(_sm((26, 15.5), (40, 13.6), (52, 13.8))), Jr(_sm((52, 13.8), (40, 16.8), (26, 17.6)))])
+        F.occ(Hs(tg), g='head', lo=lm)
+        F.wash(Hs(tg), UMBERW, 0.55, g='head', lo=lm)
+        F.s(Hs(Jr(_sm((27, 15.2), (40, 13.4), (52, 13.8)))), w=1.0, a=0.8, g='head', lo=lm)
+        for T in ([(47.5, 11.3), (52.5, 10.8), (50.6, 18.8)], [(57.2, 9.9), (60.6, 8.9), (59.4, 12.6)],
+                  [(41, 12.4), (44.5, 12.1), (43, 15.6)]):
+            T = np.array(T)
+            F.occ(Hs(T), g='head', lo=lm)
+            F.s(Hs(np.vstack([T, T[:1]])), w=0.85, g='head', lo=lm)
+        for T in ([(46.5, 14.4), (50.5, 14.2), (48.8, 7.6)], [(54.5, 14.6), (57.2, 14.9), (56.2, 11.4)]):
+            T = Jr(np.array(T))
+            F.occ(Hs(T), g='head', lo=lm)
+            F.s(Hs(np.vstack([T, T[:1]])), w=0.85, g='head', lo=lm)
+    F.s(Hs(upper), w=lw, g='head', lo=lo)
+    F.s(Hs(nose_tip), w=lw, g='head', lo=lo)
+    F.s(Hs(ulip), w=1.9, g='head', lo=lo)
+    F.s(Hs(Jr(llip)), w=1.7, g='head', lo=lo)
+    F.s(Hs(Jr(chin)), w=lw, g='head', lo=lo)
+    F.s(Hs(fur(cheek, amp=furamp * 1.1, every=7, side=1, seed=3, lean=-0.6)), w=1.9, g='head', lo=lo)
+    nose = np.array([(59, -1.5), (64.5, 0.5), (66.8, 3.6), (64.2, 7.2), (59.5, 6.4), (58, 2.5)])
+    F.ink(Hs(nose), g='head', lo=lo, a=0.95)
+    F.wash(Hs(skull), col, 0.5 * tone, g='head', lo=lo)
+    F.wash(Hs(jawpoly), col, 0.42 * tone, g='head', lo=lo)
+    ne = rot(_sm((10, -16), (6, -28), (1, -41), (-6, -27), (-9, -12)), (1, -13), -ear_back)
+    ear_p = np.vstack([ne, [(2, -10)]])
+    F.occ(Hs(ear_p), g='head', lo=lo)
+    F.s(Hs(ne), w=2.0, g='head', lo=lo)
+    F.wash(Hs(ear_p), col, 0.58 * tone, g='head', lo=lo)
+    F.s(Hs(_sm((25.5, -6.5), (29.5, -9.6), (34.5, -8.2), (37.5, -5.2))), w=1.6, g='head', lo=lo)
+    F.s(Hs(_sm((25.5, -6.5), (30.5, -4.6), (37.5, -5.2))), w=1.1, g='head', lo=lo)
+    F.ink(Hs(ellpoly(32.2, -6.8, 2.2, 2.0, 10)), g='head', lo=lo, a=0.95)
+    if detail:
+        F.s(Hs(rot(_sm((4, -24), (1, -16), (-1, -11)), (1, -13), -ear_back)), w=0.9, a=0.5, g='head', lo=lo)
+        F.s(Hs(_sm((22, -13), (28, -13.5), (34, -12))), w=1.0, a=0.55, g='head', lo=lo)
+        F.s(Hs(_sm((37, -5), (40, -2), (42, 3))), w=0.9, a=0.45, g='head', lo=lo)
+        F.s(Hs(_sm((35, -6), (46, -2.5), (57, 2.2))), w=0.9, a=0.38, g='head', lo=lo)
+        F.s(Hs(_sm((12, -6), (16, 2), (22, 7))), w=0.9, a=0.4, g='head', lo=lo)
+        for q in ((48, 7.6), (51, 8.4), (52.5, 6.4)):
+            F.ink(Hs(ellpoly(q[0], q[1], 0.7, 0.7, 6)), g='head', lo=lo, a=0.6)
+        cap = np.vstack([_sm((2, -13), (14, -16.5), (26, -14), (34, -8.5), (46, -4.5), (57, -1.5)),
+                         _sm((54, 1.5), (40, -2.5), (28, -8), (16, -9), (4, -6))])
+        F.wash(Hs(cap), UMBERW, 0.32 * tone, g='head', lo=lo)
+        _hair_flicks(F, Hs([(-4, -4), (2, 8), (6, 16)]), 5, math.atan2(*(Hs([(0, 1)])[0] - Hs([(0, 0)])[0])[::-1]) + 0.6,
+                     6 * hs, lo, 31, a=0.3, g='head')
+    return dict(eye=tuple(Hs([(32, -7)])[0]), nose=tuple(Hs([(66, 4)])[0]), jaw_tip=tuple(Hs(Jr([(57, 17)]))[0]),
+                jaw_hinge=tuple(Hs([J])[0]), head=tuple(Hs([(20, 0)])[0]), ear=tuple(Hs(rot([(1, -41)], (1, -13), -ear_back))[0]),
+                upper_jaw_tip=tuple(Hs([(62, 8)])[0]))
+
+
+def _wolf_tail(F, TR, tau, length, lo, col, tone, furamp, curl=0.12, sway=0.0, detail=1):
+    """a bushy tail from the root TR: tau = angle from straight down toward the back (0 hangs, 1.4 straight back)"""
+    Ls = np.array([0, 20, 44, 68, 86]) * length
+    P = [np.asarray(TR, float)]
+    for i in range(1, len(Ls)):
+        a = tau + curl * i - 0.035 * i * i + sway * i * 0.08
+        P.append(P[-1] + np.array([-math.sin(a), math.cos(a)]) * (Ls[i] - Ls[i - 1]))
+    wid = np.array([12, 22, 26, 20, 4]) * (0.7 + 0.3 * length)
+    A, B, O = _limb_outline([tuple(p) for p in P], wid, step=2.5)
+    F.occ(O, g='body', lo=lo)
+    F.s(fur(A, amp=furamp * 1.0, every=9, side=1, seed=11, lean=-1.3), w=1.9, g='body', lo=lo)
+    F.s(fur(B, amp=furamp * 1.0, every=9, side=-1, seed=12, lean=-1.3), w=1.9, g='body', lo=lo)
+    F.wash(O, col, 0.5 * tone, g='body', lo=lo)
+    n = len(A)
+    k0 = int(n * 0.7)
+    F.wash(np.vstack([A[k0:], B[k0:][::-1]]), DARK, 0.45 * tone, g='body', lo=lo)
+    if detail:
+        S_ = _resample(np.array([tuple(p) for p in P]), 4)
+        for i in range(2, len(S_) - 3, 3):
+            d = S_[i + 2] - S_[i]
+            d = d / (np.hypot(*d) + 1e-9)
+            nrm = np.array([-d[1], d[0]])
+            for sg in (-1, 1):
+                c = S_[i] + nrm * sg * 3
+                F.s(seg(c, c + d * 7 + nrm * sg * 2.5, 3), w=0.85, a=0.3, g='body', lo=lo)
+    return P[-1]
+
+
+def _wolf_pose(pose, phase):
+    gait = pose if pose in ('walk', 'trot', 'lope', 'gallop') else None
+    out = dict(pitch=0.0, drop=0.0, head=0.1, jaw=0.0, tail=0.32, bob=0.0, sit=False, sway=0.0, bend=0.0,
+               ears=0.0)
+    if gait:
+        ph = LEG_PHASE[gait]
+        legs = []
+        for idx, fore in ((0, False), (1, False), (2, True), (3, True)):
+            a, fl = beasts_leg_pose(phase + ph[idx], gait, fore)
+            if fore:
+                legs.append((a, a - fl * 1.05, fl < 0.22, fl))
+            else:
+                legs.append((a - 0.44, a + 0.06 + fl * 0.95, fl < 0.22, fl))
+        out['legs'] = legs
+        if gait in ('lope', 'gallop'):
+            # the canine rotary gallop: gathered (p=0, all four legs bunched under an arched back) and extended
+            # (p=0.5, fore legs reaching, hind legs stretched back, the back long and flat), two moments of flight
+            k = 1.0 if gait == 'gallop' else 0.68
+            legs = []
+            for idx, fore in ((0, False), (1, False), (2, True), (3, True)):
+                q = phase + (-0.06 if idx in (0, 2) else 0.0)
+                c = math.cos(TAU * q)
+                if fore:
+                    a = 0.2 - 0.85 * k * c
+                    fl = 1.3 * k * max(0.0, math.sin(TAU * (q + 0.15))) ** 1.2
+                    legs.append((a, a - fl * 1.1, False, fl))
+                else:
+                    a = -0.15 + 0.85 * k * c
+                    fl = 1.1 * k * max(0.0, math.sin(TAU * (q - 0.5))) ** 1.2
+                    legs.append((a - 0.44, a + 0.06 + fl * 0.95, False, fl))
+            out['legs'] = legs
+            out['bend'] = 0.12 * k * math.cos(TAU * phase)
+            out['bob'] = -5 * k * math.cos(2 * TAU * phase)
+            out['head'] = 0.12 + 0.07 * math.sin(TAU * (phase + 0.3))
+            out['tail'] = 1.3 + 0.08 * math.sin(TAU * phase)
+            out['sway'] = math.sin(TAU * phase)
+            out['ears'] = 0.35
+        else:
+            out['bob'] = -2 * math.sin(TAU * phase * 2)
+            out['head'] = 0.22 if gait == 'walk' else 0.12
+            out['tail'] = 0.42 if gait == 'walk' else 0.7
+            out['sway'] = 0.4 * math.sin(TAU * phase)
+        return out
+    out['legs'] = [(-0.38, 0.1, True, 0), (-0.5, 0.04, True, 0), (0.07, 0.22, True, 0), (-0.03, 0.19, True, 0)]
+    if pose == 'stand':
+        pass
+    elif pose == 'howl_stand':
+        out.update(head=-1.05, jaw=0.34, tail=0.4)
+        out['legs'] = [(-0.36, 0.1, True, 0), (-0.54, 0.0, True, 0), (0.12, 0.26, True, 0), (0.03, 0.22, True, 0)]
+    elif pose in ('snarl', 'stalk'):
+        out.update(head=0.34 if pose == 'snarl' else 0.46, jaw=0.22 if pose == 'snarl' else 0.0, tail=0.25, drop=10,
+                   pitch=0.05)
+        out['legs'] = [(-0.52, 0.2, True, 0), (-0.64, 0.12, True, 0), (0.26, 0.48, True, 0), (-0.12, 0.2, True, 0)]
+    elif pose in ('howl', 'sit'):
+        out.update(sit=True, head=(-1.15 if pose == 'howl' else -0.28), jaw=(0.36 if pose == 'howl' else 0.0),
+                   tail=1.62)
+        out['legs'] = [None, None, (0.08, 0.2, True, 0), (0.0, 0.16, True, 0)]
+    else:
+        raise ValueError('wolf pose: ' + pose)
+    return out
+
+
+def _wolf_sit_foot(F, T, legk, lo, col, tone, lw, far=False):
+    """a sitting wolf's hind foot: the long metatarsus lying flat from the hock under the rump, and the paw"""
+    dx = 12 if far else 0
+    hock = T([(-50 + dx, -9)])[0]
+    end = T([(2 + dx, -8)])[0]
+    A, B, O = _limb_outline([tuple(hock + [-6, 0]), tuple(hock + [8, 1]), tuple(end)], [15, 13, 11], step=2.5)
+    F.occ(O, g='ground', lo=lo)
+    F.s(A, w=lw, g='ground', lo=lo)
+    F.s(B, w=lw, g='ground', lo=lo)
+    F.wash(O, col, 0.5 * tone, g='ground', lo=lo)
+    Pw = _paw(F, end + [-2, 0], (1.0, 0.06), 18 * legk ** 0.5, 11, lo, col, tone, lw)
+    return Pw[np.argmax(Pw[:, 1])]
+
+
+def wolf(pose='stand', phase=0.0, jaw=None, head=None, tail=None, kind='wolf', age=1.0, col=None, collar=None,
+         stain=None, fetter=None, detail=1, tone=1.0, ground=True):
+    """THE WOLF: one quadruped rig, side view facing +x, ground at y=0 (shoulder ~160 px at s=1).
+    pose: stand | walk | trot | lope | gallop (phase 0..1 through the stride) | howl (sitting, head up) |
+          howl_stand | sit | snarl (head low, lips parted) | stalk (head low, mouth shut)
+    jaw: mouth opening in radians (0 shut, 0.35 howl, 0.6 open, 1.0 gaping); head: head angle override (- raises);
+    tail: tail angle override (0 hanging, 1.4 straight back).
+    kind: wolf (grey-brown) | garm (dark hound: collar with a ring, dark umber chest stain; chain it with chain()) |
+          fenrir (near-umber, shaggier) | cub (age 0.3-0.6: big head and ears, short legs and tail)
+    collar / stain / fetter override the kind's defaults (fetter=True: an iron cuff on the near fore leg).
+    detail=0 drops the fine lines (small or silhouette use). Anchors: head, eye, nose, jaw_tip, upper_jaw_tip,
+    jaw_hinge, ear, chest, collar (the ring, for a chain), back, withers, tail_root, tail_tip, paw_fn, paw_hn,
+    fetter."""
+    F = BFig()
+    P0 = _wolf_pose(pose, phase)
+    jaw = P0['jaw'] if jaw is None else jaw
+    hd = P0['head'] if head is None else head
+    tau = P0['tail'] if tail is None else tail
+    cub = kind == 'cub'
+    if cub and age >= 1.0:
+        age = 0.45
+    ag = age if cub else 1.0
+    col = col or {'wolf': WOLFC, 'garm': HOUND, 'fenrir': FENR, 'cub': WOLFC}[kind]
+    furamp = {'wolf': 4.0, 'garm': 3.0, 'fenrir': 6.0, 'cub': 3.0}[kind]
+    collar = (kind == 'garm') if collar is None else collar
+    stain = (kind == 'garm') if stain is None else stain
+    legk = 0.6 + 0.4 * ag
+    hs = 1.0 + 0.55 * (1 - ag)
+    lw = 2.4 if kind != 'fenrir' else 2.6
+    pitch, drop, bob = P0['pitch'], P0['drop'], P0['bob']
+    sit = P0['sit']
+    lens_f = np.array([66.0, 26.0]) * legk
+    lens_h = np.array([56.0, 46.0]) * legk
+    bodyk = np.array([0.74, 0.95]) if cub else np.array([1.0, 1.0])
+
+    bend = P0.get('bend', 0.0)
+
+    def mkT(pitch, drop):
+        def T(P):
+            P = np.asarray(P, float)
+            if cub:
+                P = P * bodyk
+            if bend:
+                # arch the spine: the fore half turns down about the mid-back, the hind half the other way
+                P = P.copy()
+                wgt = np.clip(P[..., 0] / 60.0, -1, 1)
+                for sgn in (1, -1):
+                    m = (wgt * sgn) > 0
+                    if np.any(m):
+                        Q = P[m]
+                        ww = np.abs(wgt[m])[:, None]
+                        R_ = rot(Q, (0.0, -150.0), sgn * bend)
+                        P[m] = Q * (1 - ww) + R_ * ww
+            if pitch:
+                P = rot(P, W_HIP, pitch)
+            return P + np.array([0.0, drop + bob])
+        return T
+    if sit:
+        pitch, drop = 0.0, 0.0
+    T = mkT(pitch, drop)
+    npiv = T([SIT_NECKPIV if sit else W_NECKPIV])[0]
+    h0 = T([SIT_HEAD0 if sit else W_HEAD0])[0] + (np.array([-6.0, 6.0]) if cub else 0)
+
+    def H(P):
+        P = np.asarray(P, float)
+        Q = rot(P, (0, 0), hd + pitch * 0.4) + h0
+        return rot(Q, npiv, hd * 0.55 + pitch * 0.3)
+    lows = []
+    legs = list(P0['legs'])
+    FORE = SIT_FORE if sit else W_FORE
+    Sf_n, Sf_f = T([FORE[0]])[0], T([FORE[1]])[0]
+    Sh_n, Sh_f = T([W_HIND[0]])[0], T([W_HIND[1]])[0]
+    joints = {}
+    for idx, (S, fore) in ((0, (Sh_f, False)), (2, (Sf_f, True))):
+        if sit and not fore:
+            lows.append(_wolf_sit_foot(F, T, legk, W_LO['far'], col, 0.78 * tone, 2.0, far=True))
+            continue
+        a1, a2, plant, fl = legs[idx]
+        lows.append(_leg_chain(F, S, (a1 + pitch * 0.2 * (not sit), a2, a2 + 1.3), lens_f if fore else lens_h,
+                               (24, 11, 10) if fore else (36, 12, 10), W_LO['far'], col, 0.78 * tone, 2.0, None,
+                               (19 if fore else 18) * legk ** 0.5, 11 if fore else 10.5, plant,
+                               furry=(0 if fore else furamp * 0.55), seed=idx, mark_joint=detail > 0)[0])
+    TR = T([SIT_TOP[0] if sit else W_TOP[0]])[0] + np.array([5.0, (-4.0 if sit else 5.0)])
+    tip = _wolf_tail(F, TR, tau - pitch * 0.6, 0.62 + 0.38 * ag, W_LO['tail'], col, tone, furamp,
+                     sway=P0['sway'] * 0.6, detail=detail)
+    for idx, (S, fore) in ((1, (Sh_n, False)), (3, (Sf_n, True))):
+        if sit and not fore:
+            continue
+        a1, a2, plant, fl = legs[idx]
+        low, Jn = _leg_chain(F, S, (a1 + pitch * 0.2 * (not sit), a2, a2 + 1.3), lens_f if fore else lens_h,
+                             (25, 11.5, 10.5) if fore else (37, 12.5, 10.5), W_LO['near'], col, tone, lw, None,
+                             (19 if fore else 18) * legk ** 0.5, 11.5 if fore else 11, plant,
+                             furry=(0 if fore else furamp * 0.6), seed=20 + idx, mark_joint=detail > 0)
+        lows.append(low)
+        joints['fore' if fore else 'hind'] = Jn
+    # ---------------- body and neck as one paper (it hides the tops of the legs: they grow out of it)
+    top = T(_sm(*(SIT_TOP if sit else W_TOP)))
+    under = T(_sm(*(SIT_UNDER if sit else W_UNDER)))
+    hb = H(np.array([(-4.0, -12.0)]) * hs)[0]
+    hf = H(np.array([(4.0, 21.0)]) * hs)[0]
+    crest = _sm(tuple(top[-1]), tuple(0.5 * (top[-1] + hb) + np.array([-2.0, -4.0])), tuple(hb))
+    throat = _sm(tuple(hf), tuple(0.5 * (hf + under[0]) + np.array([3.0, 3.0])), tuple(under[0]))
+    head_in = H(np.array([(6, -6), (20, 0), (8, 14)]) * hs)
+    body = np.vstack([under, top, crest[1:], head_in, throat])
+    F.occ(body, g='body', lo=0)
+    F.wash(_dilate(body, 1.5), col, 0.5 * tone, g='body', lo=0)
+    k_w = int(len(top) * 0.6)
+    F.s(np.vstack([top[:k_w], fur(top[k_w:], amp=furamp * 0.6, every=16, side=-1, seed=4)]), w=lw * 0.92, g='body',
+        lo=0)
+    F.s(fur(crest, amp=furamp * 0.9, every=12, side=-1, seed=5), w=lw, g='body', lo=0)
+    F.s(fur(throat, amp=furamp * 1.5, every=10, side=-1, seed=6, lean=-0.7), w=lw, g='body', lo=0)
+    i_tuck = int(np.argmin(np.hypot(*(under - T([(12, -74) if sit else (-48, -110)])[0]).T)))
+    F.s(fur(under[:i_tuck], amp=furamp * 0.8, every=17, side=-1, seed=7, lean=-0.6), w=lw * 1.12, g='body', lo=0)
+    F.s(fur(under[i_tuck:], amp=furamp * 1.0, every=13, side=-1, seed=8, lean=-0.6), w=lw * 1.12, g='body', lo=0)
+    if detail and sit:
+        F.s(T(_sm((-2, -170), (22, -140), (40, -108))), w=1.1, a=0.4, g='body', lo=0)        # shoulder blade
+        F.s(T(_sm((-44, -98), (-14, -76), (-4, -48), (-12, -20))), w=1.4, a=0.7, g='body', lo=0)  # the folded thigh
+        F.s(T(_sm((-56, -40), (-34, -62), (-20, -80))), w=0.9, a=0.3, g='body', lo=0)
+        saddle = np.vstack([T(_sm((-84, -40), (-74, -84), (-50, -124), (-14, -160), (20, -178))),
+                            T(_sm((14, -160), (-20, -138), (-48, -106), (-66, -72), (-72, -36)))])
+        F.wash(saddle, DARK, 0.24 * tone, g='body', lo=0)
+        _hair_flicks(F, T([(-82, -60), (-66, -104), (-30, -150), (6, -174)]), 12, -2.0, 7, 0, 41, a=0.3)
+        _hair_flicks(F, T([(52, -150), (62, -130), (62, -108)]), 6, 2.0, 7, 0, 42, a=0.3)
+        lows.append(_wolf_sit_foot(F, T, legk, W_LO['body'] + 1, col, tone, lw, far=False))
+    if detail and not sit:
+        F.s(T(_sm((44, -152), (56, -128), (64, -106))), w=1.1, a=0.4, g='body', lo=0)        # shoulder blade
+        F.s(T(_sm((84, -120), (74, -104), (70, -92))), w=0.9, a=0.3, g='body', lo=0)         # upper arm
+        F.s(T(_sm((30, -142), (34, -116), (30, -92))), w=0.8, a=0.22, g='body', lo=0)        # last rib
+        F.s(T(_sm((-42, -140), (-60, -122), (-60, -100))), w=1.1, a=0.4, g='body', lo=0)     # thigh
+        saddle = np.vstack([T(_sm((-92, -142), (-60, -148), (-20, -145), (20, -148), (62, -156), (88, -152))),
+                            T(_sm((84, -144), (56, -136), (16, -128), (-24, -126), (-64, -132), (-92, -142)))])
+        F.wash(saddle, DARK, 0.24 * tone, g='body', lo=0)
+        pale = np.vstack([T(_sm((98, -110), (82, -90), (44, -88), (8, -94), (-30, -106))),
+                          T(_sm((-30, -106), (10, -102), (56, -100), (98, -110)))])
+        F.wash(pale, CREAMW, 0.35, g='body', lo=0)
+        _hair_flicks(F, T([(-80, -146), (-30, -144), (20, -147), (60, -154)]), 14, math.pi + 0.35 + pitch,
+                     7, 0, 41, a=0.3)
+        _hair_flicks(F, T([(86, -146), (94, -126), (96, -112)]), 6, 2.0 + pitch, 7, 0, 42, a=0.3)
+        _hair_flicks(F, T([(-90, -130), (-96, -112), (-90, -100)]), 5, 1.9 + pitch, 7, 0, 43, a=0.3)
+    A = _wolf_head(F, H, jaw, W_LO['head'], col, tone, kind, hs, detail, furamp,
+                   ear_back=max(P0.get('ears', 0.0), min(0.8, -(hd + 0.4) * 0.9)),
+                   muzzle=(0.62 + 0.38 * ag) if cub else 1.0)
+    # ---------------- collar, stain, fetter
+    ring = 0.5 * (crest[len(crest) // 2] + throat[len(throat) // 2])
+    if collar:
+        cA = crest[int(len(crest) * 0.35)]
+        cB = throat[int(len(throat) * 0.62)]
+        nrm = (cB - cA) / (np.hypot(*(cB - cA)) + 1e-9)
+        tng = np.array([nrm[1], -nrm[0]])
+        band = np.array([cA - nrm * 2 - tng * 5, cB + nrm * 2 - tng * 5, cB + nrm * 2 + tng * 5, cA - nrm * 2 + tng * 5])
+        F.occ(band, g='head', lo=W_LO['collar'])
+        F.s(np.vstack([band, band[:1]]), w=1.7, g='head', lo=W_LO['collar'])
+        F.wash(band, IRON, 0.7, g='head', lo=W_LO['collar'])
+        for t_ in (0.25, 0.5, 0.75):
+            q = cA + (cB - cA) * t_
+            F.ink(ellpoly(q[0], q[1], 1.3, 1.3, 6), g='head', lo=W_LO['collar'], a=0.8)
+        rc = cB + nrm * 7
+        F.s(ell(rc[0], rc[1], 5.0, 6.0), w=1.8, g='head', lo=W_LO['collar'])
+        ring = rc + nrm * 5
+    if stain:
+        ch = T([(88, -104)])[0]
+        F.wash(ellpoly(ch[0], ch[1], 9, 14, 16), DARK, 0.55, g='body', lo=0)
+        F.wash(ellpoly(ch[0] + 1, ch[1] + 4, 5, 8, 12), DARK, 0.45, g='body', lo=0)
+    if fetter and 'fore' in joints:
+        Jn = joints['fore']
+        c = Jn[1] + (Jn[2] - Jn[1]) * 0.3
+        dv = (Jn[2] - Jn[1]); dv = dv / (np.hypot(*dv) + 1e-9)
+        nv = np.array([-dv[1], dv[0]])
+        cuff = np.array([c - dv * 5 - nv * 9, c - dv * 5 + nv * 9, c + dv * 6 + nv * 9.5, c + dv * 6 - nv * 9.5])
+        F.occ(cuff, g='ground', lo=W_LO['fetter'])
+        F.s(np.vstack([cuff, cuff[:1]]), w=1.8, g='ground', lo=W_LO['fetter'])
+        F.wash(cuff, IRON, 0.75, g='ground', lo=W_LO['fetter'])
+        F.ink(ellpoly(c[0], c[1], 1.4, 1.4, 6), g='ground', lo=W_LO['fetter'], a=0.8)
+        F.anchors['fetter'] = tuple(c + nv * 9)
+    F.anchors.update(A)
+    F.anchors.update(chest=tuple(T([(92, -98)])[0]), back=tuple(T([(0, -150)])[0]),
+                     withers=tuple(T([(60, -161)])[0]), tail_root=tuple(TR), tail_tip=tuple(tip),
+                     collar=tuple(ring))
+    if 'fore' in joints:
+        F.anchors['paw_fn'] = tuple(joints['fore'][2])
+    if 'hind' in joints:
+        F.anchors['paw_hn'] = tuple(joints['hind'][2])
+    if ground:
+        low = max(q[1] for q in lows)
+        dy = -low
+        if pose in ('gallop', 'lope') and low < 0:
+            dy = min(-low, 12.0)
+        _shift(F, dy)
+    return F
+
+
+def wolf_head(jaw=0.0, kind='wolf', head=0.0, detail=1, tone=1.0, age=1.0, ruff=True):
+    """the wolf's head alone, for close-ups and emblems (shot 003 'a wolf's open jaw', the timeline emblem, the
+    wolf's head struck on the snow): head-local coords, the skull centre at the origin, muzzle toward +x, about
+    75 px long at s=1 (place with s 2-6). jaw opens the mouth (radians); head tilts it (- raises the muzzle).
+    ruff=True adds the shaggy neck behind. Anchors as wolf(): eye, nose, jaw_tip, upper_jaw_tip, jaw_hinge, ear."""
+    F = BFig()
+    col = {'wolf': WOLFC, 'garm': HOUND, 'fenrir': FENR, 'cub': WOLFC}[kind]
+    furamp = {'wolf': 4.0, 'garm': 3.0, 'fenrir': 6.0, 'cub': 3.0}[kind]
+    H = lambda P: rot(np.asarray(P, float), (0, 0), head)
+    if ruff:
+        crest = _sm((-2, -14), (-18, -12), (-32, -2), (-44, 16))
+        throat = _sm((-30, 44), (-12, 38), (2, 28), (8, 22))
+        nk = H(np.vstack([crest, [(-48, 30)], throat]))
+        F.occ(nk, g='body', lo=0)
+        F.wash(nk, col, 0.5 * tone, g='body', lo=0)
+        F.s(fur(H(crest), amp=furamp * 0.8, every=11, side=1, seed=2, lean=-0.8), w=2.2, g='body', lo=0)
+        F.s(fur(H(throat), amp=furamp * 1.2, every=9, side=1, seed=3, lean=-0.8), w=2.2, g='body', lo=0)
+    A = _wolf_head(F, H, jaw, 1, col, tone, kind, 1.0, detail, furamp,
+                   muzzle=(0.62 + 0.38 * age) if kind == 'cub' else 1.0)
+    F.anchors.update(A)
+    return F
+
+
+def wolf_dyn(u, x, y, s=1.0, f=1, gait='lope', speed=1.6, layer=50, phase0=0.0, t_rev=None, sil=False, **kw):
+    """a moving wolf as dynamic items at time u: gait walk | trot | lope | gallop, speed = strides per second.
+    Any wolf() keyword passes through (kind, jaw, collar ...); x, y, s, jaw may be functions of u. sil=True draws it
+    as a solid ink silhouette (the sun-wolf, the moon-wolf, far cubs); sil='grey' a dark wash silhouette."""
+    V = lambda v: v(u) if callable(v) else v
+    args = {k: V(v) for k, v in kw.items()}
+    F = wolf(gait, (phase0 + u * speed) % 1.0, **args)
+    if sil:
+        F = silhouette(F, 'ink' if sil is True else sil)
+    return items(F, V(x), V(y), V(s), f, layer, 0.0, t_rev, u)
+
+
+# ======================================================================= FENRIR: the head too big for the frame
+def _tooth(F, base_a, base_b, h, lean, lo, lw, curve=0.25, wash=CREAMW):
+    """a conical tooth standing on the gum between base_a and base_b, tip at height h along the gum's outward
+    normal, leaning by `lean` (fraction of h, + toward base_b's side); slightly curved like a canine"""
+    a, b = np.asarray(base_a, float), np.asarray(base_b, float)
+    m = (a + b) / 2
+    t = (b - a) / (np.hypot(*(b - a)) + 1e-9)
+    n = np.array([t[1], -t[0]])
+    tip = m + n * h + t * h * lean
+    side_a = _sm(tuple(a), tuple(a + (tip - a) * 0.5 + t * h * curve * 0.25), tuple(tip))
+    side_b = _sm(tuple(tip), tuple(b + (tip - b) * 0.5 + t * h * curve * 0.12), tuple(b))
+    O = np.vstack([side_a, side_b[1:]])
+    F.occ(O, g='head', lo=lo)
+    F.s(side_a, w=lw, g='head', lo=lo)
+    F.s(side_b, w=lw, g='head', lo=lo)
+    F.wash(O, wash, 0.5, g='head', lo=lo)
+    # a shadow line along one flank (the enamel's turn)
+    F.s(_sm(tuple(a + (b - a) * 0.3 + n * h * 0.1), tuple(a + (tip - a) * 0.6 + (b - a) * 0.18)), w=lw * 0.5, a=0.45,
+        g='head', lo=lo)
+    return tip
+
+
+def _gum_line(P0, P1, bow, n=60):
+    P0, P1 = np.asarray(P0, float), np.asarray(P1, float)
+    t = np.linspace(0, 1, n)
+    C = P0[None] + (P1 - P0)[None] * t[:, None]
+    d = P1 - P0
+    nn = np.array([d[1], -d[0]]) / (np.hypot(*d) + 1e-9)
+    C += nn[None] * (bow * np.sin(np.pi * t))[:, None]
+    return C
+
+
+def fenrir_head(jaw=0.9, k=1.0, detail=1):
+    """Fenrir's head as a close-up drawn at frame scale (k=1: the lower jaw is ~1150 px long), the hinge of the
+    jaws at the local origin, muzzle toward +x. The LOWER jaw lies flat on the earth (its underside on y = 120k);
+    the upper jaw and the skull turn up about the hinge by `jaw` radians (0 = mouth shut, the snout lying along
+    the ground; 0.9 = wide open, the upper jaw rising out of the top of a 1080 frame). Layers: the mouth's dark
+    inside lo 0 (put anything being swallowed at lo 1), the lower jaw lo 2, the upper jaw and skull lo 3.
+    Anchors: jaw_tip, upper_jaw_tip, nose, eye, hinge, gape (centre of the open mouth), lower_jaw (points along
+    the lower gum, where a foot can stand), ground."""
+    F = BFig()
+    L1 = 880.0 * k
+    g = 150.0 * k
+    lw = 5.0 * k ** 0.5
+    lt = 2.8 * k ** 0.5
+    R = lambda P: rot(np.asarray(P, float), (0.0, 0.0), -jaw)
+    # ---- the lower jaw (on the ground)
+    gum_lo = _gum_line((70 * k, -34 * k), (L1 - 30 * k, 42 * k), -18 * k)
+    chin = _sm((L1 - 30 * k, 42 * k), (L1 + 4 * k, 58 * k), (L1 + 8 * k, 90 * k), (L1 - 14 * k, g + 2 * k))
+    under = _sm((L1 - 14 * k, g + 2 * k), (L1 * 0.6, g + 10 * k), (L1 * 0.25, g + 12 * k), (-60 * k, g + 14 * k))
+    back = _sm((-60 * k, g + 14 * k), (-90 * k, 40 * k), (-40 * k, -30 * k), (70 * k, -34 * k))
+    lowjaw = np.vstack([gum_lo, chin[1:], under[1:], back[1:]])
+    lip_lo = _gum_line((40 * k, 10 * k), (L1 - 40 * k, 70 * k), -12 * k)
+    # ---- the upper jaw and skull (closed shape, then turned up by R)
+    gum_up = _gum_line((70 * k, -40 * k), (L1 - 10 * k, 30 * k), -14 * k)
+    nose_tip = (L1 + 46 * k, -8 * k)
+    muzzle_top = _sm((L1 + 26 * k, -96 * k), (L1 * 0.9, -128 * k), (L1 * 0.7, -150 * k), (L1 * 0.48, -178 * k),
+                     (300 * k, -222 * k), (230 * k, -300 * k), (110 * k, -400 * k), (-120 * k, -450 * k),
+                     (-420 * k, -420 * k))
+    snout_front = _sm((L1 - 10 * k, 30 * k), (L1 + 30 * k, 28 * k), (L1 + 58 * k, 0 * k), (L1 + 56 * k, -56 * k),
+                      (L1 + 26 * k, -96 * k))
+    skull_back = _sm((-420 * k, -420 * k), (-540 * k, -240 * k), (-520 * k, 20 * k), (-420 * k, g))
+    upper = np.vstack([gum_up[::-1], [(40 * k, -20 * k), (-200 * k, 30 * k), (-420 * k, g)],
+                       skull_back[::-1][1:], muzzle_top[::-1][1:], snout_front[::-1][1:]])
+    # ---- mouth interior: between the gums, back into the throat
+    if jaw > 0.02:
+        gape = np.vstack([gum_lo, R(gum_up)[::-1], [(20 * k, -30 * k)]])
+        F.occ(gape, g='head', lo=0)
+        F.wash(gape, DARK, 0.85, g='head', lo=0)
+        F.wash(gape, UMBERW, 0.45, g='head', lo=0)
+        # the far side's gum and teeth, faint, give the mouth its depth
+        far_lo = gum_lo + np.array([-30 * k, -26 * k])
+        far_up = R(gum_up + np.array([-30 * k, 22 * k]))
+        F.s(far_lo[10:], w=lt * 0.8, a=0.45, g='head', lo=0)
+        F.s(far_up[10:], w=lt * 0.8, a=0.45, g='head', lo=0)
+        for fr, h in ((0.86, 120), (0.6, 50), (0.42, 70)):
+            i = int(fr * 59)
+            a_, b_ = far_lo[i - 3], far_lo[i + 3]
+            m_ = (a_ + b_) / 2
+            F.s(np.vstack([a_, m_ + np.array([0, -h * k]), b_]), w=lt * 0.7, a=0.45, g='head', lo=0)
+            a_, b_ = far_up[i + 3], far_up[i - 3]
+            t_ = (b_ - a_) / (np.hypot(*(b_ - a_)) + 1e-9)
+            F.s(np.vstack([a_, (a_ + b_) / 2 + np.array([t_[1], -t_[0]]) * h * k, b_]), w=lt * 0.7, a=0.45, g='head',
+                lo=0)
+        rng = np.random.default_rng(2)
+        back = np.vstack([gum_lo[:24], R(gum_up)[:24][::-1]])
+        for q in __import__('ink2').hatch_lines(back, -50 - math.degrees(jaw) * 0.4, 22 * k, rng):
+            F.s(q, w=1.6 * k ** 0.5, a=0.3, g='head', lo=0)
+        # the throat: darker toward the hinge
+        F.ink(np.vstack([[(60 * k, -36 * k)], R([(260 * k, -70 * k)]), [(300 * k, -40 * k)]]), g='head', lo=0, a=0.55)
+        # tongue lying in the lower jaw
+        tg = np.vstack([_sm((140 * k, -40 * k), (450 * k, -40 * k), (L1 * 0.62, -20 * k), (L1 * 0.7, 0)),
+                        _sm((L1 * 0.7, 0), (L1 * 0.62, 8 * k), (400 * k, -2 * k), (140 * k, -6 * k))])
+        F.occ(tg, g='head', lo=1)
+        F.wash(tg, UMBERW, 0.75, g='head', lo=1)
+        F.wash(tg, DARK, 0.35, g='head', lo=1)
+        F.s(tg, w=lt, a=0.85, g='head', lo=1)
+        F.s(_sm((180 * k, -24 * k), (450 * k, -22 * k), (L1 * 0.6, -10 * k)), w=lt * 0.6, a=0.5, g='head', lo=1)
+    # ---- the neck behind the jaws (it stays on the ground while the skull lifts)
+    neck = np.array([(60 * k, -20 * k), (-300 * k, -260 * k), (-700 * k, -300 * k), (-760 * k, g), (0, g)])
+    F.occ(neck, g='head', lo=1)
+    F.wash(neck, FENR, 0.6, g='head', lo=1)
+    F.s(fur(_sm((-560 * k, -200 * k), (-640 * k, -40 * k), (-700 * k, g)), amp=14 * k, every=44 * k, side=1, seed=9,
+            lean=1.6, jitter=0.9), w=lw, g='head', lo=1)
+    F.s(fur(_sm((-300 * k, -262 * k), (-480 * k, -300 * k), (-700 * k, -300 * k)), amp=12 * k, every=50 * k, side=1,
+            seed=10, lean=1.6, jitter=0.9), w=lw, g='head', lo=1)
+    # ---- lower jaw drawn
+    F.occ(lowjaw, g='head', lo=2)
+    F.wash(lowjaw, FENR, 0.58, g='head', lo=2)
+    F.s(gum_lo, w=lt, g='head', lo=2)
+    F.s(chin, w=lw, g='head', lo=2)
+    F.s(fur(under, amp=12 * k, every=44 * k, side=-1, seed=3, lean=1.4, jitter=0.9), w=lw, g='head', lo=2)
+    F.s(fur(back, amp=16 * k, every=36 * k, side=-1, seed=4, lean=1.4, jitter=0.9), w=lw, g='head', lo=2)
+    F.s(lip_lo, w=lt, a=0.85, g='head', lo=2)
+    lipband = np.vstack([gum_lo, lip_lo[::-1]])
+    F.wash(lipband, DARK, 0.4, g='head', lo=2)
+    for x_ in np.linspace(0.15, 0.85, 7):
+        q = lip_lo[int(x_ * 59)]
+        F.s(_sm(tuple(q), tuple(q + np.array([-14, 10]) * k), tuple(q + np.array([-34, 12]) * k)), w=lt * 0.6,
+            a=0.45, g='head', lo=2)
+    if detail:
+        _hair_flicks(F, [((L1 * 0.9), g - 20 * k), (L1 * 0.5, g - 14 * k), (50 * k, g - 10 * k)], 28, math.pi + 0.15,
+                     38 * k, 2, 61, a=0.4, w=1.8 * k ** 0.5, g='head')
+    # lower teeth: incisors at the tip, the great canine, premolars, the carnassial
+    def gl(fr):
+        return gum_lo[min(59, max(0, int(fr * 59)))]
+    lower_teeth = [(0.985, 0.955, 34, 0.15), (0.95, 0.925, 36, 0.12), (0.91, 0.86, 150, -0.22),
+                   (0.70, 0.64, 58, -0.15), (0.585, 0.52, 66, -0.15), (0.45, 0.36, 92, -0.2),
+                   (0.33, 0.27, 44, -0.1)]
+    tk = min(1.0, 0.3 + jaw / 0.4)
+    for fa, fb, h, ln in lower_teeth:
+        _tooth(F, gl(fb), gl(fa), h * k * tk, ln, 2, lt)
+    # ---- upper jaw and skull, turned up
+    U = R(upper)
+    F.occ(U, g='head', lo=3)
+    F.wash(U, FENR, 0.6, g='head', lo=3)
+    F.s(R(gum_up), w=lt, g='head', lo=3)
+    F.s(R(snout_front), w=lw, g='head', lo=3)
+    F.s(R(fur(muzzle_top, amp=9 * k, every=80 * k, side=-1, seed=6, lean=1.5, jitter=0.9)), w=lw, g='head', lo=3)
+    F.s(R(fur(skull_back, amp=16 * k, every=40 * k, side=-1, seed=7, lean=-1.6, jitter=0.9)), w=lw, g='head', lo=3)
+    lip_up = _gum_line((40 * k, -76 * k), (L1 - 20 * k, -10 * k), 26 * k)
+    F.s(R(lip_up), w=lt, a=0.85, g='head', lo=3)
+    F.wash(R(np.vstack([gum_up, lip_up[::-1]])), DARK, 0.38, g='head', lo=3)
+    nose = np.array([(L1 - 4 * k, -86 * k), (L1 + 30 * k, -96 * k), (L1 + 60 * k, -62 * k), (L1 + 62 * k, -8 * k),
+                     (L1 + 40 * k, 8 * k), (L1 + 10 * k, -2 * k), (L1 - 10 * k, -40 * k)])
+    F.ink(R(nose), g='head', lo=3, a=0.92)
+    F.s(R(_sm((L1 + 40 * k, -16 * k), (L1 + 30 * k, -24 * k), (L1 + 26 * k, -34 * k))), w=lt, a=0.4, g='head', lo=3)
+    def gu(fr):
+        return R(gum_up)[min(59, max(0, int(fr * 59)))]
+    upper_teeth = [(0.955, 0.99, 30, -0.1), (0.92, 0.95, 32, -0.1), (0.85, 0.9, 168, 0.22),
+                   (0.62, 0.68, 60, 0.15), (0.50, 0.565, 64, 0.15), (0.32, 0.43, 104, 0.22), (0.22, 0.29, 40, 0.1)]
+    for fa, fb, h, ln in upper_teeth:
+        _tooth(F, gu(fb), gu(fa), h * k * tk, -ln, 3, lt)
+    if jaw < 0.3:
+        # nearly shut: the upper lip hangs over the lower jaw and hides the teeth (a canine tip shows)
+        hang = (0.3 - jaw) / 0.3
+        lip_edge = _sm((L1 - 4 * k, 34 * k + 40 * k * hang), (L1 * 0.82, 48 * k + 30 * k * hang),
+                       (L1 * 0.55, 30 * k + 30 * k * hang), (L1 * 0.3, 8 * k + 26 * k * hang), (70 * k, -6 * k + 20 * k * hang))
+        flap = np.vstack([_gum_line((60 * k, -60 * k), (L1 - 10 * k, 10 * k), 8 * k), lip_edge])
+        F.occ(R(flap), g='head', lo=4)
+        F.wash(R(flap), FENR, 0.6, g='head', lo=4)
+        F.wash(R(flap), DARK, 0.32, g='head', lo=4)
+        F.s(R(lip_edge), w=lw * 0.8, g='head', lo=4)
+        for fr in (0.25, 0.45, 0.65):
+            q = lip_edge[int(fr * (len(lip_edge) - 1))]
+            F.s(R(_sm(tuple(q), tuple(q + np.array([-30, -26]) * k), tuple(q + np.array([-70, -34]) * k))), w=lt * 0.7,
+                a=0.5, g='head', lo=4)
+    # the eye (amber-less: ink and paper), brow, cheek, ear root and the ruff
+    ex, ey = 170 * k, -280 * k
+    eye_u = _sm((ex - 64 * k, ey + 10 * k), (ex - 24 * k, ey - 22 * k), (ex + 30 * k, ey - 24 * k), (ex + 70 * k, ey - 6 * k))
+    eye_l = _sm((ex - 64 * k, ey + 10 * k), (ex - 10 * k, ey + 20 * k), (ex + 40 * k, ey + 12 * k), (ex + 70 * k, ey - 6 * k))
+    eyep = np.vstack([eye_u, eye_l[::-1][1:]])
+    F.occ(R(eyep), g='head', lo=4)
+    F.wash(R(eyep), OCHRE, 0.55, g='head', lo=4)
+    iris = ellpoly(ex + 4 * k, ey - 2 * k, 30 * k, 26 * k, 24)
+    F.s(R(np.vstack([iris, iris[:1]])), w=lt * 0.6, a=0.6, g='head', lo=4)
+    F.wash(R(iris), EMBER, 0.25, g='head', lo=4)
+    F.ink(R(ellpoly(ex + 6 * k, ey - 2 * k, 13 * k, 14 * k, 18)), g='head', lo=4, a=0.95)
+    hl = ellpoly(ex - 4 * k, ey - 10 * k, 4.5 * k, 4.5 * k, 8)
+    F.occ(R(hl), g='head', lo=5)
+    F.s(R(eye_u), w=lw * 1.1, g='head', lo=4)
+    F.s(R(eye_l), w=lt, g='head', lo=4)
+    F.wash(R(np.vstack([eye_u, (eye_u + np.array([0, -22 * k]))[::-1]])), DARK, 0.45, g='head', lo=4)
+    F.s(R(_sm((ex - 100 * k, ey - 40 * k), (ex - 20 * k, ey - 66 * k), (ex + 70 * k, ey - 50 * k))), w=lt, a=0.75,
+        g='head', lo=4)
+    F.s(R(_sm((ex - 64 * k, ey + 10 * k), (ex - 96 * k, ey + 40 * k), (ex - 150 * k, ey + 64 * k))), w=lt * 0.7, a=0.55,
+        g='head', lo=4)
+    F.s(R(_sm((ex + 70 * k, ey - 6 * k), (ex + 120 * k, ey + 30 * k), (ex + 160 * k, ey + 90 * k))), w=lt * 0.7, a=0.5,
+        g='head', lo=4)
+    if detail:
+        _hair_flicks(F, R([(L1 * 0.85, -80 * k), (L1 * 0.55, -150 * k), (300 * k, -190 * k), (0, -330 * k)]), 34,
+                     math.pi - jaw + 0.35, 40 * k, 3, 62, a=0.38, w=1.8 * k ** 0.5, g='head')
+        _hair_flicks(F, R([(-80 * k, -300 * k), (-300 * k, -200 * k), (-380 * k, 0)]), 30, math.pi * 0.62 - jaw,
+                     60 * k, 3, 63, a=0.4, w=2.0 * k ** 0.5, g='head')
+        F.wash(R(np.vstack([muzzle_top[2:], (muzzle_top[2:] + np.array([0, 60 * k]))[::-1]])), DARK, 0.3, g='head', lo=3)
+    # nothing of the head goes below the earth: clip every part at the ground line
+    gcut = g + 3 * k
+    newp = []
+    for p_ in F.parts:
+        P_ = p_['P']
+        if p_['k'] in ('s', 'r'):
+            for Q in clip_below(P_, gcut):
+                newp.append(dict(p_, P=Q))
+        else:
+            Q = clip_poly_below(P_, gcut)
+            if Q is not None:
+                newp.append(dict(p_, P=Q))
+    F.parts = newp
+    lj = [tuple(gl(fr) + np.array([0, -6 * k])) for fr in (0.8, 0.76, 0.6, 0.55)]
+    F.anchors.update(jaw_tip=(L1 + 4 * k, 60 * k), upper_jaw_tip=tuple(R([(L1 + 20 * k, 28 * k)])[0]),
+                     nose=tuple(R([(L1 + 40 * k, -30 * k)])[0]), eye=tuple(R([(ex + 10 * k, ey)])[0]), hinge=(0.0, 0.0),
+                     gape=tuple(R([(L1 * 0.55, -20 * k)])[0] * 0.5 + np.array([L1 * 0.55, -20 * k]) * 0.5),
+                     lower_jaw=lj, ground=(0.0, g))
+    return F
+
+
+def fenrir_jaws(sk, x, ground_y, f=-1, jaw=0.9, k=None, layer=None, furrow=True, detail=1, top_y=-60.0):
+    """THE FRAMING (shots 070, 087, 096, 101): Fenrir's head too big for the frame. The lower jaw lies on the
+    earth at ground_y with its chin tip at x; the upper jaw rises out of the top of the frame (jaw 0.9 at k=1).
+    f=-1: the muzzle points left (the hinge and eye at the right edge). jaw=0 shuts the mouth (fenrir_jaws_dyn:
+    the jaw closing is the cut). furrow ploughs the earth behind the jaw with clods thrown ahead of the chin.
+    Layers base .. base+5: put anything inside the mouth at base+1 so the closing jaw covers it.
+    k=None sizes the head so that, wide open (jaw 0.9), the upper jaw's tip passes top_y (off the top of the
+    frame); the size does not change as the jaw closes. Returns the anchors in frame coords."""
+    if k is None:
+        F0 = fenrir_head(0.9, 1.0, 0)
+        tip_y = F0.anchors['upper_jaw_tip'][1] - 150.0
+        k = (ground_y - top_y) / max(200.0, -tip_y)
+    F = fenrir_head(jaw, k, detail)
+    tip = np.array(F.anchors['jaw_tip'])
+    hx = x - f * tip[0]
+    hy = ground_y - 120.0 * k
+    base = sk.layer if layer is None else layer
+    if furrow:
+        sk.on(base + 5)
+        _fenrir_furrow(sk, x, ground_y, f, k, hx)
+    sk.on(base)
+    put(sk, F, hx, hy, 1.0, f, lw=1.0)
+    sk.on(base)
+    out = {}
+    for kk, v in F.anchors.items():
+        if isinstance(v, list):
+            out[kk] = [tuple(_xf(np.array(q), hx, hy, 1.0, f, 0)) for q in v]
+        else:
+            out[kk] = tuple(_xf(np.array(v), hx, hy, 1.0, f, 0))
+    return out
+
+
+def _fenrir_furrow(sk, x, gy, f, k, hx):
+    """earth heaped along the jaw where it ploughs (drawn in front of the jaw's underside), clods thrown ahead"""
+    rng = np.random.default_rng(5)
+    x_end = hx - f * 420 * k
+    n = 90
+    xs = np.linspace(x + f * 24 * k, x_end, n)
+    hump = np.zeros(n)
+    for c, h, wd in ((0.04, 34, 0.05), (0.18, 22, 0.08), (0.36, 30, 0.1), (0.55, 18, 0.07), (0.72, 28, 0.09),
+                     (0.9, 20, 0.08)):
+        hump += h * np.exp(-((np.linspace(0, 1, n) - c) / wd) ** 2)
+    top = np.stack([xs, gy + 6 * k - hump * k + rng.normal(0, 2.0 * k, n)], 1)
+    bot = np.stack([xs[::-1], gy + 10 * k + 8 * k * np.abs(np.sin(np.linspace(0, 13, n)))[::-1]], 1)
+    earth = np.vstack([top, bot])
+    sk.occ(earth)
+    sk.wash(earth, UMBERW, 0.55)
+    sk.add(top, w=3.4 * k ** 0.5)
+    for i in range(2, n - 2, 4):
+        c = top[i]
+        sk.add(_sm(tuple(c + [0, 4 * k]), tuple(c + [f * 8 * k, 12 * k]), tuple(c + [f * 12 * k, 18 * k])), w=1.6, a=0.45)
+    for i in range(12):
+        cx = x + f * rng.uniform(30, 240) * k
+        cy = gy - rng.uniform(-6, 80) * k
+        r = rng.uniform(7, 20) * k
+        P = ellpoly(cx, cy, r, r * 0.72, 11)
+        P = P + rng.normal(0, 1.6 * k, P.shape)
+        sk.occ(P)
+        sk.add(np.vstack([P, P[:1]]), w=2.2)
+        sk.wash(P, UMBERW, 0.55)
+    for i in range(14):
+        c = np.array([x + f * rng.uniform(10, 160) * k, gy - rng.uniform(0, 60) * k])
+        d = np.array([f * rng.uniform(16, 44), -rng.uniform(4, 30)]) * k
+        sk.add(seg(c, c + d, 3), w=2.0, a=0.55)
+
+
+def fenrir_jaws_dyn(u, x, ground_y, f=-1, jaw=0.9, k=None, layer=50, furrow=True, t_rev=None, detail=1):
+    """dynamic items of fenrir_jaws at time u; jaw may be a function of u (e.g. closing from 0.9 to 0 over 0.5 s:
+    the jaw closing is the cut, nothing is drawn inside)"""
+    j = jaw(u) if callable(jaw) else jaw
+    sk = Sketch(7)
+    sk.on(layer)
+    sk.at(t_rev if t_rev is not None else -100.0)
+    fenrir_jaws(sk, x, ground_y, f, j, k, layer, furrow, detail)
+    return at_time(sk.items, u if t_rev is not None else 1e9)
+
+
+def foreleg(sk, x, y, s=1.0, f=1, fetter=True, chain_to=None, kind='fenrir', layer=None, lw=None, stride=0.0):
+    """a single huge fore leg and paw (Fenrir's, standing at ground y, paw toes at +x*f) with an iron cuff and a
+    snapped chain trailing to chain_to (frame point) ending in an open link. Returns the cuff point."""
+    F = BFig()
+    col = {'fenrir': FENR, 'wolf': WOLFC, 'garm': HOUND}[kind]
+    low, J = _leg_chain(F, (0, -100), (stride, stride + 0.2, 1.4), (66, 26), (30, 13, 12), 0, col, 1.0, 2.6, None,
+                        21, 13, True, furry=0, seed=3)
+    _shift(F, -low[1])
+    c = (J[1] + (J[2] - J[1]) * 0.3) + np.array([0, -low[1]])
+    base = sk.layer if layer is None else layer
+    sk.on(base)
+    put(sk, F, x, y, s, f, lw=lw)
+    cf = _xf(c, x, y, s, f, 0)
+    if fetter:
+        dv = np.array([math.sin(stride + 0.2), math.cos(stride + 0.2)])
+        nv = np.array([-dv[1], dv[0]])
+        cuff = np.array([c - dv * 6 - nv * 9, c - dv * 6 + nv * 9, c + dv * 7 + nv * 9.8, c + dv * 7 - nv * 9.8])
+        Cf = _xf(cuff, x, y, s, f, 0)
+        sk.on(base + 1)
+        sk.occ(Cf)
+        sk.add(np.vstack([Cf, Cf[:1]]), w=2.0 * (s ** 0.6 if lw is None else lw))
+        sk.wash(Cf, IRON, 0.75)
+        for t_ in (0.3, 0.7):
+            q = _xf(c - dv * 6 + (dv * 13) * t_ + nv * 9.4 * f, x, y, s, f, 0)
+        if chain_to is not None:
+            chain(sk, cf + np.array([0, 4 * s]), chain_to, link=13 * s ** 0.8, sag=0.25, open_end=True)
+        sk.on(base)
+    return tuple(cf)
+
+
+# ======================================================================= CHAIN, FETTER (also props)
+def chain(sk, p0, p1, link=18.0, sag=0.2, open_end=False, open_at=None, w=None, col=IRON, a=1.0, ground_y=None):
+    """a chain from p0 to p1 hanging in a sagging curve (sag x span below the chord, 0 = taut), drawn link by link:
+    links alternate face-on (an oval ring) and edge-on (a short bar with a ring's thickness). open_end=True draws
+    the last link sprung open (a C with a gap: the snapped fetter); open_at=k opens link k instead (Garm's chain:
+    'one link is drawn open'). ground_y: links below it rest along the ground. Returns the list of link centres."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    span = np.hypot(*(p1 - p0))
+    n = max(2, int(span / (link * 0.78)))
+    t = np.linspace(0, 1, 200)
+    C = p0[None] + (p1 - p0)[None] * t[:, None]
+    C[:, 1] += sag * span * 4 * t * (1 - t)
+    if ground_y is not None:
+        C[:, 1] = np.minimum(C[:, 1], ground_y)
+    C = _resample(C, 1.0)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))])
+    step = d[-1] / n
+    lw = w or max(1.4, link * 0.11)
+    cents = []
+    for k in range(n):
+        s0 = (k + 0.5) * step
+        i = min(len(C) - 2, int(np.searchsorted(d, s0)))
+        c = C[i]
+        tg = C[min(len(C) - 1, i + 2)] - C[max(0, i - 2)]
+        ang = math.atan2(tg[1], tg[0])
+        cents.append(tuple(c))
+        L_, Wd = link * 0.62, link * 0.36
+        is_open = (open_end and k == n - 1) or (open_at is not None and k == open_at)
+        if k % 2 == 0 or is_open:
+            if is_open:
+                A_ = arc(0, 0, L_, Wd, 40, 320, 24)
+                A_ = rot(A_, (0, 0), ang) + c
+                sk.add(A_, w=lw * 1.1, a=a)
+                ends = [A_[0], A_[-1]]
+                for e in ends:
+                    sk.add(seg(e, e + (c - e) * 0.08, 2), w=lw * 1.1, a=a)
+            else:
+                O = rot(ellpoly(0, 0, L_, Wd, 22), (0, 0), ang) + c
+                I = rot(ellpoly(0, 0, L_ * 0.6, Wd * 0.38, 18), (0, 0), ang) + c
+                sk.occ(O)
+                sk.add(np.vstack([O, O[:1]]), w=lw, a=a)
+                sk.add(np.vstack([I, I[:1]]), w=lw * 0.7, a=a * 0.85)
+                sk.wash(O, col, 0.6)
+        else:
+            O = rot(np.array([(-L_, -Wd * 0.28), (L_, -Wd * 0.28), (L_ + Wd * 0.2, 0), (L_, Wd * 0.28),
+                              (-L_, Wd * 0.28), (-L_ - Wd * 0.2, 0)]), (0, 0), ang) + c
+            sk.occ(O)
+            sk.add(np.vstack([O, O[:1]]), w=lw, a=a)
+            sk.wash(O, col, 0.75)
+    return cents
+
+
+# ======================================================================= SLEIPNIR: the eight-legged horse
+# film 1's horse (cast.horse) rebuilt here: same body, same leg geometry, with a second set of four legs half a
+# stride behind the first. Side view facing +x, ground y=0, about 300 px nose to tail at s=1, withers ~200 px.
+QUAD_H = dict(bc=(0, -150), brx=104, bry=40, fs=(78, -146), hs=(-74, -146), up=(62, 58), lo=(52, 52), pas=18,
+              wid=(28, 13, 10), hoof=11)
+
+
+def _hoof_leg(F, sh, a, flex, Q, fore, col, lo, tone=1.0, lw=2.2, plant=False, detail=1):
+    """one horse leg from the shoulder / hip point (beasts copy of cast._quad_leg, without the clip: the body's
+    paper hides the top). Returns the lowest point of the hoof."""
+    L1, L2 = (Q['up'][0], Q['lo'][0]) if fore else (Q['up'][1], Q['lo'][1])
+    if not fore:
+        a1 = a - 0.32
+        a2 = a + 0.28 + flex
+    else:
+        a1 = a
+        a2 = a - flex
+    d1 = _d(a1)
+    d2 = _d(a2)
+    S = np.asarray(sh, float)
+    K = S + d1 * L1
+    Fk = K + d2 * L2
+    a3 = a2 - (0.5 if fore else 0.45) - 0.4 * flex
+    d3 = _d(a3)
+    P = Fk + d3 * Q['pas']
+    w0, w1, w2 = Q['wid']
+    pts = [tuple(S - d1 * 22), tuple(S + d1 * L1 * 0.3), tuple(S + d1 * L1 * 0.72), tuple(K), tuple(K + d2 * L2 * 0.25),
+           tuple(K + d2 * L2 * 0.7), tuple(Fk), tuple(P)]
+    wid = [w0 * 1.3, w0 * 1.1, w0 * 0.74, w1 * 1.38, w1 * 0.98, w1 * 0.92, w1 * 1.28, w2 * 0.98]
+    A, B, _ = _limb_outline(pts, wid, step=2.5)
+    A, B = _deloop(A), _deloop(B)
+    O = np.vstack([A, B[::-1]])
+    F.occ(O, g='ground', lo=lo)
+    F.s(A, w=lw, g='ground', lo=lo)
+    F.s(B, w=lw, g='ground', lo=lo)
+    F.wash(O, col, 0.5 * tone, g='ground', lo=lo)
+    hd = d3
+    if plant:
+        v = d3 * 0.3 + np.array([0.0, 1.0]) * 0.7
+        hd = v / np.hypot(*v)
+    hn = np.array([-hd[1], hd[0]])
+    if hn[0] < 0:
+        hn = -hn
+    h = Q['hoof']
+    top0, top1 = P - hn * h * 0.42, P + hn * h * 0.42
+    bot0, bot1 = P - hn * h * 0.5 + hd * h * 0.95, P + hn * h * 0.86 + hd * h * 0.95
+    hoof = np.array([top0, top1, bot1, bot0])
+    F.occ(hoof, g='ground', lo=lo)
+    F.s(np.vstack([hoof, hoof[:1]]), w=lw, g='ground', lo=lo)
+    F.wash(hoof, DARK, 0.55 * tone, g='ground', lo=lo)
+    if detail:
+        F.s(arc(K[0], K[1], 4.5, 4.5, 0, 180) if fore else arc(K[0] - 2, K[1], 5, 4, 180, 330), w=1.0, a=0.45,
+            g='ground', lo=lo)
+        F.s(arc(Fk[0], Fk[1], 3.5, 3.0, 300, 420), w=0.9, a=0.4, g='ground', lo=lo)
+        # feathering at the fetlock
+        F.s(seg(Fk + hn * -3, Fk + hn * -7 + hd * 6, 3), w=0.9, a=0.45, g='ground', lo=lo)
+    return max((bot0, bot1), key=lambda q: q[1])
+
+
+def _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail):
+    lw = 2.4
+    hc = np.array([146.0, -256.0])
+    NRb = NR
+    NR = lambda P: NRb((np.asarray(P, float) - hc) * 1.2 + hc)
+    top = [(-112, -160), (-96, -186), (-62, -188), (-20, -178), (24, -180), (62, -190)]
+    chest = [(106, -152), (106, -126), (80, -112)]
+    belly = [(80, -112), (30, -104), (-30, -108), (-76, -116), (-104, -126), (-114, -146), (-112, -160)]
+    crest = NRb(_sm((58, -188), (90, -224), (116, -258), (134, -278)))
+    throat = NRb(_sm((150, -244), (134, -210), (116, -178), (106, -152)))
+    head = NR(_sm((138, -282), (150, -284), (168, -268), (196, -232), (206, -216), (204, -206), (192, -204),
+                  (176, -214), (160, -228), (150, -246)))
+    head = np.vstack([crest[-1:], head, throat[:1]])
+    body = np.vstack([R(_sm(*belly)), R(_sm(*top)), crest, head[1:], throat[1:], R(_sm(*chest))])
+    F.occ(body, g='ground', lo=0)
+    F.wash(_dilate(body, 1.5), col, 0.5 * tone, g='ground', lo=0)
+    F.s(R(_sm(*top)), w=lw, g='ground', lo=0)
+    F.s(R(_sm(*chest, *belly[1:])), w=lw * 1.1, g='ground', lo=0)
+    F.s(crest, w=lw, g='ground', lo=0)
+    F.s(head, w=lw, g='ground', lo=0)
+    F.s(throat, w=lw, g='ground', lo=0)
+    if detail:
+        F.s(R(_sm((70, -176), (58, -148), (66, -124))), w=1.2, a=0.45, g='ground', lo=0)
+        F.s(R(_sm((-50, -176), (-74, -150), (-66, -124))), w=1.2, a=0.45, g='ground', lo=0)
+        F.s(NR(_sm((158, -260), (166, -240), (176, -226))), w=1.2, a=0.5, g='ground', lo=0)
+        F.s(R(_sm((10, -176), (14, -140), (8, -110))), w=0.9, a=0.25, g='ground', lo=0)
+        # dapples on the grey: a few soft rings of darker wash
+        rng = np.random.default_rng(4)
+        for i in range(9):
+            c = R([(rng.uniform(-90, 60), rng.uniform(-170, -122))])[0]
+            F.wash(ellpoly(c[0], c[1], 7, 6, 10), DARK, 0.12 * tone, g='ground', lo=0)
+        F.wash(np.vstack([R(_sm((-104, -128), (-60, -112), (0, -106), (60, -112))),
+                          R(_sm((60, -122), (0, -118), (-60, -124), (-104, -136)))]), DARK, 0.18 * tone, g='ground', lo=0)
+    e = NR([(166, -258)])[0]
+    F.ink(ellpoly(e[0], e[1], 3.2, 2.4, 10), g='ground', lo=0, a=0.9)
+    F.s(NR(arc(166, -259, 6, 4, 200, 340)), w=1.2, g='ground', lo=0)
+    n_ = NR([(198, -220)])[0]
+    F.s(arc(n_[0], n_[1], 4, 3, 120, 330), w=1.3, g='ground', lo=0)
+    F.s(NR(_sm((192, -206), (184, -210))), w=1.3, g='ground', lo=0)
+    ear = NR(_sm((140, -280), (138, -300), (146, -306), (150, -284)))
+    F.occ(np.vstack([ear, ear[:1]]), g='ground', lo=0)
+    F.s(ear, w=1.8, g='ground', lo=0)
+    F.wash(np.vstack([ear, ear[:1]]), col, 0.5 * tone, g='ground', lo=0)
+    # mane: strands streaming back, rippling with the stride
+    C = _resample(crest, 8)
+    for i in range(1, len(C)):
+        p = C[i]
+        L = 26 + 6 * math.sin(i * 1.7)
+        wv = math.sin(TAU * mp * (1 if gait == 'gallop' else 0.5) + i * 0.8) * 6
+        q = p + np.array([-L * 0.8, -L * 0.45 + wv])
+        m = (p + q) / 2 + np.array([0, -6 + wv * 0.5])
+        F.s(_sm(tuple(p), tuple(m), tuple(q)), w=1.6, g='ground', lo=0)
+    F.s(NR(_sm((142, -284), (152, -292), (160, -280))), w=1.4, g='ground', lo=0)
+    # tail
+    tr = R([(-110, -168)])[0]
+    sw = math.sin(TAU * mp + 1.0) * (14 if gait in ('gallop', 'leap') else 5)
+    lift = 40 if gait in ('gallop', 'leap') else 0
+    tail_a = _sm(tuple(tr), tuple(tr + [-30, -8 - lift * 0.3]), tuple(tr + [-58, 26 - lift * 0.8 + sw]),
+                 tuple(tr + [-72, 70 - lift + sw * 1.4]))
+    tail_b = _sm(tuple(tr + [-72, 70 - lift + sw * 1.4]), tuple(tr + [-50, 52 - lift * 0.6 + sw]),
+                 tuple(tr + [-30, 22 - lift * 0.2]), tuple(tr + [-4, 10]))
+    T = np.vstack([tail_a, tail_b[1:]])
+    F.occ(T, g='ground', lo=-6)
+    F.s(T, w=1.8, g='ground', lo=-6)
+    F.wash(T, col, 0.6 * tone, g='ground', lo=-6)
+    for k in range(3):
+        F.s(_sm(tuple(tr + [-10 - 6 * k, 2]), tuple(tr + [-40 - 4 * k, 24 - lift * 0.5 + sw]),
+                tuple(tr + [-60 + 4 * k, 60 - lift * 0.9 + sw * 1.3])), w=1.0, a=0.5, g='ground', lo=-6)
+    # bridle and reins
+    F.s(NR(_sm((168, -238), (196, -229))), w=1.2, g='ground', lo=1)
+    F.s(NR(_sm((186, -212), (172, -226), (168, -238))), w=1.0, a=0.8, g='ground', lo=1)
+    F.s(NR(_sm((148, -280), (142, -262))), w=1.2, g='ground', lo=1)
+    mouth = NR([(190, -210)])[0]
+    F.s(ell(mouth[0], mouth[1], 3, 3), w=1.2, g='ground', lo=1)
+    F.anchors['rein'] = tuple(mouth)
+    F.anchors['withers'] = tuple(R([(60, -190)])[0])
+    F.anchors['saddle'] = tuple(R([(14, -186)])[0])
+    F.anchors['rein_hand'] = tuple(R([(70, -214)])[0])
+    F.anchors['stirrup'] = tuple(R([(10, -120)])[0])
+    F.anchors['head'] = tuple(NR([(170, -250)])[0])
+    if saddle:
+        # a plain Viking-age saddle: a cloth with a scalloped edge, a low pommel and cantle, the girth and a stirrup
+        cloth = R(np.vstack([_sm((-34, -184), (-8, -181), (24, -181), (42, -187)),
+                             _sm((42, -187), (40, -168), (32, -154)),
+                             _sm((32, -154), (4, -148), (-24, -152)),
+                             _sm((-24, -152), (-34, -166), (-34, -184))]))
+        F.occ(cloth, g='ground', lo=1)
+        F.wash(cloth, UMBERW, 0.55 * tone, g='ground', lo=1)
+        F.s(np.vstack([cloth, cloth[:1]]), w=1.6, g='ground', lo=1)
+        for x_ in (-18, -4, 10, 24):
+            q = R([(x_, -152)])[0]
+            F.s(arc(q[0], q[1], 4, 2.5, 0, 180), w=1.0, a=0.7, g='ground', lo=1)
+        F.s(R(_sm((-28, -160), (4, -156), (34, -160))), w=0.9, a=0.55, g='ground', lo=1)
+        seat = R(_sm((-30, -186), (-26, -200), (-14, -194), (10, -190), (30, -194), (40, -206), (44, -190)))
+        F.s(seat, w=2.0, g='ground', lo=1)
+        st = R([(2, -132)])[0]
+        F.s(R(_sm((4, -186), (3, -160), (2, -134))), w=1.1, a=0.8, g='ground', lo=1)
+        F.s(np.vstack([st + [-7, 0], st + [-5, 8], st + [5, 8], st + [7, 0]]), w=1.6, g='ground', lo=1)
+        F.anchors['saddle'] = tuple(R([(6, -194)])[0])
+        F.anchors['cantle'] = tuple(R([(-26, -200)])[0])
+        F.anchors['stirrup'] = tuple(st + [0, 6])
+
+
+def _leap_legs(q):
+    """(a, flex) for the four leg positions (hind far, hind near, fore far, fore near) at leap progress q 0..1"""
+    def mix(A, B, t):
+        return tuple(a + (b - a) * t for a, b in zip(A, B))
+    take = [(-0.75, 0.1), (-0.7, 0.05), (0.6, 1.6), (0.7, 1.7)]
+    tuck = [(0.45, 1.25), (0.5, 1.35), (0.95, 2.1), (1.0, 2.2)]
+    land = [(0.1, 1.0), (0.2, 0.9), (0.35, 0.05), (0.15, 0.0)]
+    if q < 0.5:
+        t = 0.5 - 0.5 * math.cos(math.pi * q / 0.5)
+        return [mix(a, b, t) for a, b in zip(take, tuck)]
+    t = 0.5 - 0.5 * math.cos(math.pi * (q - 0.5) / 0.5)
+    return [mix(a, b, t) for a, b in zip(tuck, land)]
+
+
+def sleipnir(phase=0.0, gait='stand', leap=0.5, col=None, saddle=True, tone=1.0, detail=1, ground=True,
+             spread=0.5, head_up=0.0, stance=0):
+    """SLEIPNIR, Odin's eight-legged grey: film 1's horse with a second set of four legs half a stride behind the
+    first (the two legs of each pair fan apart, so all eight read). Side view facing +x, ground y=0.
+    gait: stand | walk | gallop (phase 0..1) | leap (leap = progress 0..1 through a jump: take-off, all eight legs
+    tucked at 0.5, landing). spread: phase offset of the second set (0.5 = half a stride). saddle: a plain
+    Viking-age saddle and stirrup. Anchors: saddle (where a rider's seat sits), cantle, stirrup, rein (bit ring),
+    rein_hand (where a rider's rein hand goes), withers, head."""
+    Q = QUAD_H
+    F = BFig()
+    col = col or HORSEG
+    mp = phase
+    bob, pitch, nod = 0.0, 0.0, 0.0
+    if gait == 'gallop':
+        bob = -9 * math.sin(TAU * (phase + 0.1))
+        pitch = 0.06 * math.sin(TAU * (phase + 0.35))
+        nod = 0.10 * math.sin(TAU * (phase + 0.6))
+    elif gait == 'walk':
+        bob = -2.5 * math.sin(TAU * phase * 2)
+    elif gait == 'leap':
+        pitch = -0.32 * (1 - leap) + 0.26 * leap
+        nod = -0.1 + 0.25 * leap
+        mp = leap
+    nod -= head_up
+    ph = {'gallop': (0.0, 0.11, 0.50, 0.61), 'walk': (0.0, 0.5, 0.25, 0.75)}.get(gait, (0, 0, 0, 0))
+    R = lambda P: rot(np.asarray(P, float) + [0, bob], (0, Q['bc'][1] + bob), pitch)
+    neck_pivot = np.array([86, -170])
+    NR = lambda P: R(rot(np.asarray(P, float), neck_pivot, nod))
+    fs = R([Q['fs']])[0]
+    hs = R([Q['hs']])[0]
+    plant = gait in ('stand', 'walk')
+    stances = [[(-0.06, 0.12), (0.10, 0.55), (-0.06, 0.04), (0.16, 0.06)],
+               [(-0.26, 0.06), (0.06, 0.14), (0.34, 1.05), (-0.04, 0.08)]]
+
+    def pose(idx, fore, second):
+        if gait == 'stand':
+            a, fl = stances[stance % 2][idx]
+            if second:
+                a += (-0.2 if fore else 0.22)
+                fl = fl * 0.6 + (0.25 if fore else 0.1)
+            return a, fl
+        if gait == 'leap':
+            a, fl = _leap_legs(leap)[idx]
+            if second:
+                a += (-0.18 if fore else 0.16)
+                fl *= 0.92
+            return a, fl
+        return beasts_leg_pose(phase + ph[idx] + (spread if second else 0.0), 'gallop' if gait == 'gallop' else 'walk', fore)
+    lows = []
+    # far legs (second set behind the first), the tail, then the near legs (second set behind the first)
+    order = ((-5, (0, False, hs, True), (2, True, fs, True)), (-4, (0, False, hs, False), (2, True, fs, False)),
+             (-2, (1, False, hs, True), (3, True, fs, True)), (-1, (1, False, hs, False), (3, True, fs, False)))
+    for lo, *legs in order:
+        far = lo <= -4
+        for idx, fore, sh, second in legs:
+            a, fl = pose(idx, fore, second)
+            dx = (-9 if fore else 9) if second else 0
+            off = np.array([6, -4]) if far else np.array([0, 0])
+            tn = (0.72 if far else 1.0) * (0.9 if second else 1.0) * tone
+            lows.append(_hoof_leg(F, sh + off + np.array([dx, 0]), a, fl, Q, fore, col, lo, tn, 2.0 if far else 2.3,
+                                  plant=plant and fl < 0.3, detail=detail))
+    _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail)
+    if ground:
+        low = max(q[1] for q in lows)
+        dy = -low
+        if gait == 'gallop' and low < 0:
+            dy = min(-low, 14.0)
+        if gait == 'leap':
+            dy = -low
+        _shift(F, dy)
+    return F
+
+
+def sleipnir_dyn(u, x, y, s=1.0, f=1, gait='gallop', speed=2.0, layer=50, phase0=0.0, t_rev=None, sil=False, **kw):
+    """Sleipnir moving, as dynamic items at time u (speed strides per second). x, y, s may be functions of u.
+    sil=True: a solid ink silhouette (small and far away)."""
+    V = lambda v: v(u) if callable(v) else v
+    F = sleipnir((phase0 + u * speed) % 1.0, gait, **{k: V(v) for k, v in kw.items()})
+    if sil:
+        F = silhouette(F, 'ink' if sil is True else sil)
+    return items(F, V(x), V(y), V(s), f, layer, 0.0, t_rev, u)
+
+
+def sleipnir_leap_dyn(u, x0, x1, y, t0=0.0, dur=1.6, height=260.0, s=1.0, f=1, layer=50, gate_h=None, **kw):
+    """Sleipnir clearing a gate: from x0 (take-off) to x1 (landing) on ground y over dur seconds starting at t0,
+    rising `height` px at the top of the arc, all eight legs tucked at the top. Before t0 / after t0+dur it
+    gallops in / out. Returns dynamic items."""
+    q = (u - t0) / dur
+    if q <= 0:
+        return sleipnir_dyn(u, x0 + f * (u - t0) * 420 * s, y, s, f, 'gallop', layer=layer, **kw)
+    if q >= 1:
+        return sleipnir_dyn(u, x1 + f * (u - t0 - dur) * 420 * s, y, s, f, 'gallop', layer=layer, **kw)
+    xx = x0 + (x1 - x0) * q
+    yy = y - height * 4 * q * (1 - q)
+    F = sleipnir(0.0, 'leap', leap=q, **kw)
+    return items(F, xx, yy, s, f, layer, 0.0, None, u)
+
+
+# ======================================================================= THE SERPENT
+SERPC = (128, 112, 92)       # the serpent's hide: a cold umber-grey (never green)
+
+
+def serpent_body(spine, widths, lo=0, col=SERPC, tone=1.0, scales=True, belly=True, lw=2.4, detail=1, seed=0,
+                 F=None, cap_tail=True):
+    """a serpent's body along any spine (Nx2 points, head end LAST) with full widths at evenly spaced stations
+    (any length list, interpolated). Draws the paper, both edges, a wash, a dorsal line and rows of small scale
+    arcs (and belly scutes along side B if belly=True). Returns the BFig (pass F to add to an existing one)."""
+    F = F or BFig()
+    S = _resample(np.asarray(spine, float), 3.0)
+    n = len(S)
+    wv = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(widths)), np.asarray(widths, float)) / 2
+    N = _normals(S)
+    A = S + N * wv[:, None]
+    Bs = S - N * wv[:, None]
+    A, Bs = _deloop(A), _deloop(Bs)
+    O = np.vstack([A, Bs[::-1]])
+    F.occ(O, g='body', lo=lo)
+    F.s(A, w=lw, g='body', lo=lo)
+    F.s(Bs, w=lw, g='body', lo=lo)
+    if cap_tail:
+        F.s(np.vstack([A[:1], Bs[:1]]), w=lw * 0.8, g='body', lo=lo)
+    F.wash(O, col, 0.55 * tone, g='body', lo=lo)
+    F.wash(np.vstack([A, (S + N * wv[:, None] * 0.2)[::-1]]), DARK, 0.35 * tone, g='body', lo=lo)
+    if not detail:
+        return F
+    F.s(S + N * wv[:, None] * 0.45, w=1.0, a=0.4, g='body', lo=lo)
+    if scales:
+        rng = np.random.default_rng(seed)
+        step = max(3, int(np.median(wv) * 0.55 / 3.0))
+        for i in range(step, n - step, step):
+            for fr in (0.72, 0.28, -0.15):
+                if rng.uniform() < 0.25:
+                    continue
+                c = S[i] + N[i] * wv[i] * fr
+                t = S[min(n - 1, i + 1)] - S[max(0, i - 1)]
+                t = t / (np.hypot(*t) + 1e-9)
+                r = wv[i] * 0.2
+                ang = math.degrees(math.atan2(t[1], t[0]))
+                P = arc(0, 0, r, r * 0.8, 90, 270, 8)
+                P = rot(P, (0, 0), math.radians(ang)) + c
+                F.s(P, w=0.9, a=0.55, g='body', lo=lo)
+    if belly:
+        step = max(2, int(np.median(wv) * 0.42 / 3.0))
+        for i in range(step, n - step, step):
+            q0 = Bs[i]
+            q1 = S[i] - N[i] * wv[i] * 0.55
+            F.s(seg(q0, q1, 2), w=0.9, a=0.5, g='body', lo=lo)
+        F.wash(np.vstack([Bs, (S - N * wv[:, None] * 0.55)[::-1]]), CREAMW, 0.35, g='body', lo=lo)
+    return F
+
+
+def _serpent_head(F, H, mouth, lo, col, tone, lw=2.4, detail=1):
+    """the great serpent's head in head-local coords (neck join at 0, snout toward +x), mapped by H. mouth: jaw
+    opening in radians. Returns anchors."""
+    J = np.array([18.0, 6.0])
+    Jr = lambda P: rot(np.asarray(P, float), J, mouth)
+    top = _sm((-4, -24), (14, -34), (34, -37), (50, -33), (68, -26), (86, -18), (98, -10))
+    tip = _sm((98, -10), (102, -4), (99, 2))
+    uj = _sm((99, 2), (80, 6), (56, 8), (34, 9), (18, 8))
+    lj = _sm((18, 9), (40, 11), (64, 12), (84, 13))
+    chin = _sm((84, 13), (84, 19), (66, 24), (40, 28), (14, 30), (-4, 28))
+    back = _sm((-4, 26), (-8, 2), (-4, -22))
+    skull = np.vstack([top, tip[1:], uj[1:], [(10, 10)], back[::-1][:1], back[::-1]])
+    skull = np.vstack([top, tip[1:], uj[1:], [(4, 18)], [(-4, 26)], back[1:]])
+    jawp = np.vstack([Jr(lj), Jr(chin)[1:], [Jr([J])[0]]])
+    F.occ(H(skull), g='head', lo=lo)
+    F.occ(H(jawp), g='head', lo=lo)
+    if mouth > 0.04:
+        inside = np.vstack([uj[::-1], Jr(lj)])
+        F.ink(H(inside), g='head', lo=lo, a=0.88)
+        for fx in (84, 72):
+            T = np.array([(fx - 3, 4.6), (fx + 3, 4.4), (fx - 1, 17 if fx == 84 else 12)])
+            F.occ(H(T), g='head', lo=lo + 1)
+            F.s(H(np.vstack([T, T[:1]])), w=0.9, g='head', lo=lo + 1)
+    F.s(H(top), w=lw, g='head', lo=lo)
+    F.s(H(tip), w=lw, g='head', lo=lo)
+    F.s(H(uj), w=1.8, g='head', lo=lo)
+    F.s(H(Jr(lj)), w=1.6, g='head', lo=lo)
+    F.s(H(Jr(chin)), w=lw, g='head', lo=lo)
+    F.s(H(back), w=lw * 0.8, g='head', lo=lo)
+    F.wash(H(skull), col, 0.55 * tone, g='head', lo=lo)
+    F.wash(H(jawp), col, 0.4 * tone, g='head', lo=lo)
+    # brow ridge, eye, nostril, plates
+    F.s(H(_sm((30, -26), (44, -29), (58, -23))), w=2.2, g='head', lo=lo)
+    F.occ(H(ellpoly(46, -18, 6.5, 5, 14)), g='head', lo=lo + 1)
+    F.s(H(ell(46, -18, 6.5, 5)), w=1.5, g='head', lo=lo + 1)
+    F.wash(H(ellpoly(46, -18, 6.5, 5, 14)), OCHRE, 0.45, g='head', lo=lo + 1)
+    F.ink(H(np.array([(46, -23), (47.6, -18), (46, -13), (44.6, -18)])), g='head', lo=lo + 1, a=0.95)
+    F.s(H(arc(92, -9, 2.6, 1.8, 160, 380)), w=1.2, g='head', lo=lo)
+    if detail:
+        for P in (_sm((16, -28), (20, -14), (18, 0)), _sm((62, -24), (64, -12), (60, 0)),
+                  _sm((76, -18), (78, -8), (76, 2)), _sm((24, -4), (36, -6), (52, -8)),
+                  _sm((-2, 12), (10, 14), (16, 22))):
+            F.s(H(P), w=0.9, a=0.45, g='head', lo=lo)
+        F.wash(H(np.vstack([top, (top + np.array([0, 9]))[::-1]])), DARK, 0.3 * tone, g='head', lo=lo)
+    return dict(mouth=tuple(H([(98, 4)])[0]), eye=tuple(H([(46, -18)])[0]), head=tuple(H([(40, -6)])[0]),
+                snout=tuple(H([(102, -4)])[0]), fang=tuple(H([(83, 16)])[0]))
+
+
+def serpent_rising(mouth=0.38, curl=0.0, col=SERPC, tone=1.0, detail=1, neck_h=360.0):
+    """the Midgard Serpent's head and neck rising out of the sea (local origin = where the neck leaves the water,
+    waterline y=0, the head turned to +x). mouth: jaw opening (0 shut, 0.6 open). curl: sway of the neck
+    (-1..1). Anchors: mouth (where vapour starts), eye, snout, head, water_back, water_front."""
+    F = BFig()
+    sp = [(-40, 40), (-20, -60), (-30 + 40 * curl, -160), (20 + 30 * curl, -250), (60, -neck_h * 0.86),
+          (100, -neck_h)]
+    S = _sm(*sp)
+    serpent_body(S, [96, 92, 84, 74, 64, 56], lo=0, col=col, tone=tone, detail=detail, seed=3, cap_tail=False, F=F)
+    end = S[-1]
+    tg = S[-1] - S[-6]
+    ang = math.atan2(tg[1], tg[0])
+    hang = ang * 0.35 + 0.15
+
+    def H(P):
+        return rot(np.asarray(P, float) * 2.1, (0, 0), hang) + end + rot([(-30, 0)], (0, 0), hang)[0]
+    A = _serpent_head(F, H, mouth, 1, col, tone, lw=2.8, detail=detail)
+    F.anchors.update(A)
+    F.anchors['water_back'] = (-80.0, 0.0)
+    F.anchors['water_front'] = (40.0, 0.0)
+    return F
+
+
+def serpent_head(sk, x, y, s=1.0, f=1, mouth=0.38, vapour=True, u=0.0, curl=0.0, layer=None, water=True,
+                 vapour_n=90, detail=1):
+    """shot 073: the serpent's head rising from the water at (x, y = the waterline), mouth open, breathing dark
+    stippled vapour upward (vapour drifts and spreads with time u: call it per frame for motion). The neck is
+    cut at the water (water=True draws a few ripple strokes round it). Returns anchors in frame coords."""
+    F = serpent_rising(mouth, curl, detail=detail)
+    base = sk.layer if layer is None else layer
+    sk.on(base)
+    # clip the neck at the waterline: everything below y=0 locally is hidden
+    G = BFig()
+    G.anchors = F.anchors
+    for p in F.parts:
+        P = p['P']
+        if p['k'] == 's':
+            for Q in clip_below(P, 0.0):
+                G.parts.append(dict(p, P=Q))
+        else:
+            Q = clip_poly_below(P, 0.0)
+            if Q is not None:
+                G.parts.append(dict(p, P=Q))
+    put(sk, G, x, y, s, f)
+    out = {k: anchor(F, k, x, y, s, f) for k in F.anchors}
+    if water:
+        sk.on(base + 6)
+        for i, (dx, L) in enumerate(((-120, 70), (-60, 120), (60, 110), (140, 60))):
+            xx = x + f * dx * s
+            sk.add(np.stack([np.linspace(xx - L * s / 2, xx + L * s / 2, 12), y + (6 + 4 * i % 3) * s +
+                             1.5 * np.sin(np.linspace(0, 6, 12))], 1), w=1.6, a=0.7)
+    if vapour:
+        sk.on(base + 7)
+        vapour_items(sk, out['mouth'], u, s, f, n=vapour_n)
+    sk.on(base)
+    return out
+
+
+def vapour_items(sk, p0, u, s=1.0, f=1, n=170, rise=460.0, seed=9):
+    """dark stippled vapour (poison breath) rising from p0 in a widening plume: dense ink stipple near the mouth
+    thinning as it rises, a few wisps and soft umber washes, drifting upward with time u (period ~4 s)"""
+    rng = np.random.default_rng(seed)
+    p0 = np.asarray(p0, float)
+    for i in range(n):
+        ph = ((rng.uniform() ** 1.6) + u / 4.0) % 1.0
+        h = ph * rise * s
+        spread = (6 + 120 * ph ** 0.9) * s
+        x = p0[0] + f * (14 + 70 * ph) * s + rng.normal(0, 0.55) * spread + 14 * s * ph * math.sin(u * 0.9 + i)
+        y = p0[1] - h + rng.normal(0, 6) * s
+        r = (0.9 + 1.8 * rng.uniform()) * s ** 0.5 * (1.15 - 0.55 * ph)
+        a = 0.9 * (1 - ph) ** 0.8
+        sk.inkfill(ellpoly(x, y, r, r, 6), a=a, dur=0.01)
+    for j in range(6):
+        ph = (j / 6 + u / 5.0) % 1.0
+        c = p0 + np.array([f * (24 + 60 * ph) * s, -ph * rise * s * 0.85])
+        L = (24 + 70 * ph) * s
+        P = wave(c[0] - L, c[0] + L, c[1], 4 * s, 46 * s, phase=u + j, step=5)
+        sk.add(P, w=1.1, a=0.5 * (1 - ph), dur=0.01)
+    for j in range(4):
+        ph = (j + 0.5) / 4
+        c = p0 + np.array([f * (24 + 60 * ph) * s, -ph * rise * s * 0.8])
+        R_ = (20 + 70 * ph) * s
+        sk.wash(ellpoly(c[0], c[1], R_, R_ * 0.75, 16), DARK, 0.07 * (1 - ph * 0.6), dur=0.01)
+
+
+def serpent_coils(sk, x0, x1, horizon_y, n=3, height=120.0, thick=46.0, s=1.0, phase=0.0, sil=True, layer=None,
+                  far=0.0, seed=4):
+    """shot 072 / 088: the serpent's coils showing above the sea's rim between x0 and x1 at horizon_y: n humps (the
+    first big and near, the others smaller and farther when far > 0), each a silhouette of solid ink with a few
+    pale scale strokes cut through it and wake strokes where it enters the water. phase (0..1) slides the humps
+    along (call per frame for the undulation). Returns the list of hump tops."""
+    base = sk.layer if layer is None else layer
+    rng = np.random.default_rng(seed)
+    tops = []
+    span = (x1 - x0) / n
+    for k in range(n):
+        sc = (1.0 - far * k / max(1, n - 1) * 0.6) * s
+        c = x0 + span * (k + 0.5) + span * 0.25 * math.sin(TAU * (phase + k * 0.37))
+        hw = span * 0.24 * (0.8 + 0.4 * rng.uniform()) * (sc / s)
+        hh = height * sc * (0.75 + 0.25 * math.cos(TAU * (phase + k * 0.21)))
+        th = thick * sc
+        t = np.linspace(0, 1, 40)
+        ang_ = np.pi * t
+        sp = np.stack([c - hw * np.cos(ang_) * (1 + 0.2 * np.sin(ang_)),
+                       horizon_y + th * 0.6 - (hh + th * 0.6) * np.sin(ang_) ** 1.1], 1)
+        sp[:, 0] += hw * 0.12 * np.sin(np.pi * t) * (1 if k % 2 else -1)
+        G = serpent_body(sp, [th * 1.05, th, th * 0.95, th], lo=0, detail=1, seed=seed + k, belly=False,
+                         cap_tail=False)
+        if sil:
+            G = silhouette(G, 'ink', scales=True)
+        H = BFig()
+        for p in G.parts:
+            P = p['P']
+            if p['k'] in ('s', 'r'):
+                for Q in clip_below(P, horizon_y):
+                    H.parts.append(dict(p, P=Q))
+            else:
+                Q = clip_poly_below(P, horizon_y)
+                if Q is not None:
+                    H.parts.append(dict(p, P=Q))
+        sk.on(base + 10 * k)
+        put(sk, H, 0, 0, 1.0, 1, lw=s ** 0.6 if sc > 0.5 else sc)
+        # the sea parting at both ends of the hump
+        for e in (c - hw, c + hw):
+            for j in range(3):
+                L = (30 + 18 * j) * sc
+                yy = horizon_y + (3 + 5 * j) * sc
+                sk.add(seg((e - L * 0.5, yy), (e + L * 0.5, yy), 6), w=1.6 * sc ** 0.5, a=0.75 - 0.15 * j)
+        tops.append((c, horizon_y - hh - th * 0.5))
+    sk.on(base)
+    return tops
+
+
+def serpent_swim(u, x0, x1, horizon_y, n=3, speed=0.06, layer=50, **kw):
+    """the coils as dynamic items at time u: the humps slide and swell (speed = cycles per second)"""
+    sk = Sketch(5)
+    sk.on(layer)
+    sk.at(-100)
+    serpent_coils(sk, x0, x1, horizon_y, n, phase=u * speed, layer=layer, **kw)
+    return at_time(sk.items, 1e9)
+
+
+def snake_hanging(drop=0.0, mouth=0.25, sway=0.0, col=(118, 108, 92), detail=1):
+    """the small snake hung over the bound figure (shots 051-053, the Gosforth panel): its body coils round a spur
+    of rock at the local origin, then hangs down in an S, head pointing down. drop 0..1: a drop swells at the fang
+    (at 1 it is full and about to fall: the caller drops it). sway (-1..1) swings the hanging body. About 230 px
+    long at s=1. Anchors: fang (where the drop hangs), drop (centre of the drop), head, spur."""
+    F = BFig()
+    # the coil round the spur: two turns seen as overlapping loops
+    loop = np.array([(26 * math.cos(t) + 2.5 * t, 11 * math.sin(t) - 4) for t in np.linspace(-0.6, 1.5 * TAU + 1.6, 44)])
+    hang = _sm((loop[-1][0], loop[-1][1]), (loop[-1][0] + 10 + 8 * sway, 40), (loop[-1][0] - 18 + 20 * sway, 100),
+               (loop[-1][0] + 12 + 26 * sway, 160), (loop[-1][0] + 4 + 30 * sway, 196))
+    sp = np.vstack([loop, hang[1:]])
+    widths = [6, 12, 14, 15, 15, 15, 14, 13, 12, 11]
+    serpent_body(sp, widths, lo=0, col=col, detail=detail, seed=8, belly=False, F=F)
+    end = sp[-1]
+    tg = sp[-1] - sp[-4]
+    ang = math.atan2(tg[1], tg[0])
+
+    def H(P):
+        return rot(np.asarray(P, float) * 0.42, (0, 0), ang) + end + rot([(-5, 0)], (0, 0), ang)[0]
+    A = _serpent_head(F, H, mouth, 1, col, 1.0, lw=1.8, detail=detail)
+    fang = np.array(A['fang'])
+    if drop > 0.02:
+        r = 3.0 + 6.0 * drop
+        dp = np.array([(0, 0), (r * 0.6, r * 0.9), (r, r * 1.9), (0, r * 2.7), (-r, r * 1.9), (-r * 0.6, r * 0.9)])
+        D = _sm(*[tuple(q) for q in dp], (0, 0)) + fang
+        F.occ(D, g='head', lo=3)
+        F.s(D, w=1.2, g='head', lo=3)
+        F.wash(D, STONE, 0.35, g='head', lo=3)
+        F.anchors['drop'] = tuple(fang + [0, r * 1.7])
+    F.anchors.update(A)
+    F.anchors['spur'] = (0.0, 0.0)
+    return F
+
+
+def serpent_knot(w=300.0, h=180.0, thick=26.0, col=STONE, detail=1):
+    """a knotted serpent (the Kirk Andreas slab, face B; a carved-stone treatment: use silhouette or a relief
+    wash): a figure-eight body crossing itself, head at the right end. Returns a BFig, origin at the knot's
+    centre."""
+    F = BFig()
+    t = np.linspace(0.15, TAU + 0.9, 160)
+    sp = np.stack([w / 2 * np.sin(t), h / 2 * np.sin(2 * t) * 0.9], 1)
+    serpent_body(sp[:90], [thick * 0.4, thick, thick, thick], lo=0, col=col, detail=detail, seed=12, belly=False, F=F)
+    serpent_body(sp[86:], [thick, thick, thick, thick * 0.9], lo=2, col=col, detail=detail, seed=13, belly=False,
+                 cap_tail=False, F=F)
+    end = sp[-1]
+    tg = sp[-1] - sp[-4]
+    ang = math.atan2(tg[1], tg[0])
+    H = lambda P: rot(np.asarray(P, float) * 0.5, (0, 0), ang) + end
+    _serpent_head(F, H, 0.0, 3, col, 1.0, detail=detail)
+    return F
+
+
+# ======================================================================= THE SHIP: a clinker-built longship
+SHIPW = (140, 108, 76)       # tarred oak
+SHIPD = (84, 70, 60)         # Naglfar's dark hull
+
+
+def _hull_pt(t, v, side, L, B, D):
+    """3D point on the hull: t -1 (stern) .. +1 (bow), v 0 (keel) .. 1 (gunwale), side +1 near / -1 far.
+    Returns (x, y, z): x along the ship, y down (screen), z toward the viewer."""
+    at = abs(t)
+    sheer = -(D + 0.55 * D * at ** 3.0)                     # the gunwale sweeps up to both ends
+    keel = -(0.95 * D * max(0.0, at - 0.55) ** 2 / 0.2025)   # the keel rises into the stems
+    b = B * max(0.0, 1 - at ** 2.4) ** 0.75
+    x = L * 0.5 * t * 0.9
+    y = keel + (sheer - keel) * v
+    z = side * b * math.sin(v * math.pi / 2) ** 0.7
+    return np.array([x, y, z])
+
+
+def _proj(P, yaw, pitch):
+    """3D (x, y, z) -> screen (X, Y): turn the ship by yaw about the vertical (bow toward the viewer for yaw > 0),
+    then look down on it by pitch"""
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    xr = x * math.cos(yaw) - z * math.sin(yaw)
+    zr = x * math.sin(yaw) + z * math.cos(yaw)
+    Y = y * math.cos(pitch) + zr * math.sin(pitch)
+    return np.stack([xr, Y], -1), zr
+
+
+def _stem(L, D, bow, n=30):
+    """the stem (bow) or stern post: rising from the keel's end through the gunwale's end in a sweep and curling
+    back over at the top (3D, z=0)"""
+    sg = 1 if bow else -1
+    pts = [(0.36, -0.3), (0.42, -0.85), (0.455, -1.5), (0.49, -2.05), (0.515, -2.45), (0.505, -2.68), (0.48, -2.62),
+           (0.478, -2.48)]
+    P = _sm(*[(x * L * sg, y * D) for x, y in pts])
+    return np.stack([P[:, 0], P[:, 1], np.zeros(len(P))], 1)
+
+
+def longship(view='side', kind='plain', L=640.0, B=70.0, D=78.0, oars=False, mast=False, shields=False, tone=1.0,
+             detail=1, nstrakes=8, yaw=None, pitch=None, steering=True):
+    """THE LONGSHIP, clinker-built (overlapping strakes running into high stem and stern posts that curl over),
+    drawn from a 3D hull so both views agree. view: side (bow to +x) | three_quarter (bow toward the viewer, the
+    deck and the thwarts seen from above). kind: plain | funeral (Balder's: no mast, a pyre amidships: add it with
+    pyre() at anchor pyre_top) | naglfar (dark hull, every strake a row of overlapping pale crescents: nail
+    parings). The steering oar hangs on the near (starboard) quarter. Local origin: midships at the waterline-ish
+    (keel bottom at y=0 midships). Anchors: helm (deck point where a steersman stands), tiller, pyre_top (deck
+    midships), bow, stern, deck (a list of crew points along the deck), mast."""
+    F = BFig()
+    if yaw is None:
+        yaw = 0.0 if view == 'side' else 0.55
+    if pitch is None:
+        pitch = 0.0 if view == 'side' else 0.42
+    tq = view != 'side'
+    hull_col = SHIPD if kind == 'naglfar' else SHIPW
+    lw = 2.6
+    ts = np.linspace(-1, 1, 90)
+    proj = lambda P: _proj(np.asarray(P, float), yaw, pitch)[0]
+
+    def curve(v, side):
+        return np.array([_hull_pt(t, v, side, L, B, D) for t in ts])
+    gun_n = curve(1.0, 1)
+    gun_f = curve(1.0, -1)
+    keel = curve(0.0, 1)
+    stem_b = _stem(L, D, True)
+    stem_s = _stem(L, D, False)
+    # the near hull's outline on screen: gunwale over the top, the lowest point of each section underneath
+    vs = np.linspace(0, 1, 14)
+    low = []
+    for t in ts:
+        Ps = proj(np.array([_hull_pt(t, v, 1, L, B, D) for v in vs]))
+        low.append(Ps[np.argmax(Ps[:, 1])])
+    low = np.array(low)
+    G = proj(gun_n)
+    hull = np.vstack([G, proj(stem_b[3:])[::-1] if False else G[-1:], low[::-1]])
+    # ---- the far side and the inside (three-quarter only): far gunwale, inner planking, thwarts, deck
+    if tq:
+        Gf = proj(gun_f)
+        inner = np.vstack([G, Gf[::-1]])
+        F.occ(inner, g='body', lo=0)
+        F.wash(inner, hull_col, 0.5 * tone, g='body', lo=0)
+        F.wash(inner, DARK, 0.25, g='body', lo=0)
+        F.s(Gf, w=lw, g='body', lo=0)
+        for k in range(1, nstrakes):
+            v = k / nstrakes
+            F.s(proj(curve(v, -1))[8:-8], w=1.0, a=0.4, g='body', lo=0)
+        # the floor along the keel and the thwarts (cross-beams) from side to side
+        F.s(proj(curve(0.18, 1))[10:-10] * 0.5 + proj(curve(0.18, -1))[10:-10] * 0.5, w=1.2, a=0.5, g='body', lo=0)
+        for t in np.linspace(-0.62, 0.62, 9):
+            a_ = proj(_hull_pt(t, 0.72, 1, L, B, D))
+            b_ = proj(_hull_pt(t, 0.72, -1, L, B, D))
+            n_ = np.array([0, 4.0])
+            beam = np.array([a_, b_, b_ + n_, a_ + n_])
+            F.occ(beam, g='body', lo=1)
+            F.s(np.vstack([beam, beam[:1]]), w=1.2, g='body', lo=1)
+            F.wash(beam, hull_col, 0.6, g='body', lo=1)
+    # ---- the near hull
+    F.occ(hull, g='body', lo=2)
+    F.wash(hull, hull_col, 0.55 * tone, g='body', lo=2)
+    F.s(G, w=lw, g='body', lo=2)
+    F.s(low, w=lw, g='body', lo=2)
+    if kind == 'naglfar':
+        _naglfar_strakes(F, ts, L, B, D, proj, nstrakes, tone)
+    else:
+        for k in range(1, nstrakes):
+            v = k / nstrakes
+            C = proj(curve(v, 1))
+            F.s(C, w=1.3, a=0.8, g='body', lo=2)
+            if detail:
+                F.s(C + np.array([0, 2.4]), w=0.8, a=0.3, g='body', lo=2)       # the lap's shadow
+        if detail:
+            # rivet heads along the strakes, the wash darker below the waterline
+            for k in range(1, nstrakes, 2):
+                C = proj(curve(k / nstrakes, 1))
+                for i in range(6, len(C) - 6, 5):
+                    F.ink(ellpoly(C[i][0], C[i][1] + 1.2, 0.9, 0.9, 5), g='body', lo=2, a=0.6)
+            wl = proj(curve(0.3, 1))
+            F.wash(np.vstack([wl, low[::-1]]), DARK, 0.3 * tone, g='body', lo=2)
+    # stems: the posts with their curl
+    for st in (stem_b, stem_s):
+        S = proj(st)
+        Sp = S[::3]
+        A, Bb, O = _limb_outline([tuple(q) for q in Sp], list(np.linspace(22, 6, len(Sp)) * D / 78.0), step=2.0)
+        F.occ(O, g='body', lo=3)
+        F.wash(O, hull_col, 0.65 * tone, g='body', lo=3)
+        F.s(A, w=2.2, g='body', lo=3)
+        F.s(Bb, w=2.2, g='body', lo=3)
+    # oar ports along the top strake, shields on the rail, a mast
+    if oars and detail:
+        C = proj(curve(0.9, 1))
+        for i in range(14, len(C) - 14, 6):
+            F.s(ell(C[i][0], C[i][1], 2.4, 2.0), w=1.0, a=0.8, g='body', lo=2)
+    if shields:
+        for i in range(16, len(G) - 16, 6):
+            c = G[i] + np.array([0, 4])
+            F.occ(ellpoly(c[0], c[1], 9, 9, 16), g='body', lo=3)
+            F.s(ell(c[0], c[1], 9, 9), w=1.4, g='body', lo=3)
+            F.ink(ellpoly(c[0], c[1], 2, 2, 6), g='body', lo=3, a=0.9)
+            F.wash(ellpoly(c[0], c[1], 9, 9, 16), OCHRE if i % 12 else UMBERW, 0.45, g='body', lo=3)
+    mast_top = None
+    if mast:
+        m0 = proj(_hull_pt(0.05, 0.2, 0, L, B, D) * np.array([1, 1, 0]))
+        mast_top = m0 + np.array([0, -3.2 * D])
+        F.s(seg(m0, mast_top, 20), w=3.0, g='body', lo=1)
+        ya = np.array([math.cos(yaw), math.sin(yaw) * math.sin(pitch)]) * L * 0.2
+        y0_, y1_ = mast_top + [0, 10] - ya, mast_top + [0, 10] + ya
+        F.s(seg(y0_, y1_, 20), w=2.4, g='body', lo=1)
+        # the sail furled on the yard: a lumpy roll
+        roll = np.vstack([_sm(tuple(y0_ + [4, -2]), tuple((y0_ + y1_) / 2 + [0, -5]), tuple(y1_ + [-4, -2])),
+                          _sm(tuple(y1_ + [-4, 7]), tuple((y0_ + y1_) / 2 + [0, 12]), tuple(y0_ + [4, 7]))])
+        F.occ(roll, g='body', lo=1)
+        F.s(np.vstack([roll, roll[:1]]), w=1.6, g='body', lo=1)
+        F.wash(roll, LINEN, 0.6, g='body', lo=1)
+        for fr in (0.25, 0.5, 0.75):
+            q = y0_ + (y1_ - y0_) * fr
+            F.s(seg(q + [0, -3], q + [3, 9], 3), w=1.0, a=0.6, g='body', lo=1)
+    # the steering oar on the near quarter, near the stern
+    helm = proj(_hull_pt(-0.72, 1.0, 0.2, L, B, D))
+    if steering:
+        piv = proj(_hull_pt(-0.82, 0.85, 1.1, L, B, D))
+        blade_top = piv + np.array([-0.02 * L, 0.6 * D])
+        blade_bot = piv + np.array([-0.06 * L, 1.35 * D])
+        shaft = np.vstack([seg(piv + [0.01 * L, -0.35 * D], blade_top, 10)])
+        F.s(shaft, w=3.0, g='body', lo=4)
+        bl = np.array([blade_top + [-6, 0], blade_top + [8, 0], blade_bot + [10, 0], blade_bot + [-14, -4]])
+        F.occ(bl, g='body', lo=4)
+        F.s(np.vstack([bl, bl[:1]]), w=1.8, g='body', lo=4)
+        F.wash(bl, hull_col, 0.6, g='body', lo=4)
+        tiller = piv + np.array([0.01 * L, -0.35 * D])
+        tend = tiller + np.array([0.045 * L, 0.12 * D])
+        F.s(_sm(tuple(tiller), tuple((tiller + tend) / 2 + [0, -2]), tuple(tend)), w=2.4, g='body', lo=4)
+        F.anchors['tiller'] = tuple(tend)
+    F.anchors['helm'] = tuple(helm)
+    F.anchors['pyre_top'] = tuple(proj(_hull_pt(0.0, 0.75, 0, L, B, D) * np.array([1, 1, 0])))
+    F.anchors['bow'] = tuple(proj(stem_b[-4]))
+    F.anchors['stern'] = tuple(proj(stem_s[-4]))
+    F.anchors['deck'] = [tuple(proj(_hull_pt(t, 0.8, 0, L, B, D) * np.array([1, 1, 0]))) for t in
+                         np.linspace(-0.6, 0.6, 9)]
+    F.anchors['waterline'] = tuple(proj(_hull_pt(0, 0.3, 1, L, B, D)))
+    if mast_top is not None:
+        F.anchors['mast'] = tuple(mast_top)
+    return F
+
+
+def _crescent(c, ang, r, th=0.38):
+    """a nail-paring crescent centred at c, its back turned by ang, radius r"""
+    outer = arc(0, 0, r, r * 0.7, 200, 340, 12)
+    inner = arc(0, r * 0.7 * th, r * 0.82, r * 0.7 * (1 - th) * 0.9, 340, 200, 12)
+    P = np.vstack([outer, inner])
+    return rot(P, (0, 0), ang) + np.asarray(c, float)
+
+
+def _naglfar_strakes(F, ts, L, B, D, proj, nstrakes, tone):
+    """Naglfar: each strake is a row of overlapping pale crescents (nail parings), drawn tip to tip"""
+    rng = np.random.default_rng(13)
+    F.wash(np.vstack([proj([_hull_pt(t, 1.0, 1, L, B, D) for t in ts]),
+                      proj([_hull_pt(t, 0.0, 1, L, B, D) for t in ts])[::-1]]), DARK, 0.45 * tone, g='body', lo=2)
+    for k in range(nstrakes):
+        v = (k + 0.55) / nstrakes
+        C = proj(np.array([_hull_pt(t, v, 1, L, B, D) for t in np.linspace(-0.92, 0.92, 160)]))
+        C = _resample(C, 1.0)
+        dd = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))])
+        r = 0.42 * D / nstrakes * 2.2
+        pos = r * 0.5
+        while pos < dd[-1] - r * 0.5:
+            i = int(np.searchsorted(dd, pos))
+            i = min(i, len(C) - 2)
+            tg = C[i + 1] - C[i]
+            ang = math.atan2(tg[1], tg[0]) + rng.normal(0, 0.12)
+            P = _crescent(C[i] + rng.normal(0, 0.6, 2), ang, r * rng.uniform(0.85, 1.1), th=0.22)
+            F.occ(P, g='body', lo=2 + (1 if rng.uniform() < 0.5 else 0))
+            F.wash(P, CREAMW, 0.5, g='body', lo=3)
+            F.wash(P, HIC, 0.45, g='body', lo=3)
+            F.s(np.vstack([P, P[:1]]), w=0.8, a=0.7, g='body', lo=3)
+            pos += r * rng.uniform(1.0, 1.35)
+        F.s(proj(np.array([_hull_pt(t, k / nstrakes, 1, L, B, D) for t in ts])), w=1.1, a=0.7, g='body', lo=3)
+
+
+def rollers(sk, x0, x1, y, n=7, r=13.0, s=1.0):
+    """log rollers laid across the beach under a ship's keel (end-on: rings with the grain), from x0 to x1 with
+    their tops at y"""
+    for i in range(n):
+        x = x0 + (x1 - x0) * (i + 0.5) / n
+        c = (x, y + r * s)
+        P = ellpoly(c[0], c[1], r * s, r * s, 18)
+        sk.occ(P)
+        sk.add(np.vstack([P, P[:1]]), w=2.0)
+        sk.wash(P, WOOD, 0.55)
+        sk.add(ell(c[0], c[1], r * s * 0.55, r * s * 0.5), w=0.9, a=0.5)
+        sk.add(seg((c[0] - r * s * 1.4, y + 2 * r * s), (c[0] + r * s * 1.4, y + 2 * r * s), 4), w=1.2, a=0.5)
+
+
+def pyre(sk, x, y, w=220.0, h=110.0, s=1.0, rows=6, seed=3, layer=None):
+    """a pyre of cut logs stacked crosswise (alternate rows: log ends seen as rings, then logs lying lengthwise),
+    base centred at (x, y). Returns the top centre (where the bier lies)."""
+    rng = np.random.default_rng(seed)
+    base = sk.layer if layer is None else layer
+    W_, H_ = w * s, h * s
+    rh = H_ / rows
+    for r in range(rows):
+        sk.on(base + r)
+        yy = y - rh * (r + 0.5)
+        ww = W_ * (1 - 0.06 * r)
+        if r % 2 == 0:
+            n = max(3, int(ww / (rh * 1.05)))
+            for i in range(n):
+                cx = x - ww / 2 + ww * (i + 0.5) / n + rng.normal(0, 1.2)
+                rr = rh * 0.5 * rng.uniform(0.88, 1.0)
+                P = ellpoly(cx, yy, rr, rr, 14)
+                sk.occ(P)
+                sk.add(np.vstack([P, P[:1]]), w=1.6)
+                sk.wash(P, WOOD, 0.5)
+                sk.add(ell(cx, yy, rr * 0.45, rr * 0.45), w=0.8, a=0.45)
+        else:
+            for j in range(2):
+                y0 = yy - rh * 0.5 + j * rh * 0.5
+                P = np.array([(x - ww / 2, y0), (x + ww / 2, y0), (x + ww / 2, y0 + rh * 0.48), (x - ww / 2, y0 + rh * 0.48)])
+                P = P + rng.normal(0, 0.8, P.shape)
+                sk.occ(P)
+                sk.add(np.vstack([P, P[:1]]), w=1.6)
+                sk.wash(P, WOOD, 0.55)
+                sk.add(seg((x - ww / 2 + 8, y0 + rh * 0.24), (x + ww / 2 - 30, y0 + rh * 0.24 + rng.normal(0, 1)), 8),
+                       w=0.8, a=0.35)
+    sk.on(base)
+    return (x, y - H_)
+
+
+def pyre_fire(u, x, y, w=220.0, h=180.0, s=1.0, layer=60, light=0.85, seed=2, n=9):
+    """the pyre burning, as dynamic items at time u: ochre and umber-orange washes, tongues of flame drawn with a
+    loose ink stroke up one side (an illustrator's flame, not an outline), sparks, and a GLOW that lifts the night.
+    (x, y) = the centre of the fire's base (the pyre top). NEVER accent ink: fire is ochre / umber in this film."""
+    out = []
+    rng = np.random.default_rng(seed)
+    W_, H_ = w * s, h * s
+    out.append(('w', ellpoly(x, y - H_ * 0.45, W_ * 1.15, H_ * 1.05, 28), GLOW, light, layer))
+    out.append(('w', ellpoly(x, y - H_ * 0.32, W_ * 0.6, H_ * 0.48, 24), FIRE, 0.38, layer))
+    out.append(('w', ellpoly(x, y - H_ * 0.18, W_ * 0.4, H_ * 0.26, 20), EMBER, 0.35, layer))
+    for k in range(n):
+        c = (k - (n - 1) / 2) / max(1, (n - 1) / 2)
+        hk = rng.uniform(0.55, 1.0)
+        hh = H_ * hk * (0.6 + 0.4 * (1 - abs(c)) ** 1.1) * (0.85 + 0.15 * math.sin(u * 5.1 + k * 1.7))
+        ww = W_ * rng.uniform(0.07, 0.11) * (1 - 0.35 * abs(c))
+        bx = x + c * W_ * 0.42 + rng.normal(0, W_ * 0.02)
+        P = _flame_tongue(u, bx, y, hh, ww, seed * 7 + k)
+        out.append(('w', P, FIRE, 0.5, layer + 1))
+        out.append(('w', P[: len(P) // 2], EMBER, 0.22, layer + 1))
+        side = P[: len(P) // 2] if k % 2 else P[len(P) // 2:][::-1]
+        out.append(('s', side[2:], 1.4 * max(0.6, s ** 0.5), 0.75, layer + 1))
+        if k % 2 == 0:
+            Q = _flame_tongue(u, bx, y + 3, hh * 0.42, ww * 0.42, seed * 7 + k + 30)
+            out.append(('w', Q, (248, 224, 170), 0.7, layer + 2))
+    for i in range(16):
+        ph = (rng.uniform() + u * 0.35) % 1.0
+        px = x + rng.normal(0, W_ * 0.25) + 18 * s * math.sin(u * 2 + i)
+        py = y - H_ * (0.6 + 1.2 * ph)
+        out.append(('s', seg((px, py), (px + 2, py - 6 * s), 2), 1.2, 0.8 * (1 - ph), layer + 2))
+    return out
+
+
+def _flame_tongue(u, x, y, h, w, seed):
+    ph = seed * 1.7
+    t = np.linspace(0, 1, 22)
+    sway = (math.sin(u * 7.3 + ph) * 0.18 + math.sin(u * 13.1 + ph * 2) * 0.08) * h
+    hh = h * (1 + 0.12 * math.sin(u * 9.7 + ph))
+    wid = w * (1 - t) ** 0.85 * (0.75 + 0.6 * np.sin(np.pi * np.minimum(1, t * 1.6)))
+    cx = x + sway * t ** 1.8 + 0.12 * h * math.sin(seed) * t ** 2.5
+    cy = y - hh * t
+    return np.vstack([np.stack([cx - wid, cy], 1), np.stack([cx + wid, cy], 1)[::-1]])
+
+
+# ======================================================================= YGGDRASIL: the ash, set-sized
+BARK = (150, 126, 100)
+
+
+def _scallop(c, rx, ry, rng, n=None, depth=0.16):
+    """a loose scalloped outline (a mass of leaves) round c: bumps of varying size"""
+    n = n or max(9, int((rx + ry) / 9))
+    ang = np.sort(rng.uniform(0, TAU, n))
+    pts = []
+    for i in range(n):
+        a0, a1 = ang[i], ang[(i + 1) % n] + (TAU if i == n - 1 else 0)
+        am = (a0 + a1) / 2
+        rr = 1 + depth * rng.uniform(0.4, 1.0)
+        for t in np.linspace(0, 1, 5)[:-1]:
+            a = a0 + (a1 - a0) * t
+            bump = 1 + (rr - 1) * math.sin(math.pi * t)
+            pts.append((c[0] + rx * math.cos(a) * bump, c[1] + ry * math.sin(a) * bump))
+    P = np.array(pts)
+    return np.vstack([P, P[:1]])
+
+
+def _tree_struct(seed, H, W, levels=4):
+    """the branch skeleton of a great ash: four main limbs leaving the top of the trunk at different points, each
+    dividing in two with children turned outward so limbs rarely cross. -> (segments (p0, mid, p1, width, level,
+    limb index), tip points, fork)"""
+    rng = np.random.default_rng(seed)
+    segs = []
+    tips = []
+    tw = H * 0.1
+    fork = np.array([0.0, -H * 0.4])
+
+    def grow(p, ang, L, w, lev, limb):
+        q = p + np.array([math.sin(ang), -math.cos(ang)]) * L
+        bend = rng.uniform(-0.1, 0.1) - 0.06 * math.copysign(1, ang)
+        mid = (p + q) / 2 + np.array([math.cos(ang), math.sin(ang)]) * L * bend
+        segs.append((p, mid, q, w, lev, limb))
+        if lev >= levels:
+            tips.append(q)
+            return
+        sp = 0.42 - 0.05 * lev
+        out = 0.12 * math.copysign(1, ang) if abs(ang) > 0.1 else 0.0
+        for sg in (-1, 1):
+            a = ang + sg * sp + out + rng.normal(0, 0.06)
+            a = max(-1.45, min(1.45, a))
+            grow(q, a, L * rng.uniform(0.62, 0.74), w * 0.64, lev + 1, limb)
+    for i, (dx, a, L, w) in enumerate(((-0.6, -0.95, 0.24, 0.62), (-0.2, -0.3, 0.27, 0.72), (0.25, 0.28, 0.27, 0.7),
+                                       (0.62, 0.92, 0.23, 0.6))):
+        grow(np.array([dx * tw, -H * 0.37]), a + rng.normal(0, 0.04), H * L, tw * w * 1.1, 1, i)
+    return segs, tips, fork
+
+
+def _shiver(P, amp, u, H):
+    if amp <= 0:
+        return P
+    P = np.asarray(P, float)
+    k = np.clip(-P[..., 1] / H, 0, 1.2) ** 2
+    dx = amp * k * np.sin(u * 23.0 + P[..., 0] * 0.013 + P[..., 1] * 0.009)
+    dy = amp * 0.5 * k * np.cos(u * 19.0 + P[..., 0] * 0.011)
+    return P + np.stack([dx, dy], -1)
+
+
+def yggdrasil(green=False, worlds=False, shiver=0.0, u=0.0, H=1000.0, seed=21, detail=1, falling=0, roots=True):
+    """YGGDRASIL as a BFig (origin at the foot of the trunk on the ground, ~H px tall, crown ~1.2H wide):
+    a broad trunk with bark, three great roots (one to the right, ending at Mimir's well; one to the left, going
+    down toward Hel; one coming forward, where Heimdall's seat is), a branching crown of loose leaf masses.
+    shiver (px) with time u: the whole drawing trembles, more toward the top (shot 083), and `falling` leaves
+    drift down. worlds=True sketches small worlds among the branches (a ring of land with a hall, hills).
+    green=True: the green variant (Hoddmimir's wood, p60 on): GREENW leaf washes and a few leaves in accent ink;
+    otherwise the leaves are olive-grey, never green. Anchors: crown, trunk_top, root_well, root_seat, root_far,
+    worlds (list)."""
+    F = BFig()
+    rng = np.random.default_rng(seed)
+    S = lambda P: _shiver(P, shiver, u, H)
+    lw = 4.2
+    leafc = GREENW if green else OLIVE
+    segs, tips, fork = _tree_struct(seed, H, H)
+    tw = H * 0.1
+    # ---------------- crown: big airy masses behind (light outline), smaller masses at the twig ends in front
+    back = []
+    for a in np.linspace(-2.75, -0.39, 10):
+        c = np.array([math.cos(a) * H * 0.5, -H * 0.66 + math.sin(a) * H * 0.3]) + rng.normal(0, H * 0.02, 2)
+        back.append((c, H * rng.uniform(0.13, 0.17), H * rng.uniform(0.09, 0.12)))
+    for c0 in ((-H * 0.2, -H * 0.72), (H * 0.18, -H * 0.74), (0, -H * 0.84), (-H * 0.38, -H * 0.58),
+               (H * 0.38, -H * 0.6)):
+        back.append((np.array(c0) + rng.normal(0, H * 0.02, 2), H * 0.15, H * 0.1))
+    front = []
+    for tp in tips[::2]:
+        front.append((tp + rng.normal(0, H * 0.02, 2) + np.array([0, -H * 0.01]), H * rng.uniform(0.06, 0.09),
+                      H * rng.uniform(0.045, 0.065)))
+
+    def mass(c, rx, ry, lo, a_line, sprays):
+        P = S(_scallop(c, rx, ry, rng, depth=0.2))
+        F.occ(P, g='body', lo=lo)
+        F.wash(P, leafc, (0.42 if green else 0.34), g='body', lo=lo)
+        sh = np.vstack([P[len(P) // 3: 2 * len(P) // 3 + 1], [c + np.array([0, ry * 0.2])]])
+        F.wash(sh, DARK, 0.16, g='body', lo=lo)
+        F.s(P, w=1.5, a=a_line, g='body', lo=lo)
+        if not detail:
+            return
+        # leaf sprays on the mass's rim, pointing out: the ash's pinnate leaves
+        for k in range(sprays):
+            th = rng.uniform(0, TAU)
+            q = c + np.array([math.cos(th) * rx * 0.82, math.sin(th) * ry * 0.82])
+            d = np.array([math.cos(th), math.sin(th) * 0.7])
+            d = d / (np.hypot(*d) + 1e-9)
+            L_ = rx * rng.uniform(0.28, 0.4)
+            stem = S(seg(q, q + d * L_, 4))
+            acc = green and k % 3 == 0
+            (F.red if acc else F.s)(stem, w=1.0, a=0.8 if acc else 0.55, g='body', lo=lo)
+            nrm = np.array([-d[1], d[0]])
+            for t_ in (0.3, 0.55, 0.8, 1.0):
+                b = q + d * L_ * t_
+                for sg in ((-1, 1) if t_ < 1 else (0,)):
+                    tip = b + nrm * sg * rx * 0.07 + d * rx * 0.06
+                    lf = S(np.array([b, (b + tip) / 2 + nrm * 1.2, tip]))
+                    (F.red if acc else F.s)(lf, w=1.0 if acc else 0.85, a=0.75 if acc else 0.5, g='body', lo=lo)
+    for (c, rx, ry) in back:
+        mass(c, rx, ry, -3, 0.55, 4)
+    # ---------------- limbs (each main limb on its own layer, so where two meet one passes in front)
+    lev1 = {}
+    for (p, m, q, w, lev, limb) in segs:
+        if lev == 1:
+            A, Bb, O = _limb_outline([tuple(p - (m - p) * 0.25), tuple(p), tuple(m), tuple(q)],
+                                     [w * 1.15, w, w * 0.86, w * 0.68], step=3.0)
+            lev1[limb] = (A, Bb, w, p, m, q)
+            continue
+        ext = (0.0 if lev == 1 else w * 0.15)
+        p_ = p - (m - p) / (np.hypot(*(m - p)) + 1e-9) * ext
+        A, Bb, O = _limb_outline([tuple(p_), tuple(p), tuple(m), tuple(q)],
+                                 [w * (0.35 if lev == 1 else 0.9), w, w * 0.86, w * 0.68], step=3.0)
+        A, Bb, O = S(A), S(Bb), S(O)
+        # the extension down into the parent (or the trunk) carries wash only: lines start at the joint
+        k0 = int(len(A) * ext / (ext + np.hypot(*(m - p)) + np.hypot(*(q - m))))
+        Ow = O
+        A, Bb = A[k0:], Bb[k0:]
+        # a main limb is paper only from a third of the way up: below that its lines run down over the top of the
+        # trunk, the way a fork is drawn, and the trunk's bark shows between them
+        k1 = int(len(A) * 0.3) if lev == 1 else 0
+        O = np.vstack([A[k1:], Bb[k1:][::-1]])
+        lo = [1, 3, 2, 0][limb]
+        F.occ(O, g='body', lo=lo)
+        F.wash(Ow, BARK, 0.5, g='body', lo=lo)
+        ww = lw * (0.9 if lev == 1 else 0.7 if lev == 2 else 0.5)
+        F.s(A, w=ww, g='body', lo=lo)
+        F.s(Bb, w=ww, g='body', lo=lo)
+        F.wash(np.vstack([Bb, (Bb * 0.6 + A * 0.4)[::-1]]), DARK, 0.18, g='body', lo=lo)
+        if detail and lev <= 2:
+            F.s(S(_sm(tuple(p * 0.6 + m * 0.4), tuple(m), tuple(m * 0.4 + q * 0.6))) + np.array([w * 0.12, 0]), w=1.0,
+                a=0.4, g='body', lo=lo)
+        if lev >= 3 and detail:
+            for t in range(2):
+                b = p + (q - p) * rng.uniform(0.4, 0.9)
+                d = (q - p) / (np.hypot(*(q - p)) + 1e-9) + np.array([rng.uniform(-0.6, 0.6), -0.3])
+                F.s(S(_sm(tuple(b), tuple(b + d * H * 0.018 + [0, -2]), tuple(b + d * H * 0.032))), w=1.0, a=0.6,
+                    g='body', lo=lo)
+    for (c, rx, ry) in front:
+        mass(c, rx, ry, 3, 0.8, 5)
+    # ---------------- trunk and the four main limbs as ONE shape: the trunk's sides run up the outer limbs, the
+    # crotches are where neighbouring limbs' sides cross, so the fork is drawn as one continuous contour
+    left = _sm((-tw * 2.1, 0.0), (-tw * 1.2, -H * 0.06), (-tw * 0.86, -H * 0.17), (-tw * 0.8, -H * 0.3))
+    right = _sm((tw * 0.84, -H * 0.3), (tw * 0.9, -H * 0.18), (tw * 1.28, -H * 0.06), (tw * 2.3, 0.0))
+    L0 = [lev1[i] for i in range(4)]
+    pieces = [left]
+    outline_strokes = []
+    cur = [left]
+    prevA = None
+    for i, (A, Bb, w, p, m, q) in enumerate(L0):
+        # A is the limb's right side (for a limb pointing up), Bb its left side
+        if i == 0:
+            hit = _cross_polylines(Bb, left[::-1]) or None
+            start = 0
+            seg_left = Bb[start:]
+        else:
+            hit = _cross_polylines(prevA, Bb)
+            if hit is None:
+                seg_left = Bb
+            else:
+                ia, ib, pt = hit
+                cur[-1] = np.vstack([cur[-1][:ia + 1], [pt]])
+                seg_left = np.vstack([[pt], Bb[ib + 1:]])
+        cur.append(seg_left)
+        cur.append(np.vstack([Bb[-1:], A[-1:]]))
+        prevA = A[::-1]
+        cur.append(prevA)
+    cur[-1] = np.vstack([cur[-1], right[:1]])
+    cur.append(right)
+    tree_outline = np.vstack(cur)
+    tro = np.vstack([tree_outline, [(tw * 1.2, H * 0.035), (-tw * 1.2, H * 0.035)]])
+    F.occ(S(tro), g='body', lo=-1)
+    F.wash(S(_dilate(tro, 1.0)), BARK, 0.55, g='body', lo=-1)
+    shade = np.vstack([_sm((-tw * 2.1, 0.0), (-tw * 1.2, -H * 0.06), (-tw * 0.86, -H * 0.17), (-tw * 0.8, -H * 0.3)),
+                       _sm((-tw * 0.62, -H * 0.27), (-tw * 0.5, -H * 0.18), (-tw * 0.7, -H * 0.08), (-tw * 1.5, 0.0))])
+    F.wash(S(shade), DARK, 0.24, g='body', lo=-1)
+    # ink the contour in long pieces: up the left side, each limb's sides, down the right side
+    strokes = [np.vstack([cur[0], cur[1]])] + cur[2:-2] + [np.vstack([cur[-2], cur[-1]])]
+    for k, P in enumerate(strokes):
+        if len(P) >= 2:
+            F.s(S(P), w=lw * (1.15 if k in (0, len(strokes) - 1) else 0.95), g='body', lo=-1)
+    for (A, Bb, w, p, m, q) in L0:
+        if detail:
+            F.s(S(_sm(tuple(p * 0.6 + m * 0.4), tuple(m), tuple(m * 0.4 + q * 0.6))) + np.array([w * 0.12, 0]), w=1.0,
+                a=0.4, g='body', lo=-1)
+            k0 = int(len(Bb) * 0.3)
+            F.wash(S(np.vstack([Bb[k0:], (Bb * 0.6 + A * 0.4)[k0:][::-1]])), DARK, 0.18, g='body', lo=-1)
+    if detail:
+        for i in range(18):
+            x0 = rng.uniform(-0.75, 0.75) * tw
+            y0 = -H * rng.uniform(0.04, 0.36)
+            L_ = H * rng.uniform(0.05, 0.12)
+            P = np.stack([x0 + tw * 0.07 * np.sin(np.linspace(0, 3, 8) + i), np.linspace(y0, y0 - L_, 8)], 1)
+            F.s(S(P), w=1.2, a=0.5, g='body', lo=-1)
+        for (x0, y0) in ((-0.3, -0.22), (0.45, -0.3)):
+            F.s(S(ell(x0 * tw, y0 * H, tw * 0.14, tw * 0.2)), w=1.6, a=0.7, g='body', lo=-1)
+            F.s(S(ell(x0 * tw, y0 * H, tw * 0.06, tw * 0.1)), w=1.0, a=0.6, g='body', lo=-1)
+    # ---------------- three roots (the far two pass under the trunk's foot, the near one in front of it)
+    anchors = {}
+    if roots:
+        for name, pts, w0 in (('root_far', [(-tw * 1.2, -H * 0.03), (-tw * 3.0, H * 0.0), (-tw * 4.5, H * 0.05),
+                                            (-tw * 5.4, H * 0.12)], tw * 0.8),
+                              ('root_well', [(tw * 1.3, -H * 0.03), (tw * 3.0, H * 0.0), (tw * 4.4, H * 0.02),
+                                             (tw * 5.2, H * 0.05)], tw * 0.75),
+                              ('root_seat', [(tw * 0.15, -H * 0.03), (tw * 0.8, H * 0.04), (tw * 1.5, H * 0.095),
+                                             (tw * 2.1, H * 0.14)], tw * 0.75)):
+            A, Bb, O = _limb_outline(pts, [w0, w0 * 0.75, w0 * 0.5, w0 * 0.22], step=3.0)
+            lo = 0 if name == 'root_seat' else -5
+            F.occ(S(O), g='body', lo=lo)
+            F.wash(S(O), BARK, 0.55, g='body', lo=lo)
+            F.s(S(A), w=lw, g='body', lo=lo)
+            F.s(S(Bb), w=lw, g='body', lo=lo)
+            F.s(S(np.vstack([A[-1:], Bb[-1:]])), w=lw * 0.7, g='body', lo=lo)
+            if detail:
+                F.s(S(_sm(*pts[1:])) + np.array([0, -w0 * 0.12]), w=1.0, a=0.4, g='body', lo=lo)
+            anchors[name] = tuple(S(np.array([pts[-1]]))[0])
+    # ---------------- small worlds among the branches
+    wl = []
+    if worlds:
+        for (c, r) in (((-H * 0.34, -H * 0.72), H * 0.06), ((H * 0.3, -H * 0.78), H * 0.055),
+                       ((H * 0.02, -H * 0.9), H * 0.05), ((-H * 0.12, -H * 0.58), H * 0.045)):
+            c = np.array(c)
+            P = S(ellpoly(c[0], c[1], r, r * 0.38, 24))
+            F.occ(P, g='body', lo=4)
+            F.wash(P, SAGE, 0.45, g='body', lo=4)
+            F.s(np.vstack([P, P[:1]]), w=1.3, g='body', lo=4)
+            F.s(S(np.array([(c[0] - r * 0.7, c[1]), (c[0] - r * 0.35, c[1] - r * 0.4), (c[0] - r * 0.1, c[1] - r * 0.1),
+                            (c[0] + r * 0.2, c[1] - r * 0.3), (c[0] + r * 0.5, c[1])])), w=1.0, a=0.8, g='body', lo=3)
+            hall = S(np.array([(c[0] + r * 0.05, c[1] + r * 0.05), (c[0] + r * 0.05, c[1] - r * 0.12),
+                               (c[0] + r * 0.25, c[1] - r * 0.26), (c[0] + r * 0.45, c[1] - r * 0.12),
+                               (c[0] + r * 0.45, c[1] + r * 0.05)]))
+            F.s(hall, w=1.0, a=0.85, g='body', lo=4)
+            wl.append(tuple(c))
+    # ---------------- falling leaves
+    for i in range(falling):
+        r_ = np.random.default_rng(seed * 100 + i)
+        ph = (r_.uniform() + u * 0.18) % 1.0
+        x0 = r_.uniform(-0.55, 0.55) * H
+        y = -H * 0.75 + ph * H * 0.95
+        x = x0 + H * 0.03 * math.sin(u * 2.2 + i)
+        ang = u * 3 + i
+        P = rot(ellpoly(0, 0, H * 0.008, H * 0.003, 8), (0, 0), ang) + np.array([x, y])
+        F.wash(P, leafc, 0.6, g='body', lo=4)
+        F.s(np.vstack([P, P[:1]]), w=0.8, a=0.8 * (1 - ph * 0.5), g='body', lo=4)
+    anchors.update(crown=(0.0, -H * 0.78), trunk_top=tuple(fork), worlds=wl)
+    F.anchors = anchors
+    return F
+
+
+def yggdrasil_dyn(u, x, y, s=1.0, shiver=6.0, layer=40, falling=10, t_rev=None, **kw):
+    """the tree trembling (shot 083): rebuilt each frame with the shiver and falling leaves at time u"""
+    F = yggdrasil(shiver=shiver, u=u, falling=falling, **kw)
+    return items(F, x, y, s, 1, layer, 0.0, t_rev, u)
+
+
+def hoddmimir_wood(sk, x, y, w=900.0, h=620.0, n=13, green=True, seed=31, layer=None, hollow_w=200.0):
+    """Hoddmimir's wood (shot 132): a wood of close trunks, ground at y, centred on x, w wide, the canopy h high,
+    with a hollow in the middle where two small figures crouch (anchor 'hollow' = the hollow's floor centre).
+    green=True: the canopy is the green wash with a few leaves in accent ink (the risen-earth green, p60 on).
+    Returns anchors."""
+    rng = np.random.default_rng(seed)
+    base = sk.layer if layer is None else layer
+    leafc = GREENW if green else OLIVE
+    xs = np.linspace(x - w / 2, x + w / 2, n)
+    # canopy masses behind
+    sk.on(base)
+    for i in range(16):
+        c = np.array([x + rng.uniform(-0.55, 0.55) * w, y - h + rng.uniform(-0.12, 0.18) * h])
+        P = _scallop(c, w * rng.uniform(0.08, 0.13), h * rng.uniform(0.08, 0.13), rng)
+        sk.occ(P)
+        sk.wash(P, leafc, 0.4)
+        sk.add(P, w=1.6, a=0.8)
+        if green and i % 3 == 0:
+            q = c + rng.normal(0, 8, 2)
+            sk.red(seg(q, q + np.array([rng.uniform(-14, 14), -18]), 3), w=1.2)
+    # trunks: a back rank (thin, paler) and a front rank, each trunk bending a little and forking near the top
+    for rank in (0, 1):
+        xs_r = np.linspace(x - w / 2, x + w / 2, n + rank * 3)
+        for i, xx in enumerate(xs_r):
+            xx = xx + rng.uniform(-0.3, 0.3) * w / n
+            if abs(xx - x) < hollow_w * (0.5 if rank else 0.35):
+                continue
+            lean = (0.1 * np.sign(xx - x) if abs(xx - x) < hollow_w * 0.9 else rng.normal(0, 0.03))
+            tw = rng.uniform(26, 44) * (1.0 if rank else 0.62)
+            top = y - h * rng.uniform(0.86, 1.02)
+            yy = np.linspace(y, top, 14)
+            cx = xx + (y - yy) * lean + 6 * np.sin((y - yy) / h * 3 + i)
+            wid = tw * np.linspace(1.0, 0.62, 14)
+            wid[0] *= 1.6
+            wid[1] *= 1.2
+            L = np.stack([cx - wid / 2, yy], 1)
+            R_ = np.stack([cx + wid / 2, yy], 1)
+            O = np.vstack([L, R_[::-1]])
+            sk.on(base + 2 + rank * 2 + (i % 2))
+            sk.occ(O)
+            sk.wash(O, BARK, 0.5 if rank else 0.32)
+            if not rank:
+                sk.wash(O, SKYW, 0.3)
+            sk.add(L, w=2.6 if rank else 1.6, a=1.0 if rank else 0.7)
+            sk.add(R_, w=2.6 if rank else 1.6, a=1.0 if rank else 0.7)
+            if rank:
+                sk.wash(np.vstack([L, (L + np.array([tw * 0.3, 0]))[::-1]]), DARK, 0.22)
+                for k in range(3):
+                    j = rng.integers(2, 11)
+                    c = R_[j] if k % 2 else L[j]
+                    d = np.array([12 if k % 2 else -12, -16])
+                    sk.add(_sm(tuple(c), tuple(c + d * 0.6 + [0, -2]), tuple(c + d * 1.3)), w=1.6)
+                for k in range(3):
+                    j = rng.integers(1, 12)
+                    sk.add(seg((cx[j] + wid[j] * 0.15, yy[j]), (cx[j] + wid[j] * 0.2, yy[j] - h * 0.05), 3), w=1.0,
+                           a=0.5)
+    # undergrowth along the foot
+    sk.on(base + 6)
+    for i in range(22):
+        q = np.array([x + rng.uniform(-0.55, 0.55) * w, y + rng.uniform(-2, 4)])
+        if abs(q[0] - x) < hollow_w * 0.35:
+            continue
+        for k in range(3):
+            ang = -math.pi / 2 + rng.uniform(-0.6, 0.6)
+            sk.add(_sm(tuple(q), tuple(q + np.array([math.cos(ang), math.sin(ang)]) * 14 + [rng.uniform(-3, 3), 0]),
+                       tuple(q + np.array([math.cos(ang), math.sin(ang)]) * 26)), w=1.2, a=0.7)
+    # front canopy fringe
+    sk.on(base + 7)
+    for i in range(9):
+        c = np.array([x + (i - 4) / 4 * w * 0.55, y - h * 0.98 + rng.normal(0, 14)])
+        P = _scallop(c, w * 0.07, h * 0.06, rng)
+        sk.occ(P)
+        sk.wash(P, leafc, 0.45)
+        sk.add(P, w=1.6, a=0.85)
+    sk.on(base + 1)
+    sk.add(np.stack([np.linspace(x - w / 2 - 40, x + w / 2 + 40, 40), y + 2 + np.random.default_rng(3).normal(0, 1.5, 40)], 1),
+           w=2.6)
+    if green:
+        for i in range(12):
+            q = np.array([x + rng.uniform(-0.5, 0.5) * w, y + rng.uniform(-4, 4)])
+            sk.add(seg(q, q + np.array([rng.uniform(-4, 4), -rng.uniform(8, 16)]), 3), w=1.0, a=0.6)
+    sk.on(base)
+    return dict(hollow=(x, y), canopy=(x, y - h))
+
+
+# ======================================================================= THE BIRD: eagle, raven, Nidhogg
+EAGLEB = (120, 92, 66)       # the sea eagle's brown
+RAVEN = (70, 60, 54)
+
+
+def _wing(F, sh, ang, Lw, lo, col, tone, lw, kind='eagle', fold=0.0, fs=1.0, back=None, detail=1):
+    """one wing from the shoulder sh, its long axis at screen angle ang (radians from +x; -pi/2 straight up),
+    Lw long, seen with fore-shortening fs (0..1). fold 0 spread .. 1 folded back along the body.
+    kind eagle (broad, six slotted primaries: the 'fingers') | raven (narrower, four fingers) | bat (the dragon's:
+    arm, three finger spars and a scalloped membrane). Returns the tip point."""
+    sh = np.asarray(sh, float)
+    d = np.array([math.cos(ang), math.sin(ang)])
+    bk = np.array([-1.0, 0.15]) if back is None else np.asarray(back, float)
+    bk = bk / np.hypot(*bk)
+    # folding pulls the hand back toward the body line
+    d = d * (1 - fold) + bk * fold
+    d = d / (np.hypot(*d) + 1e-9)
+    L = Lw * fs * (1 - 0.45 * fold)
+    if kind == 'bat':
+        wrist = sh + d * L * 0.4 + np.array([d[1], -d[0]]) * L * 0.04 * (1 if bk[0] < 0 else -1)
+        arm = _sm(tuple(sh), tuple(sh + d * L * 0.2 + np.array([d[1], -d[0]]) * L * 0.05), tuple(wrist))
+        # the fingers fan from the wrist, turning from the wing's axis toward the back
+        cr = d[0] * bk[1] - d[1] * bk[0]
+        sgn = 1 if cr > 0 else -1
+        tips = []
+        for k_, (fa, fl) in enumerate(((0.15, 0.72), (0.75, 0.7), (1.35, 0.6), (1.95, 0.46))):
+            dd = rot([d], (0, 0), sgn * fa)[0]
+            tips.append(wrist + dd * L * fl)
+        root_back = sh + bk * L * 0.42
+        mem = [tuple(wrist), tuple(tips[0])]
+        for i, t in enumerate(tips):
+            nxt = tips[i + 1] if i + 1 < len(tips) else root_back
+            mid = (t + nxt) / 2 + (wrist - (t + nxt) / 2) * (0.2 if i + 1 < len(tips) else 0.1)
+            mem += [tuple(mid), tuple(nxt)]
+        edge = np.vstack([_sm(*mem[1 + 2 * i: 4 + 2 * i]) for i in range(len(tips))])
+        O = np.vstack([[sh], [wrist], edge, [sh + bk * L * 0.2]])
+        F.occ(O, g='body', lo=lo)
+        F.wash(O, col, 0.6 * tone, g='body', lo=lo)
+        F.s(edge, w=lw * 0.8, g='body', lo=lo)
+        F.s(arm, w=lw * 1.3, g='body', lo=lo)
+        for t in tips:
+            F.s(_sm(tuple(wrist), tuple((wrist + t) / 2 + (t - wrist)[::-1] * np.array([1, -1]) * 0.03), tuple(t)),
+                w=lw * 0.8, g='body', lo=lo)
+            F.s(seg(t, t + (t - wrist) / (np.hypot(*(t - wrist)) + 1e-9) * L * 0.05, 3), w=lw * 0.7, g='body', lo=lo)
+        F.anchors['wing_edge'] = [tuple(q) for q in tips] + [tuple(root_back)]
+        F.anchors['wing_edge_pts'] = [tuple(q) for q in edge[::6]]
+        return tips[0]
+    nprim = 6 if kind == 'eagle' else 4
+    chord = (0.36 if kind == 'eagle' else 0.3) * Lw * (1 - 0.3 * fold)
+    us = np.linspace(0, 1, 24)
+    lead = np.array([sh + d * L * u + np.array([d[1], -d[0]]) * L * 0.05 * math.sin(math.pi * min(1, u / 0.5))
+                     for u in us])
+    cu = np.array([chord * (0.9 + 0.2 * math.sin(math.pi * min(1, u / 0.45))) * (1 if u < 0.5 else (1 - (u - 0.5) * 0.9))
+                   for u in us])
+    trail = lead + bk[None] * cu[:, None]
+    # the arm and the secondaries: a scalloped trailing edge
+    k_w = int(len(us) * 0.55)
+    sec = []
+    for i in range(k_w, -1, -1):
+        sec.append(trail[i])
+        if i % 2 == 0 and i > 0:
+            sec.append(trail[i] + bk * chord * 0.05 + d * L * 0.012)
+    sec = np.array(sec)
+    # primaries: fingers fanning from the hand
+    fingers = []
+    hand0 = lead[k_w]
+    for j in range(nprim):
+        fr = j / max(1, nprim - 1)
+        base = lead[k_w + int((len(us) - 1 - k_w) * (0.25 + 0.75 * fr))] + bk * chord * (0.42 - 0.2 * fr)
+        fd = d * (0.65 + 0.35 * fr) + bk * (0.55 - 0.5 * fr)
+        fd = fd / (np.hypot(*fd) + 1e-9)
+        fl = L * (0.24 + 0.12 * fr) * (1 - 0.5 * fold)
+        tip = base + fd * fl
+        nrm = np.array([-fd[1], fd[0]])
+        wdt = chord * 0.09
+        P = np.vstack([_sm(tuple(base + nrm * wdt), tuple(base + fd * fl * 0.6 + nrm * wdt * 0.9), tuple(tip)),
+                       _sm(tuple(tip), tuple(base + fd * fl * 0.6 - nrm * wdt * 0.9), tuple(base - nrm * wdt))[1:]])
+        fingers.append(P)
+    covert = np.vstack([lead[:k_w + 1], lead[k_w:][:: max(1, (len(us) - k_w) // 4)], sec[::-1]])
+    O = np.vstack([lead, [trail[-1]], sec])
+    # draw primaries behind the hand
+    for P in fingers[::-1]:
+        F.occ(P, g='body', lo=lo)
+        F.wash(P, col, 0.62 * tone, g='body', lo=lo)
+        F.wash(P, DARK, 0.25 * tone, g='body', lo=lo)
+        F.s(P, w=lw * 0.6, g='body', lo=lo)
+    F.occ(O, g='body', lo=lo)
+    F.wash(O, col, 0.58 * tone, g='body', lo=lo)
+    F.s(lead, w=lw, g='body', lo=lo)
+    F.s(sec, w=lw * 0.75, g='body', lo=lo)
+    if detail:
+        # covert rows: two curved lines across the wing, feather ticks along them
+        for fr in (0.35, 0.62):
+            row = lead[:k_w + 3] + bk[None] * (cu[:k_w + 3] * fr)[:, None]
+            F.s(row, w=0.9, a=0.5, g='body', lo=lo)
+            for i in range(1, len(row) - 1, 2):
+                F.s(seg(row[i], row[i] + bk * chord * 0.12 + d * L * 0.01, 2), w=0.8, a=0.45, g='body', lo=lo)
+        F.wash(np.vstack([lead[:k_w + 1], (lead[:k_w + 1] + bk[None] * (cu[:k_w + 1] * 0.3)[:, None])[::-1]]), DARK,
+               0.2 * tone, g='body', lo=lo)
+    return lead[-1]
+
+
+def _talons(F, ankle, ang, L, lo, open_=1.0, lw=1.8, col=OCHRE):
+    """a raptor's foot: the bare tarsus from the feathered leg, three forward toes and the hind toe, curved claws"""
+    ankle = np.asarray(ankle, float)
+    d = np.array([math.cos(ang), math.sin(ang)])
+    foot = ankle + d * L
+    F.s(seg(ankle, foot, 4), w=lw * 1.6, g='body', lo=lo)
+    F.wash(np.vstack([ankle + [-2, 0], foot + [-2, 0], foot + [2, 0], ankle + [2, 0]]), col, 0.5, g='body', lo=lo)
+    for k, a in enumerate((-0.9, -0.35, 0.2, 2.7)):
+        aa = ang + a * (0.4 + 0.6 * open_)
+        td = np.array([math.cos(aa), math.sin(aa)])
+        t1 = foot + td * L * (0.42 if k < 3 else 0.3)
+        nrm = np.array([-td[1], td[0]])
+        claw = _sm(tuple(t1), tuple(t1 + td * L * 0.12 + nrm * L * 0.05), tuple(t1 + td * L * 0.1 + nrm * L * 0.16))
+        F.s(seg(foot, t1, 3), w=lw, g='body', lo=lo)
+        F.s(claw, w=lw * 0.9, g='body', lo=lo)
+    return foot
+
+
+def bird(kind='eagle', pose='glide', flap=0.0, tone=1.0, detail=1, fish=None, n_dead=7, seed=4):
+    """THE BIRD: one rig, side view facing +x, origin at the body's centre.
+    kind eagle (the white-tailed sea eagle that fishes under the falls: brown body, pale head and wedge tail, a
+         line drawing) | raven (Odin's raven: use silhouette(); pose perch | fly) | nidhogg (the winged dragon
+         rising at the end of the poem: a silhouette with small limp shapes hanging along its wings; pose rise)
+    pose (eagle): glide (wings raised in a shallow V) | flap (flap = phase 0..1 of a wing beat) | stoop (diving,
+         wings tucked back: place it with ang ~ +1.0) | strike (wings flung up, talons thrown forward) |
+         rise (downstroke, climbing, with a fish in the talons: fish=True)
+    Span at s=1: eagle ~330 px, raven ~200, nidhogg ~520. Anchors: beak, eye, talons, fish, tail, wing_tip,
+    dead (nidhogg: the hanging shapes)."""
+    F = BFig()
+    if kind == 'nidhogg':
+        return _nidhogg(F, flap, tone, detail, n_dead, seed)
+    rv = kind == 'raven'
+    col = RAVEN if rv else EAGLEB
+    k = 0.62 if rv else 1.0
+    lw = 2.2
+    # wing angles (near, far) and fold by pose
+    if pose == 'flap':
+        c = math.cos(TAU * flap)
+        an, af, fold = -1.75 + 1.25 * (1 - c) / 2 + 0.0, -1.6 + 1.0 * (1 - c) / 2, 0.15 * max(0, math.sin(TAU * flap))
+    elif pose == 'glide':
+        an, af, fold = -1.95, -1.65, 0.0
+    elif pose == 'stoop':
+        an, af, fold = -2.75, -2.6, 0.72
+    elif pose == 'strike':
+        an, af, fold = -1.95, -1.75, 0.1
+    elif pose == 'rise':
+        an, af, fold = 1.95, 1.75, 0.12
+    elif pose == 'perch':
+        an, af, fold = -2.9, -2.85, 0.95
+    elif pose == 'fly':
+        c = math.cos(TAU * flap)
+        an, af, fold = -1.8 + 1.2 * (1 - c) / 2, -1.7 + 0.9 * (1 - c) / 2, 0.1
+    else:
+        raise ValueError('bird pose: ' + pose)
+    Lw = 150 * k
+    sh = np.array([8.0, -10.0]) * k
+    bkv = np.array([-1.0, 0.35]) if pose in ('strike', 'perch') else np.array([-1.0, 0.12])
+    # far wing behind the body
+    _wing(F, sh + np.array([-4, -4]) * k, af, Lw, -2, col, 0.75 * tone, lw * 0.9, 'raven' if rv else 'eagle', fold,
+          fs=0.78, back=bkv, detail=detail)
+    # tail: a wedge (eagle short and pale; raven long and wedge-shaped)
+    tl = (46 if not rv else 62) * k
+    spread = 14 * k if pose in ('strike', 'rise', 'glide') else 7 * k
+    tdir = np.array([-1.0, 0.18 if pose != 'strike' else 0.55])
+    tdir = tdir / np.hypot(*tdir)
+    tb = np.array([-30.0, 2.0]) * k
+    nrm = np.array([-tdir[1], tdir[0]])
+    tail = np.array([tb + nrm * 8 * k, tb + tdir * tl + nrm * spread, tb + tdir * (tl + (6 if rv else 3) * k),
+                     tb + tdir * tl - nrm * spread, tb - nrm * 8 * k])
+    tail = _sm(*[tuple(q) for q in tail])
+    F.occ(tail, g='body', lo=-1)
+    F.wash(tail, CREAMW if not rv else col, 0.55 * tone, g='body', lo=-1)
+    F.s(tail, w=lw, g='body', lo=-1)
+    if detail:
+        for j in (-0.5, 0.0, 0.5):
+            F.s(seg(tb, tb + tdir * tl * 0.95 + nrm * spread * j, 4), w=0.8, a=0.45, g='body', lo=-1)
+    # legs: hanging back in flight, thrown forward to strike, down to perch
+    if pose in ('strike', 'rise'):
+        leg_ang = {'strike': 0.15, 'rise': 1.45}[pose]
+        thigh = np.array([0.0, 8.0]) * k
+        ank = thigh + np.array([math.cos(leg_ang), math.sin(leg_ang)]) * 26 * k
+        A_, B_, O_ = _limb_outline([tuple(thigh), tuple((thigh + ank) / 2), tuple(ank)], [16 * k, 12 * k, 7 * k])
+        F.occ(O_, g='body', lo=0)
+        F.wash(O_, col, 0.55 * tone, g='body', lo=0)
+        F.s(fur(A_, 2 * k, 6, 1, seed=3), w=1.4, g='body', lo=0)
+        F.s(fur(B_, 2 * k, 6, -1, seed=4), w=1.4, g='body', lo=0)
+        foot = _talons(F, ank, leg_ang, 16 * k, 1, open_=1.0 if pose == 'strike' else 0.3, col=OCHRE if not rv else DARK)
+        F.anchors['talons'] = tuple(foot)
+    else:
+        F.anchors['talons'] = tuple(np.array([-14.0, 10.0]) * k)
+    # body: a long teardrop, the chest full, tapering to the tail
+    top = _sm((-34 * k, -2 * k), (-14 * k, -14 * k), (14 * k, -17 * k), (34 * k, -12 * k))
+    under = _sm((36 * k, 6 * k), (18 * k, 16 * k), (-10 * k, 14 * k), (-34 * k, 6 * k))
+    neckt = _sm((34 * k, -12 * k), (44 * k, -16 * k), (50 * k, -14 * k))
+    neckb = _sm((50 * k, -2 * k), (44 * k, 2 * k), (36 * k, 6 * k))
+    body = np.vstack([top, neckt[1:], neckb, under[1:]])
+    F.occ(body, g='body', lo=0)
+    F.wash(body, col, 0.6 * tone, g='body', lo=0)
+    F.s(top, w=lw, g='body', lo=0)
+    F.s(under, w=lw, g='body', lo=0)
+    if detail:
+        _hair_flicks(F, [(-20 * k, 0), (10 * k, 2 * k), (28 * k, 4 * k)], 7, 2.6, 5 * k, 0, 7, a=0.35)
+    # head: pale on the eagle, hooked beak
+    hc = np.array([54.0, -11.0]) * k
+    head = _sm(tuple(hc + np.array([-12, -3]) * k), tuple(hc + np.array([-6, -13]) * k), tuple(hc + np.array([6, -13]) * k),
+               tuple(hc + np.array([14, -6]) * k), tuple(hc + np.array([13, 7]) * k), tuple(hc + np.array([0, 12]) * k),
+               tuple(hc + np.array([-12, 7]) * k))
+    F.occ(head, g='body', lo=1)
+    F.wash(head, CREAMW if not rv else col, 0.55 * tone, g='body', lo=1)
+    F.s(head[:int(len(head) * 0.55)], w=lw, g='body', lo=1)
+    bl = 17 * k if not rv else 16 * k
+    b0 = hc + np.array([11, -7]) * k
+    if rv:
+        beak = _sm(tuple(b0), tuple(b0 + np.array([bl * 0.6, -1 * k])), tuple(b0 + np.array([bl, 3 * k])),
+                   tuple(b0 + np.array([bl * 0.85, 7 * k])), tuple(b0 + np.array([bl * 0.5, 6 * k])),
+                   tuple(b0 + np.array([0, 8 * k])))
+    else:
+        # a deep hooked bill: the upper mandible curving down over the lower to a sharp hook
+        beak = _sm(tuple(b0), tuple(b0 + np.array([bl * 0.5, -2.5 * k])), tuple(b0 + np.array([bl * 0.9, 0.5 * k])),
+                   tuple(b0 + np.array([bl * 1.02, 6 * k])), tuple(b0 + np.array([bl * 0.88, 10 * k])),
+                   tuple(b0 + np.array([bl * 0.84, 6.5 * k])), tuple(b0 + np.array([bl * 0.5, 8.5 * k])),
+                   tuple(b0 + np.array([0, 10 * k])))
+    F.occ(beak, g='body', lo=2)
+    F.wash(beak, OCHRE if not rv else DARK, 0.6, g='body', lo=2)
+    F.s(beak, w=lw * 0.9, g='body', lo=2)
+    F.s(_sm(tuple(b0 + np.array([2, 5.5]) * k), tuple(b0 + np.array([bl * 0.5, 6 * k])), tuple(b0 + np.array([bl * 0.82, 6.2 * k]))),
+        w=0.9, g='body', lo=2)
+    e = hc + np.array([4, -3]) * k
+    F.ink(ellpoly(e[0], e[1], 1.8 * k, 1.8 * k, 8), g='body', lo=2, a=0.95)
+    F.s(seg(e + np.array([-4, -3.5]) * k, e + np.array([3, -3]) * k, 3), w=1.4, g='body', lo=2)   # the brow
+    # near wing in front
+    tip = _wing(F, sh, an, Lw, 3, col, tone, lw, 'raven' if rv else 'eagle', fold, fs=1.0, back=bkv, detail=detail)
+    if pose == 'perch':
+        # a perched raven is a heavier shape: fatten the folded body (shaggy throat, full breast), then tip it up
+        sq = np.array([1.0, 1.55])
+
+        def _pr(P):
+            return rot(np.asarray(P, float).reshape(-1, 2) * sq, (0, 0), -0.5)
+        for p in F.parts:
+            p['P'] = _pr(p['P'])
+        F.anchors = {k_: tuple(_pr([v])[0]) if isinstance(v, tuple) else v for k_, v in F.anchors.items()}
+        b0, e, tb = _pr([b0])[0], _pr([e])[0], _pr([tb])[0]
+        tdir = _pr([tdir])[0]
+        tdir = tdir / np.hypot(*tdir)
+        # throat hackles: a few spiky ink flicks under the bill
+        hc2 = _pr([hc + np.array([2.0, 10.0]) * k])[0]
+        for j in range(4):
+            q0 = hc2 + np.array([-4.0 * j, 2.0 * j]) * k
+            F.ink(np.array([q0 + np.array([-3, 0]) * k, q0 + np.array([3, 0]) * k, q0 + np.array([-1, 7]) * k]),
+                  g='body', lo=1, a=0.9)
+        for dx in (-4, 4):
+            a_ = np.array([dx * k, 14 * k])
+            ft_ = a_ + np.array([2 * k, 18 * k])
+            F.s(seg(a_, ft_, 4), w=2.4, g='sil_keep', lo=1)
+            for tx in (-6, 0, 8):
+                F.s(seg(ft_, ft_ + np.array([tx, 4]) * k, 3), w=1.8, g='sil_keep', lo=1)
+        F.anchors['talons'] = (0.0, 32.0 * k)
+    if fish:
+        ft = np.array(F.anchors['talons'])
+        G = salmon_fig(L=90 * k, bend=0.25)
+        for p in G.parts:
+            P = rot(p['P'], (0, 0), 1.35) + ft + np.array([4, 14]) * k
+            F.parts.append(dict(p, P=P, lo=p['lo'] + 1))
+        F.anchors['fish'] = tuple(ft + np.array([4, 30]) * k)
+    F.anchors.update(beak=tuple(b0 + np.array([bl, 3 * k])), eye=tuple(e), tail=tuple(tb + tdir * tl),
+                     wing_tip=tuple(tip))
+    return F
+
+
+def _nidhogg(F, flap, tone, detail, n_dead, seed):
+    """the winged dragon rising: a heavy body, a short strong neck and head, two bat wings with finger spars, a
+    long tail; small limp shapes (the dead) hanging along its wings. A silhouette rig (shot 160)."""
+    col = DARK
+    lw = 2.4
+    c = math.cos(TAU * flap)
+    an = -1.85 - 1.3 * (1 - c) / 2
+    af = -1.7 - 1.1 * (1 - c) / 2
+    sh = np.array([10.0, -24.0])
+    _wing(F, sh + [-16, -8], af, 300, -2, col, 0.8 * tone, lw, 'bat', 0.0, fs=0.82, back=(-0.5, 1.0))
+    far_edge = F.anchors.get('wing_edge_pts', [])
+    spine = _sm((-330, 30), (-240, 4), (-150, 20), (-70, 14), (0, -4), (50, -30), (84, -64), (110, -86))
+    serpent_body(spine, [4, 12, 26, 54, 70, 56, 42, 36], lo=0, col=col, tone=tone, scales=False, belly=False,
+                 detail=0, F=F)
+    end = spine[-1]
+    tg = spine[-1] - spine[-4]
+    ang = math.atan2(tg[1], tg[0]) + 0.75
+    H = lambda P: rot(np.asarray(P, float) * 0.85, (0, 0), ang) + end + rot([(-10, 0)], (0, 0), ang)[0]
+    _serpent_head(F, H, 0.3, 4, col, tone, detail=0)
+    for t in (0.66, 0.76, 0.86):
+        q = spine[int(len(spine) * t)]
+        F.s(seg(q + [0, -14], q + [-18, -40], 3), w=3.0, g='body', lo=1)
+    for x_, k_ in ((-40, 0), (30, 1)):
+        P = _sm((x_, 20), (x_ + 10, 58), (x_ + 34, 70))
+        F.s(P, w=6.0, g='body', lo=0)
+        for dx in (-6, 0, 6):
+            F.s(seg(P[-1], P[-1] + [8 + dx, 8], 2), w=2.0, g='body', lo=0)
+    tip = _wing(F, sh, an, 330, 2, col, tone, lw, 'bat', 0.0, fs=1.0, back=(-0.5, 1.0))
+    edge = F.anchors.get('wing_edge_pts', [])
+    rng = np.random.default_rng(seed)
+    pool = [np.asarray(q) for q in edge[len(edge) // 3:-1]] + [np.asarray(q) for q in far_edge[len(far_edge) // 2:-2]]
+    idx = rng.choice(len(pool), size=min(n_dead, len(pool)), replace=False)
+    dead = []
+    for i in sorted(idx):
+        p = pool[i]
+        L = rng.uniform(20, 30)
+        cord = rng.uniform(5, 10)
+        top = p + np.array([rng.uniform(-2, 2), cord])
+        F.s(seg(p, top, 3), w=1.2, g='sil_keep', lo=3)
+        bodyp = _sm(tuple(top + [-3, 0]), tuple(top + [3, 0]), tuple(top + [4.5, L * 0.6]), tuple(top + [2, L]),
+                    tuple(top + [-2, L]), tuple(top + [-4.5, L * 0.6]), tuple(top + [-3, 0]))
+        F.occ(bodyp, g='body', lo=3)
+        F.ink(bodyp, g='sil_keep', lo=3, a=0.85)
+        F.ink(ellpoly(top[0] + 1, top[1] + L + 4.5, 3.6, 3.8, 10), g='sil_keep', lo=3, a=0.85)
+        F.occ(ellpoly(top[0] + 1, top[1] + L + 4.5, 3.6, 3.8, 10), g='body', lo=3)
+        dead.append(tuple(top + [0, L]))
+    F.anchors.update(dead=dead, wing_tip=tuple(tip), head=tuple(H([(40, -6)])[0]))
+    return F
+
+
+def bird_dyn(u, kind='eagle', path=None, t0=0.0, dur=4.0, s=1.0, f=1, layer=60, flap_rate=1.6, pose='flap', ang=0.0,
+             t_rev=None, **kw):
+    """a bird flying along path (list of frame points, or a function u -> (x, y, ang)) from t0 over dur seconds,
+    beating its wings flap_rate times a second (pose 'flap' / 'fly'; 'glide' holds). Returns dynamic items."""
+    q = max(0.0, min(1.0, (u - t0) / dur))
+    if callable(path):
+        x, y, a = path(u)
+    else:
+        P = _resample(np.asarray(path, float), 2.0)
+        i = int(q * (len(P) - 1))
+        x, y = P[i]
+        a = ang
+    F = bird(kind, pose, flap=(u * flap_rate) % 1.0, **kw)
+    if kind in ('raven', 'nidhogg'):
+        F = silhouette(F)
+    return items(F, x, y, s, f, layer, a, t_rev, u)
+
+
+# ======================================================================= SUN-DISC, MOON-DISC and their driver
+def _smooth01(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def sun_drain(u, t0, dur=1.2):
+    """the driver for the ochre draining out (shot 063): 0 before t0, eased to 1 at t0 + dur"""
+    return _smooth01((u - t0) / max(1e-6, dur))
+
+
+def sun_return(u, t0, dur=2.0):
+    """the ochre coming back (shot 137): 1 (drained) before t0, eased to 0 at t0 + dur"""
+    return 1.0 - _smooth01((u - t0) / max(1e-6, dur))
+
+
+def _mix(c0, c1, t):
+    return tuple(a + (b - a) * t for a, b in zip(c0, c1))
+
+
+def sky_ochre_items(drain, layer=1, a=0.16):
+    """a frame-wide ochre wash whose strength falls with drain (0 full .. 1 gone): the whole paper loses its warmth
+    when the wolf takes the sun. Dynamic items (put on a low layer, under the set)."""
+    if drain >= 0.999:
+        return []
+    P = np.array([(-200, -200), (2120, -200), (2120, 1280), (-200, 1280)], float)
+    return [('w', P, OCHRE, a * (1 - drain), layer)]
+
+
+def sun_disc(sk, x, y, r=90.0, drain=0.0, veil=0.0, glow=True, spiral=True, seed=5):
+    """the sun as a wash disc (ochre; drain 0..1 turns it to umber and takes its light away). A thin, broken ink
+    rim and a faint spiral (the Trundholm disc's engraving, very light). veil 0..1 (shot 150, 536 CE) lays
+    horizontal grey-brown strokes over it until only a dim ring is left. Writes into sk at its layer."""
+    rng = np.random.default_rng(seed)
+    col = _mix(OCHRE, UMBERW, drain)
+    disc = ellpoly(x, y, r, r, 48)
+    if glow and drain < 0.98:
+        sk.glow(ellpoly(x, y, r * 2.2, r * 2.2, 40), a=0.85 * (1 - drain) * (1 - 0.8 * veil))
+    sk.occ(disc)
+    sk.wash(disc, col, 0.62 * (1 - 0.75 * veil))
+    sk.wash(ellpoly(x - r * 0.15, y - r * 0.15, r * 0.6, r * 0.6, 30), GOLDH, 0.25 * (1 - drain) * (1 - veil))
+    # the rim: three arcs with small gaps (a reed pen going round)
+    a0 = rng.uniform(0, 360)
+    for k in range(3):
+        sk.add(arc(x, y, r, r, a0 + k * 120 + 6, a0 + k * 120 + 116, 30), w=1.8, a=0.9)
+    if spiral and veil < 0.5:
+        t = np.linspace(0, 3.2 * math.pi, 120)
+        rr = r * 0.12 + r * 0.62 * t / t[-1]
+        sk.add(np.stack([x + rr * np.cos(t), y + rr * np.sin(t)], 1), w=1.0, a=0.18 * (1 - drain * 0.5))
+    if veil > 0:
+        n = int(6 + 26 * veil)
+        for i in range(n):
+            yy = y - r * 1.4 + 2.8 * r * (i + 0.5) / n + rng.normal(0, 2)
+            L = r * rng.uniform(1.4, 2.6)
+            x0 = x - L / 2 + rng.normal(0, r * 0.3)
+            sk.add(np.stack([np.linspace(x0, x0 + L, 16), yy + rng.normal(0, 0.8, 16)], 1), w=2.2, a=0.35 + 0.4 * veil)
+            sk.wash(np.array([(x0, yy - 4), (x0 + L, yy - 4), (x0 + L, yy + 4), (x0, yy + 4)]), STONE, 0.2 * veil)
+    return dict(centre=(x, y), r=r, grip=(x - r * 0.98, y + r * 0.15), top=(x, y - r))
+
+
+def moon_disc(sk, x, y, r=60.0, glow=True, phase=0.0, seed=7):
+    """the moon: a pale wash disc with faint shadowed seas and a thin rim; phase 0 full .. 0.5 a thin crescent
+    (the lit side to the right). Writes into sk."""
+    rng = np.random.default_rng(seed)
+    disc = ellpoly(x, y, r, r, 40)
+    if glow:
+        sk.glow(ellpoly(x, y, r * 1.8, r * 1.8, 36), a=0.6)
+    sk.occ(disc)
+    sk.wash(disc, CREAMW, 0.6)
+    sk.wash(disc, HIC, 0.3)
+    for k in range(4):
+        c = (x + rng.uniform(-0.45, 0.45) * r, y + rng.uniform(-0.45, 0.45) * r)
+        sk.wash(ellpoly(c[0], c[1], r * rng.uniform(0.15, 0.3), r * rng.uniform(0.12, 0.25), 16), STONE, 0.35)
+    if phase > 0:
+        sh = np.vstack([arc(x, y, r, r, 90, 270, 30), arc(x + r * (1 - 4 * phase) * 0 - r * (1 - 2 * phase) * 0, y,
+                                                         r * abs(1 - 4 * phase), r, 270, 90, 30)])
+        sk.wash(sh, UMBERW, 0.55)
+    sk.add(arc(x, y, r, r, 10, 350, 40), w=1.5, a=0.85)
+    return dict(centre=(x, y), r=r, grip=(x - r * 0.98, y + r * 0.1))
+
+
+def disc_driver(sk, x, y, s=1.0, f=1, kind='sun', reins_to=None, u=0.0, lean=0.25):
+    """a small figure in line driving a disc across the sky: the sun (a woman in a long dress with a headcloth) or
+    her daughter (kind='daughter': smaller, hair loose under a band). (x, y) = her feet; she leans forward and
+    holds reins out to reins_to (the disc's grip anchor). The cast's woman rig can replace her for close shots.
+    Returns dict(hands=...)."""
+    F = BFig()
+    k = 1.0 if kind == 'sun' else 0.82
+    lw = 2.2
+    pv = np.array([0.0, 0.0])
+    R = lambda P: rot(np.asarray(P, float) * k, pv, lean)
+    flow = math.sin(u * 2.2) * 4
+    dress = R(_sm((-22, 0), (-30 + flow, -40), (-22, -90), (-12, -120), (4, -124), (14, -110), (18, -70), (26, -30),
+                  (30, 0)))
+    hem = R(_sm((30, 0), (4, 6), (-22, 0)))
+    D = np.vstack([dress, hem[1:]])
+    F.occ(D, g='body', lo=0)
+    F.wash(D, LINEN if kind == 'sun' else CREAMW, 0.55, g='body', lo=0)
+    F.s(dress, w=lw, g='body', lo=0)
+    F.s(hem, w=lw * 0.8, g='body', lo=0)
+    # apron dress over it with the two oval brooches
+    ap = R(_sm((-12, -112), (-16, -60), (-12, -10), (20, -10), (18, -64), (10, -112)))
+    F.s(ap, w=1.1, a=0.75, g='body', lo=0)
+    F.wash(np.vstack([ap, ap[:1]]), OCHRE if kind == 'sun' else SAGE, 0.3, g='body', lo=0)
+    for bx in (-6, 8):
+        q = R([(bx, -106)])[0]
+        F.s(ell(q[0], q[1], 3.2 * k, 2.4 * k), w=1.1, g='body', lo=1)
+    for fx in (-10, 0, 10, 18):
+        F.s(R(_sm((fx, -60), (fx + 2, -30), (fx + 1, -4))), w=0.8, a=0.4, g='body', lo=0)
+    # head with headcloth (the sun) or a band (the daughter)
+    hc = R([(4, -138)])[0]
+    hr = 11 * k
+    head = ellpoly(hc[0], hc[1], hr * 0.9, hr, 20)
+    F.occ(head, g='head', lo=1)
+    F.wash(head, SKIN, 0.4, g='head', lo=1)
+    F.s(arc(hc[0], hc[1], hr * 0.9, hr, -60, 120, 16), w=1.6, g='head', lo=1)
+    nose = hc + np.array([hr * 0.85, hr * 0.05])
+    F.s(np.array([hc + [hr * 0.8, -hr * 0.3], nose + [2, 2], hc + [hr * 0.7, hr * 0.25]]), w=1.2, g='head', lo=1)
+    F.ink(ellpoly(hc[0] + hr * 0.45, hc[1] - hr * 0.12, 1.2, 1.2, 6), g='head', lo=1)
+    if kind == 'sun':
+        cloth = np.vstack([arc(hc[0], hc[1], hr * 1.15, hr * 1.2, 170, 330, 16),
+                           R(_sm((10, -150), (-14, -136), (-20, -112), (-6, -116)))])
+        F.occ(cloth, g='head', lo=2)
+        F.wash(cloth, LINEN, 0.6, g='head', lo=2)
+        F.s(cloth, w=1.6, g='head', lo=2)
+    else:
+        F.s(arc(hc[0], hc[1], hr * 1.02, hr * 1.05, 180, 320, 12), w=2.0, g='head', lo=2)
+        hair = R(_sm((-4, -146), (-16, -128), (-22 + flow, -104)))
+        F.s(hair, w=1.4, g='head', lo=2)
+        F.s(hair + np.array([4, 2]), w=1.1, a=0.7, g='head', lo=2)
+    # arms forward and down to the reins (elbows soft, hands at chest height)
+    sh_ = R([(8, -112)])[0]
+    hands = R([(52, -96)])[0]
+    elb = R([(28, -96)])[0] + np.array([0, 6 * k])
+    arm = _sm(tuple(sh_), tuple(elb), tuple(hands))
+    A, B, O = _limb_outline([tuple(sh_), tuple(elb), tuple(hands)], [9 * k, 7 * k, 5.5 * k])
+    F.occ(O, g='body', lo=3)
+    F.wash(O, LINEN if kind == 'sun' else CREAMW, 0.5, g='body', lo=3)
+    F.s(A, w=1.6, g='body', lo=3)
+    F.s(B, w=1.6, g='body', lo=3)
+    F.occ(ellpoly(hands[0], hands[1], 4 * k, 3.5 * k, 10), g='body', lo=3)
+    F.s(ell(hands[0], hands[1], 4 * k, 3.5 * k), w=1.4, g='body', lo=3)
+    base = sk.layer
+    put(sk, F, x, y, s, f)
+    hw = _xf(hands, x, y, s, f, 0)
+    if reins_to is not None:
+        sk.on(base + 4)
+        rt = np.asarray(reins_to, float)
+        mid = (hw + rt) / 2 + np.array([0, 10 * s])
+        sk.add(_sm(tuple(hw), tuple(mid), tuple(rt)), w=1.4)
+        sk.add(_sm(tuple(hw + [0, 3]), tuple(mid + [0, 5]), tuple(rt + [0, 4])), w=1.1, a=0.7)
+        sk.on(base)
+    return dict(hands=tuple(hw))
+
+
+def sun_and_driver(sk, x, y, r=90.0, s=1.0, f=1, drain=0.0, kind='sun', u=0.0, layer=None):
+    """shot 062 / 136 / 137: the disc and its driver together: the disc centred at (x, y), the driver behind it
+    (f=1: she runs left to right with the disc ahead of her). Returns anchors (disc centre, grip, driver hands)."""
+    base = sk.layer if layer is None else layer
+    sk.on(base)
+    d = sun_disc(sk, x, y, r, drain) if kind != 'moon' else moon_disc(sk, x, y, r)
+    sk.on(base + 6)
+    fx = x - f * (r * 1.05 + 60 * s)
+    fy = y + r * 0.55 + 40 * s
+    dd = disc_driver(sk, fx, fy, s, f, 'daughter' if kind == 'daughter' else 'sun',
+                     reins_to=(x - f * r * 0.95, y + r * 0.1), u=u)
+    sk.on(base)
+    d.update(dd)
+    return d
+
+
+# ======================================================================= PROPS (desk-size, free-standing)
+def _prop(sk, F, x, y, s, f, ang, layer):
+    if layer is not None:
+        sk.on(layer)
+    put(sk, F, x, y, s, f, ang)
+    return {k: anchor(F, k, x, y, s, f, ang) for k, v in F.anchors.items() if isinstance(v, tuple)}
+
+
+def hammer_fig(detail=1):
+    """Thor's hammer as the Viking-age pendants show it: a short haft (with a wrapped grip and a ring at its end)
+    and a heavy head whose two ends flare. Origin at the bottom of the head where the haft enters; head up.
+    About 120 px wide at s=1. Anchors: grip, head, ring."""
+    F = BFig()
+    head = np.vstack([_sm((-58, -64), (-20, -60), (0, -61), (20, -60), (58, -64)),
+                      _sm((58, -64), (62, -38), (58, -14)),
+                      _sm((58, -14), (40, -22), (18, -18), (9, -4)),
+                      [(-9, -4)],
+                      _sm((-9, -4), (-18, -18), (-40, -22), (-58, -14)),
+                      _sm((-58, -14), (-62, -38), (-58, -64))])
+    haft = np.array([(-8, -6), (8, -6), (7, 58), (-7, 58)])
+    F.occ(haft, g='body', lo=0)
+    F.wash(haft, WOOD, 0.6, g='body', lo=0)
+    F.s(np.vstack([haft, haft[:1]]), w=2.0, g='body', lo=0)
+    for yy in range(14, 56, 6):
+        F.s(seg((-7.5, yy), (7.5, yy + 4), 3), w=1.1, a=0.8, g='body', lo=0)
+    F.s(ell(0, 66, 7, 7), w=2.2, g='body', lo=0)
+    F.occ(head, g='body', lo=1)
+    F.wash(head, IRON, 0.7, g='body', lo=1)
+    F.s(head, w=2.6, g='body', lo=1)
+    if detail:
+        inner = _sm((-48, -56), (0, -54), (48, -56))
+        F.s(inner, w=1.0, a=0.6, g='body', lo=1)
+        for xx in range(-44, 48, 8):
+            F.ink(ellpoly(xx, -50 + 0.002 * xx * xx, 1.3, 1.3, 6), g='body', lo=1, a=0.8)
+        F.s(np.array([(-12, -44), (0, -26), (12, -44), (-12, -44)]), w=1.2, a=0.8, g='body', lo=1)
+        F.wash(np.vstack([_sm((-58, -14), (-40, -22), (-18, -18)), _sm((-18, -26), (-40, -30), (-58, -26))]), DARK,
+               0.3, g='body', lo=1)
+    F.anchors.update(grip=(0.0, 36.0), head=(0.0, -38.0), ring=(0.0, 66.0))
+    return F
+
+
+def hammer(sk, x, y, s=1.0, f=1, ang=0.0, layer=None):
+    """Thor's hammer at (x, y) = where the haft meets the head; ang turns it (+ clockwise). Returns anchors."""
+    return _prop(sk, hammer_fig(), x, y, s, f, ang, layer)
+
+
+def horn_fig(L=300.0, detail=1):
+    """Heimdall's horn (Gjallarhorn): a long curved ox-horn, mouthpiece at the local origin, bell at the far end,
+    bound with three metal bands. Anchors: mouth (mouthpiece), bell (centre of the bell), grip, sling."""
+    F = BFig()
+    t = np.linspace(0, 1, 40)
+    sp = np.stack([t * L, -L * 0.22 * np.sin(t * math.pi * 0.85) - L * 0.05 * t], 1)
+    wid = 5 + 42 * t ** 1.6
+    N = _normals(sp)
+    A = sp + N * wid[:, None] / 2
+    B = sp - N * wid[:, None] / 2
+    O = np.vstack([A, B[::-1]])
+    F.occ(O, g='body', lo=0)
+    F.wash(O, CREAMW, 0.6, g='body', lo=0)
+    F.wash(O, OCHRE, 0.25, g='body', lo=0)
+    F.s(A, w=2.2, g='body', lo=0)
+    F.s(B, w=2.2, g='body', lo=0)
+    F.wash(np.vstack([B, (sp - N * wid[:, None] * 0.1)[::-1]]), UMBERW, 0.3, g='body', lo=0)
+    end = sp[-1]
+    nrm = N[-1]
+    bell = np.array([end + nrm * wid[-1] / 2 * 1.08, end - nrm * wid[-1] / 2 * 1.08])
+    tg = (sp[-1] - sp[-2]) / np.hypot(*(sp[-1] - sp[-2]))
+    rim = np.vstack([_sm(tuple(bell[0]), tuple(end + tg * 7), tuple(bell[1])),
+                     _sm(tuple(bell[1]), tuple(end - tg * 5), tuple(bell[0]))])
+    F.occ(rim, g='body', lo=1)
+    F.wash(rim, DARK, 0.6, g='body', lo=1)
+    F.s(rim, w=2.0, g='body', lo=1)
+    for fr in (0.06, 0.45, 0.93):
+        i = int(fr * 39)
+        band = np.array([sp[i] + N[i] * wid[i] * 0.56, sp[min(39, i + 2)] + N[min(39, i + 2)] * wid[min(39, i + 2)] * 0.56,
+                         sp[min(39, i + 2)] - N[min(39, i + 2)] * wid[min(39, i + 2)] * 0.56,
+                         sp[i] - N[i] * wid[i] * 0.56])
+        F.occ(band, g='body', lo=1)
+        F.wash(band, GOLDH, 0.7, g='body', lo=1)
+        F.s(np.vstack([band, band[:1]]), w=1.5, g='body', lo=1)
+    if detail:
+        for fr in np.linspace(0.15, 0.85, 8):
+            i = int(fr * 39)
+            F.s(_sm(tuple(sp[i] + N[i] * wid[i] * 0.5), tuple(sp[i] + tg * 3), tuple(sp[i] - N[i] * wid[i] * 0.5)), w=0.8,
+                a=0.4, g='body', lo=0)
+    F.anchors.update(mouth=(0.0, 0.0), bell=tuple(end), grip=tuple(sp[14]), sling=tuple(sp[30]))
+    return F
+
+
+def horn(sk, x, y, s=1.0, f=1, ang=0.0, L=300.0, layer=None):
+    """Heimdall's horn with its mouthpiece at (x, y). Returns anchors."""
+    return _prop(sk, horn_fig(L), x, y, s, f, ang, layer)
+
+
+def bowl_fig(full=0.6, drop=False, detail=1):
+    """Sigyn's bowl: a turned wooden bowl seen a little from above (rim ellipse, rounded body, a foot), with
+    liquid in it to `full` (0..1). drop=True hangs a drop just above it. Origin at the bowl's foot. ~150 px wide.
+    Anchors: rim (centre of the rim), lip_l, lip_r, drop."""
+    F = BFig()
+    rx, ry, dp = 72.0, 16.0, 46.0
+    rim_c = np.array([0.0, -dp - 6])
+    body = np.vstack([arc(rim_c[0], rim_c[1], rx, ry, 180, 360, 30),
+                      _sm((rx, rim_c[1]), (rx * 0.82, -14), (rx * 0.4, -2), (0, 0), (-rx * 0.4, -2), (-rx * 0.82, -14),
+                          (-rx, rim_c[1]))])
+    F.occ(body, g='body', lo=0)
+    F.wash(body, WOOD, 0.6, g='body', lo=0)
+    F.s(_sm((rx, rim_c[1]), (rx * 0.82, -14), (rx * 0.4, -2), (0, 0), (-rx * 0.4, -2), (-rx * 0.82, -14),
+            (-rx, rim_c[1])), w=2.3, g='body', lo=0)
+    F.s(ell(rim_c[0], rim_c[1], rx, ry), w=2.0, g='body', lo=0)
+    F.s(ell(rim_c[0], rim_c[1], rx * 0.9, ry * 0.75), w=1.0, a=0.6, g='body', lo=0)
+    if full > 0:
+        lv = rim_c[1] + ry * 0.2 + (1 - full) * 14
+        liq = ellpoly(0, lv, rx * (0.86 - 0.18 * (1 - full)), ry * 0.6, 30)
+        F.wash(liq, STONE, 0.45, g='body', lo=0)
+        F.s(np.vstack([liq, liq[:1]]), w=0.9, a=0.5, g='body', lo=0)
+    F.s(_sm((-rx * 0.3, -4), (0, 6), (rx * 0.3, -4)), w=1.6, g='body', lo=0)
+    if detail:
+        for xx in (-40, -16, 12, 36):
+            F.s(_sm((xx, rim_c[1] + ry + 2), (xx * 0.9, -24), (xx * 0.6, -6)), w=0.8, a=0.4, g='body', lo=0)
+        F.wash(np.vstack([_sm((rx, rim_c[1]), (rx * 0.82, -14), (rx * 0.4, -2)),
+                          _sm((rx * 0.3, -10), (rx * 0.6, -24), (rx * 0.85, rim_c[1] + 6))]), DARK, 0.25, g='body', lo=0)
+    dpt = (0.0, rim_c[1] - 40)
+    if drop:
+        D = _sm((0, -8), (4, -2), (5, 4), (0, 8), (-5, 4), (-4, -2), (0, -8)) + np.array(dpt)
+        F.occ(D, g='body', lo=1)
+        F.wash(D, STONE, 0.4, g='body', lo=1)
+        F.s(D, w=1.2, g='body', lo=1)
+    F.anchors.update(rim=tuple(rim_c), lip_l=(-rx, rim_c[1]), lip_r=(rx, rim_c[1]), drop=dpt)
+    return F
+
+
+def bowl(sk, x, y, s=1.0, f=1, ang=0.0, full=0.6, drop=False, layer=None):
+    """Sigyn's bowl standing on (x, y), tipped by ang. Returns anchors."""
+    return _prop(sk, bowl_fig(full, drop), x, y, s, f, ang, layer)
+
+
+def salmon_fig(L=160.0, bend=0.0, detail=1):
+    """a salmon in side view facing +x, origin at the body's centre, L long: a hooked jaw, the gill cover, the
+    dorsal fin, the small adipose fin, a forked tail, paired fins, a scatter of x-shaped spots on the back and the
+    lateral line. bend (-1..1) curves the body (the leap). Anchors: head, tail, mouth."""
+    F = BFig()
+    def Bd(P):
+        P = np.asarray(P, float)
+        if bend:
+            yb = bend * 0.18 * L * ((P[..., 0] / (L / 2)) ** 2)
+            P = P + np.stack([np.zeros_like(yb), yb], -1)
+        return P
+    h = L * 0.13
+    top = _sm((-0.5 * L, -0.03 * L), (-0.3 * L, -0.08 * L), (0.0, -h), (0.25 * L, -0.1 * L), (0.42 * L, -0.05 * L),
+              (0.5 * L, 0.0))
+    bot = _sm((0.5 * L, 0.0), (0.44 * L, 0.05 * L), (0.2 * L, 0.1 * L), (-0.1 * L, 0.09 * L), (-0.35 * L, 0.05 * L),
+              (-0.5 * L, 0.02 * L))
+    body = Bd(np.vstack([top, bot[1:]]))
+    tail = Bd(np.array([(-0.48 * L, -0.03 * L), (-0.68 * L, -0.14 * L), (-0.62 * L, 0.0), (-0.68 * L, 0.13 * L),
+                        (-0.48 * L, 0.03 * L)]))
+    tail = _sm(*[tuple(q) for q in tail])
+    F.occ(tail, g='body', lo=0)
+    F.wash(tail, SALMON, 0.5, g='body', lo=0)
+    F.s(tail, w=1.6, g='body', lo=0)
+    F.occ(body, g='body', lo=1)
+    F.wash(body, SALMON, 0.45, g='body', lo=1)
+    F.wash(Bd(np.vstack([top, (top + np.array([0, h * 0.9]))[::-1]])), UMBERW, 0.35, g='body', lo=1)
+    F.s(Bd(top), w=2.0, g='body', lo=1)
+    F.s(Bd(bot), w=2.0, g='body', lo=1)
+    for P in (((-0.05 * L, -0.12 * L), (0.02 * L, -0.22 * L), (0.12 * L, -0.11 * L)),       # dorsal
+              ((-0.33 * L, -0.07 * L), (-0.3 * L, -0.12 * L), (-0.26 * L, -0.075 * L)),     # adipose
+              ((-0.25 * L, 0.06 * L), (-0.3 * L, 0.13 * L), (-0.18 * L, 0.08 * L)),          # anal
+              ((0.05 * L, 0.1 * L), (0.0, 0.17 * L), (0.12 * L, 0.1 * L)),                   # pelvic
+              ((0.3 * L, 0.04 * L), (0.22 * L, 0.11 * L), (0.33 * L, 0.06 * L))):            # pectoral
+        Q = Bd(_sm(*P))
+        F.occ(np.vstack([Q, Q[:1]]), g='body', lo=2)
+        F.wash(np.vstack([Q, Q[:1]]), SALMON, 0.55, g='body', lo=2)
+        F.s(Q, w=1.4, g='body', lo=2)
+    F.s(Bd(_sm((0.32 * L, -0.08 * L), (0.29 * L, 0.0), (0.33 * L, 0.07 * L))), w=1.5, g='body', lo=2)   # gill cover
+    F.s(Bd(_sm((0.5 * L, 0.0), (0.44 * L, 0.012 * L), (0.38 * L, 0.02 * L))), w=1.3, g='body', lo=2)    # mouth line
+    e = Bd(np.array([(0.42 * L, -0.03 * L)]))[0]
+    F.ink(ellpoly(e[0], e[1], L * 0.012, L * 0.012, 8), g='body', lo=2, a=0.95)
+    F.s(ell(e[0], e[1], L * 0.02, L * 0.02), w=0.9, g='body', lo=2)
+    if detail:
+        F.s(Bd(_sm((0.3 * L, -0.01 * L), (0.0, 0.0), (-0.45 * L, 0.0))), w=0.8, a=0.4, g='body', lo=2)
+        rng = np.random.default_rng(3)
+        for i in range(12):
+            q = Bd(np.array([(rng.uniform(-0.4, 0.3) * L, rng.uniform(-0.09, -0.03) * L)]))[0]
+            r = L * 0.008
+            F.s(seg(q - r, q + r, 2), w=0.9, a=0.7, g='body', lo=2)
+            F.s(seg(q + [r, -r], q + [-r, r], 2), w=0.9, a=0.7, g='body', lo=2)
+        for x_ in np.linspace(-0.4, 0.25, 9):
+            q = Bd(np.array([(x_ * L, 0.03 * L)]))[0]
+            F.s(arc(q[0], q[1], L * 0.012, L * 0.01, 90, 270, 5), w=0.7, a=0.35, g='body', lo=2)
+    F.anchors.update(head=tuple(Bd(np.array([(0.4 * L, 0.0)]))[0]), tail=tuple(Bd(np.array([(-0.62 * L, 0.0)]))[0]),
+                     mouth=tuple(Bd(np.array([(0.5 * L, 0.0)]))[0]))
+    return F
+
+
+def salmon(sk, x, y, s=1.0, f=1, ang=0.0, L=160.0, bend=0.0, layer=None):
+    """the salmon (it holds under the fall, leaps, is caught). Returns anchors."""
+    return _prop(sk, salmon_fig(L, bend), x, y, s, f, ang, layer)
+
+
+def net(sk, x0, y0, x1, y1, depth=160.0, sag=0.3, mesh=22.0, floats=True, sinkers=True, w=1.1, belly=0.0):
+    """a fishing net hanging from a head-rope between (x0, y0) and (x1, y1), `depth` deep, its foot-rope sagging
+    (sag x depth) and bellying forward (belly px, the sweep through the pool): diamond mesh in fine ink, floats on
+    the head-rope, stone sinkers on the foot-rope. Returns the foot-rope points."""
+    n = max(4, int(math.hypot(x1 - x0, y1 - y0) / mesh))
+    m = max(3, int(depth / mesh))
+    U = np.linspace(0, 1, n + 1)
+    V = np.linspace(0, 1, m + 1)
+
+    def pt(u, v):
+        x = x0 + (x1 - x0) * u + belly * v * math.sin(math.pi * u)
+        y = y0 + (y1 - y0) * u + depth * v * (1 + sag * math.sin(math.pi * u))
+        return (x, y)
+    head = np.array([pt(u, 0) for u in np.linspace(0, 1, 60)])
+    foot = np.array([pt(u, 1) for u in np.linspace(0, 1, 60)])
+    sk.add(head, w=2.2)
+    sk.add(foot, w=1.8)
+    # the mesh: two families of diagonals
+    for k in range(-m, n + 1):
+        P = []
+        for j in range(m + 1):
+            u = (k + j) / n
+            if 0 <= u <= 1:
+                P.append(pt(u, j / m))
+        if len(P) > 1:
+            sk.add(_sm(*P) if len(P) > 2 else np.array(P), w=w, a=0.8)
+        Q = []
+        for j in range(m + 1):
+            u = (k + (m - j)) / n
+            if 0 <= u <= 1:
+                Q.append(pt(u, j / m))
+        if len(Q) > 1:
+            sk.add(_sm(*Q) if len(Q) > 2 else np.array(Q), w=w, a=0.8)
+    if floats:
+        for u in np.linspace(0.05, 0.95, max(3, n // 2)):
+            c = pt(u, 0)
+            P = ellpoly(c[0], c[1], 7, 4.5, 12)
+            sk.occ(P)
+            sk.add(np.vstack([P, P[:1]]), w=1.4)
+            sk.wash(P, WOOD, 0.6)
+    if sinkers:
+        for u in np.linspace(0.08, 0.92, max(3, n // 2)):
+            c = pt(u, 1)
+            P = ellpoly(c[0], c[1] + 5, 6, 5, 10)
+            sk.occ(P)
+            sk.add(np.vstack([P, P[:1]]), w=1.4)
+            sk.wash(P, STONE, 0.6)
+    return foot
+
+
+def fetter_fig(open_=True, detail=1):
+    """the fetter: a broad iron cuff, hinged, sprung open (open_=True) or shut, with a ring for the chain. Origin at
+    the cuff's centre, ~90 px across. Anchors: ring."""
+    F = BFig()
+    a0, a1 = (35, 325) if open_ else (0, 360)
+    outer = arc(0, 0, 40, 32, a0, a1, 40)
+    inner = arc(0, 0, 28, 21, a1, a0, 40)
+    band = np.vstack([outer, inner])
+    F.occ(band, g='body', lo=0)
+    F.wash(band, IRON, 0.75, g='body', lo=0)
+    F.s(outer, w=2.4, g='body', lo=0)
+    F.s(inner, w=2.0, g='body', lo=0)
+    if open_:
+        for a in (a0, a1):
+            r = math.radians(a)
+            F.s(seg((40 * math.cos(r), 32 * math.sin(r)), (28 * math.cos(r), 21 * math.sin(r)), 3), w=2.2, g='body', lo=0)
+    F.s(arc(0, 0, 34, 26.5, a0 + 8, a1 - 8, 30), w=0.9, a=0.45, g='body', lo=0)
+    hinge = (-40.0, 0.0)
+    F.occ(ellpoly(hinge[0], hinge[1], 6, 9, 12), g='body', lo=1)
+    F.s(ell(hinge[0], hinge[1], 6, 9), w=1.8, g='body', lo=1)
+    F.ink(ellpoly(hinge[0], hinge[1], 2, 2, 6), g='body', lo=1)
+    ring = (0.0, 40.0)
+    F.s(ell(ring[0], ring[1] + 4, 7, 8), w=2.2, g='body', lo=1)
+    if detail:
+        for a in range(a0 + 20, a1 - 10, 40):
+            r = math.radians(a)
+            F.ink(ellpoly(34 * math.cos(r), 26.5 * math.sin(r), 1.5, 1.5, 6), g='body', lo=0, a=0.85)
+    F.anchors.update(ring=(0.0, 50.0))
+    return F
+
+
+def fetter(sk, x, y, s=1.0, f=1, ang=0.0, open_=True, chain_to=None, link=18.0, layer=None, open_link=None):
+    """the fetter sprung open with its chain trailing to chain_to, the last link drawn open (or open_link=k).
+    Returns anchors."""
+    A = _prop(sk, fetter_fig(open_), x, y, s, f, ang, layer)
+    if chain_to is not None:
+        chain(sk, A['ring'], chain_to, link=link * s, sag=0.15, open_end=open_link is None, open_at=open_link)
+    return A
+
+
+def piece_fig(king=False, tipped=False):
+    """one gold playing piece (hnefatafl): a domed man, or the king with a knob; tipped=True lying on its side.
+    Origin at the base centre, ~28 px across. Anchors: top."""
+    F = BFig()
+    if king:
+        P = np.vstack([[(-14, 0), (-14, -4)], arc(0, -4, 13, 16, 180, 360, 20)[1:-1], [(14, -4), (14, 0)]])
+        knob = ellpoly(0, -24, 5, 5.5, 14)
+    else:
+        P = np.vstack([[(-14, 0), (-14, -4)], arc(0, -4, 14, 16, 180, 360, 20)[1:-1], [(14, -4), (14, 0)]])
+        knob = None
+    O = np.vstack([P, _sm((14, 0), (0, 3.5), (-14, 0))[1:]])
+    if tipped:
+        O = rot(O, (14, 0), 1.45)
+        P = rot(P, (14, 0), 1.45)
+    F.occ(O, g='body', lo=0)
+    F.wash(O, GOLDH, 0.7, g='body', lo=0)
+    F.s(np.vstack([O, O[:1]]), w=1.6, g='body', lo=0)
+    hl = rot(_sm((-8, -9), (-6, -14), (-2, -16)), (14, 0), 1.45 if tipped else 0)
+    F.s(hl, w=1.0, a=0.35, g='body', lo=0)
+    F.s(rot(_sm((-14, -4), (0, -1), (14, -4)), (14, 0), 1.45 if tipped else 0), w=1.0, a=0.6, g='body', lo=0)
+    if knob is not None:
+        K = rot(knob, (14, 0), 1.45 if tipped else 0)
+        F.occ(K, g='body', lo=1)
+        F.wash(K, GOLDH, 0.7, g='body', lo=1)
+        F.s(np.vstack([K, K[:1]]), w=1.5, g='body', lo=1)
+    F.wash(rot(np.array([(4, -2), (13, -2), (14, -10), (8, -16)]), (14, 0), 1.45 if tipped else 0), UMBERW, 0.35,
+           g='body', lo=0)
+    F.anchors['top'] = (0.0, -30.0 if king else -20.0)
+    return F
+
+
+def playing_pieces(sk, x, y, n=6, s=1.0, spread=150.0, king=True, seed=3, tipped=(2,), layer=None):
+    """the golden playing pieces lying in the grass (shot 129): n pieces scattered about (x, y), one of them the
+    king, a few tipped over. Returns the list of piece positions."""
+    rng = np.random.default_rng(seed)
+    out = []
+    base = sk.layer if layer is None else layer
+    for i in range(n):
+        px = x + rng.uniform(-0.5, 0.5) * spread * s
+        py = y + rng.uniform(-0.15, 0.15) * spread * s
+        sk.on(base + int((py - y) + 100))
+        put(sk, piece_fig(king and i == 0, i in tipped), px, py, s, 1)
+        out.append((px, py))
+    sk.on(base)
+    return out
+
+
+def knife_fig(detail=1):
+    """a small Norse knife (a short seax): straight back, the edge curving up to the point, a bolster and a wooden
+    handle. Origin at the point of balance; blade toward +x, ~170 px long. Anchors: point, edge (mid edge), grip."""
+    F = BFig()
+    blade = np.vstack([_sm((0, -6), (40, -7), (70, -6), (88, -2)), _sm((88, -2), (74, 4), (46, 7), (0, 7))])
+    F.occ(blade, g='body', lo=0)
+    F.wash(blade, IRON, 0.55, g='body', lo=0)
+    F.wash(blade, HIC, 0.2, g='body', lo=0)
+    F.s(np.vstack([blade, blade[:1]]), w=1.8, g='body', lo=0)
+    F.s(_sm((4, -2), (50, -2.5), (80, -1)), w=0.8, a=0.5, g='body', lo=0)
+    bol = np.array([(-6, -8), (0, -8), (0, 9), (-6, 9)])
+    F.occ(bol, g='body', lo=0)
+    F.wash(bol, GOLDH, 0.55, g='body', lo=0)
+    F.s(np.vstack([bol, bol[:1]]), w=1.5, g='body', lo=0)
+    hd = _sm((-6, -7), (-40, -8), (-72, -6), (-78, 0), (-72, 7), (-40, 8), (-6, 8))
+    F.occ(hd, g='body', lo=0)
+    F.wash(hd, WOOD, 0.6, g='body', lo=0)
+    F.s(hd, w=1.8, g='body', lo=0)
+    if detail:
+        for yy in (-3, 1, 4):
+            F.s(_sm((-10, yy), (-40, yy + 0.6), (-70, yy)), w=0.7, a=0.4, g='body', lo=0)
+    F.anchors.update(point=(88.0, -2.0), edge=(50.0, 7.0), grip=(-40.0, 0.0))
+    return F
+
+
+def knife(sk, x, y, s=1.0, f=1, ang=0.0, layer=None):
+    """the knife (it trims the nails; the cobbler's knife trims the shoe). Returns anchors."""
+    return _prop(sk, knife_fig(), x, y, s, f, ang, layer)
+
+
+def nail_parings(sk, x, y, n=5, s=1.0, spread=90.0, seed=4, r=9.0):
+    """a few pale crescent nail parings scattered about (x, y) (shot 075). Returns their centres."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        c = np.array([x + rng.uniform(-0.5, 0.5) * spread * s, y + rng.uniform(-0.3, 0.3) * spread * s])
+        P = _crescent(c, rng.uniform(0, TAU), r * s * rng.uniform(0.8, 1.15))
+        sk.occ(P)
+        sk.wash(P, CREAMW, 0.6)
+        sk.add(np.vstack([P, P[:1]]), w=1.0, a=0.85)
+        out.append(tuple(c))
+    return out
+
+
+def shoe_sole_fig(trimmed=False, detail=1):
+    """a turnshoe sole (top view, toe to +x, ~220 px long) with its stitch holes; trimmed=True shows the toe-piece
+    and heel-piece already cut away (the scraps: see shoe_scraps). Anchors: toe, heel, cut_toe, cut_heel."""
+    F = BFig()
+    t = 22 if trimmed else 0
+    out = _sm((-104 + t, 0), (-98 + t, -22), (-76, -30), (-40, -26), (0, -27), (44, -37), (80, -33), (104 - t, -18),
+              (116 - t, 2), (104 - t, 20), (80, 30), (44, 32), (0, 20), (-40, 22), (-76, 30), (-98 + t, 22),
+              (-104 + t, 0))
+    F.occ(out, g='body', lo=0)
+    F.wash(out, UMBERW, 0.55, g='body', lo=0)
+    F.s(out, w=2.0, g='body', lo=0)
+    if detail:
+        inner = (out - np.mean(out, axis=0)) * 0.9 + np.mean(out, axis=0)
+        R = _resample(inner, 7)
+        for q in R:
+            F.ink(ellpoly(q[0], q[1], 0.9, 0.9, 5), g='body', lo=0, a=0.8)
+    F.anchors.update(toe=(110.0 - t, 0.0), heel=(-100.0 + t, 0.0), cut_toe=(100.0 - t, 0.0), cut_heel=(-92.0 + t, 0.0))
+    return F
+
+
+def shoe_sole(sk, x, y, s=1.0, f=1, ang=0.0, trimmed=False, layer=None):
+    """the shoe sole on the table. Returns anchors."""
+    return _prop(sk, shoe_sole_fig(trimmed), x, y, s, f, ang, layer)
+
+
+def shoe_scraps(sk, x, y, s=1.0, n=2, seed=6, spread=60.0):
+    """the leather scraps trimmed from toe and heel (crescent offcuts), scattered about (x, y). Returns centres."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        c = np.array([x + rng.uniform(-0.5, 0.5) * spread * s, y + rng.uniform(-0.4, 0.4) * spread * s])
+        r = (26 if i % 2 == 0 else 22) * s
+        P = _crescent(c, rng.uniform(0, TAU), r, th=0.55)
+        sk.occ(P)
+        sk.wash(P, UMBERW, 0.6)
+        sk.add(np.vstack([P, P[:1]]), w=1.5)
+        out.append(tuple(c))
+    return out
+
+
+def thick_shoe_fig(layers=7, ghost=False):
+    """Vidar's shoe, side view, toe to +x: a plain leather turnshoe on a sole built up of many layers of scraps
+    (layers lines). ghost=True: dotted outline only (the scraps gathering into it). ~240 px long. Anchors: sole
+    (centre of the bottom, where it stands), toe, ankle."""
+    F = BFig()
+    th = 9.0 * layers
+    upper = _sm((-100, -th), (-106, -th - 30), (-98, -th - 56), (-60, -th - 62), (-30, -th - 50), (20, -th - 38),
+                (70, -th - 26), (112, -th - 10), (124, -th))
+    sole = np.array([(-104, -th), (124, -th), (126, -th * 0.5), (118, 0), (-100, 0), (-108, -th * 0.5)])
+    O = np.vstack([upper, sole[1:4], sole[4:], sole[:1]])
+    if ghost:
+        for P in (upper, np.vstack([sole, sole[:1]])):
+            R = _resample(P, 8)
+            for i in range(0, len(R) - 1, 2):
+                F.s(R[i:i + 2], w=1.6, a=0.7, g='body', lo=0)
+        F.anchors.update(sole=(0.0, 0.0), toe=(124.0, -th), ankle=(-80.0, -th - 60))
+        return F
+    F.occ(O, g='body', lo=0)
+    F.wash(upper.tolist() and np.vstack([upper, [(-100, -th)]]), UMBERW, 0.55, g='body', lo=0)
+    F.wash(np.vstack([sole, sole[:1]]), UMBERW, 0.7, g='body', lo=0)
+    F.s(upper, w=2.2, g='body', lo=0)
+    F.s(np.vstack([sole, sole[:1]]), w=2.2, g='body', lo=0)
+    for k in range(1, layers):
+        yy = -th * k / layers
+        F.s(seg((-104 + 2, yy), (118 + 2, yy), 20), w=1.0, a=0.7, g='body', lo=0)
+    F.s(_sm((-98, -th - 56), (-60, -th - 40), (-10, -th - 30), (60, -th - 18), (110, -th - 6)), w=1.0, a=0.55, g='body',
+        lo=0)
+    F.s(_sm((-30, -th - 50), (-24, -th - 30), (-28, -th - 4)), w=1.0, a=0.6, g='body', lo=0)
+    F.s(ell(-36, -th - 46, 4, 3), w=1.2, g='body', lo=0)
+    F.anchors.update(sole=(0.0, 0.0), toe=(124.0, -th), ankle=(-80.0, -th - 60))
+    return F
+
+
+def thick_shoe(sk, x, y, s=1.0, f=1, ang=0.0, layers=7, ghost=False, layer=None):
+    """Vidar's very thick shoe standing at (x, y). Returns anchors."""
+    return _prop(sk, thick_shoe_fig(layers, ghost), x, y, s, f, ang, layer)
+
+
+def balance_fig(tilt=0.0, tear=True, detail=1):
+    """the balance (shot 041): a hand-held beam balance hanging from a ring, the beam (~240 px) on a pivot, two
+    shallow pans on three cords each; one pan holds a single tear-drop, the other is empty. tilt (radians, +
+    lowers the right pan). Origin at the top ring. Anchors: pan_l, pan_r, tear, ring."""
+    F = BFig()
+    piv = np.array([0.0, 40.0])
+    F.s(ell(0, 0, 8, 8), w=2.0, g='body', lo=1)
+    F.s(seg((0, 8), piv - [0, 10], 6), w=1.8, g='body', lo=1)
+    tri = np.array([piv + [-7, -12], piv + [7, -12], piv + [0, 4]])
+    F.occ(tri, g='body', lo=2)
+    F.s(np.vstack([tri, tri[:1]]), w=1.6, g='body', lo=2)
+    F.wash(tri, GOLDH, 0.6, g='body', lo=2)
+    ends = rot(np.array([(-120.0, 40.0), (120.0, 40.0)]), piv, tilt)
+    beam = np.vstack([rot(_sm((-120, 37), (0, 35), (120, 37)), piv, tilt), rot(_sm((120, 43), (0, 45), (-120, 43)), piv, tilt)])
+    F.occ(beam, g='body', lo=1)
+    F.wash(beam, GOLDH, 0.6, g='body', lo=1)
+    F.s(np.vstack([beam, beam[:1]]), w=1.8, g='body', lo=1)
+    pans = []
+    for e in ends:
+        for k in (-1, 1):
+            F.s(ell(e[0] + k * 0.0, e[1], 2.5, 2.5), w=1.2, g='body', lo=1)
+        pc = e + np.array([0, 120])
+        for dx in (-34, 0, 34):
+            F.s(seg(e, pc + [dx, -6], 10), w=1.0, a=0.85, g='body', lo=0)
+        pan = np.vstack([arc(pc[0], pc[1] - 6, 40, 8, 180, 360, 20), _sm((40 + pc[0], pc[1] - 6), (pc[0], pc[1] + 12),
+                                                                          (pc[0] - 40, pc[1] - 6))])
+        F.occ(pan, g='body', lo=2)
+        F.wash(pan, GOLDH, 0.55, g='body', lo=2)
+        F.s(np.vstack([pan, pan[:1]]), w=1.8, g='body', lo=2)
+        F.s(ell(pc[0], pc[1] - 6, 40, 8), w=1.3, g='body', lo=2)
+        pans.append(pc)
+    tp = pans[0] + np.array([0, -12])
+    if tear:
+        D = _sm((0, -14), (5, -5), (6, 2), (0, 7), (-6, 2), (-5, -5), (0, -14)) + tp
+        F.occ(D, g='body', lo=3)
+        F.wash(D, STONE, 0.35, g='body', lo=3)
+        F.wash(D, HIC, 0.4, g='body', lo=3)
+        F.s(D, w=1.4, g='body', lo=3)
+    F.anchors.update(pan_l=tuple(pans[0]), pan_r=tuple(pans[1]), tear=tuple(tp), ring=(0.0, 0.0))
+    return F
+
+
+def balance(sk, x, y, s=1.0, f=1, ang=0.0, tilt=0.0, tear=True, layer=None):
+    """the balance hanging from (x, y). Returns anchors."""
+    return _prop(sk, balance_fig(tilt, tear), x, y, s, f, ang, layer)
