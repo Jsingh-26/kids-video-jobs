@@ -271,16 +271,17 @@ def mmss(t):
     return f'{int(t // 60)}:{int(t % 60):02d}'
 
 
-TITLES = {6: 'The Story We Tell', 12: 'A Snare for the Girl', 20: 'The Stranger at the Well', 34: 'The Year Without Bread',
-          47: 'Seven Seeds, Three Seeds, Six', 57: 'What Happened at Eleusis'}
-marks = [(0.0, 'One seed, not six'), (T.ps(3) - 0.5, 'What this film does, and its sources')]
+TITLES = {6: "Balder's Dreams", 17: 'Let Hel Hold What She Has', 29: 'The Wolf Age', 41: 'The Field of Vigrid',
+          51: 'Three Tellings', 60: 'The Green Earth'}
+marks = [(0.0, 'The gods are told how they will die'), (T.ps(3) - 0.5, 'What this film does, and its sources')]
 marks += [(T.card_start(k), t) for k, t in TITLES.items()]
+marks += [(T.ps(73) - 0.5, 'What it was for')]          # a YouTube chapter without a card
 open(os.path.join(OUT, 'chapters.txt'), 'w').write('\n'.join(f'{mmss(t)} {n}' for t, n in marks) + '\n')
 
 cd = os.path.join(OUT, 'clips'); os.makedirs(cd, exist_ok=True)
 bounds = [0.0] + [T.card_start(k) for k in sorted(TITLES)] + [DUR]
 names = ['00-cold-open'] + [f'{i + 1:02d}-' + re.sub(r'[^a-z]+', '-', TITLES[k].lower()).strip('-') for i, k in enumerate(sorted(TITLES))]
-part_ranges = [(1, 5)] + [(k, (sorted(TITLES) + [70])[i + 1] - 1) for i, k in enumerate(sorted(TITLES))]
+part_ranges = [(1, 5)] + [(k, (sorted(TITLES) + [T.n + 1])[i + 1] - 1) for i, k in enumerate(sorted(TITLES))]
 for (a, b), nm, (p0, p1) in zip(zip(bounds, bounds[1:]), names, part_ranges):
     if p1 > T.k_real:
         nm += '-novoice'          # not voiced yet: built, but not sent to Gemini

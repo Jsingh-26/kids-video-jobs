@@ -72,7 +72,7 @@ def drift(z0, c0, z1, c1, dur):
 
 # ------------------------------------------------------------------ timing
 PARTS_DIR = os.path.join(ROOT, 'scripts')
-CHAPTERS = {6: "I", 12: "II", 20: "III", 34: "IV", 47: "V", 57: "VI"}   # first part of each chapter
+CHAPTERS = {6: "I", 17: "II", 29: "III", 41: "IV", 51: "V", 60: "VI"}   # first part of each chapter (film 2: Ragnarok)
 CARD_GAP = 4.5          # film seconds of chapter card inserted before a chapter's first part
 END_CARD = 8.0
 LEAD = 1.2              # film seconds before the first word
@@ -98,14 +98,14 @@ class Timing:
                 cnt += len(self.text[k + 1]); k += 1
             self.k_real, RW = k, RW[:cnt]
         self.real = self.k_real == self.n
-        # the rest is estimated: each part = 0.5 s lead + words / 1.95 + 0.5 s tail, joined with 0.45 s breaths
+        # the rest is estimated: each part = 0.5 s lead + words / 2.15 + 0.5 s tail (film 2 voice measured 2.1-2.2 words/s), joined with 0.45 s breaths
         self.W = [list(w) for w in RW]
         t = (RW[-1][2] + 0.5 + 0.45) if RW else 0.0
         for k in range(self.k_real + 1, self.n + 1):
             ws = self.text[k]
             t += 0.5
             chars = [len(w) + 2.0 for w in ws]
-            per = (len(ws) / 1.95) / sum(chars)
+            per = (len(ws) / 2.15) / sum(chars)
             for w, c in zip(ws, chars):
                 d = c * per
                 end_pause = 0.35 if w[-1] in '.?!' else (0.12 if w[-1] in ',;:' else 0.0)
@@ -308,7 +308,7 @@ def film():
     return FILM
 
 
-MODULES = ['ch0', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'chend']
+MODULES = ['ch0', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'chend']
 
 
 def shot_at(t):
