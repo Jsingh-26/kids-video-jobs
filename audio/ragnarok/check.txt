@@ -1,0 +1,14 @@
+p1 dur 15.84 speech_end 15.40 words 38 longest_gap 1.10 
+p2 dur 13.76 speech_end 13.30 words 30 longest_gap 1.05 
+p3 dur 16.76 speech_end 16.30 words 36 longest_gap 0.90 
+p4 dur 17.40 speech_end 17.00 words 36 longest_gap 0.65 
+p5 dur 16.56 speech_end 16.15 words 38 longest_gap 0.95 
+p6 dur 14.32 speech_end 13.85 words 31 longest_gap 0.90 
+p7 dur 16.84 speech_end 16.45 words 35 longest_gap 0.65 
+p8 dur 21.36 speech_end 20.95 words 40 longest_gap 1.05 
+p9 dur 16.00 speech_end 15.55 words 39 longest_gap 1.05 
+p10 dur 16.88 speech_end 16.45 words 32 longest_gap 1.05 
+p11 dur 26.56 speech_end 26.20 words 36 longest_gap 1.00 
+p12 dur 14.52 speech_end 14.05 words 32 longest_gap 0.80 
+p13 dur 17.68 speech_end 17.15 words 38 longest_gap 1.10 
+p14 dur 16.20 speech_end 15.85 words 37 longest_gap 0.90 
