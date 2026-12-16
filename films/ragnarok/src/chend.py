@@ -29,15 +29,19 @@ def end_shot(TM):
         cards.end_card(ck, t0=1.0, dur=2.4, lift=0.8)
         card = myth.soften_fades(ck.items)
 
-        c0 = ch7.ch7_follow_cam(an, t_start, t_ride, ch7.ch7_ride_zoom(t_start, t_ride, t_start))
+        z0 = ch7.ch7_ride_zoom(t_start, t_ride, t_start)
         c1 = ch7.HELROAD_CAM
+        world = ch7.ch7_Culled(base)
 
         def cam(u):
+            # fix round 2: the camera keeps following the rider as it draws back (it used to start from a camera
+            # parked at the cut, so the road stopped scrolling there and the picture all but held still)
+            c0 = ch7.ch7_follow_cam(an, t_start + u, t_ride, z0)
             k = ss(u / 2.8)
             return tuple(a + (b - a) * k for a, b in zip(c0, c1))
 
         def dyn(u):
-            return (list(base) + ch7.ch7_rider_items(rider, an, t_start + u, t_ride)
+            return (world.visible(cam(u)) + ch7.ch7_rider_items(rider, an, t_start + u, t_ride)
                     + ch0_scr(at_time(card, u), cam(u)))
         S.dyn = dyn
         S.cam = cam

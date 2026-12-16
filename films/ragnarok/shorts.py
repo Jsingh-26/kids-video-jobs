@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'src'))
 import myth
 
-D = sys.argv[1]
+D = sys.argv[1] if len(sys.argv) > 1 else '.'      # devtools/short_preview.py imports this file
 T = myth.timing()
 F = myth.film()
 SR = 48000
@@ -53,7 +53,10 @@ def font(name, size, bold=False):
 SHORTS = [
     dict(name='short1', hook=['THE GODS', 'WERE TOLD'], sub=None,
          segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(75) - 0.2, T.pe(75) + 0.6)], last_part=75,
-         title='Odin knew exactly how he would die'),
+         title='Odin knew exactly how he would die',
+         # the opening of shot 001 is the gate still inking in on dark paper: hold the finished cover (with a slow
+         # push) through "Odin, chief of the Norse gods" and dissolve to the live drawing once the set is up (fix 2)
+         cover=3.9, dissolve=0.7, push=0.05),
     dict(name='short2', hook=['THE WOLF', 'AND THE SUN'], sub=None,
          segs=[(T.ps(31) - 0.3, T.pe(32) + 0.5), (T.ps(66) - 0.2, T.pe(66) + 0.6)], last_part=66,
          title='The wolf that swallows the sun'),
@@ -67,17 +70,91 @@ WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'ca
               'book', 'desk', 'frieze', 'title', 'leaf', 'table', 'roundel')
 
 
-# shots whose drawing spreads across the whole frame (roundels in a row, a procession): show them whole
-WIDE_SHOTS = ('039 ', '601 ', '602 ', '605 ', '606 ')   # 605/606: their labels sit near the frame's edges
+# shots whose drawing spreads across the whole frame (roundels in a row, a procession), and every shot with a quote
+# line, a table or labels near the frame's edges: show them whole (fix 2: 065 table, 066/103/614 quote lines)
+WIDE_SHOTS = ('039 ', '601 ', '602 ', '605 ', '606 ', '065 ', '066 ', '103 ', '610 ', '614 ')
+
+# Crop table (fix 2), by shot number: (cw, cx). The tall window shows a cw x 1080 piece of the 1920x1080 frame centred
+# on film x = cx. cw 933 fills the 1080x1250 window; a wider cw (a 'mid' crop) is scaled to 1080 wide and so is shorter,
+# for a pair of subjects that 933 px cannot hold. cx may be a list of (fraction of the shot, cx) keys: the window then
+# follows the subject with an eased pan (fractions, not seconds, so the keys survive the real-voice retiming).
+# Subject spans were read off film frames (films/ragnarok/devtools/short_preview.py --raw).
+CROP = {
+    '001': (1300, [(0.0, 900), (0.45, 820), (1.0, 720)]),  # gate, the rider coming in; horse 77-500, Odin 480-615, Seeress 1150-1270
+    '002': (1200, [(0.0, 800), (0.25, 860), (0.55, 950), (0.85, 1180), (1.0, 1230)]),   # Odin and the Seeress, camera pans
+    '703': (1400, 950),             # Odin rides (horse 115-940), the label line 650-1595, the wolf comes in at the right
+    '062': (933, 1040),             # maiden and sun 1110-1470; the wolf runs in from the left
+    '063': (1500, [(0.0, 1170), (0.48, 1170), (0.68, 750), (1.0, 750)]),   # jaws on the sun, then the moon (180-300)
+    '064': (933, 1000),             # the houses under the stars
+    '613': (1150, 780),             # wolf 250-595, the sun pair 825-1150, the daughter-sun 1040-1290
+    '102': (933, 1060),             # Surt 790-1115 and his sword swung down to 1460
+    '609': (1050, 1060),            # Lif and Lifthrasir 840-1100, their name labels 660-1460
+    '611': (933, 1000),             # leaf, dew drop 1012-1080, fingertips to 1290
+    '612': (1480, [(0.0, 900), (0.4, 900), (0.6, 1170), (1.0, 1170)]),     # the pair (564-920), then the many to 1905
+}
+TALL_W = 933
 
 
-def layout(shot):
+def _ease(keys, f):
+    if not isinstance(keys, (list, tuple)):
+        return float(keys)
+    if f <= keys[0][0]:
+        return float(keys[0][1])
+    for (f0, c0), (f1, c1) in zip(keys, keys[1:]):
+        if f <= f1:
+            x = (f - f0) / max(1e-9, f1 - f0)
+            x = x * x * (3 - 2 * x)
+            return c0 + (c1 - c0) * x
+    return float(keys[-1][1])
+
+
+def layout(shot, t=None):
+    """(kind, cx, cw) for a shot at film time t: 'wide' shows the whole frame; 'tall' a 933-wide crop; 'mid' a wider
+    crop for a pair of subjects. cx is the crop's centre in film pixels."""
     nm = shot.name.lower()
-    if nm.startswith(WIDE_SHOTS):
-        return ('wide', 960)
-    if any(w in nm for w in WIDE_WORDS):
-        return ('wide', 960)
-    return ('tall', 960)
+    if nm.startswith(WIDE_SHOTS) or any(w in nm for w in WIDE_WORDS):
+        return ('wide', 960, 1920)
+    cw, keys = CROP.get(shot.name[:3], (TALL_W, 960))
+    f = 0.0
+    if t is not None:
+        f = min(1.0, max(0.0, (t - shot.start) / max(1e-6, (shot.end or shot.start + 5) - shot.start)))
+    cx = _ease(keys, f)
+    cx = min(1920 - cw / 2, max(cw / 2, cx))
+    return ('tall' if cw <= TALL_W else 'mid', cx, cw)
+
+
+def picture(fr, shot, t, pic_top, zoom=1.0):
+    """the film frame fr (1080x1920x3 uint8) cut and scaled for the Short: (picture float32, y0 on the Short, kind)"""
+    kind, cx, cw = layout(shot, t)
+    if kind == 'wide':
+        src, size, y0 = fr, (1080, 608), pic_top + 140
+        if zoom != 1.0:
+            src = _zoomed(fr, 960, 1920, zoom)
+    else:
+        # film 2 (critique 1): a taller picture, 1080x1250 from a 933-wide crop, so figures are not specks; the captions
+        # sit on the picture's lower part (their box is opaque paper). A 'mid' crop is shorter and sits centred where
+        # the wide picture would.
+        h = 1250 if cw <= TALL_W else int(round(1080 * 1080 / cw))
+        src = _zoomed(fr, cx, cw, zoom)
+        size, y0 = (1080, h), max(pic_top, pic_top + 444 - h // 2)
+    pic = np.asarray(Image.fromarray(src).resize(size, Image.LANCZOS), np.float32)
+    return pic, y0, kind
+
+
+def _zoomed(fr, cx, cw, zoom):
+    """the cw x 1080 piece of fr centred on cx, or with zoom > 1 its middle 1/zoom (a push in)"""
+    w, h = cw / zoom, 1080 / zoom
+    x0 = int(round(min(1920 - w, max(0, cx - w / 2))))
+    y0 = int(round((1080 - h) / 2))
+    return np.ascontiguousarray(fr[y0:y0 + int(round(h)), x0:x0 + int(round(w))])
+
+
+def place(base_arr, pic, y0):
+    img = base_arr.copy()
+    h = pic.shape[0]
+    m = soft_mask(1080, h)[..., None]
+    img[y0:y0 + h] = img[y0:y0 + h] * (1 - m) + pic * m
+    return img
 
 
 def words_between(a, b):
@@ -126,16 +203,15 @@ def centered(d, y, txt, f, fill):
     d.text(((W - w) / 2, y), txt, font=f, fill=fill)
 
 
-def make(S):
+def plan(S):
+    """everything a Short's frames need, built once: captions on its own clock, the base frame (hook text), the cover"""
     segs = S['segs']
-    t0, t1 = segs[0][0], segs[-1][1]
-    dur = sum(b - a for a, b in segs)
+    t0 = segs[0][0]
     caps, off = [], 0.0                       # captions on the Short's own clock
     for a, b in segs:
         caps += [(txt, x - a + off, y - a + off) for txt, x, y in caption_groups(words_between(a, b))]
         off += b - a
-    fh, fsub, fcap = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34), font('EBGaramond[wght].ttf', 74, True)
-    fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
+    fh, fsub = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34)
     base = Image.new('RGB', (W, H), PAPER)
     d = ImageDraw.Draw(base)
     centered(d, 245, S['hook'][0], fh, INK)
@@ -145,61 +221,49 @@ def make(S):
         centered(d, 440, S['sub'], fsub, INK)
     # no channel name on the frame: the Shorts player already shows it, and both top and bottom bands sit under the
     # player's own buttons (Gemini, builds 9 and 10)
-    base_arr = np.asarray(base, np.float32)
-    pic_top = 500 if S['sub'] else 470
-    tmp = os.path.join(D, S['name'] + '.raw.mp4')
-    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                            '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', tmp],
-                           stdin=subprocess.PIPE)
-    facts = {}
     # cover: a Short's first second shows its first picture finished (a scroller decides in that second); the live
-    # drawing takes over at COVER
+    # drawing takes over at S['cover'] (default COVER), through a short dissolve
     first = myth.shot_at(t0 + 0.4)
     t_cov = min(segs[0][1] - 0.5, (first.end or t0 + 6) - 0.25)
     if layout(first)[0] == 'wide':
         # a card or table that builds up is the point of its opening: no finished cover (Gemini read it as a flash)
         t_cov = None
-    cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2)) if t_cov is not None else None
-    def seg_frames():
-        off = 0.0
-        for a, b in segs:
-            for j, fr in enumerate(frames(os.path.join(D, 'film.mp4'), a, b - a)):
-                yield a + j / FPS, off + j / FPS, fr
-            off += b - a
-    for i, (t, tc, fr) in enumerate(seg_frames()):     # t: film time; tc: the Short's clock (captions follow it)
-        if cover is not None and i < int(COVER * FPS):
-            fr, t = cover, t_cov
-        shot = myth.shot_at(t)
-        kind, cx = layout(shot)
-        img = base_arr.copy()
-        if kind == 'wide':
-            pic = np.asarray(Image.fromarray(fr).resize((1080, 608), Image.LANCZOS), np.float32)
-            y0 = pic_top + 140
-        else:
-            # film 2 (critique 1): a taller picture, 1080x1250 from a 933-wide centre crop, so figures are not specks;
-            # the captions sit on the picture's lower part (their box is opaque paper)
-            cw = 933
-            x0 = int(min(1920 - cw, max(0, cx - cw / 2)))
-            pic = np.asarray(Image.fromarray(fr[:, x0:x0 + cw]).resize((1080, 1250), Image.LANCZOS), np.float32)
-            y0 = pic_top
-        h = pic.shape[0]
-        m = soft_mask(1080, h)[..., None]
-        img[y0:y0 + h] = img[y0:y0 + h] * (1 - m) + pic * m
-        facts[kind] = (y0, y0 + h)
-        im = Image.fromarray(img.astype(np.uint8))
-        dd = ImageDraw.Draw(im)
-        for txt, a, b in caps:
-            if a - 0.05 <= tc <= b + 0.15:
-                fc = fcap
+    return dict(segs=segs, caps=caps, base_arr=np.asarray(base, np.float32), pic_top=500 if S['sub'] else 470,
+                fcap=font('EBGaramond[wght].ttf', 74, True), t_cov=t_cov, cover=S.get('cover', COVER),
+                dissolve=S.get('dissolve', 0.25), push=S.get('push', 0.0), facts={})
+
+
+def short_frame(P, t, tc, fr, cover_fr=None):
+    """one 1080x1920 frame of a Short: t is the film time of fr, tc the Short's own clock (captions follow it)"""
+    def placed(frame, ft, zoom=1.0):
+        pic, y0, kind = picture(frame, myth.shot_at(ft), ft, P['pic_top'], zoom)
+        P['facts'][kind] = (y0, y0 + pic.shape[0])
+        return place(P['base_arr'], pic, y0)
+    if cover_fr is not None and tc < P['cover']:
+        a = min(1.0, max(0.0, (tc - (P['cover'] - P['dissolve'])) / max(1e-6, P['dissolve'])))
+        zoom = 1.0 + P['push'] * (1.0 - tc / P['cover'])           # a slow pull back to the film's own framing
+        img = placed(cover_fr, P['t_cov'], zoom)
+        if a > 0:
+            img = img * (1 - a) + placed(fr, t) * a
+    else:
+        img = placed(fr, t)
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    dd = ImageDraw.Draw(im)
+    for txt, a, b in P['caps']:
+        if a - 0.05 <= tc <= b + 0.15:
+            fc = P['fcap']
+            tw = dd.textlength(txt, font=fc)
+            if tw > 990:                       # a long group: shrink to fit rather than run off the frame
+                fc = font('EBGaramond[wght].ttf', int(74 * 990 / tw), True)
                 tw = dd.textlength(txt, font=fc)
-                if tw > 990:                       # a long group: shrink to fit rather than run off the frame
-                    fc = font('EBGaramond[wght].ttf', int(74 * 990 / tw), True)
-                    tw = dd.textlength(txt, font=fc)
-                dd.rounded_rectangle([(W - tw) / 2 - 26, 1392, (W + tw) / 2 + 26, 1494], 16, fill=(250, 244, 230))
-                dd.text(((W - tw) / 2, 1396), txt, font=fc, fill=INK)
-                break
-        enc.stdin.write(np.asarray(im, np.uint8).tobytes())
-    # end card
+            dd.rounded_rectangle([(W - tw) / 2 - 26, 1392, (W + tw) / 2 + 26, 1494], 16, fill=(250, 244, 230))
+            dd.text(((W - tw) / 2, 1396), txt, font=fc, fill=INK)
+            break
+    return im
+
+
+def end_card():
+    fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
     end = Image.new('RGB', (W, H), PAPER)
     de = ImageDraw.Draw(end)
     centered(de, 700, 'Full film:', fend1, INK)
@@ -208,6 +272,32 @@ def make(S):
     de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
     centered(de, 975, 'Myths in Ink', fend2, INK)
     centered(de, 1085, 'Subscribe for more', fend1, INK)
+    return end
+
+
+def make(S):
+    segs = S['segs']
+    t0, t1 = segs[0][0], segs[-1][1]
+    dur = sum(b - a for a, b in segs)
+    P = plan(S)
+    tmp = os.path.join(D, S['name'] + '.raw.mp4')
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', tmp],
+                           stdin=subprocess.PIPE)
+    t_cov = P['t_cov']
+    cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2)) if t_cov is not None else None
+    def seg_frames():
+        off = 0.0
+        for a, b in segs:
+            for j, fr in enumerate(frames(os.path.join(D, 'film.mp4'), a, b - a)):
+                yield a + j / FPS, off + j / FPS, fr
+            off += b - a
+    for t, tc, fr in seg_frames():     # t: film time; tc: the Short's clock (captions follow it)
+        im = short_frame(P, t, tc, fr, cover)
+        enc.stdin.write(np.asarray(im, np.uint8).tobytes())
+    facts = P['facts']
+    # end card
+    end = end_card()
     e = np.asarray(end, np.uint8).tobytes()
     for _ in range(int(END * FPS)):
         enc.stdin.write(e)

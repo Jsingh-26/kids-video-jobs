@@ -936,7 +936,14 @@ def _lif(TM):
         out_ = an['dyn']['outside']
         px, py = an['pair']
         sk.at(2.2)
+        i0 = len(sk.items)
         cast.lif_pair(sk, px, py, s=1.3, pose='crouch', layer=30)
+        # fix round 2: the pair's pale silhouettes came in whole in one frame (a pop): they fade in over half a
+        # second as their washes come in and their lines are drawn
+        for k in range(i0, len(sk.items)):
+            it = sk.items[k]
+            if it[0] == 'f' and it[-1] < 0.5:
+                sk.items[k] = it[:-1] + (0.5,)
         t_n = S.t(TM.w(64, 'Leef and'))
         t_l = S.t(TM.w(64, 'Life and something'))
         sk.on(150)
@@ -1354,9 +1361,13 @@ def _neighbours(TM):
             sk.t += 0.25
         px0, py0, px1, py1 = M['panel']
         sk.at(min(t_c + 0.6, S.dur - 1.2))
-        cards._mlabel(sk, 'c. 900–1000: heathen and Christian neighbours', px0 + 30, py1 - 40, size=40, caps=False,
-                      anchor='lm', a=0.95)
-        S.cam = drift(1.12, (980, 520), 1.0, (960, 540), dur)
+        # fix round 2: the label clears the scroll curl at the lower left; the camera is held so the card's band never
+        # crosses the frame edge (it began at 1.12, past it) and the label stays title-safe
+        lab = 'c. 900–1000: heathen and Christian neighbours'
+        cards._mlabel(sk, lab, px0 + 90, py1 - 40, size=40, caps=False, anchor='lm', a=0.95)
+        S.cam = cards.safe_cam(cards.safe_cam(drift(1.12, (980, 520), 1.0, (960, 540), dur), [cards.BAND_BOX],
+                                              area=cards.FRAME_IN),
+                               [cards.text_box_world(lab, px0 + 90, py1 - 40, 40, 'serif_i', 'lm', pad=12)])
         S.night = 0.0
 
     def gosforth(S):

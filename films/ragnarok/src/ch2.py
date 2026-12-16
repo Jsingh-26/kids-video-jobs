@@ -524,7 +524,7 @@ def _p17_p18(TM, out):
         sk.on(70).at(-100)
         cast.put(sk, Fb, bx, ty + 2, sb)
         sk.on(55).at(-100)
-        cast.put(sk, Fn, bx + 46, ty - 44, sb * 0.96)
+        cast.put(sk, Fn, bx + 46, ty - 28, sb * 0.96)      # fix round 2: on the sheet (she lay 16 px above it)
         # Odin on the deck at the head end (there from the first frame), bending to the ear
         hx = cast.anchor(Fb, 'head', bx, ty + 2, sb)
         ox = hx[0] - 150 - 70 * sb

@@ -196,6 +196,17 @@ def ch4_coil_items(x0, x1, y, h, thick, layer, ground=True, seed=4):
     return its
 
 
+def ch4_slow_band(items, lead=0.5, dur=1.0):
+    """fix round 2: a quote band drawn as dynamic items skips soften_fades; its paper (fill) and light (wash) fade in
+    over `dur` s starting `lead` s earlier, so the band washes in instead of jumping in"""
+    out = []
+    for it in items:
+        if it[0] in ('f', 'w', 'k', 'q') and it[-1] < dur:
+            it = it[:-2] + (it[-2] - lead, dur)
+        out.append(it)
+    return out
+
+
 def ch4_star_streaks(u, t0, x0, x1, y0, y1, n=14, L=60, seed=3):
     """the hot stars whirled down from heaven: short bright points falling on slanting curved streaks, one after
     another from t0 (each lives 1.6 s; dots of paper with an ink tail)"""
@@ -923,15 +934,16 @@ def shots(TM):
                 key = (round(c[0]), round(c[1]))
                 if key not in sw_cache:
                     sk2 = Sketch(3)
-                    sk2.on(15 if u < t_arr - 0.3 else 15).at(-10)
-                    ch4_draw_sword(sk2, c + (L_ * 0.38, -10), c - (L_ * 0.62, -16), w=20, lw=2.2)
+                    sk2.on(15).at(-10)
+                    # fix round 2: the kit's Viking sword (beasts.sword), hilt toward the taker, point to the left
+                    beasts.sword(sk2, c[0] + L_ * 0.38 - 92, c[1] - 10, s=1.15, f=-1, ang=0.0, L=520.0)
                     sw_cache[key] = at_time(sk2.items, 1e9)
                 its += ch4_alpha(sw_cache[key], 0.55 * a * ks)
             return its
         S.dyn = dyn
         # the empty scabbard, in full ink, as 'today he misses it'
         sk.on(40).at(t_today + 0.25)
-        ch4_scabbard(sk, 1060, 790, s=1.3, ang=-0.1)
+        beasts.scabbard_empty(sk, 1060 - 336, 790 + 30, s=1.6, f=1, ang=-0.1)     # fix round 2: the kit's scabbard
         sk.on(90).at(1.0)
         cards.caption(sk, 'the sword he gave away', x=130, y=975, size=42, sub='Snorri, Gylfaginning 51', lift=0.45)
         S.cam = drift(1.0, (960, 540), 1.04, (960, 560), D)
@@ -1141,10 +1153,12 @@ def shots(TM):
         t_gr = S.t(w(47, 'graves'))
         t_gi = S.t(w(47, 'giants'))
         t_we = S.t(w(47, 'wells'))
-        sk.on(80).at(t_told - 0.1)
+        # fix round 2: the sentence is lettered from the cut ('and that is his death' opens the shot), not after
+        # two seconds of empty plain
+        sk.on(80).at(0.15)
         sets._soft_glow(sk, 960, 720, 820, 150, a=0.6)
         cards._text(sk, 'The wolf swallows Odin; that is his death.', 960, 690, size=66, font='serif_i', dur=0.9)
-        sk.at(t_told + 1.0)
+        sk.at(1.3)
         cards._text(sk, 'after Snorri, Gylfaginning 51', 1500, 770, size=34, font='serif_i', anchor='rm', a=0.85)
         cards.accent_rule(sk, 1500 - cards.tw('after Snorri, Gylfaginning 51', 34, 'serif_i') - 60, 770, w=40)
         # the three insets, high above (the camera rises to them)
@@ -1154,13 +1168,16 @@ def shots(TM):
         sk.at(-50)
         sets._soft_glow(sk, 960, yi + 30, 1050, 380, a=0.5)
         b = boxes[0]
-        an = sets.set_grave(sk, 'night', t0=t_gr - 0.1, dur=0.9, layer=110, pale=0.6)
+        # fix round 2: the three insets are inked as the camera starts to rise, so it never arrives on empty sky;
+        # each is named (its label lettered) as it is spoken
+        t_gr_, t_gi_, t_we_ = t_life - 0.1, t_life + 0.5, t_life + 1.1
+        an = sets.set_grave(sk, 'night', t0=t_gr_, dur=0.9, layer=110, pale=0.6)
         sets.inset(sk, an, b)
         stone.PALE[0] = 0.55
         sk.on(130)
-        stone.giants_hall(sk, (boxes[1][0] + boxes[1][2]) / 2, yi - 10, s=0.36, t0=t_gi - 0.1, dur=0.9)
+        stone.giants_hall(sk, (boxes[1][0] + boxes[1][2]) / 2, yi - 10, s=0.36, t0=t_gi_, dur=0.9)
         stone.PALE[0] = 1.0
-        an = sets.set_tree(sk, 'well', t0=t_we - 0.1, dur=0.9, layer=150, pale=0.6)
+        an = sets.set_tree(sk, 'well', t0=t_we_, dur=0.9, layer=150, pale=0.6)
         sets.inset(sk, an, boxes[2])
         sk.on(170)
         for (bx0, by0, bx1, by1), txt, tt in zip(boxes, ('the grave', 'the giant', 'the well'), (t_gr, t_gi, t_we)):
@@ -1232,10 +1249,12 @@ def shots(TM):
         q = Sketch(5)
         q.on(80)
         cards.quote_from_plan(q, '098', t0=t_poem - 0.2, dur=2.2, lift=0.55)
-        Q = q.items
+        Q = ch4_slow_band(q.items, lead=0.5, dur=1.0)       # fix round 2: the band washes in, no jump
         S.dyn = dyn
-        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t_poem - 0.3, (1.0, 965, 540)),
-                                  (t_th + 0.6, (1.03, 990, 540)), (D, (1.035, 995, 540))])
+        # fix round 2: the picture never holds still while Vidar waits for the thrust: a slow push in from his arrival
+        # to the end (the quote strip is fixed on the screen)
+        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t_vid + 1.4, (1.0, 960, 540)),
+                                  (t_th + 0.6, (1.05, 990, 548)), (D, (1.065, 1000, 550))])
         S.night = 0.6
     out.append(Shot(ps(48) - 0.25, d_vidar, name="098 Vidar: the sword to the wolf's heart (Voluspa)", seed=415))
 
@@ -1281,7 +1300,7 @@ def shots(TM):
         n = 8
         lands = [t_pie + 0.3 + i * (t_trim + 0.9 - t_pie - 0.3) / n for i in range(n)]
         cx, cy = 1360, 760
-        ch4_thick_shoe(sk, cx, cy, s=1.15, t_upper=t_add, lands=lands, layer=30)
+        beasts.shoe_layers(sk, cx, cy, s=1.15, t_upper=t_add, lands=lands, layer=30)   # fix round 2: the kit's shoe
         flights = ch4_scrap_flights(lands, cx, cy, s=1.15)
         S.dyn = lambda u: ch4_scraps_dyn(u, flights, 50)
         sk.on(90)
@@ -1369,7 +1388,11 @@ def shots(TM):
 
         def dyn(u):
             k = kf(u)
-            its = [it for it in an['dyn']['land'](u, k) if not (it[0] == 'w' and it[2] == GLOW and k > 0.45)]
+            # fix round 2: the land's light fades out as it goes under (it used to vanish in one frame at k 0.45)
+            gk = 1.0 - ss((k - 0.2) / 0.4)
+            its = [(it[:3] + (it[3] * gk,) + it[4:]) if (it[0] == 'w' and it[2] == GLOW) else it
+                   for it in an['dyn']['land'](u, k)]
+            its = [it for it in its if not (it[0] == 'w' and it[2] == GLOW and it[3] <= 0.01)]
             its += an['dyn']['swell'](u)
             its += ch4_star_streaks(u, t_hot - 0.3, 160, 1760, 300, 560, n=30, L=12)
             return its

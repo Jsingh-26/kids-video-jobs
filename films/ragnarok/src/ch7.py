@@ -573,6 +573,21 @@ def s707(TM):
 
 
 # =================================================================== 708 the road home (the end card holds on it)
+def ch7_clip_below(P, c):
+    """polygon P cut to the half plane y <= c (Sutherland-Hodgman, one edge)"""
+    out = []
+    n = len(P)
+    for i in range(n):
+        a, b = P[i], P[(i + 1) % n]
+        ia, ib = a[1] <= c, b[1] <= c
+        if ia:
+            out.append(a)
+        if ia != ib:
+            t = (c - a[1]) / (b[1] - a[1])
+            out.append(a + (b - a) * t)
+    return np.array(out) if out else np.zeros((0, 2))
+
+
 class ch7_Culled:
     """a fixed list of dynamic items with each item's bounding box worked out once, so a close camera only hands
     the renderer the items it can see (the Hel-road world is large; shot 708 pushes in on the rider)"""
@@ -593,8 +608,75 @@ class ch7_Culled:
         z, cx, cy = cam
         x0, x1 = cx - W / 2 / z - pad, cx + W / 2 / z + pad
         y0, y1 = cy - H / 2 / z - pad, cy + H / 2 / z + pad
-        return [it for it, b in zip(self.items, self.bb)
-                if b is None or (b[2] >= x0 and b[0] <= x1 and b[3] >= y0 and b[1] <= y1)]
+        vis = [(it, k) for k, (it, b) in enumerate(zip(self.items, self.bb))
+               if b is None or (b[2] >= x0 and b[0] <= x1 and b[3] >= y0 and b[1] <= y1)]
+        # fix round 2 (708 rendered at ~1.4 s a frame): each ridge is closed by an opaque occluder that runs down past
+        # the bottom of the view, and an opaque occluder resets ink and wash under it. So whatever a lower layer draws
+        # below the highest point of a nearer ridge's top edge (its "floor" in this view) is wiped anyway: those
+        # parts are cut off before the renderer sees them, which keeps each layer's working box small. Light washes
+        # (GLOW) are kept whole (an occluder does not hide light). The picture is the same, pixel for pixel.
+        floors = {}
+        for it, k in vis:
+            if it[0] == 'f' and it[2] >= 0.999:
+                fy = self._floor(k, x0, y0, x1, y1)
+                if fy is not None:
+                    floors[it[-1]] = min(fy, floors.get(it[-1], 1e9))
+        if not floors:
+            return [it for it, k in vis]
+        Ls = sorted(floors)
+        out = []
+        for it, k in vis:
+            L = it[-1]
+            cut = min([floors[m] for m in Ls if m > L], default=None)
+            if cut is None or (it[0] == 'w' and it[2] == GLOW) or it[0] == 't':
+                out.append(it)
+                continue
+            b = self.bb[k]
+            if b[1] >= cut:
+                continue                    # wholly under a nearer ridge
+            if b[3] > cut and it[0] in ('f', 'w', 'k', 'q'):
+                P = ch7_clip_below(np.asarray(it[1], float), cut)
+                if len(P) < 3:
+                    continue
+                it = (it[0], P) + it[2:]
+            out.append(it)
+        return out
+
+    def _floor(self, k, x0, y0, x1, y1):
+        """the lowest y (world) below which item k's polygon covers the whole view width down to its bottom, or None"""
+        b = self.bb[k]
+        if not (b[0] <= x0 and b[2] >= x1 and b[3] >= y1):
+            return None
+        P = np.asarray(self.items[k][1], float)
+        xs = np.linspace(x0, x1, 41)
+        A, B = P, np.roll(P, -1, axis=0)
+        top = []
+        for x in xs:
+            m = (A[:, 0] <= x) != (B[:, 0] <= x)
+            if not np.any(m):
+                return None
+            a, bb = A[m], B[m]
+            yy = a[:, 1] + (x - a[:, 0]) * (bb[:, 1] - a[:, 1]) / np.where(bb[:, 0] == a[:, 0], 1e-9, bb[:, 0] - a[:, 0])
+            top.append(yy.min())
+        fy = max(top) + 30.0                # a margin for soft (quarter-size) wash edges and antialiasing
+        if fy >= y1 - 10:
+            return None
+        return fy if self._covers(k, x0, fy, x1, y1) else None
+
+    def _covers(self, k, x0, y0, x1, y1):
+        """is the rectangle wholly inside item k's polygon (a grid of points inside, no vertex inside the box)"""
+        b = self.bb[k]
+        if not (b[0] <= x0 and b[1] <= y0 and b[2] >= x1 and b[3] >= y1):
+            return False
+        P = np.asarray(self.items[k][1], float)
+        if np.any((P[:, 0] > x0) & (P[:, 0] < x1) & (P[:, 1] > y0) & (P[:, 1] < y1)):
+            return False
+        gx, gy = np.meshgrid(np.linspace(x0, x1, 25), np.linspace(y0, y1, 15))
+        X, Y = gx.ravel()[:, None], gy.ravel()[:, None]
+        A, B = P, np.roll(P, -1, axis=0)
+        ax, ay, bx, by = A[:, 0][None], A[:, 1][None], B[:, 0][None], B[:, 1][None]
+        cr = ((ay > Y) != (by > Y)) & (X < ax + (Y - ay) * (bx - ax) / np.where(by == ay, 1e-9, by - ay))
+        return bool(np.all(cr.sum(1) % 2 == 1))
 
 
 def ch7_follow_cam(an, film_t, t_ride, z):

@@ -1225,13 +1225,14 @@ def ch1_balder_fall(t):
     raised (the kit's t=1 keeps it up): it comes down to lie along his side"""
     k = ss((t - 0.35) / 0.65)
     a0 = np.array([66.0, -226.0 + 40 * t])
-    a1 = np.array([28.0, -126.0])
+    a1 = np.array(cast.ARMS_AT_SIDES[0], float)     # fix round 2: he lands with his arms straight down his sides
     h = a0 + (a1 - a0) * k
     f0 = np.array([-40.0, -188.0])
-    f1 = np.array([-10.0, -124.0])
+    f1 = np.array(cast.ARMS_AT_SIDES[1], float)
     g = f0 + (f1 - f0) * k
-    return cast.balder('fall', t=t, arm_n=cast._A((float(h[0]), float(h[1])), 'open' if k < 0.5 else 'relaxed'),
-                       arm_f=cast._A((float(g[0]), float(g[1])), 'open' if k < 0.5 else 'relaxed'))
+    wr = {} if k < 0.5 else {'wrist': 0.0}
+    return cast.balder('fall', t=t, arm_n=cast._A((float(h[0]), float(h[1])), 'open' if k < 0.5 else 'relaxed', **wr),
+                       arm_f=cast._A((float(g[0]), float(g[1])), 'open' if k < 0.5 else 'relaxed', **wr))
 
 
 class ch1_falling:
@@ -1266,7 +1267,8 @@ def d029_shoot(TM):
         t_f = S.t(TM.w(15, 'falls'))
         t_d = S.t(TM.we(15, 'dead,'))
         # Hod aims with Loki's hand on his shoulder; at 'The shoot' he throws
-        G0 = _static(lambda k: cast.loki_guides_hod(k, hx, hy, HOD_S, 1, layer=240))
+        # fix round 2: the aiming pose, Loki a full gap behind (his hand away from the shoot), as in the throw
+        G0 = _static(lambda k: cast.loki_guides_hod(k, hx, hy, HOD_S, 1, layer=240, gap=74, mode='aim'))
         G1 = _static(lambda k: (k.on(240), cast.put(k, cast.loki('guide', arm_f=cast._A((80, -198), 'open', wrist=0.5)),
                                                     hx - 74 * HOD_S, hy, HOD_S, 1),
                                 k.on(252), cast.put(k, cast.hod('throw'), hx, hy, HOD_S, 1)))

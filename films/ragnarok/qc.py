@@ -157,7 +157,7 @@ if k_real and heard is not None:
             'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty',
             'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'and', 'ninetyfive',
             'twentyone', 'fortyfive', 'sixtyfive'}
-    ops = []
+    ops, repeats = [], []
     def _close(a, b):
         # a proper name Whisper spelled its own way ("tryptolamis" for "triptolemus") counts as heard
         return len(a) == len(b) and all(difflib.SequenceMatcher(a=x, b=y).ratio() >= 0.6 for x, y in zip(a, b))
@@ -168,7 +168,18 @@ if k_real and heard is not None:
         if op == 'replace' and got[b0:b1] and all(re.fullmatch(r'[0-9]+(st|nd|rd|th|s)?', w) for w in got[b0:b1]) \
                 and all(w in NUMW or re.sub(r'(ty|teen)', '', w) in NUMW for w in script[a0:a1]):
             continue
+        # Whisper on the mix now and then hears a phrase twice: an insert that repeats the script words just before
+        # it is a Whisper repeat (the voice-only transcript has it once), so it is a NOTE, not a FAIL
+        n_ = b1 - b0
+        rep = got[b0:b1]
+        if op == 'insert' and n_ and (got[max(0, b0 - n_):b0] == rep or got[b1:b1 + n_] == rep) and \
+                any(script[i:i + n_] == rep for i in range(max(0, a0 - n_), a0 + 1)):
+            repeats.append(' '.join(got[b0:b1]))
+            continue
         ops.append((op, a0, a1, b0, b1))
+    if repeats:
+        say('mix vs script', None, f'{len(repeats)} phrases Whisper heard twice on the mix (the script has them '
+            'once, just before): ' + ' | '.join(repeats[:6]))
     for op, a0, a1, b0, b1 in ops:
         if op != 'equal':
             errs.append(f'{op}: script "{" ".join(script[a0:a1])}" / heard "{" ".join(got[b0:b1])}"')
