@@ -176,9 +176,11 @@ def make(S):
             pic = np.asarray(Image.fromarray(fr).resize((1080, 608), Image.LANCZOS), np.float32)
             y0 = pic_top + 140
         else:
-            cw = 1250
+            # film 2 (critique 1): a taller picture, 1080x1250 from a 933-wide centre crop, so figures are not specks;
+            # the captions sit on the picture's lower part (their box is opaque paper)
+            cw = 933
             x0 = int(min(1920 - cw, max(0, cx - cw / 2)))
-            pic = np.asarray(Image.fromarray(fr[:, x0:x0 + cw]).resize((1080, 933), Image.LANCZOS), np.float32)
+            pic = np.asarray(Image.fromarray(fr[:, x0:x0 + cw]).resize((1080, 1250), Image.LANCZOS), np.float32)
             y0 = pic_top
         h = pic.shape[0]
         m = soft_mask(1080, h)[..., None]
