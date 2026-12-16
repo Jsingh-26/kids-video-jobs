@@ -566,7 +566,7 @@ def s003(TM):
             tk.append(tk[0] + 0.5 + (tf - tk[0] - 0.6) * k / 4)
         tk.append(tf)
         tk.append(T(TM.w(3, 'green earth')) + 0.1)
-        groups = {'furn': ([], 0.2, 3.0), 'line': ([], 0.8, T(TM.we(3, 'in order')) + 0.3)}
+        groups = {'furn': ([], -1.0, 1.0), 'line': ([], 0.8, T(TM.we(3, 'in order')) + 0.3)}
         for k in range(6):
             groups[k] = ([], tk[k], tk[k] + (1.6 if k == 5 else 0.9))
         for j in range(i0, len(items)):
@@ -583,16 +583,23 @@ def s003(TM):
                     key = int(max(0, min(5, round((x - cards.STORY_X0) / cards.STORY_DX))))
             groups[key][0].append(j)
         ch0_group_retime(items, groups)
-        # the film's subject, lettered above the line as it is named
-        sk.on(12)
-        sk.at(T(TM.w(3, 'Ragnarok')) - 0.1)
-        sk.text('Ragnarok', 1900, 205, size=150, font='serif', dur=0.9)
-        sk.at(T(TM.w(3, 'the Norse end')))
-        sk.text('the Norse end of the world', 1900, 318, size=74, font='serif_i', a=0.9, dur=0.8)
+        # the film's subject, lettered as it is named: held on the screen (between the upper band and the emblems)
+        # while the camera travels, so it is never cut by the frame
+        tk_ = Sketch(13)
+        tk_.on(12)
+        tk_.at(T(TM.w(3, 'Ragnarok')) - 0.1)
+        tk_.text('Ragnarok', 960, 262, size=112, font='serif', dur=0.9)
+        tk_.at(T(TM.w(3, 'the Norse end')))
+        tk_.text('the Norse end of the world', 960, 346, size=54, font='serif_i', a=0.9, dur=0.6)
+        ttl = myth.soften_fades(tk_.items)
         xl = cards.STORY_X0 + 5 * cards.STORY_DX
         t_past = T(TM.w(3, 'and then past'))
-        S.cam = ch0_keys([(0.0, (0.6, 1900, 560)), (tk[0] - 0.8, (0.6, 1880, 580)), (tf + 0.4, (0.63, 1880, 600)),
-                          (t_past, (0.63, 1900, 600)), (tk[5] + 0.2, (1.05, xl - 40, 600)), (S.dur, (1.12, xl - 40, 598))])
+        # travel: the line's start (the dream at the left, inside the title-safe margin), along it as the emblems
+        # come, then on past the fire to rest on the last three (the wolf, the fire, the green leaf)
+        cam = ch0_keys([(0.0, (0.72, 1590, 560)), (tk[0] + 0.9, (0.72, 1615, 560)), (tf + 0.5, (0.72, 2290, 560)),
+                        (t_past, (0.72, 2300, 560)), (tk[5] + 0.3, (1.0, 3040, 540)), (S.dur, (1.03, 3060, 540))])
+        S.cam = cam
+        S.dyn = lambda u: ch0_scr(at_time(ttl, u), cam(u))
         S.night = 0.0
     return Shot(t0, draw, name='003 the story timeline: dream to green earth', seed=1003)
 
@@ -615,18 +622,25 @@ def s004(TM):
     def draw(S):
         sk = S.sk
         T = S.t
-        an = sets.set_desk(sk, 'books', t0=0.0, dur=2.6, layer=0)
+        an = sets.set_desk(sk, 'books', t0=-1.4, dur=2.6, layer=0)      # under way at the cut
         cx0, cy0, cx1, cy1 = an['codex']['rect']
         vx0, vy0, vx1, vy1 = an['volume']['rect']
         ccx, vcx = (cx0 + cx1) / 2, (vx0 + vx1) / 2
-        ch0_caption(sk, 960, 132, 'made in Iceland', '', T(TM.w(4, 'Iceland')) - 0.1, size=44)
+        hdr = Sketch(14)
+        hdr.on(80)
+        hdr.at(T(TM.w(4, 'Iceland')) - 0.1)
+        hdr.text('made in Iceland', 960, 120, size=46, font='serif', dur=0.5)       # held on the screen, title-safe
         ch0_caption(sk, ccx, cy1 + 70, 'Codex Regius, c. 1270', 'the Poetic Edda', T(TM.w(4, 'twelve seventy')) - 0.2)
         ch0_caption(sk, vcx, vy1 + 62, 'Snorri Sturluson, c. 1220', 'the Edda, a handbook of myth',
                     T(TM.w(4, 'twelve twenty')) - 0.2)
         t_col, t_hb = T(TM.w(4, 'a collection')), T(TM.w(4, "and a poets'"))
-        S.cam = ch0_keys([(0.0, (1.0, 960, 520)), (t_col - 0.3, (1.02, 950, 525)), (t_col + 1.6, (1.42, ccx + 30, 610)),
-                          (t_hb - 0.2, (1.46, ccx + 40, 612)), (t_hb + 2.0, (1.3, vcx, 600)),
-                          (S.dur - 1.5, (1.08, 960, 560)), (S.dur, (1.06, 960, 560))])
+        # in on the codex, then across to the volume, framed so the codex's caption stays whole (title-safe)
+        cam = ch0_keys([(0.0, (1.0, 960, 540)), (t_col - 0.3, (1.02, 950, 545)), (t_col + 1.6, (1.4, ccx + 60, 600)),
+                        (t_hb - 0.2, (1.42, ccx + 70, 602)), (t_hb + 2.0, (1.25, 1000, 600)),
+                        (S.dur - 1.5, (1.08, 960, 565)), (S.dur, (1.06, 960, 565))])
+        S.cam = cam
+        # the header goes before the camera moves in, so the books never run into it
+        S.dyn = lambda u: ch0_scr(ch0_alpha(at_time(hdr.items, u), 1.0 - ss((u - t_col - 0.2) / 0.6), occ=False), cam(u))
         S.night = 0.0
     return Shot(t0, draw, name='004 the desk: the two books', seed=1004)
 
@@ -639,7 +653,7 @@ def s005(TM):
         sk = S.sk
         T = S.t
         sk.on(10)
-        cards.timeline(sk, 'history', t0=0.0, dur=2.4, x_from=760, x_to=3000, marks=())
+        cards.timeline(sk, 'history', t0=-1.2, dur=2.4, x_from=760, x_to=3000, marks=())      # under way at the cut
         cards.tl_mark(sk, 'iceland', t0=T(TM.w(5, 'year one')) - 0.4, dur=1.2)
         tw = T(TM.w(5, 'written down'))
         cards.tl_mark(sk, 'snorri', t0=tw - 0.1, dur=1.0)
@@ -647,7 +661,7 @@ def s005(TM):
         cards.tl_span(sk, 'iceland', 'codex', 'more than two centuries', t0=T(TM.w(5, 'more than')) - 0.1, dur=1.2)
         xi, xs, xc = cards._tl_cx('iceland'), cards._tl_cx('snorri'), cards._tl_cx('codex')
         S.cam = ch0_keys([(0.0, (1.15, xi + 60, 600)), (T(TM.w(5, 'year one')) + 1.0, (1.15, xi + 140, 640)),
-                          (tw + 1.4, (1.1, (xs + xc) / 2 - 120, 620)), (T(TM.w(5, 'more than')) + 1.2,
+                          (tw + 1.4, (1.1, 2235, 620)), (T(TM.w(5, 'more than')) + 1.2,
                                                                         (0.98, (xi + xc) / 2 + 20, 690)),
                           (S.dur, (1.0, (xi + xc) / 2 + 20, 690))])
         S.night = 0.0

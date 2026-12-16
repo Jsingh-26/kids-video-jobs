@@ -315,6 +315,79 @@ def ch4_surt_items(x, y, s, f, sword, layer):
     return sk.items
 
 
+def ch4_head(sk, i0, i1=None, k=0.6):
+    """fix round 1: items i0..i1 moved earlier, keeping order and pace, so a share k of their inking is done at the
+    shot's first frame (no shot opens on bare paper)"""
+    its = sk.items
+    i1 = len(its) if i1 is None else i1
+    if i1 <= i0:
+        return
+    beg = min(it[-2] for it in its[i0:i1])
+    end = max(it[-2] + it[-1] for it in its[i0:i1])
+    sh = beg + k * (end - beg)
+    for j in range(i0, i1):
+        its[j] = its[j][:-2] + (its[j][-2] - sh, its[j][-1])
+
+
+def ch4_fix(items, cam):
+    """items laid out in SCREEN coordinates (1920x1080 at zoom 1) -> world items that stay put on screen under cam
+    (labels and quote strips stay whole inside the title-safe area while the camera moves)"""
+    z, cx, cy = cam
+
+    def tf(P):
+        return (np.asarray(P, float) - (960.0, 540.0)) / z + (cx, cy)
+    out = []
+    for it in items:
+        k = it[0]
+        if k in ('s', 'r'):
+            out.append((k, tf(it[1]), it[2] / z) + tuple(it[3:]))
+        elif k == 't':
+            pay = dict(it[1])
+            x, y = tf([(pay['x'], pay['y'])])[0]
+            pay.update(x=x, y=y, size=pay['size'] / z)
+            out.append(('t', pay) + tuple(it[2:]))
+        else:
+            out.append((k, tf(it[1])) + tuple(it[2:]))
+    return out
+
+
+def ch4_cam(S, u):
+    return S.cam(u) if callable(S.cam) else S.cam
+
+
+NIGHT_CARD = 0.42       # the umber rule (p31 to p66): cards, desk and stone under the umber too, lettering legible
+
+
+def ch4_umber_card(shot, night=NIGHT_CARD):
+    """a kit Shot (the chapter card) with the umber laid over it"""
+    d0 = shot.draw
+
+    def draw(S):
+        d0(S)
+        S.night = night
+    shot.draw = draw
+    return shot
+
+
+def ch4_stakes(sk, vp, p0, n, t0, step, h0=150.0, depth=0.55, flag=True, a=1.0):
+    """surveyor's stakes marching from the near point p0 to the vanishing point vp in perspective, one every step s
+    from t0: a stake, a small pennant, a tick on the ground; returns their foot points"""
+    vp, p0 = np.asarray(vp, float), np.asarray(p0, float)
+    feet = []
+    for i in range(n):
+        z = 1.0 + depth * i
+        p = vp + (p0 - vp) / z
+        h = h0 / z
+        sk.at(t0 + step * i)
+        sk.add(seg(p, p + (0, -h)), w=max(1.0, 3.2 / z ** 0.5), a=a, dur=0.12, wob=0.1)
+        if flag:
+            fl = np.array([p + (0, -h), p + (h * 0.32, -h * 0.86), p + (0, -h * 0.74)])
+            sk.inkfill(fl, a=0.85 * a, dur=0.1)
+        sk.add(seg(p + (-h * 0.18, 0), p + (h * 0.18, 0)), w=max(0.8, 2.0 / z ** 0.5), a=0.8 * a, dur=0.06)
+        feet.append(tuple(p))
+    return feet
+
+
 DUEL_X = (900, 1020)
 
 
@@ -395,67 +468,103 @@ def ch4_hands_memory(t0=0.2, dur=2.0, y=420):
 
 
 def ch4_scabbard(sk, x, y, s=1.0, ang=-0.06):
-    """an empty scabbard lying on the table: a long tapering leather sheath, bronze chape and throat, its mouth
-    open and empty; where the hilt should stand out of it, a dotted outline"""
-    L, w0, w1 = 620 * s, 36 * s, 22 * s
-    C = np.array([(x - L / 2, y), (x + L / 2, y)])
+    """an empty scabbard lying on the table (fix round 1: it read as a rolling pin): a long leather sheath tapering
+    from a wide throat to a pointed bronze chape, a bronze throat-band and two locket bands, the belt strap curling
+    away from the throat; the throat's dark mouth open and empty, and where the sword should stand out of it, its
+    whole hilt (pommel, grip, guard) and the first of its blade in dotted line"""
+    L, w0, w1 = 640 * s, 46 * s, 18 * s
     d = np.array([math.cos(ang), math.sin(ang)])
     n = np.array([-d[1], d[0]])
-    a, b = np.array([x, y]) - d * L / 2, np.array([x, y]) + d * L / 2
-    top = np.array([a + n * w0 / 2, b + n * w1 / 2])
-    body = np.vstack([seg(a + n * w0 / 2, b - d * 30 * s + n * w1 / 2, 20),
-                      arc(*(b - d * 30 * s), 30 * s, w1 / 2, math.degrees(ang) - 90, math.degrees(ang) + 90, 10),
-                      seg(b - d * 30 * s - n * w1 / 2, a - n * w0 / 2, 20)])
+    a = np.array([x, y]) - d * L / 2          # the throat
+    b = np.array([x, y]) + d * L / 2          # the tip of the chape
+    t_ = np.linspace(0, 1, 24)
+    wd = w0 + (w1 - w0) * t_ ** 1.2
+    spine = a[None] + d[None] * (L * 0.9 * t_)[:, None]
+    up = spine + n * (wd / 2)[:, None]
+    lo = spine - n * (wd / 2)[:, None]
+    body = np.vstack([up, lo[::-1]])
     sk.occ(body)
-    sk.add(np.vstack([body, body[:1]]), w=2.6)
     sk.wash(body, UMBERW, 0.55)
-    sk.add(seg(a + d * 10 + n * w0 * 0.2, b - d * 60 * s + n * w1 * 0.2, 20), w=1.0, a=0.5)
-    # chape and throat fittings
-    for c0, ww, ln_ in ((b - d * 70 * s, w1, 60 * s), (a + d * 4, w0, 40 * s)):
-        P = np.array([c0 + n * (ww / 2 + 3), c0 + d * ln_ + n * (ww / 2 + 3), c0 + d * ln_ - n * (ww / 2 + 3),
-                      c0 - n * (ww / 2 + 3)])
+    sk.add(up, w=2.6)
+    sk.add(lo, w=2.6)
+    sk.add(seg(a + n * w0 / 2, a - n * w0 / 2), w=2.2)
+    sk.add(seg(a + d * 20 * s + n * w0 * 0.12, a + d * L * 0.86 - n * w1 * 0.05), w=1.0, a=0.45)   # the leather's seam
+    # the chape: a rounded bronze cap over the end of the sheath
+    c0 = a + d * L * 0.86
+    capP = np.vstack([c0 + n * (w1 / 2 + 3), c0 + d * L * 0.07 + n * (w1 / 2 + 2),
+                      arc(*(c0 + d * L * 0.07), L * 0.05, w1 / 2 + 2, math.degrees(ang) - 90, math.degrees(ang) + 90, 12),
+                      c0 + d * L * 0.07 - n * (w1 / 2 + 2), c0 - n * (w1 / 2 + 3)])
+    sk.occ(capP)
+    sk.wash(capP, GOLDH, 0.5)
+    sk.wash(capP, UMBERW, 0.3)
+    sk.add(np.vstack([capP, capP[:1]]), w=1.8)
+    sk.add(seg(c0 + d * 12 * s, c0 + d * L * 0.1), w=1.0, a=0.6)
+    # the throat-band and two locket bands
+    for f_, ww in ((0.0, w0), (0.16, w0 * 0.96 + (w1 - w0) * 0.1), (0.3, w0 * 0.9 + (w1 - w0) * 0.2)):
+        p = a + d * L * f_
+        hw = ww / 2 + 4
+        P = np.array([p + n * hw, p + d * 16 * s + n * hw, p + d * 16 * s - n * hw, p - n * hw])
         sk.occ(P)
-        sk.add(np.vstack([P, P[:1]]), w=1.8)
-        sk.wash(P, GOLDH, 0.6)
+        sk.wash(P, GOLDH, 0.55)
+        sk.add(np.vstack([P, P[:1]]), w=1.6)
     # the open mouth, empty
-    m = ellpoly(*(a - d * 2), 7 * s, w0 / 2 + 2, 16)
-    sk.inkfill(rot(m, tuple(a), ang), a=0.85)
-    # where the sword should be: its hilt in dotted line standing out of the mouth
-    S = ch4_sword(a - d * 150 * s, a + d * 300 * s, w=18 * s)
+    m = rot(ellpoly(*(a - d * 2), 8 * s, w0 / 2 + 2, 16), tuple(a), ang)
+    sk.inkfill(m, a=0.9)
+    # where the sword should be: its hilt, dotted, resting in the empty throat (the guard across the mouth)
+    S = ch4_sword(a - d * 120 * s, a + d * 480 * s, w=24 * s)
     for key in ('pommel', 'grip', 'guard'):
         P = S[key]
-        for q in sets.dashed(np.vstack([P, P[:1]]), 8, 7):
-            sk.add(q, w=1.6, a=0.75, wob=0.05, dur=0.04, adv=0.3)
+        for q in sets.dashed(np.vstack([P, P[:1]]), 9, 7):
+            sk.add(q, w=2.0, a=0.85, wob=0.05, dur=0.04, adv=0.3)
 
 
 def ch4_thick_shoe(sk, cx, cy, s, t_upper, lands, layer=30):
-    """Vidar's shoe, side view: the upper inked at t_upper, then its sole built up of scraps, one layer at each time
-    in lands (from just under the upper down to the ground at cy)"""
+    """Vidar's shoe, side view (fix round 1: the old block read as a piano): a low leather ankle-shoe, heel to the left
+    and rounded toe to the right, its ankle opening, a strap over the instep and a stitched seam, inked at t_upper; then
+    its thick sole built up of leather scraps, one ragged layer at each time in lands (from under the upper down to
+    the ground at cy), each with its own stitches"""
     L0 = sk.layer
     sk.on(layer)
     x, y = cx, cy
-    upper = smooth((x - 170 * s, y - 150 * s), (x - 160 * s, y - 260 * s), (x - 60 * s, y - 280 * s),
-                   (x - 20 * s, y - 200 * s), (x + 80 * s, y - 180 * s), (x + 190 * s, y - 150 * s))
+    sb = y - 150 * s                      # the bottom of the upper (the top of the sole)
+    upper = smooth((x - 178 * s, sb), (x - 190 * s, sb - 70 * s), (x - 160 * s, sb - 170 * s), (x - 120 * s, sb - 182 * s),
+                   (x - 70 * s, sb - 178 * s), (x - 40 * s, sb - 110 * s), (x + 60 * s, sb - 78 * s),
+                   (x + 150 * s, sb - 52 * s), (x + 205 * s, sb - 18 * s), (x + 208 * s, sb))
     sk.at(t_upper)
-    Pu = np.vstack([upper, [(x + 190 * s, y - 140 * s), (x - 170 * s, y - 140 * s)]])
+    Pu = np.vstack([upper, [(x - 178 * s, sb)]])
     sk.occ(Pu)
-    sk.add(upper, w=2.6)
-    sk.add(seg((x - 172 * s, y - 150 * s), (x + 192 * s, y - 150 * s)), w=1.6, a=0.7)
-    sk.wash(Pu, UMBERW, 0.42)
+    sk.add(upper, w=2.8)
+    sk.add(seg((x - 178 * s, sb), (x + 208 * s, sb)), w=1.8, a=0.8)
+    sk.wash(Pu, UMBERW, 0.45)
+    # the ankle opening, the strap over the instep, the seam with its stitches
+    sk.add(smooth((x - 158 * s, sb - 168 * s), (x - 112 * s, sb - 150 * s), (x - 72 * s, sb - 168 * s)), w=1.8, a=0.9)
+    sk.add(smooth((x - 66 * s, sb - 150 * s), (x - 30 * s, sb - 60 * s), (x - 22 * s, sb - 4 * s)), w=1.6, a=0.85)
+    sk.add(smooth((x - 48 * s, sb - 100 * s), (x - 4 * s, sb - 92 * s)), w=1.4, a=0.8)
+    for q in sets.dashed(smooth((x - 18 * s, sb - 82 * s), (x + 90 * s, sb - 54 * s), (x + 190 * s, sb - 14 * s)), 6, 6):
+        sk.add(q, w=1.1, a=0.75, dur=0.03, adv=0.2)
     # dotted guide where the sole will be
-    for q in sets.dashed(np.array([(x - 182 * s, y - 150 * s), (x - 182 * s, y), (x + 200 * s, y),
-                                   (x + 200 * s, y - 150 * s)]), 9, 8):
+    for q in sets.dashed(np.array([(x - 186 * s, sb), (x - 186 * s, y), (x + 212 * s, y), (x + 212 * s, sb)]), 9, 8):
         sk.add(q, w=1.2, a=0.45, wob=0.05, dur=0.04, adv=0.2)
     n = len(lands)
     hh = 150 * s / n
+    rng = np.random.default_rng(23)
     for k, tk in enumerate(lands):
-        y0_ = y - 150 * s + k * hh
-        P = np.array([(x - 180 * s + k * 2 * s, y0_), (x + 200 * s - k * 3 * s, y0_ + 2 * s),
-                      (x + 196 * s - k * 3 * s, y0_ + hh), (x - 178 * s + k * 2 * s, y0_ + hh)])
+        y0_ = sb + k * hh
+        xa = x - 182 * s + rng.uniform(-8, 10) * s
+        xb = x + 210 * s - rng.uniform(-6, 16) * s
+        top = np.array([(xx, y0_ + rng.uniform(-1.5, 1.5) * s) for xx in np.linspace(xa, xb, 9)])
+        bot = np.array([(xx, y0_ + hh + rng.uniform(-1.5, 1.5) * s) for xx in np.linspace(xb - 6 * s, xa + 4 * s, 9)])
+        P = np.vstack([top, smooth(tuple(top[-1]), (xb + 8 * s, y0_ + hh * 0.5), tuple(bot[0])), bot,
+                       smooth(tuple(bot[-1]), (xa - 7 * s, y0_ + hh * 0.5), tuple(top[0]))])
         sk.at(tk)
         sk.occ(P, dur=0.05)
         sk.add(np.vstack([P, P[:1]]), w=1.6, dur=0.2)
-        sk.wash(P, UMBERW if k % 2 else OCHRE, 0.45, dur=0.3)
+        sk.wash(P, UMBERW if k % 2 else STONE, 0.5, dur=0.3)
+        # the joins between the offcuts of this layer, and a stitch or two
+        for xx in rng.uniform(xa + 40 * s, xb - 40 * s, 2):
+            sk.add(seg((xx, y0_ + 2), (xx + rng.uniform(-6, 6) * s, y0_ + hh - 2)), w=1.1, a=0.7, dur=0.05)
+        for xx in np.arange(xa + 20 * s, xb - 10 * s, 34 * s):
+            sk.add(seg((xx, y0_ + hh * 0.5 - 2), (xx + 6 * s, y0_ + hh * 0.5 + 2)), w=0.9, a=0.6, dur=0.02, adv=0.1)
     sk.on(L0)
 
 
@@ -534,51 +643,67 @@ def shots(TM):
         return w(k, phrase) - 0.25
 
     out = []
-    out.append(cards.chapter_shot(TM.card_start(41), None, 'IV', 'The Field of Vigrid'))
+    # fix round 1: the chapter card sits under the umber like everything else from p31 to the daughter-sun
+    out.append(ch4_umber_card(cards.chapter_shot(TM.card_start(41), None, 'IV', 'The Field of Vigrid')))
 
     # ------------------------------------------------------------------ p41
-    # 084 The measured plain: a vast flat plain under a dark sky, two hosts no bigger than a line of ink at its far
-    # edges; the surveyor's line inked along the near edge and ticked as Snorri and the poem 'measure' it.
+    # 084 The measured plain (fix round 1: it was ten seconds of horizon line): the plain under the dark sky, the two
+    # hosts a line of ink at its far edges; VIGRID large as it is named; at 'both measure' a surveyor's stakes march off
+    # from our feet to the vanishing point, one by one; at 'a hundred leagues in each direction' a measuring rule runs
+    # out from the middle both ways along the near edge, ticked as it goes, and the measure is lettered large.
     def d_measure(S):
         sk = S.sk
         D = S.dur
-        t_meas = S.t(w(41, 'both measure'))
-        t_hund = S.t(w(41, 'a hundred leagues'))
-        an = sets.set_vigrid(sk, 'empty', t0=0.0, dur=t_meas + 0.6, x0=0, width=2900, layer=0, seed=321)
-        # the surveyor's line (layer 3 of the set) is inked when the sources measure the plain
-        i0, i1 = an['items']
-        sv = [j for j in range(i0, i1) if sk.items[j][-3] == 3]
-        if sv:
-            n = len(sv)
-            for q, j in enumerate(sv):
-                it = sk.items[j]
-                if q == 0:
-                    sk.items[j] = it[:-2] + (t_meas, 1.1)
-                else:
-                    sk.items[j] = it[:-2] + (t_meas + 0.9 + 1.4 * (q - 1) / max(1, n - 2), 0.08)
-        # the horizon at once (the set's own line follows it), then the two hosts at the far edges, a line of ink
-        # each: the gods' host left, the giants' and fire-riders' right
-        sk.on(2).at(0.0)
-        sk.add(seg((-150, an['horizon']), (3050, an['horizon'])), w=2.4, dur=0.9, wob=0.3)
-        sk.on(4)
-        sk.at(1.0)
-        ch4_far_host(sk, 120, 640, an['horizon'] + 1, h=12, seed=3)
-        sk.at(1.3)
-        ch4_far_host(sk, 2250, 2800, an['horizon'] + 1, h=15, seed=4, fire=True)
-        sk.on(7).at(0.6)
-        sets._soft_glow(sk, 2520, an['horizon'] - 10, 520, 170, a=0.55)
-        # VIGRID as it is named; the measure as it is given
-        cx = lambda u: 900 + 620 * ss(u / D)
-        sk.on(60)
         t_v = S.t(w(41, 'Vigrid'))
-        tv_x = cx(t_v + 1.0)
-        sk.at(t_v)
-        sk.glow(ellpoly(tv_x, 230, 260, 70, 24), a=0.55, dur=0.5)
-        cards.label(sk, 'Vigrid', tv_x, 230, size=58, dur=0.5)
+        t_meas = S.t(w(41, 'which Snorri'))
+        t_hund = S.t(w(41, 'a hundred leagues'))
+        t_dir = S.t(w(41, 'in each direction'))
+        an = sets.set_vigrid(sk, 'empty', t0=-1.3, dur=2.0, x0=-200, width=2320, layer=0, seed=321)
+        i0, i1 = an['items']
+        sk.items[i0:i1] = [it for it in sk.items[i0:i1] if it[-3] != 3]      # the set's own survey line: ours instead
+        hor = an['horizon']
+        vp = an['vp']
+        # the two hosts at the far edges, inked at once and edging in toward each other ('the armies meet')
+        hl, hr_ = Sketch(31), Sketch(32)
+        hl.on(4).at(0.0)
+        ch4_far_host(hl, 60, 420, hor + 1, h=12, seed=3)
+        hr_.on(4).at(0.2)
+        ch4_far_host(hr_, 1500, 1860, hor + 1, h=15, seed=4, fire=True)
+        kh = lambda u: ss(u / D)
+        S.dyn = lambda u: (ch4_shift(at_time(hl.items, u), 140 * kh(u)) + ch4_shift(at_time(hr_.items, u), -140 * kh(u)))
+        sk.on(7).at(0.3)
+        sets._soft_glow(sk, 1640, hor - 10, 420, 150, a=0.5)
+        # the stakes, marching off
+        sk.on(20)
+        n = 13
+        step = max(0.14, min(0.3, (t_hund - t_meas - 0.2) / n))
+        ch4_stakes(sk, vp, (720, 1000), n, t_meas + 0.05, step, h0=220, depth=0.42)
+        # the rule along the near edge, out from the middle both ways, ticked
+        yr = 985
+        sk.on(22)
+        t_r = min(t_hund + 0.1, t_dir - 0.3)
+        for sgn in (-1, 1):
+            sk.at(t_r)
+            sk.add(seg((960, yr), (960 + sgn * 880, yr)), w=2.6, a=0.95, dur=1.2, wob=0.15)
+            for q in range(1, 23):
+                x = 960 + sgn * 40 * q
+                sk.at(t_r + 1.2 * q / 22)
+                hh = 26 if q % 5 == 0 else 13
+                sk.add(seg((x, yr), (x, yr - hh)), w=1.8 if q % 5 == 0 else 1.2, a=0.9, dur=0.05)
+        sk.at(t_r)
+        sk.add(seg((960, yr + 12), (960, yr - 38)), w=2.4, a=1.0, dur=0.2)
+        # VIGRID, and the measure, large, in the empty sky
+        sk.on(60).at(t_v)
+        sk.glow(ellpoly(960, 165, 300, 80, 24), a=0.55, dur=0.5)
+        cards.label(sk, 'Vigrid', 960, 165, size=66, dur=0.4)
         sk.at(t_hund)
-        cards.caption(sk, 'a hundred leagues each way', x=cx(t_hund + 1.5) + 140, y=850, size=44, lift=0.6,
-                      sub='Vafthruthnismol 18; Snorri, Gylfaginning 51', t0=t_hund, dur=0.8)
-        S.cam = lambda u: (1.0 + 0.03 * ss(u / D), cx(u), 560)
+        sk.glow(ellpoly(960, 285, 560, 90, 30), a=0.55, dur=0.5)
+        cards._text(sk, 'a hundred leagues each way', 960, 272, size=58, font='serif_i', dur=0.6)
+        sk.at(t_hund + 0.6)
+        ref = 'Vafthruthnismol 18; Snorri, Gylfaginning 51'
+        cards._text(sk, ref, 960, 334, size=34, font='serif_i', a=0.85, dur=0.3)
+        cards.accent_rule(sk, 960 - cards.tw(ref, 34, 'serif_i') / 2 - 50, 334, w=40, dur=0.25, lw=2.6)
+        S.cam = drift(1.0, (960, 540), 1.06, (960, 548), D)
         S.night = 0.55
     out.append(Shot(TM.card_end(41), d_measure, name='084 the measured plain of Vigrid', seed=401))
 
@@ -608,41 +733,48 @@ def shots(TM):
     def d_charge(S):
         sk = S.sk
         D = S.dur
-        an = ch4_plain(sk, 'empty', x0=-500, width=5300, layer=0)
-        gy = 900
+        an = ch4_plain(sk, 'empty', x0=-500, width=5600, layer=0)
+        gy = 930
         hor = an['horizon']
         t_dead = S.t(w(42, 'the dead warriors'))
         xf = lambda u: 700 + 2500 * (u / D)
+        rs = 1.3
         # the enemy ahead on the horizon, with the fire-riders' glow
         sk.on(4).at(-50)
-        ch4_far_host(sk, 3000, 4700, hor + 1, h=16, seed=9, fire=True)
+        ch4_far_host(sk, 3000, 5000, hor + 1, h=16, seed=9, fire=True)
         sk.on(7).at(-50)
         sets._soft_glow(sk, 3900, hor - 10, 700, 200, a=0.5)
         warriors = []
         rng = np.random.default_rng(5)
-        for i in range(15):
+        for i in range(18):
             rank = i % 3
-            dx = -360 - 120 * (i // 3) * 1.6 - 60 * rank + rng.uniform(-30, 30)
-            dy = (-46, -10, 26)[rank] + rng.uniform(-5, 5)
-            sc = (0.7, 0.8, 0.9)[rank]
+            dx = -430 - 130 * (i // 3) * 1.5 - 70 * rank + rng.uniform(-30, 30)
+            dy = (-50, -12, 26)[rank] + rng.uniform(-5, 5)
+            sc = (0.78, 0.9, 1.02)[rank]
             warriors.append((dx, dy, sc, i % 6, rng.uniform(0, 1), rank))
         warriors.sort(key=lambda q: q[1])
+        # fix round 1 (a stronger framing than the recap's): the rider larger and lower in the frame, a dark near bank
+        # of turf racing past in the foreground faster than the plain (parallax), the fire-glow of the enemy ahead
+        fg = Sketch(9)
+        ch4_rise(fg, -600, 9000, 1004, layer=80, seed=11)
+        FG = at_time(fg.items, 1e9)
 
         def dyn(u):
             x = xf(u)
-            its = ch4_rider(u, x, gy, s=1.0, f=1, speed=1.7, layer=60)
-            hx, hy = x + 40, gy - 330
-            its += ch4_glow(hx, hy, 70, 60, a=0.55, L=52)
+            its = ch4_rider(u, x, gy, s=rs, f=1, speed=1.7, layer=60)
+            hx, hy = x + 40 * rs, gy - 330 * rs
+            its += ch4_glow(hx, hy, 80, 70, a=0.55, L=52)
             if u >= t_dead:
                 k = min(1.0, (u - t_dead) / 1.6)
                 for (dx, dy, sc, v, ph, rank) in warriors:
                     st, lf = cast.walk_params(u + ph, 0.72, run=True)
                     F = cast.crowd('warrior', 'run', variant=v, mode='grey', stride=st, lift=lf)
-                    xx = x + dx - (1 - ss(k)) * 420
+                    xx = x + dx - (1 - ss(k)) * 460
                     its += cast._fig_items(F, xx, gy + dy, sc, 1, 22 + 10 * rank)
+            its += ch4_shift(FG, -0.45 * (x - xf(0)), 0)
             return its
         S.dyn = dyn
-        S.cam = lambda u: (1.08, xf(u) - 20, 600)
+        S.cam = lambda u: (1.05, xf(u) + 150, 640)
         S.night = 0.55
     out.append(Shot(ps(42) - 0.25, d_charge, name='086 Odin rides out first, the dead behind him', seed=403))
 
@@ -665,7 +797,7 @@ def shots(TM):
         S.dyn = dyn
         t_f = S.t(w(42, 'Fenrir'))
         sk.on(90).at(t_f)
-        cards.caption(sk, 'Odin – Fenrir', x=300, y=200, size=42, lift=0.6, t0=t_f)
+        cards.caption(sk, 'Odin – Fenrir', x=300, y=250, size=42, lift=0.6, t0=t_f)     # clear of the top edge
         S.cam = drift(1.0, (960, 560), 1.12, (1060, 600), D)
         S.night = 0.55
     out.append(Shot(cut(42, 'and he goes straight'), d_spear, name='087 he goes straight for the wolf', seed=404))
@@ -712,23 +844,22 @@ def shots(TM):
         t_t = t_come
         sk.on(90).at(t_t)
         cards.caption(sk, 'Thor – the Serpent', x=130, y=990, size=42, lift=0.6, t0=t_t)
-        S.cam = lambda u: env(u, [(0, (1.12, 1180, 560)), (t_serp, (1.12, 1180, 560)), (t_come + 1.0, (1.0, 1000, 560))])
+        S.cam = lambda u: env(u, [(0, (1.12, 1180, 560)), (t_serp, (1.12, 1180, 560)), (t_come + 1.0, (1.0, 1000, 560)),
+                                  (max(D, t_come + 1.6), (1.04, 1040, 570))])
         S.night = 0.55
     out.append(Shot(ps(43) - 0.25, d_thor_cut, name='088 Thor cut off by the Serpent', seed=405))
 
-    # 089 '... and this is the pattern of the whole battle, a set of single combats': the duels card. ODIN - FENRIR
-    # and THOR - THE SERPENT (both just named) are lettered; at 'a set of single combats' three more rows are ruled
-    # as short empty dashes, waiting for their names.
+    # 089 '... a set of single combats in which each god meets the enemy long prepared for him': the duels card (fix
+    # round 1: the cut moves to the clause after the comma, so the Thor picture carries 'this is the pattern of the
+    # whole battle'; each pair is lettered as the words reach it, and no empty dashes wait on the card).
     def d_duels1(S):
         sk = S.sk
         D = S.dur
-        t_pat = S.t(w(43, 'pattern'))
-        t_set = S.t(w(43, 'a set of single'))
-        cards.duels_card(sk, t0=0.0, dur=4.0, n=2, pair_times=[t_pat - 0.2, t_pat + 0.9])
-        ch4_duel_blanks(sk, (2, 3, 4), t_set)
-        S.cam = drift(1.0, (960, 540), 1.06, (960, 470), D)
-        S.night = 0.0
-    out.append(Shot(cut(43, 'and this is the pattern'), d_duels1, name='089 card: the duels (the pattern)', seed=406))
+        t_each = S.t(w(43, 'each god meets'))
+        cards.duels_card(sk, t0=-0.7, dur=4.0, n=2, pair_times=[0.15, max(1.2, t_each - 0.1)])
+        S.cam = drift(1.0, (960, 540), 1.025, (960, 530), D)
+        S.night = NIGHT_CARD
+    out.append(Shot(cut(43, 'a set of single'), d_duels1, name='089 card: the duels (the pattern)', seed=406))
 
     # ------------------------------------------------------------------ p44
     # 090 Freyr, the god of harvests, faces Surt with an empty scabbard; Surt's bare-paper sword comes down and
@@ -766,9 +897,8 @@ def shots(TM):
         D = S.dur
         t_gave = S.t(w(44, 'gave away'))
         t_today = S.t(w(44, 'and today'))
-        sk.on(1).at(-50)
-        sets._soft_glow(sk, 960, 560, 1050, 560, a=0.55)
-        giver, recv_open, recv_shut, pl, pr = ch4_hands_memory(t0=0.2, dur=2.0, y=420)
+        # fix round 1: the memory lies under the umber too (no lifting glow over the whole picture)
+        giver, recv_open, recv_shut, pl, pr = ch4_hands_memory(t0=-0.6, dur=2.0, y=420)
         # the sword lies across the giver's palm, hilt toward the taker; it slides across into the taker's hand
         L_ = 560.0
         c0 = pl + np.array([40.0, -26.0])
@@ -787,8 +917,8 @@ def shots(TM):
             a = fade(u)
             its = ch4_alpha(at_time(giver, u), 0.5 * a)
             its += ch4_alpha(at_time(recv_open if u < t_arr else recv_shut, u if u < t_arr else 1e9), 0.5 * a)
-            if u > 1.2:
-                ks = min(1.0, (u - 1.2) / 0.6)
+            if u > 0.6:
+                ks = min(1.0, (u - 0.6) / 0.6)
                 c = sword_c(u)
                 key = (round(c[0]), round(c[1]))
                 if key not in sw_cache:
@@ -801,11 +931,11 @@ def shots(TM):
         S.dyn = dyn
         # the empty scabbard, in full ink, as 'today he misses it'
         sk.on(40).at(t_today + 0.25)
-        ch4_scabbard(sk, 1000, 800, s=1.5)
+        ch4_scabbard(sk, 1060, 790, s=1.3, ang=-0.1)
         sk.on(90).at(1.0)
-        cards.caption(sk, 'the sword he gave away', x=130, y=990, size=42, sub='Snorri, Gylfaginning 51', lift=0.0)
-        S.cam = drift(1.0, (960, 540), 1.05, (960, 590), D)
-        S.night = 0.3
+        cards.caption(sk, 'the sword he gave away', x=130, y=975, size=42, sub='Snorri, Gylfaginning 51', lift=0.45)
+        S.cam = drift(1.0, (960, 540), 1.04, (960, 560), D)
+        S.night = 0.45
     out.append(Shot(cut(44, 'and Snorri gives'), d_gave, name='091 the sword he gave away (pale memory)', seed=408))
 
     # ------------------------------------------------------------------ p45
@@ -863,8 +993,7 @@ def shots(TM):
         t_pris = S.t(w(45, 'the escaped prisoner'))
         t_watch = S.t(w(45, 'the watchman'))
         cards.duels_card(sk, t0=0.0, dur=4.0, n=4, pair_times=[0.0, 0.0, 0.0, 0.0])
-        ch4_duel_blanks(sk, (4,), 0.0)
-        myth.predrawn(sk, 0)
+        myth.predrawn(sk, 0)          # the card as it stood, every named pair on it (fix round 1: no empty dash)
         i1 = len(sk.items)
         ch4_card_sword_mark(sk, 2)
         ch4_snorri_note(sk, 3)
@@ -877,8 +1006,8 @@ def shots(TM):
         ch4_card_horn_mark(sk, 4)
         sk.at(t_watch + 0.6)
         ch4_snorri_note(sk, 4)
-        S.cam = drift(1.0, (960, 540), 1.07, (960, 540), D)
-        S.night = 0.0
+        S.cam = drift(1.0, (960, 540), 1.025, (960, 540), D)
+        S.night = NIGHT_CARD
     out.append(Shot(cut(45, 'so do Loki'), d_duels2, name='093 card: the duels, Heimdall - Loki', seed=410))
 
     # ------------------------------------------------------------------ p46
@@ -965,9 +1094,9 @@ def shots(TM):
     def d_nine_q(S):
         sk = S.sk
         D = S.dur
-        cards.quote_from_plan(sk, '095', t0=0.0, dur=min(4.4, D - 0.8))
-        S.cam = drift(1.0, (960, 540), 1.05, (960, 520), D)
-        S.night = 0.0
+        cards.quote_from_plan(sk, '095', t0=-0.5, dur=min(4.4, D - 0.8))     # the band half run at the cut
+        S.cam = drift(1.0, (960, 540), 1.025, (960, 535), D)
+        S.night = NIGHT_CARD
     out.append(Shot(cut(46, "the poem's words"), d_nine_q, name="095 card: 'Nine paces fares the son of Fjorgyn'",
                     seed=412))
 
@@ -1044,40 +1173,69 @@ def shots(TM):
                     seed=414))
 
     # ------------------------------------------------------------------ p48
-    # 098 His son Vidar strides in under the wolf (Fenrir enormous, his head out of the top of the frame); 'in the
-    # Seeress's poem he drives a sword into the wolf's heart': the thrust upward, the quote on a strip below.
+    # 098 His son Vidar strides in under the wolf; 'in the Seeress's poem he drives a sword into the wolf's heart'
+    # (fix round 1: reframed): Fenrir large, his head (the one canid head) whole in the frame; Vidar stands in under the
+    # jaw and thrusts upward, and the blade goes into the wolf's chest just under the jaw and stays there: the thrust
+    # held as the cut, no blood. The quote strip is fixed on the screen.
     def d_vidar(S):
         sk = S.sk
         D = S.dur
         ch4_plain(sk, 'duel', x0=0, width=1920, layer=0)
-        gy = 740
+        gy = 735                    # the ground stands above the quote strip, so Vidar is seen whole
         t_vid = S.t(w(48, 'Veedar'))
         t_poem = S.t(w(48, "in the Seeress's"))
         t_drive = S.t(w(48, 'drives a sword'))
+        t_heart = S.t(w(48, "the wolf's heart"))
+        ws, wx = 3.6, 1500
         W_ = beasts.wolf('snarl', kind='fenrir', jaw=0.4)
-        WI = ch4_figitems(W_, 1420, gy, 4.7, -1, 30, kind='beast', lw=1.7)
-        vxf = lambda u: -120 + 860 * ss((u - t_vid + 0.4) / 3.0) if u > t_vid - 0.4 else -200
+        WI = ch4_figitems(W_, wx, gy, ws, -1, 30, kind='beast', lw=1.7)
+        T = np.array([wx - 104 * ws, gy - 100 * ws])          # the chest, just under the jaw
+        sv = 1.15
+        ang = math.radians(58)
+        Fd = cast.young_god('duel', as_='vidar', arm_n=cast._A((85, -205), 'grip'), hold_n=None)
+        hr = np.array(Fd.anchors['hand_n'], float)
+        hy = gy + hr[1] * sv
+        xv = T[0] - (hy - T[1]) / math.tan(ang) - hr[0] * sv
+        d = np.array([math.cos(ang), -math.sin(ang)])
+        t_th = t_drive + 0.25
+        vxf = lambda u: (-160 + (xv + 160) * ss((u - t_vid + 0.4) / 2.8)) if u > t_vid - 0.4 else -200
+        sw_cache = {}
+
+        def sword(k):
+            key = round(k, 2)
+            if key not in sw_cache:
+                hand = np.array([xv, gy]) + hr * sv
+                tip = hand + d * (140 + ((np.hypot(*(T - hand)) + 95) - 140) * k)
+                q = Sketch(3)
+                q.on(25).at(-10)
+                ch4_draw_sword(q, hand - d * 52, tip, w=12, lw=1.8, wa=0.5)
+                sw_cache[key] = at_time(q.items, 1e9)
+            return sw_cache[key]
 
         def dyn(u):
             its = at_time(WI, 1e9)
             x = vxf(u)
-            if u < t_vid + 2.6:
+            if u < t_vid + 2.4:
                 st, lf = cast.walk_params(u, 0.9)
                 F = cast.young_god('stride_in', as_='vidar', stride=st, lift=lf)
-            elif u < t_drive:
+                its += cast._fig_items(F, x, gy, sv, 1, 60)
+            elif u < t_th:
                 F = cast.young_god('duel', as_='vidar')
+                its += cast._fig_items(F, xv, gy, sv, 1, 60)
             else:
-                k = ss((u - t_drive) / 0.5)
-                F = cast.young_god('duel', as_='vidar', stride=0.75 + 0.2 * k,
-                                   arm_n=cast._A((70 + 20 * k, -190 - 40 * k), 'grip'),
-                                   hold_n=lambda F_, g, a, s_: cast._sword(F_, g, -0.95 - 0.25 * k, L=110, lo=7))
-            its += cast._fig_items(F, x, gy, 1.25, 1, 60)
-            its += ch4_glow(x + 60, gy - 200, 260, 260, a=0.32, L=9)
+                k = ss((u - t_th) / 0.45)
+                its += cast._fig_items(Fd, xv, gy, sv, 1, 60)
+                its += sword(k)
+            its += ch4_glow(min(x, xv) + 60, gy - 200, 300, 280, a=0.32, L=9)
+            its += ch4_fix(at_time(Q, u), ch4_cam(S, u))
             return its
+        q = Sketch(5)
+        q.on(80)
+        cards.quote_from_plan(q, '098', t0=t_poem - 0.2, dur=2.2, lift=0.55)
+        Q = q.items
         S.dyn = dyn
-        sk.at(t_poem - 0.2)
-        cards.quote_from_plan(sk, '098', t0=t_poem - 0.2, dur=2.2, lift=0.55)
-        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t_poem - 0.3, (1.0, 960, 540)), (D, (1.05, 940, 560))])
+        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t_poem - 0.3, (1.0, 965, 540)),
+                                  (t_th + 0.6, (1.03, 990, 540)), (D, (1.035, 995, 540))])
         S.night = 0.6
     out.append(Shot(ps(48) - 0.25, d_vidar, name="098 Vidar: the sword to the wolf's heart (Voluspa)", seed=415))
 
@@ -1088,12 +1246,14 @@ def shots(TM):
         D = S.dur
         t_tear = S.t(w(48, 'tears its jaws'))
         sk.on(2).at(-50)
-        sets._soft_glow(sk, 960, 470, 1000, 620, a=0.5)
+        sets._soft_glow(sk, 960, 470, 900, 520, a=0.15)        # fix round 1: the stone stays under the umber
         sk.on(10)
+        i0 = len(sk.items)
         stone.vidar_panel(sk, 960, 430, s=0.8, t0=0.0, dur=2.4)
+        ch4_head(sk, i0, k=0.5)               # the panel half cut at the cut
         cards.quote_from_plan(sk, '099', t0=max(0.3, t_tear - 0.4), dur=1.6, lift=0.5)
-        S.cam = drift(1.06, (960, 610), 1.0, (960, 520), D)
-        S.night = 0.28
+        S.cam = drift(1.0, (960, 548), 1.0, (960, 536), D)     # fix round 1: panel and strip whole for the whole shot
+        S.night = 0.42
     out.append(Shot(cut(48, "and in the giant's"), d_stone, name="099 stone: he tears the jaws apart", seed=416))
 
     # ------------------------------------------------------------------ p49
@@ -1107,14 +1267,16 @@ def shots(TM):
         t_pie = S.t(w(49, 'pieced together'))
         t_trim = S.t(w(49, 'cobblers trim'))
         sk.on(1).at(-50)
-        sets._soft_glow(sk, 960, 580, 1100, 600, a=0.55)
+        sets._soft_glow(sk, 960, 580, 900, 450, a=0.12)        # fix round 1: the desk stays under the umber
         # the sole being trimmed (left) and the cobbler's knife
         sk.on(10)
         sk.at(0.1)
+        i0 = len(sk.items)
         sets.set_desk_shoe(sk, 560, 470, s=1.15, cut=True)
         sk.at(0.6)
         sets.set_desk_knife(sk, 330, 760, s=1.1, ang=-0.12, kind='cobbler')
-        sk.squeeze(0, 0.1, 1.6)
+        sk.squeeze(i0, 0.1, 1.6)
+        ch4_head(sk, i0, k=0.6)               # the sole and the knife mostly there at the cut
         # the thick shoe: its upper as 'a shoe' is named, then its sole layer by layer as the scraps land
         n = 8
         lands = [t_pie + 0.3 + i * (t_trim + 0.9 - t_pie - 0.3) / n for i in range(n)]
@@ -1124,9 +1286,9 @@ def shots(TM):
         S.dyn = lambda u: ch4_scraps_dyn(u, flights, 50)
         sk.on(90)
         sk.at(t_add + 0.6)
-        cards.caption(sk, "Vidar's shoe", x=130, y=990, size=42, sub='Snorri, Gylfaginning 51')
+        cards.caption(sk, "Vidar's shoe", x=130, y=975, size=42, sub='Snorri, Gylfaginning 51', lift=0.4)
         S.cam = drift(1.04, (960, 560), 1.0, (1000, 560), D)
-        S.night = 0.3
+        S.night = 0.42
     out.append(Shot(cut(49, 'and adds a shoe'), d_shoe, name='100 desk: the shoe of scraps', seed=417))
 
     # 101 '... which is why, he says, anyone who wants to help the gods should throw such scraps away': on the plain,

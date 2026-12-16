@@ -47,6 +47,15 @@ PUBLIC API
            sun_drain(u, t0, dur) the 0..1 driver for the ochre draining to umber; ochre_level(...)
   props    hammer, horn, bowl, net, salmon, fetter, chain, playing_pieces, knife, nail_parings, shoe_sole,
            shoe_scraps, thick_shoe, balance, (all: fn(sk, x, y, s=1, f=1, ang=0, ...) desk-size free-standing)
+           (fix round 1) sword(sk, x, y, s, f, ang, dotted=False) a Viking sword / its dotted outline (missing);
+           scabbard_empty(sk, x, y, s, f, ang) the empty scabbard with the dotted hilt; thick_shoe now a turnshoe
+           on a sole of stitched leather offcuts; shoe_layers(sk, cx, cy, s, t_upper, lands, layer) drop-in for
+           ch4_thick_shoe (layer by layer); cobbler_trim(sk, x, y, s, knife=True) the knife trimming a toe-scrap
+  FIX ROUND 1: every wolf (wolf(), wolf_dyn, silhouettes, cubs) carries _canid_head, the same illustrator's head
+           as fenrir_head / wolf_head(big=True), thinned for body size; Sleipnir has a horse's head with bridle;
+           the serpent head is heavy, plated, low, slit-eyed (serpent_rising neck_h default 150); yggdrasil() is
+           an ASH (tall straight trunk, pinnate leaf sprays, well and Heimdall's seat at the roots, worlds on
+           branches; frames whole at s 0.86 on set_tree('whole'); anchor bbox); Garm's stain a matted streak
 
 COLOUR RULES: accent ink (sk.red, mistletoe green) appears here ONLY in the green Hoddmimir's-wood variant of the
 tree. Fire is ochre / EMBER wash with ink line. No blood colour: Garm's chest stain is an umber (DARK) wash.
@@ -147,6 +156,8 @@ def silhouette(F, tone='ink', scales=False, keep_lines=False, a=0.93, col=DARK):
     los = [p['lo'] for p in F.parts] or [0]
     top = max(los) + 1
     for p in F.parts:
+        if p['k'] == 'f' and p['g'] == 'gape':
+            continue                     # the open mouth stays open in a silhouette
         if p['k'] == 'f':
             if tone == 'ink':
                 G.parts.append(dict(k='k', P=p['P'], a=a, g=p['g'], lo=p['lo']))
@@ -502,7 +513,9 @@ SIT_UNDER = [(58, -152), (66, -128), (63, -104), (48, -92), (28, -86), (12, -74)
 SIT_HEAD0 = (66, -200)
 SIT_NECKPIV = (42, -172)
 SIT_FORE = ((44, -104), (50, -106))
-W_LO = dict(far=-4, tail=-3, near=-2, body=0, head=1, mouth=2, collar=3, fetter=4)
+W_LO = dict(far=-4, tail=-3, near=-2, body=0, head=1, mouth=2, collar=1, fetter=7)
+CANID_C = 0.054          # profile units of _bighead -> the small head's head-local px
+CANID_J = (16.0, 9.0)    # the jaw hinge (lip corner) in head-local px
 
 
 def _wolf_head(F, H, jaw, lo, col, tone, kind, hs, detail, furamp, ear_back=0.0, muzzle=1.0):
@@ -593,6 +606,44 @@ def _wolf_head(F, H, jaw, lo, col, tone, kind, hs, detail, furamp, ear_back=0.0,
     return dict(eye=tuple(Hs([(32, -7)])[0]), nose=tuple(Hs([(66, 4)])[0]), jaw_tip=tuple(Hs(Jr([(57, 17)]))[0]),
                 jaw_hinge=tuple(Hs([J])[0]), head=tuple(Hs([(20, 0)])[0]), ear=tuple(Hs(rot([(1, -41)], (1, -13), -ear_back))[0]),
                 upper_jaw_tip=tuple(Hs([(62, 8)])[0]))
+
+
+def _canid_head(F, H, jaw, lo, col, tone, kind, hs, detail, ear_back=0.0, muzzle=1.0, glaze=0.45):
+    """THE ONE WOLF HEAD at body size: the illustrator's head of Fenrir and wolf_head(big=True) (_bighead), scaled
+    into the small head's head-local frame (hinge CANID_J, ~75 px nose to skull at hs=1) and thinned for a body-size
+    rig (fewer fur locks, no fine fur fields), so every wolf in the film is the same canid: short deep muzzle, nose pad
+    with nostril, black lip line, brow ridge, amber eye, tall ears, a cheek ruff in locks. jaw: the lower jaw's drop
+    (radians); ear_back lays the ears back (gallop, howl); muzzle < 1 shortens it (cubs). Layers lo .. lo+5.
+    Returns the anchors of _wolf_head."""
+    c = CANID_C
+    J = np.array(CANID_J)
+    pen = 0.56
+    G, info = _bighead(jaw_down=jaw, pen=pen, detail=0, col=col, tone=tone, neck=None, rib=1.05 / (c * 1.0) / 4.2 / pen * 2.3,
+                       deep=True, glaze=glaze, lock_w=1.1, lite=(0.45 if detail else 0.7), glint=True,
+                       seed=3 + (7 if kind == 'cub' else 0))
+
+    def ears(P):
+        P = np.asarray(P, float)
+        if not ear_back:
+            return P
+        w_ = np.clip((-P[..., 1] - 470.0) / 160.0, 0, 1)[..., None]
+        R_ = rot(P.reshape(-1, 2), (-250.0, -470.0), -ear_back).reshape(P.shape)
+        return P * (1 - w_) + R_ * w_
+
+    def Hs(P):
+        P = J + ears(np.asarray(P, float)) * c
+        if muzzle != 1.0:
+            x = P[..., 0]
+            P = np.stack([np.where(x > 24, 24 + (x - 24) * muzzle, x),
+                          P[..., 1] - np.where(x < 30, 4.0 * (1 - muzzle) * np.clip((30 - np.abs(x - 8)) / 30, 0, 1)
+                                               * (P[..., 1] < 0), 0)], -1)
+        return H(P * hs * 1.12)
+    for p_ in G.parts:
+        F.parts.append(dict(p_, P=Hs(p_['P']), lo=lo + p_['lo']))
+    one = lambda q: tuple(Hs(np.asarray(q, float).reshape(1, 2))[0])
+    return dict(eye=one(info['eye']), nose=one(info['nose']), jaw_tip=one(info['lower_tip']),
+                jaw_hinge=one((0.0, 0.0)), head=one((150.0, -200.0)), ear=one(info['ear']),
+                upper_jaw_tip=one(info['upper_tip']))
 
 
 def _wolf_tail(F, TR, tau, length, lo, col, tone, furamp, curl=0.12, sway=0.0, detail=1):
@@ -838,9 +889,9 @@ def wolf(pose='stand', phase=0.0, jaw=None, head=None, tail=None, kind='wolf', a
                      7, 0, 41, a=0.3)
         _hair_flicks(F, T([(86, -146), (94, -126), (96, -112)]), 6, 2.0 + pitch, 7, 0, 42, a=0.3)
         _hair_flicks(F, T([(-90, -130), (-96, -112), (-90, -100)]), 5, 1.9 + pitch, 7, 0, 43, a=0.3)
-    A = _wolf_head(F, H, jaw, W_LO['head'], col, tone, kind, hs, detail, furamp,
-                   ear_back=max(P0.get('ears', 0.0), min(0.8, -(hd + 0.4) * 0.9)),
-                   muzzle=(0.62 + 0.38 * ag) if cub else 1.0)
+    A = _canid_head(F, H, jaw, W_LO['head'], col, tone, kind, hs, detail,
+                    ear_back=max(P0.get('ears', 0.0), min(0.8, -(hd + 0.4) * 0.9)),
+                    muzzle=(0.62 + 0.38 * ag) if cub else 1.0)
     # ---------------- collar, stain, fetter
     ring = 0.5 * (crest[len(crest) // 2] + throat[len(throat) // 2])
     if collar:
@@ -859,13 +910,22 @@ def wolf(pose='stand', phase=0.0, jaw=None, head=None, tail=None, kind='wolf', a
         F.s(ell(rc[0], rc[1], 5.0, 6.0), w=1.8, g='head', lo=W_LO['collar'])
         ring = rc + nrm * 5
     if stain:
-        # on the chest's front, under the throat (the sitting body's chest stands further back and higher)
-        ch = T([(50, -118) if sit else (88, -104)])[0]
-        th = np.linspace(0, TAU, 18, endpoint=False)
-        rr = 1 + 0.18 * np.sin(3 * th + 0.7) + 0.1 * np.sin(5 * th + 2.1)
-        blot = np.stack([ch[0] + 8.5 * rr * np.cos(th), ch[1] + 12.5 * rr * np.sin(th)], 1)
-        F.wash(blot, DARK, 0.55, g='body', lo=0)
-        F.wash(np.array([ch + (-3, 8), ch + (2, 9), ch + (1, 22), ch + (-1, 23)]), DARK, 0.6, g='body', lo=0)
+        # a dark matted streak down the chest's front from the throat (no blot: a round mark reads as a nipple),
+        # an umber wash with clumped, wet-looking locks along it
+        spine = T(_sm(*([(56, -150), (62, -132), (60, -112), (52, -98)] if sit else
+                        [(97, -126), (99, -112), (93, -98), (83, -89)])))
+        N_ = _normals(spine)
+        wv = np.interp(np.linspace(0, 1, len(spine)), [0, 0.3, 0.75, 1], [3.0, 7.0, 6.0, 1.5])[:, None]
+        band = np.vstack([spine + N_ * wv, (spine - N_ * wv)[::-1]])
+        F.wash(band, DARK, 0.62, g='body', lo=0)
+        F.wash(_dilate(band, 2.5), UMBERW, 0.35, g='body', lo=0)
+        rs = np.random.default_rng(17)
+        for fr in np.linspace(0.12, 0.9, 6):
+            i_ = int(fr * (len(spine) - 1))
+            p_ = spine[i_] + N_[i_] * rs.uniform(-4, 4)
+            d_ = spine[min(i_ + 3, len(spine) - 1)] - spine[max(i_ - 1, 0)]
+            d_ = d_ / (np.hypot(*d_) + 1e-9)
+            F.s(_sm(tuple(p_), tuple(p_ + d_ * 5 + N_[i_] * 1.5), tuple(p_ + d_ * 10)), w=1.3, a=0.8, g='body', lo=0)
     if fetter and 'fore' in joints:
         Jn = joints['fore']
         c = Jn[1] + (Jn[2] - Jn[1]) * 0.3
@@ -1045,6 +1105,9 @@ def _pen_line(F, P, w, a=1.0, lo=0, g='head', rng=None, breaks=1, taper=0.5, gap
         if f1 - f0 < 0.02:
             continue
         run = _sub(P, f0, f1, 5.0)
+        if _LITE[0]:
+            F.s(run, w=w * 0.95, a=a, g=g, lo=lo)       # body size: a plain pen line (a ribbon would blur)
+            continue
         F.s(run, w=w * taper * 0.8, a=a, g=g, lo=lo)
         Q = _ribbon(run, w * rib * rng.uniform(0.85, 1.1), t0=0.25, t1=0.3, lo_w=0.3)
         if Q is not None:
@@ -1097,9 +1160,13 @@ def _lock(b, tip, w, bend=0.18):
     return _ribbon(_sm(tuple(b), tuple(m), tuple(tip)), w, t0=0.15, t1=0.75, lo_w=0.08)
 
 
+_LITE = [0.0, 1.0]     # share of fur locks dropped (set by _bighead(lite=...) for the body-size head)
+
+
 def _lock_row(F, P, out_sign, L, every, rng, w, lo, R, lean=0.6, inset=0.35, a=0.85, bend=0.16, skip=0.0, wav=0.0):
     """a row of tapered fur locks along P (rooted inside, sweeping out past P, leaning back toward P's start).
     skip drops that share of the locks at random; wav (px) lets the roots wander off the row (clumps)"""
+    skip = max(skip, _LITE[0])
     S = _resample(np.asarray(P, float), every)
     N = _normals(S) * out_sign
     T = np.gradient(S, axis=0)
@@ -1110,6 +1177,13 @@ def _lock_row(F, P, out_sign, L, every, rng, w, lo, R, lean=0.6, inset=0.35, a=0
         l = L * rng.uniform(0.6, 1.15)
         b = S[i] - N[i] * (l * inset + rng.normal(0, wav)) + T[i] * rng.normal(0, every * 0.2)
         tip = S[i] + N[i] * l * rng.uniform(0.3, 0.65) - T[i] * l * lean
+        if _LITE[0]:
+            # body size: a lock is one tapered pen flick (an ink shape this small renders as a blot)
+            d_ = tip - b
+            m_ = b + d_ * 0.5 + np.array([-d_[1], d_[0]]) * bend * rng.uniform(-0.3, 1.0)
+            F.s(R(_sm(tuple(b + d_ * 0.25), tuple(m_), tuple(tip))), w=_LITE[1], a=a * rng.uniform(0.75, 1.0),
+                g='head', lo=lo)
+            continue
         Q = _lock(b, tip, w * rng.uniform(0.7, 1.15), bend=bend * rng.uniform(-0.3, 1.0))
         if Q is not None:
             F.ink(R(Q), g='head', lo=lo, a=a * rng.uniform(0.8, 1.0))
@@ -1177,7 +1251,7 @@ BH_COL = (132, 102, 76)     # the close-up wolf's coat: a warm umber (with an oc
 
 
 def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, neck='ground', seed=3, glint=True,
-             rib=1.0, deep=False, glaze=1.0, eye=None):
+             rib=1.0, deep=False, glaze=1.0, eye=None, lock_w=None, lite=0.0):
     """the illustrator's wolf head in profile coords (see the note above). jaw_up turns the upper jaw and skull up
     about the hinge (Fenrir); jaw_down drops the lower jaw (an ordinary wolf). pen: width multiplier (a main
     contour is ~4.2 x pen px). neck: 'ground' (Fenrir's neck lying behind the jaws) | 'ruff' (a shaggy neck and
@@ -1200,7 +1274,8 @@ def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, ne
     Rl = (lambda P: rot(I(P), (0.0, 0.0), jaw_down)) if jaw_down else I
     jaw = jaw_up + jaw_down
     W1, W2, W3 = 4.2 * pen, 2.6 * pen, 1.5 * pen      # main contour, secondary, fine
-    rw = pen * rib                                     # filled shapes (locks, swells) scale with the geometry
+    rw = pen * rib if lock_w is None else lock_w       # filled shapes (locks, swells) scale with the geometry
+    _LITE[0], _LITE[1] = lite, (lock_w or 1.0)         # body-size use: thin the fur locks (see _lock_row)
     g = 150.0
     ca = min(0.95, 0.5 * tone)
     # ------------------------------------------------------------------ profile geometry (closed mouth)
@@ -1233,7 +1308,7 @@ def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, ne
         fm = (GL[-1] + UL[-1]) / 2 * 0.86 + pv * 0.14
         front = _sm(tuple(GL[-1]), tuple(fm), tuple(UL[-1]))
         gape = np.vstack([GL, front[1:-1], UL[::-1], [pv]])
-        F.occ(gape, g='head', lo=0)
+        F.occ(gape, g='gape', lo=0)      # (g='gape': a silhouette leaves the open mouth empty)
         # the roof of the mouth: a band inside the upper teeth, mid-brown with its ridges; the rest a dark void that
         # deepens toward the throat
         NU = _normals(UL)
@@ -1271,14 +1346,14 @@ def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, ne
                 n_ = np.array([t_[1], -t_[0]]) * sg
                 tp = (a_ + b_) / 2 + n_ * h * min(1.0, jaw / 0.4) - t_ * h * 0.15
                 ft = R_(np.vstack([a_, (a_ + tp) / 2 + t_ * h * 0.04, tp, b_]))
-                F.occ(ft, g='head', lo=1)
+                F.occ(ft, g='gape', lo=1)
                 F.wash(ft, UMBERW, 0.75, g='head', lo=1)
                 F.wash(ft, DARK, min(0.9, 0.5 * max(1.0, tone)), g='head', lo=1)
                 F.s(ft, w=W3, a=0.5, g='head', lo=1)
         # the tongue lying in the lower jaw, its tip short of the canine
         tg = Rl(np.vstack([_sm((110, -44), (330, -40), (520, -18), (650, 2), (708, 2), (730, -10)),
                            _sm((730, -10), (722, 14), (640, 24), (480, 22), (300, 6), (110, -8))]))
-        F.occ(tg, g='head', lo=1)
+        F.occ(tg, g='gape', lo=1)
         F.wash(tg, UMBERW, 0.55, g='head', lo=1)
         F.wash(tg, OCHRE, 0.4, g='head', lo=1)
         F.wash(Rl(np.vstack([_sm((150, -38), (400, -30), (620, -2)), _sm((620, 8), (400, -12), (150, -24))])), HIC, 0.3,
@@ -1391,8 +1466,10 @@ def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, ne
             _sm((80, -92), (-30, -62), (-170, -82), (-330, -134), (-490, -196)),
             _sm((-10, -10), (-120, 30), (-260, 24), (-410, -20), (-530, -80)))
     for i, row in enumerate(rows):
+        if lite and i in (0, 3):
+            continue                     # body size: two rows of the cheek ruff are enough
         sw = np.sin(np.linspace(0, math.pi, len(row)))[:, None] * np.array([[-30.0, 64.0]])
-        F.wash(Ru(np.vstack([row, (row + sw)[::-1]])), DARK, 0.3, g='head', lo=3)
+        F.wash(Ru(np.vstack([row, (row + sw)[::-1]])), DARK, 0.3 * (1 - 0.6 * bool(lite)), g='head', lo=3)
         _lock_row(F, row, 1, 96 + 12 * i, 26, rng, 8 * rw, 3, Ru, lean=-0.5, inset=0.12, a=0.72, skip=0.2,
                   wav=7)
     F.wash(Ru(sock), DARK, 0.28, g='head', lo=3)
@@ -1473,6 +1550,7 @@ def _bighead(jaw_up=0.0, jaw_down=0.0, pen=1.0, detail=1, col=None, tone=1.0, ne
     info = dict(eye=Ru([(ex, ey - 6)])[0], nose=Ru([(935, -50)])[0], upper_tip=Ru([(906, 12)])[0],
                 lower_tip=Rl([(900, 70)])[0], ear=Ru([(-296, -884)])[0], gum_lo=Rl(gum_lo), ulip=Ru(ulip),
                 gape=(Ru([(520, 24)])[0] + Rl([(520, 26)])[0]) / 2)
+    _LITE[0] = 0.0
     return F, info
 
 
@@ -1748,9 +1826,24 @@ def _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail):
     chest = [(106, -152), (106, -126), (80, -112)]
     belly = [(80, -112), (30, -104), (-30, -108), (-76, -116), (-104, -126), (-114, -146), (-112, -160)]
     crest = NRb(_sm((58, -188), (90, -224), (116, -258), (134, -278)))
-    throat = NRb(_sm((150, -244), (134, -210), (116, -178), (106, -152)))
-    head = NR(_sm((138, -282), (150, -284), (168, -268), (196, -232), (206, -216), (204, -206), (192, -204),
-                  (176, -214), (160, -228), (150, -246)))
+    # THE HEAD: a horse's skull in profile (flat forehead, long straight nasal line, the soft muzzle with its
+    # nostril and lips, a deep round jowl, the eye high and set back), head-local (u along the head poll -> lip,
+    # v toward the jaw side) in fractions of the head length
+    P0 = np.array([139.0, -282.0])
+    d_ = np.array([0.644, 0.765])
+    n_ = np.array([-d_[1], d_[0]])
+    HL = 100.0
+
+    def HH(*uv):
+        return np.array([P0 + d_ * HL * u + n_ * HL * v for u, v in uv])
+    face = HH((0.0, 0.0), (0.13, -0.045), (0.3, -0.035), (0.55, -0.005), (0.78, 0.035), (0.9, 0.06), (0.975, 0.1),
+              (1.0, 0.16), (0.985, 0.215), (0.95, 0.235))
+    lips = HH((0.95, 0.235), (0.9, 0.245), (0.93, 0.27), (0.925, 0.305), (0.87, 0.315), (0.8, 0.295))
+    under = HH((0.8, 0.295), (0.66, 0.29), (0.53, 0.31), (0.45, 0.37), (0.37, 0.405), (0.28, 0.39), (0.21, 0.33))
+    jowl_end = under[-1]
+    head = NR(_sm(*[tuple(q) for q in np.vstack([face, lips[1:], under[1:]])]))
+    je = (jowl_end - hc) * 1.2 + hc
+    throat = NRb(_sm(tuple(je), tuple(je + (-1.0, 22.0)), (116, -184), (106, -152)))
     head = np.vstack([crest[-1:], head, throat[:1]])
     body = np.vstack([R(_sm(*belly)), R(_sm(*top)), crest, head[1:], throat[1:], R(_sm(*chest))])
     F.occ(body, g='ground', lo=0)
@@ -1760,10 +1853,21 @@ def _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail):
     F.s(crest, w=lw, g='ground', lo=0)
     F.s(head, w=lw, g='ground', lo=0)
     F.s(throat, w=lw, g='ground', lo=0)
+    # the cheekbone's crest and the round of the jaw; the muzzle's soft shadow; the lip line
+    F.s(NR(_sm(*[tuple(q) for q in HH((0.4, 0.12), (0.47, 0.2), (0.49, 0.29), (0.43, 0.36), (0.33, 0.38))])), w=1.5,
+        a=0.75, g='ground', lo=0)
+    F.s(NR(_sm(*[tuple(q) for q in HH((0.9, 0.245), (0.83, 0.255), (0.78, 0.25))])), w=1.3, a=0.9, g='ground', lo=0)
+    F.wash(NR(_sm(*[tuple(q) for q in HH((0.76, 0.06), (0.93, 0.075), (0.99, 0.16), (0.93, 0.29), (0.8, 0.28),
+                                           (0.74, 0.17), (0.76, 0.06))])), DARK,
+           0.22 * tone, g='ground', lo=0)
+    F.wash(NR(_sm(*[tuple(q) for q in HH((0.3, 0.26), (0.46, 0.27), (0.45, 0.36), (0.32, 0.38), (0.24, 0.33),
+                                           (0.3, 0.26))])), DARK, 0.16 * tone, g='ground',
+           lo=0)
     if detail:
         F.s(R(_sm((70, -176), (58, -148), (66, -124))), w=1.2, a=0.45, g='ground', lo=0)
         F.s(R(_sm((-50, -176), (-74, -150), (-66, -124))), w=1.2, a=0.45, g='ground', lo=0)
-        F.s(NR(_sm((158, -260), (166, -240), (176, -226))), w=1.2, a=0.5, g='ground', lo=0)
+        F.s(NR(_sm(*[tuple(q) for q in HH((0.36, 0.06), (0.55, 0.1), (0.72, 0.14))])), w=0.9, a=0.35, g='ground',
+            lo=0)                                                       # the long nasal bone's side
         F.s(R(_sm((10, -176), (14, -140), (8, -110))), w=0.9, a=0.25, g='ground', lo=0)
         # dapples on the grey: a few soft rings of darker wash
         rng = np.random.default_rng(4)
@@ -1772,16 +1876,37 @@ def _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail):
             F.wash(ellpoly(c[0], c[1], 7, 6, 10), DARK, 0.12 * tone, g='ground', lo=0)
         F.wash(np.vstack([R(_sm((-104, -128), (-60, -112), (0, -106), (60, -112))),
                           R(_sm((60, -122), (0, -118), (-60, -124), (-104, -136)))]), DARK, 0.18 * tone, g='ground', lo=0)
-    e = NR([(166, -258)])[0]
-    F.ink(ellpoly(e[0], e[1], 3.2, 2.4, 10), g='ground', lo=0, a=0.9)
-    F.s(NR(arc(166, -259, 6, 4, 200, 340)), w=1.2, g='ground', lo=0)
-    n_ = NR([(198, -220)])[0]
-    F.s(arc(n_[0], n_[1], 4, 3, 120, 330), w=1.3, g='ground', lo=0)
-    F.s(NR(_sm((192, -206), (184, -210))), w=1.3, g='ground', lo=0)
-    ear = NR(_sm((140, -280), (138, -300), (146, -306), (150, -284)))
-    F.occ(np.vstack([ear, ear[:1]]), g='ground', lo=0)
-    F.s(ear, w=1.8, g='ground', lo=0)
-    F.wash(np.vstack([ear, ear[:1]]), col, 0.5 * tone, g='ground', lo=0)
+    # the eye: an almond under a heavy upper lid, high and well back, with the bony orbit above it
+    ec = HH((0.27, 0.1))[0]
+    eu = NR(_sm(*[tuple(q) for q in HH((0.22, 0.105), (0.255, 0.075), (0.3, 0.09), (0.32, 0.115))]))
+    el = NR(_sm(*[tuple(q) for q in HH((0.22, 0.105), (0.26, 0.125), (0.3, 0.13), (0.32, 0.115))]))
+    eyep = np.vstack([eu, el[::-1][1:]])
+    F.ink(eyep, g='ground', lo=0, a=0.88)
+    F.s(eu, w=1.6, g='ground', lo=0)
+    F.s(NR(_sm(*[tuple(q) for q in HH((0.2, 0.08), (0.26, 0.045), (0.33, 0.07))])), w=1.0, a=0.55, g='ground', lo=0)
+    hl = NR(HH((0.285, 0.095)))[0]
+    F.occ(ellpoly(hl[0], hl[1], 1.1, 1.0, 8), g='ground', lo=0)
+    F.wash(ellpoly(hl[0], hl[1], 1.1, 1.0, 8), HIC, 0.6, g='ground', lo=0)
+    # the nostril: an open comma flaring back from the muzzle, and the chin
+    F.s(NR(_sm(*[tuple(q) for q in HH((0.935, 0.085), (0.9, 0.1), (0.895, 0.14), (0.93, 0.15), (0.955, 0.125))])),
+        w=1.5, g='ground', lo=0)
+    F.ink(NR(_sm(*[tuple(q) for q in HH((0.93, 0.095), (0.905, 0.112), (0.902, 0.135), (0.92, 0.14), (0.93, 0.12),
+                                         (0.93, 0.095))])), g='ground', lo=0, a=0.8)
+    F.s(NR(_sm(*[tuple(q) for q in HH((0.86, 0.315), (0.84, 0.285), (0.86, 0.265))])), w=1.0, a=0.6, g='ground', lo=0)
+    # ears: pricked, at the poll, with the far ear behind; a forelock falling on the forehead
+    ear = NR(HH((-0.04, -0.005), (-0.1, -0.16), (-0.08, -0.27), (-0.01, -0.17), (0.07, -0.03)))
+    F.occ(ear, g='ground', lo=0)
+    F.s(_sm(*[tuple(q) for q in ear]), w=1.8, g='ground', lo=0)
+    F.wash(ear, col, 0.55 * tone, g='ground', lo=0)
+    F.s(NR(_sm(*[tuple(q) for q in HH((0.0, -0.04), (-0.05, -0.15), (-0.06, -0.22))])), w=0.9, a=0.5, g='ground', lo=0)
+    far = NR(HH((-0.1, 0.02), (-0.17, -0.12), (-0.16, -0.22), (-0.08, -0.1)))
+    F.occ(far, g='ground', lo=-1)
+    F.s(_sm(*[tuple(q) for q in far]), w=1.5, g='ground', lo=-1)
+    F.wash(far, col, 0.7 * tone, g='ground', lo=-1)
+    for k_ in range(4):
+        a_ = HH((0.02 + 0.02 * k_, -0.02))[0]
+        b_ = HH((0.12 + 0.03 * k_, 0.03 + 0.02 * k_))[0]
+        F.s(NR(_sm(tuple(a_), tuple((a_ + b_) / 2 + d_ * 3 - n_ * 3), tuple(b_))), w=1.1, a=0.8, g='ground', lo=1)
     # mane: strands streaming back, rippling with the stride
     C = _resample(crest, 8)
     for i in range(1, len(C)):
@@ -1791,7 +1916,6 @@ def _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail):
         q = p + np.array([-L * 0.8, -L * 0.45 + wv])
         m = (p + q) / 2 + np.array([0, -6 + wv * 0.5])
         F.s(_sm(tuple(p), tuple(m), tuple(q)), w=1.6, g='ground', lo=0)
-    F.s(NR(_sm((142, -284), (152, -292), (160, -280))), w=1.4, g='ground', lo=0)
     # tail
     tr = R([(-110, -168)])[0]
     sw = math.sin(TAU * mp + 1.0) * (14 if gait in ('gallop', 'leap') else 5)
@@ -1807,18 +1931,24 @@ def _sleipnir_body(F, R, NR, col, phase, mp, gait, tone, saddle, detail):
     for k in range(3):
         F.s(_sm(tuple(tr + [-10 - 6 * k, 2]), tuple(tr + [-40 - 4 * k, 24 - lift * 0.5 + sw]),
                 tuple(tr + [-60 + 4 * k, 60 - lift * 0.9 + sw * 1.3])), w=1.0, a=0.5, g='ground', lo=-6)
-    # bridle and reins
-    F.s(NR(_sm((168, -238), (196, -229))), w=1.2, g='ground', lo=1)
-    F.s(NR(_sm((186, -212), (172, -226), (168, -238))), w=1.0, a=0.8, g='ground', lo=1)
-    F.s(NR(_sm((148, -280), (142, -262))), w=1.2, g='ground', lo=1)
-    mouth = NR([(190, -210)])[0]
-    F.s(ell(mouth[0], mouth[1], 3, 3), w=1.2, g='ground', lo=1)
+    # the bridle: headstall behind the ears, browband, cheekpiece down to the bit ring at the lip corner, noseband
+    # and throatlatch (leather straps: a darker double line); the reins leave from the ring
+    def strap(*uv, w=2.2):
+        P_ = NR(_sm(*[tuple(q) for q in HH(*uv)]))
+        F.s(P_, w=w, a=0.95, g='ground', lo=1)
+    strap((0.05, -0.035), (0.07, 0.12), (0.1, 0.24), (0.2, 0.33))           # headstall over the poll to the throat
+    strap((0.06, -0.02), (0.16, -0.035), w=1.8)                              # browband
+    strap((0.07, 0.21), (0.45, 0.215), (0.86, 0.235))                        # cheekpiece to the bit
+    strap((0.7, 0.015), (0.69, 0.16), (0.68, 0.3))                           # noseband
+    mouth = NR(HH((0.875, 0.24)))[0]
+    F.occ(ellpoly(mouth[0], mouth[1], 3.6, 3.6, 12), g='ground', lo=1)
+    F.s(ell(mouth[0], mouth[1], 3.6, 3.6), w=1.5, g='ground', lo=1)
     F.anchors['rein'] = tuple(mouth)
     F.anchors['withers'] = tuple(R([(60, -190)])[0])
     F.anchors['saddle'] = tuple(R([(14, -186)])[0])
     F.anchors['rein_hand'] = tuple(R([(70, -214)])[0])
     F.anchors['stirrup'] = tuple(R([(10, -120)])[0])
-    F.anchors['head'] = tuple(NR([(170, -250)])[0])
+    F.anchors['head'] = tuple(NR(HH((0.45, 0.2)))[0])
     if saddle:
         # a plain Viking-age saddle: a cloth with a scalloped edge, a low pommel and cantle, the girth and a stirrup
         cloth = R(np.vstack([_sm((-34, -184), (-8, -181), (24, -181), (42, -187)),
@@ -2009,68 +2139,101 @@ def serpent_body(spine, widths, lo=0, col=SERPC, tone=1.0, scales=True, belly=Tr
 
 def _serpent_head(F, H, mouth, lo, col, tone, lw=2.4, detail=1):
     """the great serpent's head in head-local coords (neck join at 0, snout toward +x), mapped by H. mouth: jaw
-    opening in radians. Returns anchors."""
-    J = np.array([18.0, 6.0])
+    opening in radians. A heavy, low, wedge-shaped head (a sea-beast's, not a garden snake's): broad flat crown
+    plated with large scutes, a heavy brow plate hooding a small slit-pupilled eye, a square snout with the nostril
+    on top, lip scales along both jaws, a deep lower jaw with throat folds, recurved fangs. Returns anchors."""
+    J = np.array([20.0, 9.0])
     Jr = lambda P: rot(np.asarray(P, float), J, mouth)
-    top = _sm((-4, -24), (14, -34), (34, -37), (50, -33), (68, -26), (86, -18), (98, -10))
-    tip = _sm((98, -10), (102, -4), (99, 2))
-    uj = _sm((99, 2), (80, 6), (56, 8), (34, 9), (18, 8))
-    lj = _sm((18, 9), (40, 11), (64, 12), (84, 13))
-    chin = _sm((84, 13), (84, 19), (66, 24), (40, 28), (14, 30), (-4, 28))
-    back = _sm((-4, 26), (-8, 2), (-4, -22))
-    skull = np.vstack([top, tip[1:], uj[1:], [(10, 10)], back[::-1][:1], back[::-1]])
-    skull = np.vstack([top, tip[1:], uj[1:], [(4, 18)], [(-4, 26)], back[1:]])
+    top = _sm((-4, -27), (10, -34), (30, -37), (52, -35), (74, -29), (94, -22), (110, -15))
+    tip = _sm((110, -15), (116, -9), (116.5, -2), (112, 3))
+    uj = _sm((112, 3), (92, 6), (66, 7.5), (40, 8.5), (20, 8))
+    lj = _sm((20, 9), (44, 11), (70, 12), (96, 12), (106, 13))
+    chin = _sm((106, 13), (106, 19), (92, 23), (66, 27), (38, 30), (12, 31), (-6, 27))
+    back = _sm((-6, 27), (-14, 6), (-13, -14), (-4, -27))
+    skull = np.vstack([top, tip[1:], uj[1:], [(8, 15)], [(-6, 27)], back[1:]])
     jawp = np.vstack([Jr(lj), Jr(chin)[1:], [Jr([J])[0]]])
     F.occ(H(skull), g='head', lo=lo)
     F.occ(H(jawp), g='head', lo=lo)
     if mouth > 0.04:
         inside = np.vstack([uj[::-1], Jr(lj)])
-        F.ink(H(inside), g='head', lo=lo, a=0.88)
-        for fx in (84, 72):
-            T = np.array([(fx - 3, 4.6), (fx + 3, 4.4), (fx - 1, 17 if fx == 84 else 12)])
+        F.ink(H(inside), g='head', lo=lo, a=0.9)
+        # recurved fangs in the upper jaw (two long, a row of small), small teeth along the lower jaw
+        for fx, L_ in ((99, 15), (89, 10)):
+            y0 = float(np.interp(fx, uj[::-1, 0], uj[::-1, 1]))
+            T = _sm((fx - 2.6, y0 - 0.5), (fx - 1.0, y0 + L_ * 0.6), (fx + 1.6, y0 + L_), (fx + 1.4, y0 + L_ * 0.5),
+                    (fx + 2.6, y0 - 0.5))
             F.occ(H(T), g='head', lo=lo + 1)
-            F.s(H(np.vstack([T, T[:1]])), w=0.9, g='head', lo=lo + 1)
+            F.wash(H(T), CREAMW, 0.4, g='head', lo=lo + 1)
+            F.s(H(T), w=0.9, g='head', lo=lo + 1)
+        for fx in ():
+            y0 = float(np.interp(fx, lj[:, 0], lj[:, 1]))
+            T = Jr(np.array([(fx - 2, y0 + 0.5), (fx + 0.6, y0 - 4.5), (fx + 2, y0 + 0.5)]))
+            F.occ(H(T), g='head', lo=lo + 1)
+            F.s(H(np.vstack([T, T[:1]])), w=0.8, g='head', lo=lo + 1)
     F.s(H(top), w=lw, g='head', lo=lo)
     F.s(H(tip), w=lw, g='head', lo=lo)
-    F.s(H(uj), w=1.8, g='head', lo=lo)
-    F.s(H(Jr(lj)), w=1.6, g='head', lo=lo)
+    F.s(H(uj), w=1.9, g='head', lo=lo)
+    F.s(H(Jr(lj)), w=1.7, g='head', lo=lo)
     F.s(H(Jr(chin)), w=lw, g='head', lo=lo)
     F.s(H(back), w=lw * 0.8, g='head', lo=lo)
-    F.wash(H(skull), col, 0.55 * tone, g='head', lo=lo)
-    F.wash(H(jawp), col, 0.4 * tone, g='head', lo=lo)
-    # brow ridge, eye, nostril, plates
-    F.s(H(_sm((30, -26), (44, -29), (58, -23))), w=2.2, g='head', lo=lo)
-    F.occ(H(ellpoly(46, -18, 6.5, 5, 14)), g='head', lo=lo + 1)
-    F.s(H(ell(46, -18, 6.5, 5)), w=1.5, g='head', lo=lo + 1)
-    F.wash(H(ellpoly(46, -18, 6.5, 5, 14)), OCHRE, 0.45, g='head', lo=lo + 1)
-    F.ink(H(np.array([(46, -23), (47.6, -18), (46, -13), (44.6, -18)])), g='head', lo=lo + 1, a=0.95)
-    F.s(H(arc(92, -9, 2.6, 1.8, 160, 380)), w=1.2, g='head', lo=lo)
+    F.wash(H(skull), col, 0.6 * tone, g='head', lo=lo)
+    F.wash(H(jawp), col, 0.45 * tone, g='head', lo=lo)
+    F.wash(H(np.vstack([top, (top + np.array([0, 12]))[::-1]])), DARK, 0.4 * tone, g='head', lo=lo)
+    F.wash(H(Jr(np.vstack([_sm((20, 20), (60, 21), (100, 17)), _sm((100, 15), (60, 26), (20, 29))]))), CREAMW, 0.3,
+           g='head', lo=lo)
+    # the heavy brow plate hooding a small eye (a slit pupil, no round cartoon eye), the shadow under the plate
+    brow = _sm((36, -26), (46, -30.5), (60, -29.5), (70, -24))
+    F.s(H(brow), w=lw * 1.05, g='head', lo=lo + 1)
+    F.wash(H(np.vstack([brow, _sm((70, -22), (60, -22), (46, -22.5), (36, -24.5))])), DARK, 0.3, g='head', lo=lo + 1)
+    eye = np.vstack([_sm((46, -21), (52, -24.5), (59, -23)), _sm((59, -23), (53, -19.5), (46, -21))])
+    F.occ(H(eye), g='head', lo=lo + 1)
+    F.wash(H(eye), STONE, 0.7, g='head', lo=lo + 1)
+    F.s(H(np.vstack([eye, eye[:1]])), w=1.1, g='head', lo=lo + 1)
+    F.ink(H(np.array([(52.6, -24.2), (53.4, -22), (52.6, -19.8), (51.8, -22)])), g='head', lo=lo + 1, a=0.95)
+    # the nostril on top of the square snout
+    F.ink(H(ellpoly(107, -11, 2.4, 1.5, 10)), g='head', lo=lo, a=0.85)
+    F.s(H(_sm((101, -15), (107, -15), (112, -12))), w=1.0, a=0.7, g='head', lo=lo)
     if detail:
-        for P in (_sm((16, -28), (20, -14), (18, 0)), _sm((62, -24), (64, -12), (60, 0)),
-                  _sm((76, -18), (78, -8), (76, 2)), _sm((24, -4), (36, -6), (52, -8)),
-                  _sm((-2, 12), (10, 14), (16, 22))):
-            F.s(H(P), w=0.9, a=0.45, g='head', lo=lo)
-        F.wash(H(np.vstack([top, (top + np.array([0, 9]))[::-1]])), DARK, 0.3 * tone, g='head', lo=lo)
-    return dict(mouth=tuple(H([(98, 4)])[0]), eye=tuple(H([(46, -18)])[0]), head=tuple(H([(40, -6)])[0]),
-                snout=tuple(H([(102, -4)])[0]), fang=tuple(H([(83, 16)])[0]))
+        # crown scutes: large plates, then smaller overlapping scales down the cheek; lip scales on both jaws
+        for P in (_sm((14, -34), (18, -24), (16, -13)), _sm((30, -37), (32, -29)), _sm((76, -28), (80, -20)),
+                  _sm((90, -23), (92, -15)), _sm((22, -24), (34, -26)), _sm((80, -20), (96, -16)),
+                  _sm((-2, -16), (10, -14), (18, -12))):
+            F.s(H(P), w=1.0, a=0.6, g='head', lo=lo)
+        rng = np.random.default_rng(7)
+        for yy, x0_, x1_ in ((-10, 2, 86), (-4, 6, 96), (2, 4, 30)):
+            for xx in np.arange(x0_ + (3 if yy == -4 else 0), x1_, 6.0):
+                c = (xx + rng.uniform(-0.8, 0.8), yy + rng.uniform(-0.8, 0.8))
+                F.s(H(arc(c[0], c[1], 2.4, 2.0, 100, 260, 6)), w=0.7, a=0.35, g='head', lo=lo)
+        for xx in np.arange(28, 108, 6.5):
+            y0 = float(np.interp(xx, uj[::-1, 0], uj[::-1, 1]))
+            F.s(H(seg((xx, y0 - 0.5), (xx - 0.8, y0 - 4.5), 2)), w=0.8, a=0.55, g='head', lo=lo)
+        for xx in np.arange(28, 100, 6.5):
+            y0 = float(np.interp(xx, lj[:, 0], lj[:, 1]))
+            F.s(H(Jr(seg((xx, y0 + 0.5), (xx - 0.8, y0 + 4.5), 2))), w=0.8, a=0.5, g='head', lo=lo)
+        for k_ in range(3):
+            F.s(H(Jr(_sm((8 + 10 * k_, 26 + 2 * k_), (22 + 10 * k_, 22), (34 + 12 * k_, 26)))), w=0.9, a=0.45,
+                g='head', lo=lo)
+    return dict(mouth=tuple(H([(106, 7)])[0]), eye=tuple(H([(52, -22)])[0]), head=tuple(H([(44, -6)])[0]),
+                snout=tuple(H([(116, -6)])[0]), fang=tuple(H([(100.6, 21)])[0]))
 
 
-def serpent_rising(mouth=0.38, curl=0.0, col=SERPC, tone=1.0, detail=1, neck_h=360.0):
+def serpent_rising(mouth=0.38, curl=0.0, col=SERPC, tone=1.0, detail=1, neck_h=150.0):
     """the Midgard Serpent's head and neck rising out of the sea (local origin = where the neck leaves the water,
     waterline y=0, the head turned to +x). mouth: jaw opening (0 shut, 0.6 open). curl: sway of the neck
     (-1..1). Anchors: mouth (where vapour starts), eye, snout, head, water_back, water_front."""
     F = BFig()
-    sp = [(-40, 40), (-20, -60), (-30 + 40 * curl, -160), (20 + 30 * curl, -250), (60, -neck_h * 0.86),
-          (100, -neck_h)]
+    k_ = neck_h / 360.0
+    sp = [(-60, 40), (-40, -60 * k_), (-40 + 40 * curl, -170 * k_), (10 + 30 * curl, -260 * k_),
+          (60, -neck_h * 0.9), (110, -neck_h)]
     S = _sm(*sp)
-    serpent_body(S, [96, 92, 84, 74, 64, 56], lo=0, col=col, tone=tone, detail=detail, seed=3, cap_tail=False, F=F)
+    serpent_body(S, [112, 108, 100, 92, 84, 76], lo=0, col=col, tone=tone, detail=detail, seed=3, cap_tail=False, F=F)
     end = S[-1]
     tg = S[-1] - S[-6]
     ang = math.atan2(tg[1], tg[0])
-    hang = ang * 0.35 + 0.15
+    hang = ang * 0.12 + 0.12           # the head held low and level, heavy, looking ahead (not a rearing cobra)
 
     def H(P):
-        return rot(np.asarray(P, float) * 2.1, (0, 0), hang) + end + rot([(-30, 0)], (0, 0), hang)[0]
+        return rot(np.asarray(P, float) * 1.95, (0, 0), hang) + end + rot([(-28, 4)], (0, 0), hang)[0]
     A = _serpent_head(F, H, mouth, 1, col, tone, lw=2.8, detail=detail)
     F.anchors.update(A)
     F.anchors['water_back'] = (-80.0, 0.0)
@@ -2619,168 +2782,199 @@ def _shiver(P, amp, u, H):
     return P + np.stack([dx, dy], -1)
 
 
-def yggdrasil(green=False, worlds=False, shiver=0.0, u=0.0, H=1000.0, seed=21, detail=1, falling=0, roots=True):
-    """YGGDRASIL as a BFig (origin at the foot of the trunk on the ground, ~H px tall, crown ~1.2H wide):
-    a broad trunk with bark, three great roots (one to the right, ending at Mimir's well; one to the left, going
-    down toward Hel; one coming forward, where Heimdall's seat is), a branching crown of loose leaf masses.
-    shiver (px) with time u: the whole drawing trembles, more toward the top (shot 083), and `falling` leaves
-    drift down. worlds=True sketches small worlds among the branches (a ring of land with a hall, hills).
-    green=True: the green variant (Hoddmimir's wood, p60 on): GREENW leaf washes and a few leaves in accent ink;
-    otherwise the leaves are olive-grey, never green. Anchors: crown, trunk_top, root_well, root_seat, root_far,
-    worlds (list)."""
+def _pinnate(b, d, L, n, droop, rng, lw_frac=0.3, wid=0.09):
+    """one ash leaf (pinnate): a rachis from b along unit direction d, curving down by droop (radians over its
+    length), with n pairs of narrow leaflets and a terminal one. Returns (outline polygon of the whole leaf, rachis)"""
+    m = 26
+    ts = np.linspace(0, 1, m)
+    ang0 = math.atan2(d[1], d[0])
+    sgn = 1.0 if d[0] >= 0 else -1.0
+    angs = ang0 + sgn * droop * ts ** 1.6
+    steps = np.stack([np.cos(angs), np.sin(angs)], 1) * (L / (m - 1))
+    R_ = b + np.vstack([[0, 0], np.cumsum(steps[:-1], 0)])
+
+    def at(t):
+        i = min(m - 2, int(t * (m - 1)))
+        f = t * (m - 1) - i
+        p = R_[i] * (1 - f) + R_[i + 1] * f
+        q = R_[i + 1] - R_[i]
+        q = q / (np.hypot(*q) + 1e-9)
+        return p, q
+    ll = L * lw_frac
+    ww = L * wid
+    sides = {1: [], -1: []}
+    for sg in (1, -1):
+        for k in range(n):
+            t = 0.22 + 0.7 * k / max(1, n - 1) * (1 - 0.12) + rng.uniform(-0.02, 0.02)
+            p, q = at(min(0.96, t))
+            nr = np.array([-q[1], q[0]]) * sg
+            a = 0.95 + rng.uniform(-0.12, 0.12)
+            dd = q * math.cos(a) + nr * math.sin(a)
+            dn = np.array([-dd[1], dd[0]])
+            l_ = ll * (0.8 + 0.25 * math.sin(math.pi * (k + 1) / (n + 1))) * rng.uniform(0.9, 1.08)
+            tip = p + dd * l_
+            sides[sg].append([p - q * ww * 0.25, p + dd * l_ * 0.45 - dn * ww * 0.5 * sg, tip,
+                              p + dd * l_ * 0.5 + dn * ww * 0.5 * sg, p + q * ww * 0.45])
+    pe, qe = at(1.0)
+    ne = np.array([-qe[1], qe[0]])
+    term = [pe - qe * ww * 0.2 + ne * ww * 0.3, pe + qe * ll * 0.45 + ne * ww * 0.5, pe + qe * ll * 0.95,
+            pe + qe * ll * 0.45 - ne * ww * 0.5, pe - qe * ww * 0.2 - ne * ww * 0.3]
+    out = [R_[0]]
+    for lf in sides[1]:
+        out += lf
+    out += term
+    for lf in sides[-1][::-1]:
+        out += lf[::-1]
+    out.append(R_[0])
+    return np.array(out), R_
+
+
+def yggdrasil(green=False, worlds=False, shiver=0.0, u=0.0, H=1000.0, seed=21, detail=1, falling=0, roots=True,
+              well_seat=True):
+    """YGGDRASIL, THE ASH, as a BFig (origin at the foot of the trunk on the ground; the whole tree, crown included,
+    stands within ~0.96H above the ground and ~1.0H wide, so it frames whole at s 0.86 in 1080 with the base at
+    y ~944: set_tree('whole')). A tall, straight, grey ash trunk (diamond-ridged bark) carrying ascending, upswept
+    branches in an open dome; the foliage is the ash's pinnate leaves, hanging in sprays at the branch ends over a
+    light leaf haze (no round oak masses). Three great roots: one right to Mimir's well (a stone-ringed pool at
+    its end), one left toward Hel, one forward to Heimdall's seat (a stone seat beside it) (well_seat=False leaves
+    the well and seat out). worlds=True: small worlds among the branches (a disc of land with hills and a hall on
+    four branch forks). shiver (px) with time u: the drawing trembles, more toward the top (shot 083); `falling`
+    leaflets drift down. green=True: the green variant (p60 on): GREENW leaf washes and a few leaves in accent ink;
+    otherwise the leaves are olive-grey, never green.
+    Anchors: crown, trunk_top, root_well, root_seat, root_far, worlds (list), well, seat, bbox (x0, y0, x1, y1)."""
     F = BFig()
     rng = np.random.default_rng(seed)
     S = lambda P: _shiver(P, shiver, u, H)
     lw = 4.2
     leafc = GREENW if green else OLIVE
-    segs, tips, fork = _tree_struct(seed, H, H)
-    tw = H * 0.1
-    # ---------------- crown: big airy masses behind (light outline), smaller masses at the twig ends in front
-    back = []
-    for a in np.linspace(-2.75, -0.39, 10):
-        c = np.array([math.cos(a) * H * 0.5, -H * 0.66 + math.sin(a) * H * 0.3]) + rng.normal(0, H * 0.02, 2)
-        back.append((c, H * rng.uniform(0.13, 0.17), H * rng.uniform(0.09, 0.12)))
-    for c0 in ((-H * 0.2, -H * 0.72), (H * 0.18, -H * 0.74), (0, -H * 0.84), (-H * 0.38, -H * 0.58),
-               (H * 0.38, -H * 0.6)):
-        back.append((np.array(c0) + rng.normal(0, H * 0.02, 2), H * 0.15, H * 0.1))
-    front = []
-    for tp in tips[::2]:
-        front.append((tp + rng.normal(0, H * 0.02, 2) + np.array([0, -H * 0.01]), H * rng.uniform(0.06, 0.09),
-                      H * rng.uniform(0.045, 0.065)))
+    tw = H * 0.072                     # trunk half-width at breast height
+    top_y = -H * 0.81                  # the leader's top
+    # ---------------- skeleton: a straight leader; branches in near-opposite pairs, ascending and upswept
+    branches = []                      # (pts (4,), widths (4,), level, lo)
+    tips = []                          # (point, outward direction)
+    forks = []
 
-    def mass(c, rx, ry, lo, a_line, sprays):
-        P = S(_scallop(c, rx, ry, rng, depth=0.2))
-        F.occ(P, g='body', lo=lo)
-        F.wash(P, leafc, (0.42 if green else 0.34), g='body', lo=lo)
-        sh = np.vstack([P[len(P) // 3: 2 * len(P) // 3 + 1], [c + np.array([0, ry * 0.2])]])
-        F.wash(sh, DARK, 0.16, g='body', lo=lo)
-        F.s(P, w=1.5, a=a_line, g='body', lo=lo)
-        if not detail:
-            return
-        # leaf sprays on the mass's rim, pointing out: the ash's pinnate leaves
-        for k in range(sprays):
-            th = rng.uniform(0, TAU)
-            q = c + np.array([math.cos(th) * rx * 0.82, math.sin(th) * ry * 0.82])
-            d = np.array([math.cos(th), math.sin(th) * 0.7])
-            d = d / (np.hypot(*d) + 1e-9)
-            L_ = rx * rng.uniform(0.28, 0.4)
-            stem = S(seg(q, q + d * L_, 4))
-            acc = green and k % 3 == 0
-            (F.red if acc else F.s)(stem, w=1.0, a=0.8 if acc else 0.55, g='body', lo=lo)
-            nrm = np.array([-d[1], d[0]])
-            for t_ in (0.3, 0.55, 0.8, 1.0):
-                b = q + d * L_ * t_
-                for sg in ((-1, 1) if t_ < 1 else (0,)):
-                    tip = b + nrm * sg * rx * 0.07 + d * rx * 0.06
-                    lf = S(np.array([b, (b + tip) / 2 + nrm * 1.2, tip]))
-                    (F.red if acc else F.s)(lf, w=1.0 if acc else 0.85, a=0.75 if acc else 0.5, g='body', lo=lo)
-    for (c, rx, ry) in back:
-        mass(c, rx, ry, -3, 0.55, 4)
-    # ---------------- limbs (each main limb on its own layer, so where two meet one passes in front)
-    lev1 = {}
-    for (p, m, q, w, lev, limb) in segs:
-        if lev == 1:
-            A, Bb, O = _limb_outline([tuple(p - (m - p) * 0.25), tuple(p), tuple(m), tuple(q)],
-                                     [w * 1.15, w, w * 0.86, w * 0.68], step=3.0)
-            lev1[limb] = (A, Bb, w, p, m, q)
-            continue
-        ext = (0.0 if lev == 1 else w * 0.15)
-        p_ = p - (m - p) / (np.hypot(*(m - p)) + 1e-9) * ext
-        A, Bb, O = _limb_outline([tuple(p_), tuple(p), tuple(m), tuple(q)],
-                                 [w * (0.35 if lev == 1 else 0.9), w, w * 0.86, w * 0.68], step=3.0)
+    def bend_pts(p, ang, L, up):
+        """a branch from p leaving at ang (from vertical, + right), curving upward by `up` toward its tip"""
+        pts = [p]
+        a = ang
+        for k in range(3):
+            a = a - math.copysign(up, ang) / 3
+            pts.append(pts[-1] + np.array([math.sin(a), -math.cos(a)]) * L / 3)
+        return [np.asarray(q, float) for q in pts]
+    lev1 = ((0.5, 1.08, 0.4, 0.66), (0.53, -1.1, 0.39, 0.64), (0.6, 0.9, 0.34, 0.56), (0.63, -0.94, 0.33, 0.54),
+            (0.69, 0.72, 0.27, 0.46), (0.71, -0.76, 0.26, 0.44), (0.75, 0.52, 0.17, 0.34), (0.77, -0.56, 0.16, 0.32))
+    for i, (hf, ang, Lf, wf) in enumerate(lev1):
+        p = np.array([0.0, -H * hf])           # rooted on the leader's axis, drawn behind it: a clean junction
+        pts = bend_pts(p, ang + rng.normal(0, 0.04), H * Lf, 0.55)
+        w0 = tw * wf
+        branches.append((pts, [w0 * 1.25, w0, w0 * 0.72, w0 * 0.42], 1, -3 + (i % 2)))
+        for fr in (0.45, 0.72):
+            k_ = fr * 3
+            ia = min(2, int(k_))
+            q0 = pts[ia] + (pts[ia + 1] - pts[ia]) * (k_ - ia)
+            tips.append((q0 + np.array([0.0, w0 * 0.3]), np.array([math.copysign(0.5, ang), 0.85])))
+        forks.append(pts[1])
+        # secondary branches from the upper side, upswept; and the end sprig
+        for j, (fr, da, L2) in enumerate(((0.38, -0.5, 0.42), (0.66, 0.05, 0.36), (0.9, 0.45, 0.26))):
+            k_ = fr * 3
+            ia = min(2, int(k_))
+            q0 = pts[ia] + (pts[ia + 1] - pts[ia]) * (k_ - ia)
+            a2 = ang * (0.55 + 0.25 * j) + math.copysign(da, ang) + rng.normal(0, 0.06)
+            p2 = bend_pts(q0, a2, H * Lf * L2, 0.4)
+            branches.append((p2, [w0 * 0.42, w0 * 0.32, w0 * 0.22, w0 * 0.1], 2, -4))
+            d_ = p2[-1] - p2[-2]
+            tips.append((p2[-1], d_ / (np.hypot(*d_) + 1e-9)))
+        d_ = pts[-1] - pts[-2]
+        tips.append((pts[-1], d_ / (np.hypot(*d_) + 1e-9)))
+    lead = [np.array([0.0, -H * 0.5]), np.array([tw * 0.04, -H * 0.62]), np.array([-tw * 0.04, -H * 0.74]),
+            np.array([0.0, top_y])]
+    branches.append((lead, [tw * 1.24, tw * 0.9, tw * 0.55, tw * 0.12], 0, -1))
+    tips.append((lead[-1], np.array([0.0, -1.0])))
+    for a_ in (-0.35, 0.35):
+        p2 = bend_pts(lead[2], a_, H * 0.1, 0.2)
+        branches.append((p2, [tw * 0.18, tw * 0.13, tw * 0.09, tw * 0.04], 2, -4))
+        tips.append((p2[-1], (p2[-1] - p2[-2]) / (np.hypot(*(p2[-1] - p2[-2])) + 1e-9)))
+    # the crown kept within the frame: everything above the trunk's top pressed down (the dome lower and broader)
+    def comp(p):
+        p = np.asarray(p, float)
+        return np.array([p[0] * 1.14, p[1] if p[1] > -H * 0.5 else -H * 0.5 + (p[1] + H * 0.5) * 0.8]) \
+            if p[1] < -H * 0.5 else p
+    branches = [([comp(q) for q in pts], wd, lev, lo) for (pts, wd, lev, lo) in branches]
+    tips = [(comp(p), d) for (p, d) in tips]
+    # ---------------- the leaf haze behind (soft, wavy-edged washes: the crown's body, no outline)
+    for (c, rx, ry, a) in (((0, -H * 0.7), H * 0.46, H * 0.18, 0.16), ((-H * 0.26, -H * 0.66), H * 0.2, H * 0.12, 0.14),
+                           ((H * 0.26, -H * 0.67), H * 0.2, H * 0.12, 0.14), ((0, -H * 0.84), H * 0.2, H * 0.08, 0.14)):
+        P = S(_scallop(np.array(c), rx, ry, rng, n=26, depth=0.08))
+        F.wash(P, leafc, a * (1.6 if green else 1.0), g='body', lo=-6)
+    # ---------------- limbs: paper, bark wash, both sides inked (the main limbs over the leader where they cross)
+    for pts, wd, lev, lo in branches:
+        A, Bb, O = _limb_outline([tuple(q) for q in pts], wd, step=3.0)
         A, Bb, O = S(A), S(Bb), S(O)
-        # the extension down into the parent (or the trunk) carries wash only: lines start at the joint
-        k0 = int(len(A) * ext / (ext + np.hypot(*(m - p)) + np.hypot(*(q - m))))
-        Ow = O
-        A, Bb = A[k0:], Bb[k0:]
-        # a main limb is paper only from a third of the way up: below that its lines run down over the top of the
-        # trunk, the way a fork is drawn, and the trunk's bark shows between them
-        k1 = int(len(A) * 0.3) if lev == 1 else 0
-        O = np.vstack([A[k1:], Bb[k1:][::-1]])
-        lo = [1, 3, 2, 0][limb]
         F.occ(O, g='body', lo=lo)
-        F.wash(Ow, BARK, 0.5, g='body', lo=lo)
-        ww = lw * (0.9 if lev == 1 else 0.7 if lev == 2 else 0.5)
+        F.wash(O, BARK, 0.5, g='body', lo=lo)
+        ww = lw * (0.85 if lev <= 1 else 0.55)
         F.s(A, w=ww, g='body', lo=lo)
         F.s(Bb, w=ww, g='body', lo=lo)
-        F.wash(np.vstack([Bb, (Bb * 0.6 + A * 0.4)[::-1]]), DARK, 0.18, g='body', lo=lo)
-        if detail and lev <= 2:
-            F.s(S(_sm(tuple(p * 0.6 + m * 0.4), tuple(m), tuple(m * 0.4 + q * 0.6))) + np.array([w * 0.12, 0]), w=1.0,
-                a=0.4, g='body', lo=lo)
-        if lev >= 3 and detail:
-            for t in range(2):
-                b = p + (q - p) * rng.uniform(0.4, 0.9)
-                d = (q - p) / (np.hypot(*(q - p)) + 1e-9) + np.array([rng.uniform(-0.6, 0.6), -0.3])
-                F.s(S(_sm(tuple(b), tuple(b + d * H * 0.018 + [0, -2]), tuple(b + d * H * 0.032))), w=1.0, a=0.6,
-                    g='body', lo=lo)
-    for (c, rx, ry) in front:
-        mass(c, rx, ry, 3, 0.8, 5)
-    # ---------------- trunk and the four main limbs as ONE shape: the trunk's sides run up the outer limbs, the
-    # crotches are where neighbouring limbs' sides cross, so the fork is drawn as one continuous contour
-    left = _sm((-tw * 2.1, 0.0), (-tw * 1.2, -H * 0.06), (-tw * 0.86, -H * 0.17), (-tw * 0.8, -H * 0.3))
-    right = _sm((tw * 0.84, -H * 0.3), (tw * 0.9, -H * 0.18), (tw * 1.28, -H * 0.06), (tw * 2.3, 0.0))
-    L0 = [lev1[i] for i in range(4)]
-    pieces = [left]
-    outline_strokes = []
-    cur = [left]
-    prevA = None
-    for i, (A, Bb, w, p, m, q) in enumerate(L0):
-        # A is the limb's right side (for a limb pointing up), Bb its left side
-        if i == 0:
-            hit = _cross_polylines(Bb, left[::-1]) or None
-            start = 0
-            seg_left = Bb[start:]
-        else:
-            hit = _cross_polylines(prevA, Bb)
-            if hit is None:
-                seg_left = Bb
-            else:
-                ia, ib, pt = hit
-                cur[-1] = np.vstack([cur[-1][:ia + 1], [pt]])
-                seg_left = np.vstack([[pt], Bb[ib + 1:]])
-        cur.append(seg_left)
-        cur.append(np.vstack([Bb[-1:], A[-1:]]))
-        prevA = A[::-1]
-        cur.append(prevA)
-    cur[-1] = np.vstack([cur[-1], right[:1]])
-    cur.append(right)
-    tree_outline = np.vstack(cur)
-    tro = np.vstack([tree_outline, [(tw * 1.2, H * 0.035), (-tw * 1.2, H * 0.035)]])
+        F.wash(np.vstack([Bb, (Bb * 0.62 + A * 0.38)[::-1]]), DARK, 0.2, g='body', lo=lo)
+        if detail and lev <= 1:
+            mid = S(np.array([q * 0.5 + r_ * 0.5 for q, r_ in zip(A[::6], Bb[::6])]))
+            if len(mid) > 3:
+                F.s(mid[1:-1], w=0.9, a=0.35, g='body', lo=lo)
+    # ---------------- the trunk: tall and straight, flaring into the roots, grey ash bark in diamond ridges
+    left = _sm((-tw * 2.3, 0.0), (-tw * 1.35, -H * 0.045), (-tw * 1.04, -H * 0.12), (-tw * 0.92, -H * 0.3),
+               (-tw * 0.7, -H * 0.46), (-tw * 0.62, -H * 0.505))
+    right = _sm((tw * 0.62, -H * 0.505), (tw * 0.7, -H * 0.46), (tw * 0.92, -H * 0.3), (tw * 1.05, -H * 0.12),
+                (tw * 1.4, -H * 0.045), (tw * 2.4, 0.0))
+    tro = np.vstack([left, right, [(tw * 1.2, H * 0.035), (-tw * 1.2, H * 0.035)]])
     F.occ(S(tro), g='body', lo=-1)
-    F.wash(S(_dilate(tro, 1.0)), BARK, 0.55, g='body', lo=-1)
-    shade = np.vstack([_sm((-tw * 2.1, 0.0), (-tw * 1.2, -H * 0.06), (-tw * 0.86, -H * 0.17), (-tw * 0.8, -H * 0.3)),
-                       _sm((-tw * 0.62, -H * 0.27), (-tw * 0.5, -H * 0.18), (-tw * 0.7, -H * 0.08), (-tw * 1.5, 0.0))])
-    F.wash(S(shade), DARK, 0.24, g='body', lo=-1)
-    # ink the contour in long pieces: up the left side, each limb's sides, down the right side
-    strokes = [np.vstack([cur[0], cur[1]])] + cur[2:-2] + [np.vstack([cur[-2], cur[-1]])]
-    for k, P in enumerate(strokes):
-        if len(P) >= 2:
-            F.s(S(P), w=lw * (1.15 if k in (0, len(strokes) - 1) else 0.95), g='body', lo=-1)
-    for (A, Bb, w, p, m, q) in L0:
-        if detail:
-            F.s(S(_sm(tuple(p * 0.6 + m * 0.4), tuple(m), tuple(m * 0.4 + q * 0.6))) + np.array([w * 0.12, 0]), w=1.0,
-                a=0.4, g='body', lo=-1)
-            k0 = int(len(Bb) * 0.3)
-            F.wash(S(np.vstack([Bb[k0:], (Bb * 0.6 + A * 0.4)[k0:][::-1]])), DARK, 0.18, g='body', lo=-1)
+    F.wash(S(_dilate(tro, 1.0)), BARK, 0.5, g='body', lo=-1)
+    F.wash(S(tro), STONE, 0.25, g='body', lo=-1)
+    F.wash(S(np.vstack([left, _sm((-tw * 0.4, -H * 0.5), (-tw * 0.5, -H * 0.3), (-tw * 0.6, -H * 0.1),
+                                    (-tw * 1.5, 0.0))])), DARK, 0.26, g='body', lo=-1)
+    F.s(S(left), w=lw * 1.1, g='body', lo=-1)
+    F.s(S(right), w=lw * 1.1, g='body', lo=-1)
     if detail:
-        for i in range(18):
-            x0 = rng.uniform(-0.75, 0.75) * tw
-            y0 = -H * rng.uniform(0.04, 0.36)
-            L_ = H * rng.uniform(0.05, 0.12)
-            P = np.stack([x0 + tw * 0.07 * np.sin(np.linspace(0, 3, 8) + i), np.linspace(y0, y0 - L_, 8)], 1)
-            F.s(S(P), w=1.2, a=0.5, g='body', lo=-1)
-        for (x0, y0) in ((-0.3, -0.22), (0.45, -0.3)):
-            F.s(S(ell(x0 * tw, y0 * H, tw * 0.14, tw * 0.2)), w=1.6, a=0.7, g='body', lo=-1)
-            F.s(S(ell(x0 * tw, y0 * H, tw * 0.06, tw * 0.1)), w=1.0, a=0.6, g='body', lo=-1)
-    # ---------------- three roots (the far two pass under the trunk's foot, the near one in front of it)
+        # the ash's bark: long shallow ridges that meet and part in diamonds
+        for i in range(7):
+            x0 = (-0.75 + 0.25 * i) * tw
+            ys = np.linspace(-H * 0.03, -H * 0.48, 22)
+            xs = x0 + tw * 0.09 * np.sin(ys / (H * 0.022) + i * 1.3) * (1 if i % 2 else -1)
+            xs = xs * (1 - 0.3 * (-ys / (H * 0.44)))
+            P = np.stack([xs, ys], 1)
+            for k0 in range(0, 22, 7):
+                F.s(S(P[k0:k0 + 6]), w=1.1, a=0.45, g='body', lo=-1)
+    # ---------------- leaves: pinnate sprays clustered at the twig ends, hanging; a few along the limbs
+    sprays = []
+    for (p, d) in tips:
+        n_s = 3 if detail else 2
+        for k in range(n_s):
+            a = math.atan2(d[1], d[0]) + rng.uniform(-1.1, 1.1)
+            dd = np.array([math.cos(a), math.sin(a)])
+            if dd[1] < -0.2:
+                dd = dd * np.array([1.0, 0.4])
+                dd = dd / np.hypot(*dd)
+            b = p + rng.normal(0, H * 0.012, 2)
+            sprays.append((b, dd, H * rng.uniform(0.07, 0.095), rng.uniform(0.5, 1.0)))
+    order = rng.permutation(len(sprays))
+    for idx, si in enumerate(order):
+        b, dd, L, dr = sprays[si]
+        P, R_ = _pinnate(b, dd, L, 4, dr, rng)
+        P, R_ = S(P), S(R_)
+        lo = 2 if idx % 3 else 1
+        F.occ(P, g='body', lo=lo)
+        F.wash(P, leafc, (0.5 if green else 0.42) * (1.25 if idx % 2 else 1.0), g='body', lo=lo)
+        acc = green and idx % 4 == 0
+        (F.red if acc else F.s)(P, w=0.9, a=0.8 if acc else 0.62, g='body', lo=lo)
+    # ---------------- three roots, the well and the seat
     anchors = {}
     if roots:
-        for name, pts, w0 in (('root_far', [(-tw * 1.2, -H * 0.03), (-tw * 3.0, H * 0.0), (-tw * 4.5, H * 0.05),
-                                            (-tw * 5.4, H * 0.12)], tw * 0.8),
-                              ('root_well', [(tw * 1.3, -H * 0.03), (tw * 3.0, H * 0.0), (tw * 4.4, H * 0.02),
-                                             (tw * 5.2, H * 0.05)], tw * 0.75),
-                              ('root_seat', [(tw * 0.15, -H * 0.03), (tw * 0.8, H * 0.04), (tw * 1.5, H * 0.095),
-                                             (tw * 2.1, H * 0.14)], tw * 0.75)):
+        for name, pts, w0 in (('root_far', [(-tw * 1.4, -H * 0.03), (-tw * 3.2, H * 0.0), (-tw * 4.8, H * 0.04),
+                                            (-tw * 6.0, H * 0.1)], tw * 0.85),
+                              ('root_well', [(tw * 1.5, -H * 0.03), (tw * 3.2, H * 0.0), (tw * 4.8, H * 0.02),
+                                             (tw * 5.8, H * 0.05)], tw * 0.8),
+                              ('root_seat', [(tw * 0.15, -H * 0.03), (tw * 0.9, H * 0.04), (tw * 1.6, H * 0.09),
+                                             (tw * 2.2, H * 0.13)], tw * 0.8)):
             A, Bb, O = _limb_outline(pts, [w0, w0 * 0.75, w0 * 0.5, w0 * 0.22], step=3.0)
             lo = 0 if name == 'root_seat' else -5
             F.occ(S(O), g='body', lo=lo)
@@ -2791,35 +2985,77 @@ def yggdrasil(green=False, worlds=False, shiver=0.0, u=0.0, H=1000.0, seed=21, d
             if detail:
                 F.s(S(_sm(*pts[1:])) + np.array([0, -w0 * 0.12]), w=1.0, a=0.4, g='body', lo=lo)
             anchors[name] = tuple(S(np.array([pts[-1]]))[0])
-    # ---------------- small worlds among the branches
+        if well_seat:
+            # Mimir's well at the right root's end: a round of stones about dark water
+            wx, wy = anchors['root_well'][0] + tw * 1.6, H * 0.06
+            rx, ry = tw * 1.5, tw * 0.42
+            water = ellpoly(wx, wy, rx, ry, 30)
+            F.occ(water, g='body', lo=1)
+            F.wash(water, DARK, 0.85, g='body', lo=1)
+            F.ink(ellpoly(wx, wy, rx * 0.8, ry * 0.6, 24), g='body', lo=1, a=0.35)
+            F.s(np.vstack([water, water[:1]]), w=2.0, g='body', lo=1)
+            for t_ in np.linspace(0, TAU, 14, endpoint=False):
+                px, py = wx + math.cos(t_) * (rx + 7), wy + math.sin(t_) * (ry + 4)
+                st_ = ellpoly(px, py + 3, tw * 0.22, tw * 0.12, 10)
+                lo_s = 2 if math.sin(t_) > -0.2 else 0
+                F.occ(st_, g='body', lo=lo_s)
+                F.wash(st_, STONE, 0.45, g='body', lo=lo_s)
+                F.s(np.vstack([st_, st_[:1]]), w=1.4, g='body', lo=lo_s)
+            anchors['well'] = (wx, wy)
+            # Heimdall's seat by the near root: a squared stone block with a low back
+            sx, sy = anchors['root_seat'][0] + tw * 1.4, H * 0.13
+            seat = np.array([(sx - tw * 0.7, sy), (sx - tw * 0.7, sy - tw * 0.75), (sx - tw * 0.55, sy - tw * 1.45),
+                             (sx - tw * 0.3, sy - tw * 1.45), (sx - tw * 0.3, sy - tw * 0.75), (sx + tw * 0.75, sy - tw * 0.75),
+                             (sx + tw * 0.75, sy)])
+            F.occ(seat, g='body', lo=1)
+            F.wash(seat, STONE, 0.5, g='body', lo=1)
+            F.wash(np.array([(sx + tw * 0.2, sy), (sx + tw * 0.2, sy - tw * 0.75), (sx + tw * 0.75, sy - tw * 0.75),
+                             (sx + tw * 0.75, sy)]), DARK, 0.2, g='body', lo=1)
+            F.s(np.vstack([seat, seat[:1]]), w=2.2, g='body', lo=1)
+            F.s(np.array([(sx - tw * 0.3, sy - tw * 0.75), (sx - tw * 0.7, sy - tw * 0.75)]), w=1.2, a=0.6, g='body', lo=1)
+            anchors['seat'] = (sx, sy - tw * 0.75)
+    # ---------------- small worlds among the branches: discs of land with hills and a hall, on branch forks
     wl = []
     if worlds:
-        for (c, r) in (((-H * 0.34, -H * 0.72), H * 0.06), ((H * 0.3, -H * 0.78), H * 0.055),
-                       ((H * 0.02, -H * 0.9), H * 0.05), ((-H * 0.12, -H * 0.58), H * 0.045)):
-            c = np.array(c)
-            P = S(ellpoly(c[0], c[1], r, r * 0.38, 24))
-            F.occ(P, g='body', lo=4)
-            F.wash(P, SAGE, 0.45, g='body', lo=4)
-            F.s(np.vstack([P, P[:1]]), w=1.3, g='body', lo=4)
-            F.s(S(np.array([(c[0] - r * 0.7, c[1]), (c[0] - r * 0.35, c[1] - r * 0.4), (c[0] - r * 0.1, c[1] - r * 0.1),
-                            (c[0] + r * 0.2, c[1] - r * 0.3), (c[0] + r * 0.5, c[1])])), w=1.0, a=0.8, g='body', lo=3)
-            hall = S(np.array([(c[0] + r * 0.05, c[1] + r * 0.05), (c[0] + r * 0.05, c[1] - r * 0.12),
-                               (c[0] + r * 0.25, c[1] - r * 0.26), (c[0] + r * 0.45, c[1] - r * 0.12),
-                               (c[0] + r * 0.45, c[1] + r * 0.05)]))
-            F.s(hall, w=1.0, a=0.85, g='body', lo=4)
-            wl.append(tuple(c))
-    # ---------------- falling leaves
+        for k, (bi, fr, r) in enumerate(((0, 0.55, 0.065), (1, 0.6, 0.06), (2, 0.92, 0.05), (3, 0.9, 0.05),
+                                         (6, 0.95, 0.042))):
+            pts = branches[[i for i, b_ in enumerate(branches) if b_[2] == 1][bi]][0]
+            k_ = fr * 3
+            ia = min(2, int(k_))
+            c = pts[ia] + (pts[ia + 1] - pts[ia]) * (k_ - ia)
+            r = H * r
+            c = c + np.array([0.0, -r * 0.3])
+            disc = S(ellpoly(c[0], c[1], r, r * 0.36, 26))
+            F.occ(disc, g='body', lo=4)
+            F.wash(disc, SAGE if not green else GREENW, 0.5, g='body', lo=4)
+            F.wash(S(np.vstack([ellpoly(c[0], c[1], r, r * 0.36, 26)[13:], [(c[0] - r, c[1] + r * 0.05)]])), DARK, 0.2,
+                   g='body', lo=4)
+            F.s(np.vstack([disc, disc[:1]]), w=1.4, g='body', lo=4)
+            hill = S(np.array([(c[0] - r * 0.8, c[1] - r * 0.05), (c[0] - r * 0.5, c[1] - r * 0.38),
+                               (c[0] - r * 0.25, c[1] - r * 0.12), (c[0] - r * 0.05, c[1] - r * 0.22)]))
+            F.s(_sm(*[tuple(q) for q in hill]), w=1.1, a=0.8, g='body', lo=4)
+            hall = S(np.array([(c[0] + r * 0.08, c[1] + r * 0.02), (c[0] + r * 0.08, c[1] - r * 0.2),
+                               (c[0] + r * 0.3, c[1] - r * 0.42), (c[0] + r * 0.62, c[1] - r * 0.2),
+                               (c[0] + r * 0.62, c[1] + r * 0.02)]))
+            F.occ(hall, g='body', lo=4)
+            F.wash(hall, UMBERW, 0.45, g='body', lo=4)
+            F.s(hall, w=1.2, g='body', lo=4)
+            wl.append(tuple(S(c[None])[0]))
+    # ---------------- falling leaflets
     for i in range(falling):
         r_ = np.random.default_rng(seed * 100 + i)
         ph = (r_.uniform() + u * 0.18) % 1.0
-        x0 = r_.uniform(-0.55, 0.55) * H
-        y = -H * 0.75 + ph * H * 0.95
+        x0 = r_.uniform(-0.5, 0.5) * H
+        y = -H * 0.62 + ph * H * 0.66
         x = x0 + H * 0.03 * math.sin(u * 2.2 + i)
         ang = u * 3 + i
-        P = rot(ellpoly(0, 0, H * 0.008, H * 0.003, 8), (0, 0), ang) + np.array([x, y])
+        P = rot(ellpoly(0, 0, H * 0.009, H * 0.0028, 8), (0, 0), ang) + np.array([x, y])
         F.wash(P, leafc, 0.6, g='body', lo=4)
         F.s(np.vstack([P, P[:1]]), w=0.8, a=0.8 * (1 - ph * 0.5), g='body', lo=4)
-    anchors.update(crown=(0.0, -H * 0.78), trunk_top=tuple(fork), worlds=wl)
+    allp = np.vstack([p_['P'].reshape(-1, 2) for p_ in F.parts if p_['k'] in ('f', 's')])
+    anchors.update(crown=(0.0, -H * 0.7), trunk_top=(0.0, -H * 0.4), worlds=wl,
+                   bbox=(float(allp[:, 0].min()), float(allp[:, 1].min()), float(allp[:, 0].max()),
+                         float(allp[:, 1].max())))
     F.anchors = anchors
     return F
 
@@ -3845,37 +4081,311 @@ def shoe_scraps(sk, x, y, s=1.0, n=2, seed=6, spread=60.0):
     return out
 
 
+def _dash_outline(F, P, dash=9.0, gap=7.0, w=1.8, a=0.9, lo=0, closed=True):
+    """a dotted (dashed) outline of P: the shape of a thing that is not there"""
+    P = np.asarray(P, float)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    R = _resample(P, 1.5)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(R, axis=0).T))])
+    t = 0.0
+    while t < d[-1]:
+        m = (d >= t) & (d <= t + dash)
+        if m.sum() >= 2:
+            F.s(R[m], w=w, a=a, g='body', lo=lo)
+        t += dash + gap
+
+
+def sword_fig(dotted=False, L=360.0, detail=1):
+    """A VIKING SWORD lying flat, point to +x (shot 091, the duels card): a straight double-edged blade with its
+    fuller, a short straight cross-guard, a cord-wrapped grip and a three-lobed pommel; ~L px long (the hilt at
+    x < 0, the guard at x = 0). dotted=True: the same sword as a dotted outline only (the sword Freyr gave away: the
+    shape of what is missing). Anchors: hilt (the grip's middle), guard, tip, pommel."""
+    F = BFig()
+    bl = L * 0.76
+    blade = _sm((0, -12.5), (bl * 0.5, -11.5), (bl * 0.9, -9.5), (bl, 0), (bl * 0.9, 9.5), (bl * 0.5, 11.5), (0, 12.5))
+    guard = np.array([(-7, -36), (1, -38), (2, 38), (-7, 36)])
+    guard = _sm(*[tuple(q) for q in guard], (-9, 0), (-7, -36))
+    grip = np.array([(-62, -8), (-8, -9.5), (-8, 9.5), (-62, 8)])
+    base = np.array([(-70, -22), (-62, -23), (-62, 23), (-70, 22)])
+    lobes = np.vstack([arc(-74, -14, 9, 9, 90, 270, 10), arc(-78, 0, 9, 8, 90, 270, 10), arc(-74, 14, 9, 9, 90, 270, 10)])
+    lobes = np.vstack([[(-70, -22)], lobes, [(-70, 22)]])
+    parts = ((blade, IRON, 0.5), (guard, GOLDH, 0.45), (grip, UMBERW, 0.6), (base, GOLDH, 0.45), (lobes, GOLDH, 0.5))
+    if dotted:
+        for P, _, _ in parts:
+            _dash_outline(F, P)
+        _dash_outline(F, np.array([(10.0, 0.0), (bl * 0.72, 0.0)]), dash=7, gap=8, w=1.2, a=0.6, closed=False)
+    else:
+        for P, col, wa in parts:
+            F.occ(P, g='body', lo=0)
+            F.wash(P, col, wa, g='body', lo=0)
+            F.s(np.vstack([P, P[:1]]), w=1.9, g='body', lo=0)
+        # the fuller and the edge's bright bevel; the grip's cord wrapping
+        F.s(seg((12, -1.6), (bl * 0.7, -1.2), 12), w=1.0, a=0.6, g='body', lo=0)
+        F.s(seg((12, 1.6), (bl * 0.7, 1.2), 12), w=1.0, a=0.6, g='body', lo=0)
+        F.wash(np.vstack([_sm((4, -11.5), (bl * 0.5, -10.5), (bl * 0.9, -8.6)), _sm((bl * 0.9, -6), (bl * 0.5, -7),
+                                                                                (4, -8))]), HIC, 0.5, g='body', lo=0)
+        if detail:
+            for xx in np.arange(-58, -10, 7.0):
+                F.s(seg((xx, -8.5), (xx + 5, 8.5), 2), w=1.0, a=0.6, g='body', lo=0)
+            for yy in (-14, 0, 14):
+                F.s(arc(-76 + (2 if yy else -2), yy, 4, 4, 100, 260, 6), w=0.9, a=0.5, g='body', lo=0)
+    F.anchors.update(hilt=(-35.0, 0.0), guard=(0.0, 0.0), tip=(bl, 0.0), pommel=(-80.0, 0.0))
+    return F
+
+
+def sword(sk, x, y, s=1.0, f=1, ang=0.0, dotted=False, L=360.0, layer=None):
+    """the sword lying at (x, y) = the guard's centre, point toward f; dotted=True the dotted outline of a missing
+    sword. Returns anchors (hilt, guard, tip, pommel)."""
+    return _prop(sk, sword_fig(dotted, L), x, y, s, f, ang, layer)
+
+
+def scabbard_empty_fig(L=420.0):
+    """an EMPTY SCABBARD lying flat, mouth at the left (x = 0), chape to +x: wood and leather, tapering, a bronze
+    throat-band and an openwork chape, a belt strap with its buckle through the suspension loop; out of its dark,
+    empty mouth stands the dotted outline of the hilt that should be there (the sword he gave away). Anchors: mouth,
+    chape, hilt (where the dotted grip is)."""
+    F = BFig()
+    w0, w1 = 30.0, 20.0
+    top = _sm((0, -w0 / 2), (L * 0.5, -w0 * 0.45), (L * 0.92, -w1 / 2), (L, -3))
+    bot = _sm((L, 3), (L * 0.92, w1 / 2), (L * 0.5, w0 * 0.45), (0, w0 / 2))
+    body = np.vstack([top, _sm((L, -3), (L + 9, 0), (L, 3))[1:-1], bot])
+    F.occ(body, g='body', lo=0)
+    F.wash(body, UMBERW, 0.6, g='body', lo=0)
+    F.wash(np.vstack([top, (top + np.array([0, 7.0]))[::-1]]), HIC, 0.25, g='body', lo=0)
+    F.s(np.vstack([body, body[:1]]), w=2.2, g='body', lo=0)
+    F.s(_sm((8, 2), (L * 0.5, 1.5), (L * 0.9, 1)), w=1.0, a=0.45, g='body', lo=0)     # the seam of the leather
+    # the empty mouth, dark
+    F.ink(ellpoly(1.5, 0, 4.5, w0 / 2 - 1.5, 14), g='body', lo=1, a=0.9)
+    for (x0_, x1_, wv) in ((2, 26, w0), (L - 70, L + 2, w1)):
+        k_ = np.array([(x0_, -wv / 2 - 3), (x1_, -wv / 2 - 2), (x1_, wv / 2 + 2), (x0_, wv / 2 + 3)])
+        F.occ(k_, g='body', lo=1)
+        F.wash(k_, GOLDH, 0.5, g='body', lo=1)
+        F.s(np.vstack([k_, k_[:1]]), w=1.6, g='body', lo=1)
+    for c in (L - 52, L - 30):
+        F.s(ell(c, 0, 6, 5), w=1.1, a=0.75, g='body', lo=1)                         # the chape's openwork
+    # the belt strap through the suspension loop, running off diagonally
+    strap = np.vstack([seg((L * 0.2 - 40, -w0 / 2 - 90), (L * 0.2 + 30, w0 / 2 + 60), 2),
+                       seg((L * 0.2 + 46, w0 / 2 + 60), (L * 0.2 - 24, -w0 / 2 - 90), 2)])
+    F.occ(strap, g='body', lo=2)
+    F.wash(strap, UMBERW, 0.7, g='body', lo=2)
+    F.s(np.vstack([strap, strap[:1]]), w=1.5, g='body', lo=2)
+    for k_ in range(3):
+        q = np.array([L * 0.2 - 30 + k_ * 22, -w0 / 2 - 76 + k_ * 50])
+        F.s(seg(q, q + (14, 0), 2), w=0.9, a=0.6, g='body', lo=2)
+    # the dotted hilt standing out of the mouth
+    G = sword_fig(dotted=True, L=380.0)
+    for p_ in G.parts:
+        F.parts.append(dict(p_, P=p_['P'] + np.array([-4.0, 0.0]), lo=4))
+    F.parts = [p_ for p_ in F.parts if not (p_['lo'] == 4 and p_['P'][:, 0].min() > 6)]   # only the hilt shows
+    F.anchors.update(mouth=(0.0, 0.0), chape=(L, 0.0), hilt=(-40.0, 0.0))
+    return F
+
+
+def scabbard_empty(sk, x, y, s=1.0, f=1, ang=0.0, L=420.0, layer=None):
+    """the empty scabbard lying at (x, y) = its mouth, with the dotted hilt of the missing sword. Returns anchors."""
+    return _prop(sk, scabbard_empty_fig(L), x, y, s, f, ang, layer)
+
+
+def _offcut_sole(x0, x1, ytop, ybot, n, seed=5):
+    """a thick sole built of leather OFFCUTS, side view: n layers from ytop (under the upper) down to ybot (the
+    ground), each layer two or three toe- and heel-pieces (crescents and wedges, rounded at the sole's ends) laid
+    end to end with ragged overhangs. Returns ([(polygon, tone, layer index)], stitch polylines)."""
+    rng = np.random.default_rng(seed)
+    hh = (ybot - ytop) / n
+    pieces, stitches = [], []
+    tones = ((UMBERW, 0.5), (OCHRE, 0.4), (UMBERW, 0.65), (TERRA, 0.35), (UMBERW, 0.42), (OCHRE, 0.5))
+    for k in range(n):
+        ya, yb = ytop + k * hh, ytop + (k + 1) * hh
+        o0, o1 = rng.uniform(-6, 5), rng.uniform(-5, 7)
+        xa, xb = x0 + o0 + k * 1.5, x1 + o1 - k * 2.0
+        m = 2 if rng.random() < 0.5 else 3
+        cuts = np.sort(rng.uniform(0.25, 0.75, m - 1)) if m == 2 else np.array([0.3, 0.64]) + rng.uniform(-0.05, 0.05, 2)
+        edges = [xa] + [xa + (xb - xa) * c for c in cuts] + [xb]
+        for j in range(m):
+            l, r = edges[j], edges[j + 1]
+            sl = rng.uniform(-6, 6)                      # the joints are cut on the slant
+            top = np.stack([np.linspace(l + 1.5, r - 1.5, 8), ya + 0.6 + rng.normal(0, 0.6, 8)], 1)
+            bot = np.stack([np.linspace(r - 1.5 - sl, l + 1.5 + sl, 8), yb - 0.6 + rng.normal(0, 0.6, 8)], 1)
+            P = [top, bot]
+            if j == m - 1:                               # the toe end: a rounded crescent edge
+                P.insert(1, arc(r - hh * 0.4, (ya + yb) / 2, hh * 0.55, (yb - ya) / 2, -80, 80, 8))
+            if j == 0:
+                P.append(arc(l + hh * 0.4, (ya + yb) / 2, hh * 0.55, (yb - ya) / 2, 100, 260, 8))
+            poly_ = np.vstack(P)
+            col, a_ = tones[(k * 3 + j) % len(tones)]
+            pieces.append((poly_, col, a_ * rng.uniform(0.85, 1.15), k))
+        # a running stitch along the layer's middle
+        ym = (ya + yb) / 2 + rng.uniform(-1, 1)
+        for xx in np.arange(xa + 10, xb - 10, 11.0):
+            stitches.append((np.array([(xx, ym), (xx + 6, ym + 0.4)]), k))
+    # thread binding the layers: short vertical stitches across each seam at a few places
+    for xx in np.linspace(x0 + 30, x1 - 30, 5):
+        for k in range(1, n):
+            y_ = ytop + k * hh
+            stitches.append((np.array([(xx + rng.uniform(-3, 3), y_ - hh * 0.3), (xx + rng.uniform(-2, 2), y_ + hh * 0.3)]),
+                             k))
+    return pieces, stitches
+
+
+def _turnshoe_upper(x0, x1, ys, h):
+    """a plain Viking-age turnshoe's upper, side view (heel at x0, toe at x1), standing on y = ys, h tall: the low
+    ankle with its toggle strap"""
+    L = x1 - x0
+    up = _sm((x0 + 4, ys), (x0 - L * 0.03, ys - h * 0.4), (x0 - L * 0.01, ys - h * 0.78), (x0 + L * 0.05, ys - h * 0.86),
+             (x0 + L * 0.17, ys - h * 0.78), (x0 + L * 0.29, ys - h * 0.98), (x0 + L * 0.36, ys - h * 0.92),
+             (x0 + L * 0.55, ys - h * 0.64), (x0 + L * 0.78, ys - h * 0.4), (x1 - L * 0.04, ys - h * 0.26),
+             (x1 + L * 0.01, ys - h * 0.12), (x1 - 2, ys))
+    return up
+
+
+def _turnshoe_inside(L, x0, ys, h):
+    """the dark inside of the empty shoe seen through its opening"""
+    return np.vstack([_sm((x0 + L * 0.05, ys - h * 0.86), (x0 + L * 0.17, ys - h * 0.78), (x0 + L * 0.29, ys - h * 0.98)),
+                      _sm((x0 + L * 0.27, ys - h * 0.86), (x0 + L * 0.16, ys - h * 0.68), (x0 + L * 0.07, ys - h * 0.76))])
+
+
+def _turnshoe_marks(L, x0, ys, h):
+    """the turnshoe's seam and toggle strap as polylines (no round 'eye': a toggle bar across the instep)"""
+    return [_sm((x0 + L * 0.06, ys - h * 0.12), (x0 + L * 0.45, ys - h * 0.1), (x0 + L * 0.95, ys - h * 0.08)),
+            _sm((x0 + L * 0.3, ys - h * 0.96), (x0 + L * 0.33, ys - h * 0.6), (x0 + L * 0.3, ys - h * 0.3)),
+            seg((x0 + L * 0.2, ys - h * 0.56), (x0 + L * 0.4, ys - h * 0.62), 3),
+            seg((x0 + L * 0.38, ys - h * 0.7), (x0 + L * 0.42, ys - h * 0.54), 3)]
+
+
 def thick_shoe_fig(layers=7, ghost=False):
-    """Vidar's shoe, side view, toe to +x: a plain leather turnshoe on a sole built up of many layers of scraps
-    (layers lines). ghost=True: dotted outline only (the scraps gathering into it). ~240 px long. Anchors: sole
-    (centre of the bottom, where it stands), toe, ankle."""
+    """Vidar's shoe, side view, toe to +x: a plain leather turnshoe on a very thick sole BUILT OF OFFCUTS: toe- and
+    heel-pieces (crescents and wedges, in different leathers) laid end to end in layers, ragged at the edges, held
+    with running stitches and binding thread. ghost=True: dotted outline only (the scraps gathering into it).
+    ~240 px long. Anchors: sole (centre of the bottom, where it stands), toe, ankle."""
     F = BFig()
     th = 9.0 * layers
-    upper = _sm((-100, -th), (-106, -th - 30), (-98, -th - 56), (-60, -th - 62), (-30, -th - 50), (20, -th - 38),
-                (70, -th - 26), (112, -th - 10), (124, -th))
-    sole = np.array([(-104, -th), (124, -th), (126, -th * 0.5), (118, 0), (-100, 0), (-108, -th * 0.5)])
-    O = np.vstack([upper, sole[1:4], sole[4:], sole[:1]])
+    up = _turnshoe_upper(-104, 124, -th, 60)
     if ghost:
-        for P in (upper, np.vstack([sole, sole[:1]])):
-            R = _resample(P, 8)
-            for i in range(0, len(R) - 1, 2):
-                F.s(R[i:i + 2], w=1.6, a=0.7, g='body', lo=0)
+        _dash_outline(F, up, closed=False)
+        _dash_outline(F, np.array([(-104, -th), (124, -th), (124, 0), (-104, 0)]))
         F.anchors.update(sole=(0.0, 0.0), toe=(124.0, -th), ankle=(-80.0, -th - 60))
         return F
-    F.occ(O, g='body', lo=0)
-    F.wash(upper.tolist() and np.vstack([upper, [(-100, -th)]]), UMBERW, 0.55, g='body', lo=0)
-    F.wash(np.vstack([sole, sole[:1]]), UMBERW, 0.7, g='body', lo=0)
-    F.s(upper, w=2.2, g='body', lo=0)
-    F.s(np.vstack([sole, sole[:1]]), w=2.2, g='body', lo=0)
-    for k in range(1, layers):
-        yy = -th * k / layers
-        F.s(seg((-104 + 2, yy), (118 + 2, yy), 20), w=1.0, a=0.7, g='body', lo=0)
-    F.s(_sm((-98, -th - 56), (-60, -th - 40), (-10, -th - 30), (60, -th - 18), (110, -th - 6)), w=1.0, a=0.55, g='body',
-        lo=0)
-    F.s(_sm((-30, -th - 50), (-24, -th - 30), (-28, -th - 4)), w=1.0, a=0.6, g='body', lo=0)
-    F.s(ell(-36, -th - 46, 4, 3), w=1.2, g='body', lo=0)
+    Pu = np.vstack([up, [(-100, -th)]])
+    F.occ(Pu, g='body', lo=1)
+    F.wash(Pu, UMBERW, 0.55, g='body', lo=1)
+    F.s(up, w=2.2, g='body', lo=1)
+    F.wash(_turnshoe_inside(228.0, -104.0, -th, 60.0), DARK, 0.6, g='body', lo=1)
+    for P in _turnshoe_marks(228.0, -104.0, -th, 60.0):
+        F.s(P, w=1.2, a=0.7, g='body', lo=1)
+    pieces, stitches = _offcut_sole(-106, 126, -th, 0, layers)
+    for P, col, a_, k in pieces:
+        F.occ(P, g='body', lo=0)
+        F.wash(P, col, a_, g='body', lo=0)
+        F.s(np.vstack([P, P[:1]]), w=1.5, g='body', lo=0)
+    for P, k in stitches:
+        F.s(P, w=1.0, a=0.75, g='body', lo=0)
     F.anchors.update(sole=(0.0, 0.0), toe=(124.0, -th), ankle=(-80.0, -th - 60))
     return F
+
+
+def shoe_layers(sk, cx, cy, s, t_upper, lands, layer=30):
+    """Vidar's shoe built up as the narration names it (drop-in for ch4_thick_shoe, same arguments): the turnshoe's
+    upper inked at t_upper with a dotted guide where the sole will be, then the sole of offcuts one layer at each
+    time in lands (from just under the upper down to the ground at cy), each layer's pieces landing together with
+    their stitches. Spans x cx-180s .. cx+200s, the sole cy-150s .. cy. Returns anchors (top, sole, toe)."""
+    L0 = sk.layer
+    sk.on(layer)
+    n = max(1, len(lands))
+    x0, x1 = cx - 180 * s, cx + 200 * s
+    ys = cy - 150 * s
+    up = _turnshoe_upper(x0 + 8 * s, x1 - 8 * s, ys, 118 * s)
+    sk.at(t_upper)
+    Pu = np.vstack([up, [(x0 + 10 * s, ys)]])
+    sk.occ(Pu)
+    sk.add(up, w=2.6)
+    sk.wash(_turnshoe_inside(x1 - x0 - 16 * s, x0 + 8 * s, ys, 118 * s), DARK, 0.6)
+    for P in _turnshoe_marks(x1 - x0 - 16 * s, x0 + 8 * s, ys, 118 * s):
+        sk.add(P, w=1.4, a=0.75)
+    sk.wash(Pu, UMBERW, 0.45)
+    sk.at(t_upper + 0.4)
+    for q in _dashed_np(np.array([(x0, ys), (x0, cy), (x1, cy), (x1, ys)]), 9 * s, 8 * s):
+        sk.add(q, w=1.2, a=0.45, wob=0.05, dur=0.04, adv=0.2)
+    pieces, stitches = _offcut_sole(x0, x1, ys, cy, n, seed=9)
+    for k, tk in enumerate(lands):
+        sk.at(tk)
+        for P, col, a_, kk in pieces:
+            if kk == k:
+                sk.occ(P, dur=0.05)
+                sk.add(np.vstack([P, P[:1]]), w=1.7, dur=0.18)
+                sk.wash(P, col, a_, dur=0.3)
+        sk.at(tk + 0.2)
+        for P, kk in stitches:
+            if kk == k:
+                sk.add(P, w=1.1, a=0.8, dur=0.03, adv=0.1)
+    sk.on(L0)
+    return dict(top=(cx, ys - 130 * s), sole=(cx, cy), toe=(x1, ys))
+
+
+def _dashed_np(P, dash, gap):
+    R = _resample(np.asarray(P, float), 1.5)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(R, axis=0).T))])
+    out, t = [], 0.0
+    while t < d[-1]:
+        m = (d >= t) & (d <= t + dash)
+        if m.sum() >= 2:
+            out.append(R[m])
+        t += dash + gap
+    return out
+
+
+def cobbler_trim(sk, x, y, s=1.0, ang=0.0, layer=None, knife=True):
+    """the cobbler at work (shot 100): a leather sole seen from above at (x, y), its toe-piece being cut away: the
+    knife's blade lies across the toe on the cut line, the crescent scrap curling up off the edge, a second scrap
+    (the heel-piece) already lying by it, stitch holes round the sole. Returns anchors (sole, scrap, knife_tip)."""
+    L0 = sk.layer
+    if layer is not None:
+        sk.on(layer)
+    c = np.array([x, y], float)
+    X = lambda P: rot(np.asarray(P, float) * s, (0, 0), ang) + c
+    sole = _sm((-200, 0), (-190, -40), (-140, -58), (-60, -50), (20, -54), (100, -70), (160, -60), (196, -30),
+               (206, 0), (196, 34), (160, 58), (100, 62), (20, 40), (-60, 42), (-140, 56), (-190, 40), (-200, 0))
+    cutx = 150.0
+    body = sole[sole[:, 0] < cutx]
+    sk.occ(X(body))
+    sk.add(X(np.vstack([body, body[:1]])), w=2.2)
+    sk.wash(X(body), UMBERW, 0.5)
+    for q in _resample(_toward(body, body.mean(0), 0.9), 14.0):
+        sk.inkfill(X(ellpoly(q[0], q[1], 1.6, 1.6, 6)), a=0.8, dur=0.02)
+    # the toe scrap cut off past the line, nudged away, one corner curling up (its pale flesh side showing)
+    toe = sole[sole[:, 0] >= cutx]
+    toe = np.vstack([[(cutx, float(np.interp(cutx, body[:len(body) // 2, 0], body[:len(body) // 2, 1])))], toe,
+                     [(cutx, float(np.interp(cutx, body[len(body) // 2:, 0][::-1], body[len(body) // 2:, 1][::-1])))]])
+    toe = rot(toe, (cutx, 0), -0.14) + np.array([58.0, -10.0])
+    sk.occ(X(toe))
+    sk.add(X(np.vstack([toe, toe[:1]])), w=1.9)
+    sk.wash(X(toe), UMBERW, 0.55)
+    tc = toe[np.argmin(toe[:, 1])]
+    curl = np.array([tc + (-4, 4), tc + (8, -10), tc + (16, -4), tc + (6, 8)])
+    sk.occ(X(curl))
+    sk.wash(X(curl), CREAMW, 0.7)
+    sk.add(X(_sm(*[tuple(q) for q in curl])), w=1.4)
+    # the knife lying along the cut, its edge on the line, the handle running off below the sole
+    blade = np.array([(cutx + 2, -70), (cutx + 6, 40), (cutx + 26, 40), (cutx + 22, -40)])
+    hd = np.vstack([[(cutx + 6, 40)], [(cutx + 26, 40)], arc(cutx + 18, 150, 13, 18, 0, 180, 10), [(cutx + 5, 150)]])
+    if knife:
+        for P, col, wa in ((blade, IRON, 0.5), (hd, UMBERW, 0.6)):
+            sk.occ(X(P))
+            sk.add(X(np.vstack([P, P[:1]])), w=1.8)
+            sk.wash(X(P), col, wa)
+        sk.add(X(seg((cutx + 9, -44), (cutx + 12, 34), 6)), w=1.0, a=0.5)
+        for yy in (80, 120):
+            sk.inkfill(X(ellpoly(cutx + 16, yy, 3.0, 3.0, 8)), a=0.85, dur=0.02)
+    else:
+        sk.add(X(seg((cutx + 3, -60), (cutx + 6, 50), 8)), w=1.2, a=0.6)          # the fresh cut edge
+    # the heel-piece trimmed earlier, lying by
+    hp = _crescent(np.array([-250.0, 70.0]), 2.6, 34, th=0.5)
+    sk.occ(X(hp))
+    sk.add(X(np.vstack([hp, hp[:1]])), w=1.6)
+    sk.wash(X(hp), UMBERW, 0.55)
+    sk.layer = L0
+    return dict(sole=tuple(X([(0, 0)])[0]), scrap=tuple(X([(cutx + 50, -10)])[0]), knife_tip=tuple(X([(cutx + 2, -70)])[0]),
+                heel=tuple(X([(-250, 70)])[0]))
 
 
 def thick_shoe(sk, x, y, s=1.0, f=1, ang=0.0, layers=7, ghost=False, layer=None):

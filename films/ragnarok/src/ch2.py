@@ -198,6 +198,126 @@ def ch2_noseat(F):
     return F
 
 
+def ch2_side(F, x, win=7.0, top=False, lo_min=-3.5, lo_max=7.9):
+    """the underside (or top side) of a figure's paper at local x: the largest (smallest) y of its body occluders
+    within win of x (the rig's own stones and bands left out). None where the body has nothing at x."""
+    ys = []
+    for p in F.parts:
+        if p['k'] == 'f' and lo_min <= p.get('lo', 0) <= lo_max:
+            P = np.asarray(p['P'], float)
+            m = np.abs(P[:, 0] - x) < win
+            if m.any():
+                ys.append(float(P[m, 1].min() if top else P[m, 1].max()))
+    if not ys:
+        return None
+    return min(ys) if top else max(ys)
+
+
+def ch2_warp(F, fn):
+    """apply fn (an Nx2 -> Nx2 map) to every shape and point anchor of a figure, in place"""
+    for p in F.parts:
+        p['P'] = fn(np.asarray(p['P'], float))
+    for key, v in list(F.anchors.items()):
+        a = np.asarray(v, float) if not isinstance(v, (int, float)) else None
+        if a is None:
+            continue
+        if a.shape == (2,):
+            F.anchors[key] = tuple(fn(a[None, :])[0])
+        elif a.ndim == 2 and a.shape[1] == 2:
+            F.anchors[key] = fn(a)
+    return F
+
+
+def ch2_rest_on_back(F, xs=None):
+    """a lying figure moved so its BACK rests on y = 0 (the kit rests the lowest point, often a heel or a hand, so
+    the back can float): the deepest underside at the shoulders and the hips touches the line"""
+    if xs is None:
+        hd = float(F.anchors['head'][0])
+        xs = (hd + 46, hd * 0.5, 0.0)
+    lows = [y for y in (ch2_side(F, x) for x in xs) if y is not None]
+    dy = -max(lows) if lows else 0.0
+    return ch2_warp(F, lambda P: P + np.array([0.0, dy]))
+
+
+def ch2_lay_flat(F, n=6):
+    """a lying figure laid down along y = 0 from shoulders to heels: the underside at a few stations along the body
+    is brought onto the line (a small vertical bend, so no part of the back or legs floats above what it lies on)"""
+    hd = float(F.anchors['head'][0])
+    xs_all = np.concatenate([np.asarray(p['P'], float)[:, 0] for p in F.parts if p['k'] == 'f'])
+    x1 = float(xs_all.max()) - 14
+    st = list(np.linspace(hd + 40, x1, n))
+    sh = []
+    for x in st:
+        u = ch2_side(F, x, win=8.0)
+        sh.append(None if u is None else -u)
+    pts = [(x, d) for x, d in zip(st, sh) if d is not None]
+    if not pts:
+        return F
+    xs_, ds_ = [p[0] for p in pts], [p[1] for p in pts]
+    return ch2_warp(F, lambda P: P + np.stack([np.zeros(len(P)), np.interp(P[:, 0], xs_, ds_)], 1))
+
+
+def ch2_loki_bound(an, arch=False):
+    """Loki lying ACROSS the set's three stones: shoulders, hips and knees each touching a stone top, the body
+    sagging between them, and a band of dark iron round him at each stone, wrapped down over the stone's top edge.
+    The kit rig's own small stones and bands are dropped; the body is scaled so the shoulder and knee land on the
+    set's outer stones, and bent (a vertical shift that changes along the body) so the underside meets each top.
+    Returns (Fig, scale, (x, y)): put it at (x, y) with that scale (y = the hip stone's top)."""
+    F = cast.loki('arch' if arch else 'lie', dress='bound')
+    F.parts = [p for p in F.parts if p.get('lo') not in (-4, 8)]
+    hd = float(F.anchors['head'][0])
+    loc = [hd + 42.0, 0.0, 66.0]                      # shoulders, hips, knees along the lying body (local x)
+    W_ = [an['shoulders'], an['hips'], an['knees']]
+    ls = (W_[2][0] - W_[0][0]) / (loc[2] - loc[0])
+    X, Y = float(W_[1][0]), float(W_[1][1])
+    tgt = [(w_[1] - Y) / ls + 0.6 for w_ in W_]        # a hair past the top edge: touching, not floating
+    sh = []
+    for xl, t in zip(loc, tgt):
+        u = ch2_side(F, xl, win=9.0)
+        sh.append(0.0 if u is None else t - u)
+    ch2_warp(F, lambda P: P + np.stack([np.zeros(len(P)), np.interp(P[:, 0], loc, sh)], 1))
+    for xl, t in zip(loc, tgt):
+        top = ch2_side(F, xl, win=6.0, top=True)
+        top = (t - 40.0) if top is None else top - 1.2
+        bot = t + 13.0                               # down over the stone's edge
+        mid = (top + bot) / 2
+        a_ = smooth((xl - 5.5, bot), (xl - 6.8, mid), (xl - 4.5, top + 1), (xl + 1, top - 1.6), (xl + 6.2, top + 1),
+                    (xl + 6.8, mid), (xl + 5.5, bot))
+        a_ = np.vstack([a_, a_[:1]])
+        F.parts.append(dict(k='f', P=a_, g='body', lo=8))
+        F.parts.append(dict(k='w', P=a_, col=IRON, a=0.9, g='body', lo=8))
+        F.parts.append(dict(k='k', P=a_, a=0.5, g='body', lo=8))
+        F.parts.append(dict(k='s', P=a_, w=1.8, a=1.0, g='body', lo=8, speed=None))
+        # where the band bites into the body, and where it turns over the stone
+        F.parts.append(dict(k='s', P=smooth((xl - 3, top + 4), (xl + 1, top + 2), (xl + 4, top + 4)), w=0.9, a=0.5,
+                            g='body', lo=8, speed=None))
+        F.parts.append(dict(k='s', P=seg((xl - 5.8, t + 1.5), (xl + 5.8, t + 1.5)), w=1.0, a=0.6, g='body', lo=8,
+                            speed=None))
+    return F, ls, (X, Y)
+
+
+def ch2_deck(sk, x0, x1, y, depth=34.0, layer=25, seed=4):
+    """the ship's deck amidships, seen a little from above: a strip of planking from y (its near edge) back to
+    y - depth, with plank seams and butt joints; opaque, so it lies over the hull's strakes"""
+    L0 = sk.layer
+    sk.on(layer)
+    rng = np.random.default_rng(seed)
+    P = np.array([(x0, y + 4), (x1, y + 4), (x1 - 8, y - depth), (x0, y - depth)])
+    sk.occ(P, dur=0.05)
+    sk.wash(P, WOODC, 0.5, dur=0.1)
+    sk.add(seg((x0, y + 4), (x1, y + 4), 14), w=2.8, wob=0.3)
+    sk.add(seg((x0, y - depth), (x1 - 8, y - depth), 14), w=1.8, a=0.85, wob=0.3)
+    for j in (1, 2):
+        yy = y + 4 - (depth + 4) * j / 3
+        sk.add(seg((x0, yy), (x1 - 4, yy), 10), w=1.0, a=0.45, wob=0.4)
+    for j in range(3):
+        y_a = y + 4 - (depth + 4) * j / 3
+        y_b = y + 4 - (depth + 4) * (j + 1) / 3
+        for x in np.arange(x0 + rng.uniform(40, 200), x1 - 30, rng.uniform(260, 340)):
+            sk.add(seg((x, y_a - 1), (x - 2, y_b + 1)), w=1.0, a=0.5)
+    sk.on(L0)
+
+
 def ch2_rider_cycle(rider_fn, n=6, s=0.5, f=1, layer=50, gait='gallop', seed=9):
     """Sleipnir with a rider, n phases of the gallop built at the origin (ground at y=0)"""
     out = []
@@ -297,7 +417,7 @@ def _p17_p18(TM, out):
         sk = S.sk
         D = S.dur
         an, M, ship, top, deck = _shore_world(sk, pre=False, t0=0.0, dur=3.2)
-        sk.squeeze(0, 0.0, 3.6)
+        sk.squeeze(0, -1.6, 2.4)      # the shore well under way at the cut
         path = np.vstack([[(-700.0, an['path'][0][1] - 20)], np.asarray(an['path'], float)])
         dl = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path, axis=0).T))])
         def at(dist):
@@ -383,24 +503,38 @@ def _p17_p18(TM, out):
         sk.at(-100)
         an, M, ship, top, deck_y = _shore_world(sk, pre=True, k=k, c=(1160.0, 1040.0))
         sb = 0.8 * k
-        bx = top[0] + 40
-        # Balder lies on the pyre (head toward the left); Nanna is laid beside him, a little behind
+        bx = top[0] + 10
+        # the deck he stands on: planking laid over the hull amidships, the pyre standing on it
+        ddep = 38.0
+        sk.at(-100)
+        ch2_deck(sk, -400.0, top[0] + 520, deck_y, depth=ddep, layer=25)
+        # the pyre's top: a linen sheet over the last logs, seen a little from above, so the two can lie on it
+        tx, ty = top
+        sk.on(40).at(-100)
+        sh_ = np.array([(tx - 214, ty + 3), (tx + 214, ty + 3), (tx + 200, ty - 62), (tx - 200, ty - 62)])
+        sk.occ(sh_)
+        sk.wash(sh_, LINEN, 0.55)
+        sk.add(np.vstack([sh_, sh_[:1]]), w=1.6, a=0.85)
+        for xx in np.linspace(tx - 170, tx + 170, 5):
+            sk.add(smooth((xx, ty + 3), (xx + 3, ty + 16), (xx - 2, ty + 26)), w=1.0, a=0.5)
+        sk.add(np.array([(tx - 214, ty + 3), (tx - 206, ty + 24), (tx + 206, ty + 24), (tx + 214, ty + 3)]), w=1.2, a=0.6)
+        # Balder lies on his back on the near half, arms at his sides; Nanna lies beside him on the far half
+        Fb = ch2_lay_flat(cast.balder('bier'))
+        Fn = ch2_lay_flat(cast.woman('lie', as_='nanna'))
         sk.on(70).at(-100)
-        cast.put(sk, cast.balder('bier'), bx, top[1], sb)
-        i0 = len(sk.items)
-        sk.on(55).at(0.15)
-        cast.put(sk, cast.woman('lie', as_='nanna'), bx + 56, top[1] - 16, sb * 0.97)
-        sk.squeeze(i0, 0.15, 1.6)
-        # Odin on the deck at the head end, bending to the ear
-        hx = cast.anchor(cast.balder('bier'), 'head', bx, top[1], sb)
-        t_odin = S.t(ps(18)) - 0.2
-        ox = hx[0] - 140 - 70 * sb
-        A = ch2_items(cast.odin('stand', spear=False), ox, deck_y, sb, 1, 90, t0=max(1.6, t_odin - 1.4), dur=1.3)
+        cast.put(sk, Fb, bx, ty + 2, sb)
+        sk.on(55).at(-100)
+        cast.put(sk, Fn, bx + 46, ty - 44, sb * 0.96)
+        # Odin on the deck at the head end (there from the first frame), bending to the ear
+        hx = cast.anchor(Fb, 'head', bx, ty + 2, sb)
+        ox = hx[0] - 150 - 70 * sb
+        oy = deck_y - ddep * 0.45
+        A = ch2_items(cast.odin('stand', spear=False), ox, oy, sb, 1, 90)
         Fo = cast.odin('bend_whisper', spear=False)
-        Bo = ch2_items(Fo, ox, deck_y, sb, 1, 90)
+        Bo = ch2_items(Fo, ox, oy, sb, 1, 90)
         t_bend = S.t(w(18, 'about this funeral'))
         S.dyn = lambda u: ch2_phases(u, [(0, A), (t_bend, Bo)])
-        mo = cast.anchor(Fo, 'head', ox, deck_y, sb)
+        mo = cast.anchor(Fo, 'head', ox, oy, sb)
         bxk, byk = (mo[0] + 30 * sb + hx[0]) / 2 - 4, (mo[1] + hx[1]) / 2 - 10
         ch2_blank(sk, bxk, byk, rx=32, ry=25, t0=S.t(w(18, 'never answered')) - 0.1)
         self_c = (bxk + 40, byk + 10)
@@ -419,10 +553,10 @@ def _p17_p18(TM, out):
     def d_stone(S):
         sk = S.sk
         D = S.dur
-        its, an = stone_hall(0.05, 2.4, False)
+        its, an = stone_hall(-1.0, 2.4, False)      # the panel under way at the cut
         sk.items.extend(its)
         cards.quote_from_plan(sk, '036', t0=1.5, dur=2.6)
-        S.cam = drift(1.0, (900, 520), 1.06, (1020, 530), D)
+        S.cam = drift(1.0, (925, 540), 1.0, (990, 540), D)      # a pan only: the strip's reference stays title-safe
         S.night = 0.0
     out.append(Shot(w(18, 'in another poem') - 0.25, d_stone, name='036 the giant\'s poem, in stone', seed=204))
 
@@ -544,13 +678,30 @@ def _p19_p21(TM, out):
         t_in = 0.0
         t_off = t_jump - 0.1
         lead = (t_off - t_in)
-        jd = 1.9
+        jd = 1.7
+        # a tight leap: at the top the hooves clear the gate's top bar by a hand's breadth, no more
+        hop = 605.0 - (gtop - 24.0 - 14.0 * s)
+        # the bridge's near parapet drawn again in front of the rider, so he rides ON the deck, under the roof
+        # (his legs behind the planking), not along the outside of it
+        bx0_, bx1_, dy0_ = 1920 * 0.04, 1920 * 0.66, 650.0
+        arch_ = lambda x: dy0_ - 34 * math.sin(math.pi * min(1, max(0, (x - bx0_) / (bx1_ - bx0_))))
+        xs_ = np.linspace(bx0_ - 40, bx1_ + 30, 30)
+        dtop_ = np.array([(x, arch_(x)) for x in xs_])
+        par_ = np.vstack([dtop_ + (0, 1.5), (dtop_ + (0, -90))[::-1]])
+        sk.on(64).at(-100)
+        sk.occ(par_)
+        sk.wash(par_, UMBERW, 0.42)
+        sk.add(dtop_ + (0, -90), w=2.4)
+        sk.add(dtop_, w=3.0)
+        for x in np.arange(bx0_, bx1_, 22):
+            sk.add(seg((x, arch_(x) - 88), (x, arch_(x) - 2)), w=1.0, a=0.5)
+        myth.predrawn(sk, 0)
         def leap_items(q):
             H = B.sleipnir(0.0, 'leap', leap=q)
             sk2 = Sketch(9)
             sk2.on(60).at(-100)
             xx = x_to + (x_land - x_to) * q
-            yy = 650 + (560 - 650) * q - 700 * 4 * q * (1 - q)
+            yy = 650 + (560 - 650) * q - hop * 4 * q * (1 - q)
             B.put(sk2, H, xx, yy, s, 1)
             sx, sy = B.anchor(H, 'saddle', xx, yy, s, 1)
             sk2.on(72).at(-100)
@@ -572,8 +723,9 @@ def _p19_p21(TM, out):
         S.dyn = lambda u: rider(u)[0] if u >= t_in else []
         def cam(u):
             x, y = rider(max(u, t_in))[1]
-            follow = (1.18, min(max(x + 120, 960 / 1.18), 1920 - 960 / 1.18), 560)
-            wide = (1.0, 960.0, 285.0)
+            follow = (1.38, min(max(x + 120, 960 / 1.38), 1920 - 960 / 1.38), 548)
+            # wide for the leap, then a slow push toward the shut gate he has cleared
+            wide = env(u, [(t_off + jd, (1.0, 960.0, 300.0)), (D, (1.1, 1040.0, 330.0))])
             k = env(u, [(0, 0.0), (t_off - 0.9, 0.0), (t_off + 0.1, 1.0)])
             return tuple(a_ + (b_ - a_) * k for a_, b_ in zip(follow, wide))
         S.cam = cam
@@ -673,7 +825,7 @@ def _p22_p24(TM, out):
     def d_weep(S):
         sk = S.sk
         D = S.dur
-        an = sets.set_farm(sk, 'thaw', t0=0.0, dur=2.6, x0=0, width=2600, layer=0)
+        an = sets.set_farm(sk, 'thaw', t0=-1.5, dur=2.6, x0=0, width=2600, layer=0)      # under way at the cut
         yard = an['yard']
         sm = 0.56
         hcyc = []
@@ -748,17 +900,17 @@ def _p22_p24(TM, out):
     def d_cave(S):
         sk = S.sk
         D = S.dur
-        an = sets.set_cavern(sk, 'mouth', t0=0.0, dur=2.6, layer=0)
+        an = sets.set_cavern(sk, 'mouth', t0=-1.6, dur=2.6, layer=0)     # well under way at the cut
         sx, sy = an['seat']
         ts = 1.38
         Ft = cast.thokk('seated')
         Ft.parts = [p for p in Ft.parts if p.get('lo') != -3]
         t_gi = S.t(w(23, 'a giantess'))
-        T = ch2_items(Ft, sx + 10, sy + 92.4 * ts, ts, 1, 30, t0=max(2.4, t_gi - 0.6), dur=1.4)
+        T = ch2_items(Ft, sx + 10, sy + 92.4 * ts, ts, 1, 30, t0=max(1.2, t_gi - 0.6), dur=1.4)
         ms = []
         for i, (x, y) in enumerate(an['outside'][:3]):
             ms.append(ch2_items(cast.crowd('messenger', 'stand', variant=i), x + 40 * i - 40, y + 4, 0.86, -1,
-                                50 + 12 * i, t0=1.9 + 0.3 * i, dur=0.9))
+                                50 + 12 * i, t0=0.6 + 0.3 * i, dur=0.9))
         S.dyn = lambda u: at_time(T, u) + sum((at_time(m, u) for m in ms), [])
         ch2_label(sk, 'THOKK', sx + 30, an['mouth'][1] + 66, S.t(w(23, 'Thock')) - 0.1)
         fx, fy = cast.anchor(Ft, 'head', sx + 10, sy + 92.4 * ts, ts)
@@ -768,7 +920,7 @@ def _p22_p24(TM, out):
 
     # 046 Thokk's verse: the Old Norse line first, then the film's plain rendering.
     def d_verse(S):
-        cards.quote_from_plan(S.sk, '046', t0=0.1, dur=4.2)
+        cards.quote_from_plan(S.sk, '046', t0=-1.3, dur=4.2)      # the band under way, the first line inking at the cut
         S.cam = drift(1.0, (960, 540), 1.05, (960, 530), S.dur)
         S.night = 0.0
     out.append(Shot(w(23, 'she will weep') - 0.25, d_verse, name='046 card: let Hel hold what she has', seed=215))
@@ -814,33 +966,34 @@ def _p22_p24(TM, out):
         sk = S.sk
         D = S.dur
         an = sets.set_helroad(sk, 'gate', pre=True, layer=0)
-        sx, sy = an['seat']
-        bs = 0.36
-        sk.on(an['behind_layer'] - 1.5).at(-100)
-        cast.put(sk, ch2_noseat(cast.balder('highseat')), sx, sy + 85.7 * bs, bs)
+        bl = an['behind_layer']
+        # behind the bars, nearer than the set's own small seat: the high seat, lit, and Balder in it, big enough to
+        # read between the bars (his head and shoulders in a gap)
+        hx, hfoot, ss_ = 996.0, 700.0, 0.78
+        sk.on(bl - 0.6).at(-100)
+        HS = sets.high_seat(sk, hx, hfoot, s=ss_, a=0.85)
+        sk.glow(ellpoly(hx, hfoot - 190, 330, 300, 30), a=0.75)
+        sk.on(bl - 0.4).at(-100)
+        bs = 1.05
+        cast.put(sk, ch2_noseat(cast.balder('highseat')), hx, HS['seat'][1] + 85.7 * bs, bs)
         myth.predrawn(sk, 0)
-        S.cam = drift(1.7, (sx, sy - 30), 1.0, (960, 540), D)
-        S.night = 0.72
+        # the bars hide all but slivers of him, so his name is lettered on a paper tab beside his head
+        ch2_label(sk, 'BALDER', hx + 150, hfoot - 250, 0.3, size=40)
+        S.cam = drift(1.55, (hx - 20, hfoot - 200), 1.0, (960, 540), D)
+        S.night = 0.7
     out.append(Shot(w(24, 'because in his') - 0.25, d_gate, name='048 the gate stays shut', seed=217))
 
 
 # =================================================================== Loki caught and bound (p25, p26, p27)
 def _bound_figs(variant, an, arch=False):
-    """Loki bound across the set's three stones (scaled to them; his own small stones left out), with the iron of
-    the bands as a separate list. Returns (fig, lines_fig, iron_fig, scale, (x, y) hips)."""
-    if variant == 'bound':
-        ls = 2.67
-    else:
-        ls = 1.6
-    hx, hy = an['hips']
-    def mk():
-        return ch2_strip_stones(cast.loki('arch' if arch else 'lie', dress='bound'))
-    F = mk()
-    Fl = mk()
+    """Loki bound across the set's three stones (ch2_loki_bound: each stone touching him at shoulders, hips and
+    knees), with the iron of the bands as a separate list. Returns (fig, lines_fig, iron_fig, scale, (x, y))."""
+    F, ls, (hx, hy) = ch2_loki_bound(an, arch)
+    Fl = ch2_loki_bound(an, arch)[0]
     Fl.parts = [p for p in Fl.parts if not (p.get('lo') == 8 and p['k'] in ('w', 'k'))]
-    Fi = mk()
+    Fi = ch2_loki_bound(an, arch)[0]
     Fi.parts = [p for p in Fi.parts if p.get('lo') == 8 and p['k'] in ('w', 'k')]
-    return F, Fl, Fi, ls, (hx, hy + 41 * ls)
+    return F, Fl, Fi, ls, (hx, hy)
 
 
 def _cave_group(sk, variant, layer=20, pre=True, t0=0.0, dur=None, sigyn='hold', arch=False):
@@ -868,7 +1021,7 @@ def _p25_p27(TM, out):
     def d_net(S):
         sk = S.sk
         D = S.dur
-        an = sets.set_river(sk, 'fall', t0=0.0, dur=2.2, x0=0, width=2600, layer=0)
+        an = sets.set_river(sk, 'fall', t0=-1.3, dur=2.2, x0=0, width=2600, layer=0)      # under way at the cut
         water = an['dyn']['water']
         wx, wy = an['wade']
         ry = an['river_y']
@@ -927,7 +1080,7 @@ def _p25_p27(TM, out):
     def d_bind(S):
         sk = S.sk
         D = S.dur
-        g = _cave_group(sk, 'bound', pre=False, t0=0.0, dur=2.2)
+        g = _cave_group(sk, 'bound', pre=False, t0=-1.5, dur=2.4)      # the cave well under way at the cut
         t_bind = S.t(w(25, 'and bind him'))
         t_iron = S.t(w(25, 'which harden'))
         Lk = ch2_items(g['Fl'], g['hips'][0], g['hips'][1], g['ls'], 1, 30, t0=t_bind - 0.4, dur=2.4)
@@ -1079,8 +1232,8 @@ def _p25_p27(TM, out):
             sk.at(t + 0.2)
             cards._text(sk, txt, 1350, y - 10, size=50, font='hand', anchor='lm', dur=0.14)
         cap = ch2_caption_items('every account of the end: the future tense', t_f + 0.3)
-        sk.items.extend(cap)
         S.cam = drift(1.12, (900, 560), 1.0, (1060, 560), D)
+        S.dyn = lambda u: ch2_to_world(at_time(cap, u), S.cam(u))     # held on the screen, title-safe
         S.night = 0.0
     out.append(Shot(w(27, 'since every account') - 0.25, d_future, name='054 told in the future tense', seed=224))
 
@@ -1097,7 +1250,7 @@ def _p28(TM, out):
         t_w = S.t(w(28, 'a dead woman'))
         t_g = S.t(w(28, 'a giant who'))
         sk.on(10)
-        stone.narrator_panel(sk, 0, 560, 500, s=0.78, t0=max(0.2, t_w - 1.3), dur=2.6)
+        stone.narrator_panel(sk, 0, 560, 500, s=0.78, t0=min(-0.8, t_w - 1.3), dur=2.6)
         sk.on(12)
         stone.narrator_panel(sk, 1, 1200, 500, s=0.78, t0=t_g - 1.0, dur=2.6)
         ch2_label(sk, 'VOLUSPA', 560, 900, t_w + 1.0, size=38, layer=40)
@@ -1115,7 +1268,7 @@ def _p28(TM, out):
         D = S.dur
         t_v = S.t(w(28, 'turns out to'))
         d_v = 1.8
-        an = sets.set_hall(sk, 'thrones', t0=0.0, dur=1.6, layer=0, vanish=(t_v, d_v))
+        an = sets.set_hall(sk, 'thrones', t0=-1.0, dur=1.8, layer=0, vanish=(t_v, d_v))
         hall = an['dyn']['hall']
         figs_ = []
         for (x, y), who, pose in zip(an['thrones'], ('high', 'just_as_high', 'third'), ('speak', 'seated', 'seated')):

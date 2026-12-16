@@ -268,32 +268,22 @@ def _sleeper(sk, t0=-50.0, dur=1.0):
 
 
 def d011_sleeper(TM):
+    """p6 in ONE take (the old cut at 'the son of' fell inside the sentence): the bed hall is well under way at the
+    cut; the sleeper inks on 'a god', the dream on 'sleeps badly'; the camera eases back as Odin and Frigg come to
+    the bedside on their names (the family tree beside them), and the dream comes again on 'dreams night after
+    night' while the camera settles in."""
     def draw(S):
         sk = S.sk
-        A = _bed(sk, pre=False, t0=0.0, dur=2.2)
+        A = _bed(sk, pre=False, t0=-2.3, dur=3.1)
         t_god = S.t(TM.w(6, 'a god'))
-        _sleeper(sk, t0=max(1.6, t_god - 0.4), dur=1.3)
+        _sleeper(sk, t0=max(0.3, t_god - 0.4), dur=1.3)
         # the dream: a pale unfinished falling figure above him, from 'sleeps badly'
         t_b = S.t(TM.w(6, 'sleeps badly'))
         sk.on(15)
-        ch1_dream(sk, *DREAM, t_b, max(2.5, S.dur - t_b - 0.5), a=0.9)
+        t_o = S.t(TM.w(6, 'Odin'))
+        ch1_dream(sk, *DREAM, t_b, max(2.5, t_o - t_b - 0.5), a=0.9)
         sk.at(t_b - 0.2)
         sk.glow(DREAM_GLOW, a=0.7, dur=1.4)
-        S.night = A['night']
-        fl = A['dyn']['flames']
-        S.dyn = lambda u: fl(u) if u > 1.6 else []
-        S.cam = _cam_keys([(0.0, (1.0, 960, 540)), (S.dur, (1.32, 960, 580))])
-    return draw
-
-
-def d012_parents(TM):
-    def draw(S):
-        sk = S.sk
-        A = _bed(sk, pre=True)
-        _sleeper(sk)
-        sk.on(15)
-        ch1_dream(sk, *DREAM, -50, 1.0, a=0.6, seed=3, done=0.4)
-        t_o = S.t(TM.w(6, 'Odin'))
         t_f = S.t(TM.w(6, 'Frigg'))
         g = A['ground']
         _fig(sk, cast.frigg('by_bed'), 1490, g(1490), 1.5, -1, layer=40, t0=t_f - 0.2, dur=1.1)
@@ -304,12 +294,11 @@ def d012_parents(TM):
         t_d = S.t(TM.w(6, 'dreams night'))
         sk.on(16)
         ch1_dream(sk, *DREAM, t_d, max(2.0, S.dur - t_d - 0.6), a=0.85, seed=11, done=0.7)
-        sk.at(-50)
-        sk.glow(DREAM_GLOW, a=0.7, dur=0.1)
         S.night = A['night']
         fl = A['dyn']['flames']
         S.dyn = lambda u: fl(u)
-        S.cam = _cam_keys([(0.0, (1.0, 960, 540)), (t_f + 1.2, (1.02, 990, 540)), (S.dur, (1.14, 920, 575))])
+        S.cam = _cam_keys([(0.0, (1.16, 960, 585)), (t_b + 1.0, (1.24, 990, 600)), (t_o - 0.5, (1.22, 1000, 596)),
+                           (t_f + 0.8, (1.0, 990, 540)), (t_d, (1.02, 980, 545)), (S.dur, (1.14, 920, 575))])
     return draw
 
 
@@ -349,10 +338,10 @@ def _ring_gods(sk, A, t0=-50.0, dur=2.0, skip=(), poses=None, layer0=20, scale=1
 def d013_council(TM):
     def draw(S):
         sk = S.sk
-        A = _field(sk, pre=False, t0=0.0, dur=2.0)
+        A = _field(sk, pre=False, t0=-1.4, dur=2.2)      # well under way at the cut
         g = A['ground']
         cx, cy, rx, ry = A['ring']
-        _ring_gods(sk, A, t0=0.5, dur=2.2, skip=(5,))
+        _ring_gods(sk, A, t0=0.1, dur=2.0, skip=(5,))
         # Sleipnir stands saddled at the right, by the oak
         hx = 2010
         H = beasts.sleipnir(0.0, 'stand')
@@ -374,7 +363,7 @@ def d013_council(TM):
         def odin_y(u):
             return oy + (oy1 - oy) * ss((u - t_w) / max(0.5, t_m - t_w))
         tmp = Sketch(3)
-        _fig(tmp, cast.odin('stand'), ox0, oy, 0.92, 1, layer=140, t0=0.6, dur=1.0)
+        _fig(tmp, cast.odin('stand'), ox0, oy, 0.92, 1, layer=140, t0=0.2, dur=1.0)
         O0 = tmp.items
 
         def dyn(u):
@@ -386,8 +375,9 @@ def d013_council(TM):
             return cast.dynfig(u, cast.odin, ox1, oy1, 0.98, 1, layer=160, pose='mount')
         S.dyn = dyn
         S.night = 0.0
-        S.cam = _cam_keys([(0.0, (1.0, 1150, 560)), (t_w, (1.02, 1150, 560)), (t_m, (1.12, 1700, 600)),
-                           (t_e, (1.2, 1840, 640)), (S.dur, (1.24, 1860, 650))])
+        # kept inside the field's drawn width (2400): no bare paper past its right edge
+        S.cam = _cam_keys([(0.0, (1.0, 1150, 560)), (t_w, (1.02, 1150, 560)), (t_m, (1.12, 1540, 600)),
+                           (t_e, (1.2, 1595, 630)), (S.dur, (1.24, 1620, 640))])
     return draw
 
 
@@ -397,7 +387,7 @@ ROAD_W = 3200
 def d014_ride(TM):
     def draw(S):
         sk = S.sk
-        A = sets.set_helroad(sk, 'ridges', t0=0.0, pre=False, width=ROAD_W, layer=0, dur=1.8, seed=251)
+        A = sets.set_helroad(sk, 'ridges', t0=-1.3, pre=False, width=ROAD_W, layer=0, dur=2.0, seed=251)      # under way at the cut
         road = np.array(sorted(A['road'], key=lambda p: -p[0]), float)      # from the top right down to the left
         # the rider runs down the road (resampled by length)
         d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(road, axis=0).T))])
@@ -559,9 +549,11 @@ def d016_quote(TM):
         sk = S.sk
         tl = [S.t(TM.w(8, 'I was snowed')), S.t(TM.w(8, 'and drenched'))]
         tm = [S.t(TM.we(8, 'with snow,')) - 0.25, S.t(TM.we(8, 'with rain,')) - 0.25, S.t(TM.we(8, 'with dew;')) - 0.25]
+        # the band is under way at the cut and the first line inks at once (no empty card while the voice runs)
+        tl[0] = 0.05
         ch1_quote(sk, ['I was snowed on with snow, and smitten with rain,', 'And drenched with dew; long was I dead.'],
-                  'Baldrs draumar 5', 0.0, tl, 0.9, marks=('snow', 'rain', 'dew'), t_marks=tm)
-        S.cam = drift(1.0, (960, 540), 1.07, (960, 528), S.dur)
+                  'Baldrs draumar 5', -0.9, tl, 0.9, marks=('snow', 'rain', 'dew'), t_marks=tm)
+        S.cam = drift(1.0, (960, 540), 1.03, (960, 534), S.dur)      # the reference stays title-safe
         S.night = 0.0
     return draw
 
@@ -589,7 +581,7 @@ HEL_W = 2600
 def d017_benches(TM):
     def draw(S):
         sk = S.sk
-        A = sets.set_hall(sk, 'hel', t0=0.0, pre=False, width=HEL_W, layer=0, dur=2.4, bars=True, seed=241)
+        A = sets.set_hall(sk, 'hel', t0=-1.8, pre=False, width=HEL_W, layer=0, dur=2.6, bars=True, seed=241)
         t_b = S.t(TM.w(9, 'benches'))
         t_g = S.t(TM.w(9, 'gold,'))
         t_m = S.t(TM.w(9, 'the mead'))
@@ -598,6 +590,7 @@ def d017_benches(TM):
         hx, hy = A['high_seat']
         # 'decked with gold': the rings above the benches catch a gold light
         sk.on(12)
+        t_g = max(0.1, t_g)          # the question ended on 'gold' just before the cut: the rings catch it at once
         sk.at(t_g - 0.2)
         for k, x in enumerate(np.arange(60, HEL_W * 0.62, 120)):
             sk.at(t_g - 0.3 + 0.05 * k)
@@ -609,7 +602,7 @@ def d017_benches(TM):
         sk.at(t_bd - 0.3)
         sk.glow(ellpoly(hx, hy - 60, 210, 260), a=0.6, dur=1.2)
         S.night = A['night']
-        S.cam = _cam_keys([(0.0, (1.12, 760, 560)), (t_b, (1.12, 760, 560)), (t_m - 0.4, (1.12, 1500, 580)),
+        S.cam = _cam_keys([(0.0, (1.12, 760, 560)), (max(0.5, t_m - 1.6), (1.12, 900, 560)), (t_m - 0.2, (1.12, 1500, 580)),
                            (t_bd + 0.3, (1.18, 1980, 560)), (S.dur, (1.2, 2010, 560))])
     return draw
 
@@ -704,11 +697,11 @@ def d020_father(TM):
         xs = [930, 1300, 1670]
         y = 470
         sk.on(20)
-        ch1_roundel(sk, xs[0], y, 150, 0.3, lambda: _mini_bust(sk, 'balder', xs[0], y + 6, 0.42, f=-1))
+        ch1_roundel(sk, xs[0], y, 150, 0.02, lambda: _mini_bust(sk, 'balder', xs[0], y + 6, 0.42, f=-1))
         sk.on(40)
-        ch1_roundel(sk, xs[1], y, 150, 0.9, lambda: _mini_bust(sk, 'hod', xs[1], y + 6, 0.42, f=-1))
+        ch1_roundel(sk, xs[1], y, 150, 0.6, lambda: _mini_bust(sk, 'hod', xs[1], y + 6, 0.42, f=-1))
         sk.on(60)
-        ch1_roundel(sk, xs[2], y, 150, 1.5, lambda: ch1_branch(sk, xs[2], y + 8, 1.2))
+        ch1_roundel(sk, xs[2], y, 150, 1.2, lambda: ch1_branch(sk, xs[2], y + 8, 1.2))
         sk.on(100)
         _fig(sk, cast.norse_bust('odin', expr='stern'), 300, 1120, 1.25, 1, layer=100, t0=t_f - 0.5, dur=1.2)
         sk.on(120)
@@ -740,14 +733,14 @@ def _frigg_hall(sk, pre=True, t0=0.0, dur=None):
 def d021_frigg(TM):
     def draw(S):
         sk = S.sk
-        A = _frigg_hall(sk, pre=False, t0=0.0, dur=1.8)
+        A = _frigg_hall(sk, pre=False, t0=-1.4, dur=2.2)      # well under way at the cut
         sx, sy = A['seat']
         s = FS['s']
         t_c = S.t(TM.w(11, 'by contract'))
         fy = sy + 85.7 * s
         t_r = S.t(TM.w(11, 'tries'))
         tmp = Sketch(4)
-        _fig(tmp, ch1_frigg_in_seat(pose='seated'), sx, fy, s, 1, layer=20, t0=1.1, dur=1.1)
+        _fig(tmp, ch1_frigg_in_seat(pose='seated'), sx, fy, s, 1, layer=20, t0=0.2, dur=1.1)
         F0 = tmp.items
         S.night = 0.0
         t_up = max(2.4, t_c - 0.3)
@@ -989,44 +982,30 @@ def _ring_scene(S, sk, A, poses=None, t_ink=None, skip=(3,)):
 
 
 def d023_game(TM):
+    """p12 in ONE take (the old cut at 'for the pleasure of' fell inside the sentence and jumped to the same ring):
+    the game in the ring, the throws from 'game', and the camera moving in through the throwing to a close-up of
+    Balder as 'everything' falls away from him: one spear slowing to a stop a hand's breadth from his chest."""
     def draw(S):
         sk = S.sk
         A = _field(sk, pre=True)
-        t_bd = S.t(TM.w(12, 'at Balder'))
         gods, chest, feet = _ring_scene(S, sk, A, poses={1: 'laugh', 4: 'laugh', 7: 'laugh'}, skip=(3,))
         t_g = S.t(TM.w(12, 'game,'))
         t_t = S.t(TM.w(12, 'throw stones'))
-        tl = [t_g + 0.2, t_g + 1.4] + list(np.arange(t_t, S.dur - 0.6, 0.55))
-        TH = ch1_thrown(_game_throws(gods, tl, chest), chest, feet, seed=3)
-        S.dyn = TH.items
-        S.night = 0.0
-        S.cam = _cam_keys([(0.0, (1.42, 1152, 640)), (S.dur, (1.6, 1152, 650))])
-    return draw
-
-
-def d024_harmless(TM):
-    def draw(S):
-        sk = S.sk
-        A = _field(sk, pre=True)
-        gods, chest, feet = _ring_scene(S, sk, A, poses={0: 'laugh', 1: 'laugh', 2: 'laugh', 3: 'laugh', 4: 'laugh',
-                                                         6: 'laugh', 7: 'laugh', 8: 'laugh'})
+        t_p = S.t(TM.w(12, 'for the pleasure'))
         t_e = S.t(TM.w(12, 'everything fall'))
         t_h = S.t(TM.w(12, 'harmlessly.'))
-        # the heap already at his feet from the game so far
-        rng = np.random.default_rng(8)
-        old = [(-50 + 0.1 * j, (feet[0] + rng.choice([-1, 1]) * 400, chest[1] - 60), 'spear' if j % 3 == 1 else 'stone',
-                1 if j % 2 else -1) for j in range(9)]
-        # one spear from the left, slowly, stopping a hand's breadth from his chest, then falling
+        tl = [t_g + 0.2, t_g + 1.4] + list(np.arange(t_t, t_e - 1.8, 0.55))
+        TH = ch1_thrown(_game_throws(gods, tl, chest), chest, feet, seed=3)
+        # one spear from the left, slowly, stopping a hand's breadth from his chest, then falling; two more after
         sp = [(t_e - 1.5, (chest[0] - 520, chest[1] - 40), 'spear', -1)]
         more = [(t_h + 0.3, (chest[0] + 480, chest[1] - 80), 'stone', 1), (t_h + 0.9, (chest[0] - 480, chest[1] - 60), 'stone', -1)]
-        TH0 = ch1_thrown(old, chest, feet, seed=6)
         TH1 = ch1_thrown(sp, (chest[0], chest[1] - 24), feet, fly=1.3, fall=0.8, stop=40, seed=2)
         TH2 = ch1_thrown(more, chest, feet, seed=9)
-        ch1_cull(sk, (chest[0] - 560, chest[1] - 340, chest[0] + 560, chest[1] + 420))
-        S.dyn = lambda u: TH0.items(u) + TH1.items(u) + TH2.items(u)
+        S.dyn = lambda u: TH.items(u) + TH1.items(u) + TH2.items(u)
         S.night = 0.0
-        S.cam = _cam_keys([(0.0, (2.3, chest[0] - 60, chest[1] + 40)), (t_e, (2.36, chest[0] - 50, chest[1] + 50)),
-                           (t_e + 1.4, (2.2, chest[0] - 20, chest[1] + 90)), (S.dur, (2.15, chest[0], chest[1] + 90))])
+        S.cam = _cam_keys([(0.0, (1.3, 1160, 630)), (t_t, (1.38, 1150, 640)), (t_p, (1.6, chest[0] - 30, chest[1] + 230)),
+                           (t_e, (2.25, chest[0] - 55, chest[1] + 55)), (t_e + 1.4, (2.2, chest[0] - 20, chest[1] + 90)),
+                           (S.dur, (2.15, chest[0], chest[1] + 90))])
     return draw
 
 
@@ -1070,7 +1049,7 @@ def d025_loom(TM):
 def d026_mistletoe(TM):
     def draw(S):
         sk = S.sk
-        A = _field(sk, pre=False, variant='edge', t0=0.0, dur=1.4, sprig=False)
+        A = _field(sk, pre=False, variant='edge', t0=-0.9, dur=1.6, sprig=False)      # under way at the cut
         sx, sy = A['sprig']
         t_m = S.t(TM.w(13, 'mistletoe'))
         t_w = S.t(TM.w(13, 'west of'))
@@ -1163,8 +1142,9 @@ def d027_hod(TM):
             return out
         S.dyn = dyn
         S.night = 0.0
-        S.cam = _cam_keys([(0.0, (1.42, 1100, 640)), (t_b - 0.6, (1.45, 900, 650)), (t_n + 0.6, (1.6, 470, 660)),
-                           (S.dur, (1.62, 440, 660))])
+        # on Hod at the ring's edge (not the wide ring again): the game a blur of throws behind him
+        S.cam = _cam_keys([(0.0, (1.85, hx + 150, hy - 200)), (t_n + 0.6, (1.7, hx + 40, hy - 190)),
+                           (S.dur, (1.66, hx + 10, hy - 185))])
     return draw
 
 
@@ -1233,7 +1213,9 @@ def d028b_guided(TM):
         S.dyn = TH0.items
         S.night = 0.0
         t_h = S.t(TM.w(14, 'honour'))
-        S.cam = _cam_keys([(0.0, (1.7, 520, 600)), (t_h, (1.62, 640, 610)), (S.dur, (1.45, 820, 630))])
+        # close on the two of them (Loki's hand on Hod's arm), drifting along the line of his aim toward Balder
+        S.cam = _cam_keys([(0.0, (2.7, hx + 30, hy - 175)), (t_h, (2.5, hx + 100, hy - 175)),
+                           (S.dur, (2.3, hx + 190, hy - 185))])
     return draw
 
 
@@ -1315,8 +1297,11 @@ def d029_shoot(TM):
             return out
         S.dyn = dyn
         S.night = 0.0
-        S.cam = _cam_keys([(0.0, (1.4, 600, 640)), (t_l0, (1.4, 600, 640)), (t_l1, (1.42, 980, 650)),
-                           (t_d, (1.45, 1060, 660)), (S.dur, (1.46, 1070, 660))])
+        # the reverse: on Balder, the target, smiling in the ring; the green line comes in from Hod off-frame left,
+        # then the camera eases back to hold his fall
+        S.cam = _cam_keys([(0.0, (2.1, chest[0] - 140, chest[1] + 45)), (t_l0, (2.1, chest[0] - 150, chest[1] + 45)),
+                           (t_l1, (1.8, chest[0] - 40, chest[1] + 110)), (t_d, (1.62, bx - 20, by - 170)),
+                           (S.dur, (1.6, bx - 20, by - 172))])
     return draw
 
 
@@ -1343,18 +1328,18 @@ def d030_frozen(TM):
 def d031_codex(TM):
     def draw(S):
         sk = S.sk
-        A = sets.set_desk(sk, 'codex_open', t0=0.0, dur=1.6, layer=0)
+        A = sets.set_desk(sk, 'codex_open', t0=-1.2, dur=1.8, layer=0)      # well under way at the cut
         (p0, p1) = A['codex']['pages']
         t_v = S.t(TM.w(16, 'Old Norse'))
         t_o = S.t(TM.w(16, 'older than'))
         t_f = S.t(TM.w(16, 'only a few'))
         sk.on(60)
         sk.at(t_v)
-        cards._text(sk, 'Voluspa', 1380, 420, size=66, font='serif_i', dur=0.5)
+        cards._text(sk, 'Voluspa', 1265, 420, size=66, font='serif_i', dur=0.5)
         sk.at(t_v + 0.6)
-        cards._text(sk, "the Seeress's Prophecy", 1380, 500, size=42, font='serif_i', a=0.9, dur=0.3)
+        cards._text(sk, "the Seeress's Prophecy", 1265, 500, size=42, font='serif_i', a=0.9, dur=0.3)
         sk.at(t_o)
-        cards._text(sk, 'probably older than Snorri', 1380, 580, size=38, font='serif_i', a=0.8, dur=0.3)
+        cards._text(sk, 'probably older than Snorri', 1265, 580, size=38, font='serif_i', a=0.8, dur=0.3)
         # 'a few lines': a bracket in the margin beside four lines of the left page
         y0, y1 = 520, 600
         x = p0[0] - 16
@@ -1362,7 +1347,7 @@ def d031_codex(TM):
         sk.add(np.array([(x + 10, y0), (x, y0), (x, y1), (x + 10, y1)]), w=2.6, a=0.95, dur=0.5)
         sk.add(seg((x - 10, (y0 + y1) / 2), (x - 64, (y0 + y1) / 2 + 10)), w=1.6, a=0.8, dur=0.3)
         S.night = 0.0
-        S.cam = _cam_keys([(0.0, (1.0, 960, 560)), (t_f - 0.3, (1.12, 860, 560)), (S.dur, (1.32, 620, 570))])
+        S.cam = _cam_keys([(0.0, (1.0, 960, 560)), (t_f - 0.3, (1.1, 880, 560)), (S.dur, (1.22, 785, 566))])
     return draw
 
 
@@ -1374,7 +1359,7 @@ def d032_quote(TM):
         t_m = S.t(TM.w(16, 'the mistletoe'))
         t_h = S.t(TM.w(16, 'Hod,', after=TM.w(16, 'they name')))
         t_l = S.t(TM.w(16, 'not Loki.'))
-        ch1_quote(sk, ['I saw for Baldr, the bleeding god'], 'Voluspa 32', 0.0, [max(0.3, t_q)], 0.6)
+        ch1_quote(sk, ['I saw for Baldr, the bleeding god'], 'Voluspa 32', -0.8, [max(0.15, t_q)], 0.6)
         sk.on(60)
         sk.at(t_n)
         cards.label(sk, 'named', 700, 690, size=40, dur=0.14)
@@ -1386,7 +1371,7 @@ def d032_quote(TM):
         cards.label(sk, 'not named', 700, 790, size=40, dur=0.14)
         sk.at(t_l + 0.1)
         cards._text(sk, 'Loki', 1000, 790, size=46, font='serif_i', dur=0.2)
-        S.cam = drift(1.0, (960, 540), 1.06, (960, 560), S.dur)
+        S.cam = drift(1.0, (960, 540), 1.03, (960, 548), S.dur)      # the reference stays title-safe
         S.night = 0.0
     return draw
 
@@ -1396,21 +1381,20 @@ def shots(TM):
     W_ = lambda k, ph, d=0.25: TM.w(k, ph) - d
     out = [
         cards.chapter_shot(TM.card_start(6), None, 'I', "Balder's Dreams"),
-        Shot(TM.card_end(6), d011_sleeper(TM), name='011 Balder sleeps badly', seed=1101),
-        Shot(W_(6, 'the son of'), d012_parents(TM), name='012 Odin and Frigg by the bed', seed=1121),
+        Shot(TM.card_end(6), d011_sleeper(TM), name='011 Balder sleeps badly; Odin and Frigg', seed=1101),
         Shot(TM.ps(7) - 0.25, d013_council(TM), name='013 council; Odin goes to Sleipnir', seed=1131),
         Shot(W_(7, 'and rides down'), d014_ride(TM), name='014 the ride down past the hound', seed=1141),
         Shot(TM.ps(8) - 0.25, d015_chant(TM), name='015 the chant; the dead woman rises', seed=1151),
         Shot(W_(8, "in Bellows's"), d016_quote(TM), name='016 quote: snowed on with snow', seed=1161),
         Shot(TM.ps(9) - 0.25, d017a_false_name(TM), name='017a the false name', seed=1171),
-        Shot(W_(9, 'the benches'), d017_benches(TM), name="017 Hel's benches decked with gold", seed=1172),
+        Shot((TM.we(9, 'with gold,') + TM.w(9, 'and she answers')) / 2, d017_benches(TM),
+             name="017 Hel's benches decked with gold", seed=1172),
         Shot(W_(9, 'adding each'), d018_unwilling(TM), name='018 unwilling I spake', seed=1181),
         Shot(TM.ps(10) - 0.25, d019_names(TM), name='019 Hod, the branch', seed=1191),
         Shot(W_(10, 'so before'), d020_father(TM), name='020 victim, hand and wood', seed=1201),
         Shot(TM.ps(11) - 0.25, d021_frigg(TM), name="021 Frigg's contract", seed=1211),
         Shot(W_(11, 'fire and'), d022_parties(TM), name='022 the parties, drawn as named', seed=1221),
-        Shot(TM.ps(12) - 0.25, d023_game(TM), name='023 the game in the ring', seed=1231),
-        Shot(W_(12, 'for the pleasure'), d024_harmless(TM), name='024 everything falls away harmlessly', seed=1241),
+        Shot(TM.ps(12) - 0.25, d023_game(TM), name='023 the game in the ring; everything falls away', seed=1231),
         Shot(TM.ps(13) - 0.25, d025_loom(TM), name='025 Loki at the loom, disguised', seed=1251),
         Shot(W_(13, 'a shoot of'), d026_mistletoe(TM), name='026 the mistletoe: first green', seed=1261),
         Shot(TM.ps(14) - 0.25, d027_hod(TM), name='027 Hod outside the ring; Loki comes', seed=1271),

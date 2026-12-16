@@ -8,7 +8,7 @@ ink of the mistletoe); anchors via anchor(F, name, x, y, s, f).
                                                         battle: ochre-gold helmet + mail; ride* poses for Sleipnir
   F2  seeress(pose, hands=False) + put_seeress(sk, F, x, turf_y, s, f, rise=0..1)   rising from the turf
   F3  frigg(pose)                F4 balder(pose, t)     F6 hod(pose) (eyes always shut)
-  F5  loki(pose, dress='plain'|'old_woman'|'bound'|'oar', t)      thokk(pose) the giantess on the matron rig
+  F5  loki(pose, dress='plain'|'old_woman'|'bound'|'oar', t)      thokk(pose, size) the giantess on the matron rig
   F7  thor(pose, t, hammer=True)
   F8  young_god(pose, as_=hermod|heimdall|freyr|tyr|vidar|vali|modi|magni, t)
   F9  woman(pose, as_=nanna|sigyn|hel|sun|daughter|plain, t)
@@ -50,7 +50,14 @@ Public API (details in each docstring):
 import math
 import numpy as np
 import figs
-from figs import Fig, place
+from figs import Fig
+
+
+def place(sk, fig, x, y, s=1.0, f=1, **kw):
+    """figs.place with the figure's paper (occluders) down at once with its first stroke (fix round 1: an occluder
+    that faded in over the inking let set lines show through a figure while it was drawn)"""
+    kw.setdefault('occ_ramp', False)
+    return figs.place(sk, fig, x, y, s, f, **kw)
 from ink2 import (seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot, wave, Sketch, at_time, GLOW, clip_below,
                   clip_poly_below)
 from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, SKIN, SKIN2, SKIN3,
@@ -2513,17 +2520,66 @@ def _place_ordered(sk, fig, x, y, s=1.0, f=1, bow=0.0, waist=-150, pivot=(8, -15
     return t_end
 
 
+def _dilate(P, d):
+    """a closed polygon pushed outward by d px (vertex normals; orientation-aware)"""
+    P = np.asarray(P, float)
+    if len(P) < 3 or d == 0:
+        return P
+    area = 0.5 * float(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]))
+    e = np.roll(P, -1, 0) - P
+    n = np.stack([e[:, 1], -e[:, 0]], 1)
+    n /= (np.hypot(n[:, 0], n[:, 1])[:, None] + 1e-9)
+    vn = n + np.roll(n, 1, 0)
+    vn /= (np.hypot(vn[:, 0], vn[:, 1])[:, None] + 1e-9)
+    return P + vn * (d if area > 0 else -d)
+
+
+def _paper_base(sk, i0, s=1.0):
+    """Fix round 1 (critique #3, #15): every figure is opaque from its first stroke. The figure's occluders (its
+    paper) all go down at once with the first stroke of the figure (none fades in while it is inked), and a solid
+    paper base, its parts' paper grown by about a pixel, is laid under the whole silhouette one notch below the
+    figure's lowest part, so a set line or another figure never shows through the seams between its pieces."""
+    its = sk.items[i0:]
+    if not its:
+        return
+    tf = min(it[-2] for it in its)
+    fl = [k for k, it in enumerate(its) if it[0] == 'f']
+    if not fl:
+        return
+    for k in fl:
+        it = its[k]
+        sk.items[i0 + k] = it[:-2] + (tf, min(it[-1], 0.05))
+    # its washes soak in within about half a second of their start (a figure that stayed bare paper while its long
+    # contours were inked read as a white ghost on the ship, critique #3)
+    for k, it in enumerate(its):
+        if it[0] == 'w' and it[-1] > 0.6:
+            sk.items[i0 + k] = it[:-1] + (0.6,)
+    Lmin = min(its[k][3] for k in fl)
+    d = 1.2 * max(0.6, float(s)) ** 0.5
+    for k in fl:
+        P = np.asarray(its[k][1], float)
+        if len(P) < 3 or np.ptp(P[:, 0]) * np.ptp(P[:, 1]) < 400.0 * max(0.3, float(s)) ** 2:
+            continue
+        sk.items.append(('f', _dilate(P, d), 1.0, Lmin - 0.05, tf, 0.01))
+
+
 def put(sk, fig, x, y, s=1.0, f=1, **kw):
     """figs.place plus the figure's red accents (the seed in Hades' palm) on the near-hand layer.
     Figures built by the rig or bust() ink head and hair first, then the main contours, then fine lines (see
-    _place_ordered); pass order=False for figs.place's plain order. Returns the end time like place."""
+    _place_ordered); pass order=False for figs.place's plain order. paper=False skips the solid paper base under
+    the silhouette (see _paper_base; on by default). Returns the end time like place."""
     t0 = sk.t
     base = sk.layer
     order = kw.pop('order', True)
+    paper = kw.pop('paper', True)
+    i0 = len(sk.items)
     if order and any(p.get('hb') for p in fig.parts):
         t = _place_ordered(sk, fig, x, y, s, f, **kw)
     else:
+        kw.setdefault('occ_ramp', False)
         t = place(sk, fig, x, y, s, f, **kw)
+    if paper:
+        _paper_base(sk, i0, s)
     A = getattr(fig, 'anchors', {})
     rl = A.get('red_lo', 7)
     for P in A.get('red', []):
@@ -5768,6 +5824,10 @@ def _seat_origin(F, seat=(-8.0, -106.0)):
     return F
 
 
+# the hands of a lying / dead figure: straight down the sides to the thighs (local, standing coords before _lie)
+ARMS_AT_SIDES = ((9.0, -113.0), (-3.0, -116.0))
+
+
 def _apply_pose(sp, p, stride=0.0, lift=(0.0, 0.0), t=1.0):
     """the shared male poses -> Spec updates; returns a 'post' tag ('rider', 'lie', 'asleep', ...) or None.
     Raises KeyError for an unknown pose."""
@@ -5825,17 +5885,24 @@ def _apply_pose(sp, p, stride=0.0, lift=(0.0, 0.0), t=1.0):
         # falling backward, plain: t = 0 (struck, upright) .. 1 (on the ground). The arms open, the head goes back.
         tt = max(0.0, min(1.0, t))
         sp.update(lean=-0.12 - 1.35 * tt ** 1.4, stride=0.3, lift=(16 * tt, 0), tilt=-0.35 * tt,
-                  arm_n=_A((66, -226 + 40 * tt), 'open'), arm_f=_A((-40, -188), 'open'), expr='closed',
+                  arm_n=_A((66 - 44 * tt ** 2, -226 + 96 * tt ** 2), 'open'),      # fix round 1: on the ground the
+                  arm_f=_A((-40 + 34 * tt ** 2, -188 + 64 * tt ** 2), 'open'),     # arms lie at his sides, not raised
+                  expr='closed',
                   fall_dx=130.0 * tt ** 1.2)
         return 'fall'
     elif p == 'lie':
-        sp.update(arm_n=_A((24, -150), wrist=0.2), arm_f=_A((14, -150)), expr='closed')
+        # fix round 1 (critique #11): the dead lie with the arms at their sides, the hands by the thighs (a hand
+        # lifted off the chest of a lying figure stood up into the air and read as hands pressed in prayer)
+        sp.update(arm_n=_A(ARMS_AT_SIDES[0], 'relaxed', wrist=0.0), arm_f=_A(ARMS_AT_SIDES[1], 'relaxed', wrist=0.0),
+                  expr='closed')
         return 'lie'
     elif p == 'asleep':
         sp.update(arm_n=_A((40, -300), 'open'), arm_f=_A((16, -148)), expr='closed', tilt=-0.1)
         return 'lie'
     elif p == 'bier':
-        sp.update(arm_n=_A((26, -170), 'relaxed', wrist=0.6), arm_f=_A((22, -174), 'relaxed'), expr='closed')
+        # lying in state: arms straight along the body, the hands at the thighs, never on the chest (fix round 1)
+        sp.update(arm_n=_A(ARMS_AT_SIDES[0], 'relaxed', wrist=0.0), arm_f=_A(ARMS_AT_SIDES[1], 'relaxed', wrist=0.0),
+                  expr='closed')
         return 'lie'
     else:
         raise KeyError(p)
@@ -6049,7 +6116,7 @@ def balder(pose='stand', stride=0.0, lift=(0.0, 0.0), expr=None, t=1.0, **kw):
     """F4 Balder: young, beardless, fair, a light tunic, unarmed, an open face. Poses:
       stand, smile (standing in the ring, smiling, the hands open at his sides), walk, asleep (lying on his back,
       one arm thrown out above his head; on a bench-bed), fall (t = 0..1, struck, going down backward), bier (lying
-      in state, the hands on the chest), highseat (seated in the high seat in Hel's hall), seated, walk_with
+      in state, the arms at his sides), highseat (seated in the high seat in Hel's hall), seated, walk_with
       (walking, the near hand on someone's arm ahead of him: see balder_and_hod), look_down
     Lying poses rest on y=0 with the hip at x=0 and the head toward -x (use f=-1 for the other way)."""
     sp = Spec(BALDER)
@@ -6427,7 +6494,9 @@ def woman(pose='stand', as_='nanna', stride=0.0, lift=(0.0, 0.0), expr=None, t=1
         sp.update(arm_n=_A((34, -150), 'open', wrist=0.9), arm_f=_A((-14, -136), 'open'), bow=0.16 + 0.42 * tt,
                   tilt=0.3 + 0.3 * tt, lean=-0.1 * tt, stride=0.2, lift=(10 * tt, 0), expr='closed')
     elif p == 'lie':
-        sp.update(arm_n=_A((24, -150), wrist=0.2), arm_f=_A((14, -150)), expr='closed')
+        # arms at the sides (fix round 1: no hands raised off the chest, which read as prayer)
+        sp.update(arm_n=_A(ARMS_AT_SIDES[0], 'relaxed', wrist=0.0), arm_f=_A(ARMS_AT_SIDES[1], 'relaxed', wrist=0.0),
+                  expr='closed')
         post = 'lie'
     elif p == 'hold_bowl':
         sp.update(arm_n=_A((70, -192), 'cup', wrist=-0.4), arm_f=_A((62, -200), 'cup'), tilt=0.1, expr='down',
@@ -6452,8 +6521,10 @@ def woman(pose='stand', as_='nanna', stride=0.0, lift=(0.0, 0.0), expr=None, t=1
         sp.update(lean=0.12, stride=0.4, arm_n=_A((84, -160), 'grip'), arm_f=_A((78, -166), 'grip'), expr='calm',
                   extra=lambda F, X: F.anchors.__setitem__('reins', tuple(np.array(F.anchors['hand_n']) + [6, 0])))
     elif p == 'weep':
-        sp.update(arm_n=_A((30, -206), 'open', aim=(22, -236)), arm_f=_A((24, -210), 'open', aim=(16, -238)), tilt=0.22,
-                  bow=0.1, expr='grief')
+        # the near hand over the eyes, the fingers lying back across the face; the far hand lower, at the breast
+        # (fix round 1: two hands upright together in front of the face read as prayer)
+        sp.update(arm_n=_A((30, -200), 'open', aim=(14, -226)), arm_f=_A((22, -168), 'open', wrist=0.7), tilt=0.5,
+                  bow=0.2, expr='grief')
     else:
         raise ValueError('woman pose: ' + pose)
     if expr:
@@ -6469,17 +6540,24 @@ POSES['woman'] = dict.fromkeys('stand walk hand_chest fold lie hold_bowl bowl_hi
                                'raise_finger drive weep'.split())
 
 
-def thokk(pose='seated', expr=None, **kw):
-    """Thokk (Loki in disguise): a large, rough-clad giantess on the matron rig; a coarse hide cloak and hood. Poses:
-      seated (on a rock in the cave mouth, arms folded, dry-eyed), stand (arms folded)"""
-    sp = Spec(dress='long', col=(150, 128, 100), col_a=0.5, col2=(116, 96, 74), col2_a=0.66, himation='cloak', veil='hood',
-              veil_col=(112, 92, 72), veil_a=0.66, hair='veiled', hair_col=(120, 100, 82), head='old', sleeve='cloak',
-              shoe=True, k=1.4, gx=1.42, heavy=True, expr='stern', seed=127)
-    folded = dict(arm_n=_A((30, -168), 'relaxed', wrist=1.3), arm_f=_A((24, -172), 'relaxed', wrist=1.2))
+def thokk(pose='seated', expr=None, size=1.0, **kw):
+    """Thokk (Loki in disguise): a large, rough-clad giantess on the matron rig: a long dark dress, a coarse hide cloak
+    hanging down her back and a hood. Poses:
+      seated   on a rock in the cave mouth, upright and still, both hands resting on her knees, dry-eyed
+      stand    standing square, the arms hanging at her sides
+    size: a giantess scale on top of her build (1.0 = about 1.4x an ordinary woman; 1.3-1.6 makes her loom over
+    the men in front of the cave; her feet stay at y=0, her seat on its rock).
+    Fix round 1 (critique #4): no folded arms (the folded sleeve drew a hollow box with a square elbow) and no
+    himation over the lap (its fold lines crossed her knees as loose scribbles); every limb filled."""
+    k = 1.4 * max(0.5, float(size))
+    sp = Spec(dress='long', col=(150, 128, 100), col_a=0.5, col2=(116, 96, 74), col2_a=0.66, himation=None,
+              ncloak='mid', ncloak_col=(104, 86, 68), ncloak_a=0.62, veil='hood', veil_col=(112, 92, 72), veil_a=0.66,
+              hair='veiled', hair_col=(120, 100, 82), head='old', sleeve='cloak', shoe=True, k=k, gx=1.42, heavy=True,
+              expr='stern', seed=127)
     if pose == 'seated':
-        sp.update(seat='rock', arm_n=_A((26, -136), 'relaxed', wrist=1.4), arm_f=_A((20, -138), 'relaxed', wrist=1.3))
+        sp.update(seat='rock', arm_n=_A((62, -100), 'relaxed', wrist=0.7), arm_f=_A((54, -102), 'relaxed', wrist=0.7))
     elif pose == 'stand':
-        sp.update(**folded)
+        sp.update(arm_n=_A((16, -114), 'relaxed', wrist=0.1), arm_f=_A((0, -116), 'relaxed'))
     else:
         raise ValueError('thokk pose: ' + pose)
     if expr:
@@ -6552,12 +6630,18 @@ def crowd(role='god', pose='stand', variant=0, stride=0.0, lift=(0.0, 0.0), mode
         a0 = [(20, -114), (30, -124), (18, -112), (40, -130), (22, -116), (26, -120)][v]
         sp.update(arm_n=_A(a0, 'relaxed', wrist=0.2 * (v % 2)), arm_f=_A((2 - 4 * (v % 3), -116)), tilt=0.04 * (v % 3 - 1))
     elif p == 'aghast':
-        sp.update(arm_n=_A((56, -196), 'open', wrist=-0.4), arm_f=_A((40, -186), 'open'), lean=-0.06, expr='fear')
+        # fix round 1 (critique #11): the open hands half raised and APART - the near hand up and out in front at
+        # the chest, palm out, the far hand lower and back at the hip, the body drawing back. Two open hands side by
+        # side in front of the face read as hands pressed in Christian prayer.
+        sp.update(arm_n=_A((74, -150), 'open', wrist=-0.45), arm_f=_A((-44, -142), 'open', wrist=-0.4), lean=-0.07,
+                  tilt=-0.08, expr='fear')
     elif p == 'laugh':
         sp.update(arm_n=_A((34, -150), 'open', wrist=0.6), arm_f=_A((0, -118)), tilt=-0.3, expr='smile', lean=-0.05)
     elif p == 'weep':
-        sp.update(arm_n=_A((30, -206), 'open', aim=(22, -236)), arm_f=_A((24, -210), 'open', aim=(16, -238)), tilt=0.22,
-                  bow=0.1, expr='grief')
+        # the near hand over the eyes, the fingers lying back across the face; the far hand lower, at the breast
+        # (fix round 1: two hands upright together in front of the face read as prayer)
+        sp.update(arm_n=_A((30, -200), 'open', aim=(14, -226)), arm_f=_A((22, -168), 'open', wrist=0.7), tilt=0.5,
+                  bow=0.2, expr='grief')
     elif p == 'march':
         sp.update(arm_n=_A((44, -150), 'grip'), arm_f=_A((4 + 18 * stride, -118)),
                   hold_n=lambda F, g, a, s_: _spear(F, g, -math.pi / 2 + 0.05, fwd=150, back=110, lo=7))
@@ -6953,12 +7037,16 @@ def mount(sk, rider_fig, saddle, s=1.0, f=1, **kw):
     return put(sk, rider_fig, saddle[0], saddle[1], s, f, **kw)
 
 
-def balder_and_hod(sk, x, y, s=1.0, f=1, stride=0.4, lift=(0.0, 6.0), layer=None, gap=72):
+def balder_and_hod(sk, x, y, s=1.0, f=1, stride=0.4, lift=(0.0, 6.0), layer=None, gap=58):
     """Balder and Hod walking side by side out of the new earth (p63): Hod a half step ahead, his eyes closed;
-    Balder beside and behind him on the near side, his near hand resting on Hod's arm. (x, y) = Hod's feet."""
+    Balder beside and behind him on the near side, his near hand resting on Hod's shoulder, guiding him (fix round 1:
+    an arm held out level across Hod read as a pointer). (x, y) = Hod's feet."""
     L = sk.layer if layer is None else layer
     Hd = hod('walk_beside', stride=stride, lift=lift)
-    B = balder('walk_with', stride=-stride, lift=(lift[1], lift[0]), arm_n=_A((14 + gap, -150), 'grip'))
+    # Hod's near shoulder, a little behind its top (the hand rests on the back of the shoulder), in Balder's frame
+    sh = np.array(Hd.anchors.get('shoulder_n', (6.0, -199.0)), float) if hasattr(Hd, 'anchors') else np.array([6.0, -199.0])
+    hand = (gap + sh[0] - 30.0, sh[1] + 12.0)
+    B = balder('walk_with', stride=-stride, lift=(lift[1], lift[0]), arm_n=_A(hand, 'relaxed', wrist=0.55))
     sk.on(L)
     put(sk, Hd, x, y, s, f)
     sk.on(L + 12)
@@ -6967,12 +7055,34 @@ def balder_and_hod(sk, x, y, s=1.0, f=1, stride=0.4, lift=(0.0, 6.0), layer=None
     return Hd, B
 
 
-def loki_guides_hod(sk, x, y, s=1.0, f=1, layer=None, gap=74, sprig=True):
-    """Loki behind Hod, his far hand on Hod's shoulder turning him toward the ring, his near hand pointing the way;
-    Hod holds the sprig up, aimed (p14). (x, y) = Hod's feet."""
+def loki_guides_hod(sk, x, y, s=1.0, f=1, layer=None, gap=74, sprig=True, mode='give'):
+    """Loki and Hod at the edge of the ring (p14). (x, y) = Hod's feet; Loki stands just behind him (gap px at s=1).
+    mode 'give' (default; plan shot 028, fix round 1): blind Hod holds his near hand open at the waist, palm up,
+      the green sprig lying in it; Loki, pressed close at his back on the near side and leaning in to his ear,
+      lays it there with his near hand (his fingers just over Hod's palm) while his far hand rests on Hod's
+      shoulder, turning him toward the ring. One group pose, the arms bent: no arm held out stiff. In this mode
+      gap defaults to 46 (Loki close behind).
+    mode 'aim': Hod holds the sprig up, aimed, Loki's far hand on his shoulder, his near hand pointing the way.
+    sprig=False: the same without the sprig (Hod's hand still open). Returns (hod_fig, loki_fig); the sprig's place
+    is hod_fig.anchors['hand_n']."""
     L = sk.layer if layer is None else layer
-    Hd = hod('aim' if sprig else 'stand')
-    Lk = loki('guide', arm_f=_A((gap + 6, -198), 'open', wrist=0.5))
+    if mode == 'aim':
+        Hd = hod('aim' if sprig else 'stand')
+        Lk = loki('guide', arm_f=_A((gap + 6, -198), 'open', wrist=0.5))
+    else:
+        gap = 46.0 if gap == 74 else gap
+        palm = (32.0, -146.0)         # Hod's near hand open in front of him at the waist, palm up (Hod's frame)
+        Hd = hod('receive', arm_n=_A(palm, 'palm_up'), tilt=0.14,
+                 hold_n=(lambda F, g, a, s_: _sprig(F, (g[0] - 2, g[1] - 2), -0.2, L=34)) if sprig else None)
+        Lk = loki('stand', bow=0.12, tilt=0.18, expr='sly',
+                  arm_n=_A((gap + palm[0] - 2, palm[1] - 10), 'grip', wrist=0.5),
+                  arm_f=_A((gap - 9, -194), 'relaxed', wrist=1.0))
+        sk.on(L)
+        put(sk, Hd, x, y, s, f)
+        sk.on(L + 12)
+        put(sk, Lk, x - gap * s * f, y + 3 * s, s, f)
+        sk.on(L)
+        return Hd, Lk
     sk.on(L)
     put(sk, Lk, x - gap * s * f, y, s, f)
     sk.on(L + 12)

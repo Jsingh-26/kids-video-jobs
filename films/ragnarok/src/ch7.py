@@ -189,17 +189,17 @@ def s701(TM):
         hs = Sketch(13)
         hs.on(90)
         hs.at(0.4)
-        hs.text('What it was for', 120, 112, size=58, font='serif_i', anchor='lm', dur=0.9)
-        cards.accent_rule(hs, 175, 162, w=110, t0=1.2, dur=0.3)
+        hs.text('What it was for', 150, 168, size=58, font='serif_i', anchor='lm', dur=0.9)
+        cards.accent_rule(hs, 205, 218, w=110, t0=1.2, dur=0.3)
         head = myth.soften_fades(hs.items)
         t_ref = T(TM.w(73, 'two archaeologists'))
         rs = Sketch(14)
         rs.on(90)
         rs.at(t_ref)
-        rs.text('B. Gräslund and N. Price, Antiquity 86 (2012)', 120, 112, size=40, font='serif_i', anchor='lm',
+        rs.text('B. Gräslund and N. Price, Antiquity 86 (2012)', 150, 168, size=40, font='serif_i', anchor='lm',
                 a=0.95, dur=0.5)
         rs.at(t_ref + 0.6)
-        rs.text('the great winter and the dust veil of 536', 120, 162, size=36, font='serif_i', anchor='lm', a=0.85,
+        rs.text('the great winter and the dust veil of 536', 150, 218, size=36, font='serif_i', anchor='lm', a=0.85,
                 dur=0.5)
         ref = myth.soften_fades(rs.items)
         cam = ch0_keys([(0.0, (1.0, 960, 540)), (S.dur, (1.32, sx - 140, sy + 150))])
@@ -263,92 +263,84 @@ def s702(TM):
 
 # =================================================================== 703 memory, and the ride toward the wolf
 def s703(TM):
+    """p75 (fix round 1: a new angle; no triptych of insets, no jaws on the ground): we stand just behind Odin. He sits
+    Sleipnir large in the left foreground, cropped at the hooves, gold helmet, looking out over the plain; far ahead,
+    on the horizon, the wolf stands waiting, a dark shape against the sky. What he has done is lettered in the sky as
+    it is named (the dead, a giant, a severed head, an eye); on 'gathers an army' the words go and the camera eases
+    back to show the host behind him; on 'still rides out' he gallops away from us toward the wolf and the camera
+    follows from behind, the wolf growing ahead."""
     t0 = TM.ps(75) - 0.25
 
     def draw(S):
         sk = S.sk
         T = S.t
-        Wd = 3000
+        Wd = 3200
         an = sets.set_vigrid(sk, 'armies', pre=True, x0=0, width=Wd, layer=0)
         hor = an['horizon']
-        # the wolf's jaw, open, lying on the earth at the right: (drawn before the camera ever sees it)
-        sk.on(100)
+        # the wolf ahead, far, on the horizon (the kit's one wolf, as a dark silhouette)
+        sk.on(3)                                   # behind the giants' host: it looms over them
         sk.at(-50)
-        jx, jy = 2620.0, 985.0
-        beasts.fenrir_jaws(sk, jx, jy, f=-1, jaw=0.9, top_y=-120.0, layer=100)
+        Fw = beasts.silhouette(beasts.wolf('stalk', kind='fenrir', jaw=0.45), 'grey')
+        wx, wy = 2620.0, hor + 120.0
+        beasts.put(sk, Fw, wx, wy, 1.7, -1)
         myth.predrawn(sk, 0)
-        # the three pale insets in the sky, each inked on its words
         t_dead, t_giant = T(TM.w(75, 'the dead')), T(TM.w(75, 'a giant'))
         t_head, t_eye = T(TM.w(75, 'a severed head')), T(TM.w(75, 'gives an eye'))
         t_army, t_rides = T(TM.w(75, 'gathers an army')), T(TM.w(75, 'still rides out'))
-        boxes = [(200, 90, 740, 394), (790, 90, 1330, 394), (1380, 90, 1920, 394)]
-        insets = []
-        g = Sketch(31)
-        a1 = sets.set_grave(g, 'night', t0=t_dead - 0.1, dur=1.4, pale=True, layer=0)
-        its, sc, o = ch7_inset_items(g.items, a1['bounds'], boxes[0])
-        insets.append((ch7_relayer(its, 70), t_dead - 0.1))
-        g2 = Sketch(32)
-        g2.on(0)
-        stone.PALE[0] = 0.5
-        try:
-            stone.giants_hall(g2, 960, 540, s=1.4, t0=t_giant - 0.1, dur=1.4, stake=False)
-        finally:
-            stone.PALE[0] = 1.0
-        its2, _, _ = ch7_inset_items(g2.items, (0, 1920, 0, 1080), boxes[1])
-        insets.append((ch7_relayer(its2, 70), t_giant - 0.1))
-        g3 = Sketch(33)
-        a3 = sets.set_tree(g3, 'well', t0=t_head - 0.1, dur=1.4, pale=True, layer=0)
-        its3, s3, o3 = ch7_inset_items(g3.items, a3['bounds'], boxes[2])
-        insets.append((ch7_relayer(its3, 70), t_head - 0.1))
-        head_d, eye_d = a3['dyn']['head'], a3['dyn']['eye']
-        fl = [ch7_frame_line(b, layer=95) for b in boxes]
-        # the rider: Odin in the gold helmet on Sleipnir, before the left host; he rides out on 'still rides out'
-        rider = ch0_Rider(s=0.95, f=1, layer=60, pose='ride_spear', battle=True, nph=12)
-        yr = 960.0
-        x0r, x1r = 560.0, 2140.0
-        t_r0, t_r1 = t_rides - 0.2, S.dur - 0.6
+        # the litany in the sky, screen-fixed, each word on its word
+        ws = Sketch(34)
+        ws.on(95)
+        items_ = [(t_dead, 'the dead'), (t_giant, 'a giant'), (t_head, 'a severed head'), (t_eye, 'an eye')]
+        LS, GAP = 56, 56
+        tot = sum(cards.tw(txt, LS, 'serif_i') for _, txt in items_) + GAP * (len(items_) - 1)
+        x = 1130.0 - tot / 2                      # centred over the plain ahead of him, clear of his helmet
+        def top_for_base(txt, fnt, yb):
+            # the kit's anchors place the glyph box; set the box's top so every word sits on one baseline yb
+            f = ink2.font(fnt, LS)
+            return yb - f.getmetrics()[0] + f.getbbox(txt)[1]
+        for t, txt in items_:
+            ws.at(t - 0.05)
+            ws.text(txt, x, top_for_base(txt, 'serif_i', 205), size=LS, font='serif_i', anchor='lt', a=0.92, dur=0.3)
+            x += cards.tw(txt, LS, 'serif_i') + GAP
+            if txt != 'an eye':
+                ws.at(t + 0.2)
+                ws.text('·', x - GAP / 2, 190, size=LS, font='serif', anchor='mm', a=0.6, dur=0.1)
+        litany = myth.soften_fades(ws.items)
+        rider = ch0_Rider(s=1.7, f=1, layer=60, pose='ride_spear', battle=True, nph=12)
+        yr = 1150.0
+        x0r, x1r = 430.0, 1900.0
+        t_r0, t_r1 = t_rides - 0.2, S.dur
 
         def rx(u):
             if u <= t_r0:
                 return x0r
-            q = min(1.0, (u - t_r0) / (t_r1 - t_r0))
-            return x0r + (x1r - x0r) * (q * q * (3 - 2 * q) * 0.5 + q * 0.5)
+            q = min(1.0, (u - t_r0) / max(0.5, t_r1 - t_r0))
+            return x0r + (x1r - x0r) * (0.55 * q * q * (3 - 2 * q) + 0.45 * q)
+
+        base_cam = ch0_keys([(0.0, (1.0, 960, 560)), (max(0.5, t_army - 0.3), (1.04, 990, 545)),
+                             (t_army + 1.6, (0.94, 1000, 560)), (t_r0 + 0.2, (0.94, 1010, 560)),
+                             (S.dur, (1.0, 2200, 560))])
+
+        def camf(u):
+            z, cx, cy = base_cam(u)
+            if u > t_r0:                       # follow from behind: he stays in the left third, the wolf ahead
+                cx = min(max(cx, rx(u) + 520), 3200 - 960 / z - 20)
+            return (z, cx, cy)
 
         def dyn(u):
+            k = 1.0 - ss((u - t_army) / 1.0)
             out = []
-            fade = 1.0 - ss((u - t_army) / 1.2)
-            if fade > 0:
-                for (its, ta), b, fr in zip(insets, boxes, fl):
-                    if u < ta:
-                        continue
-                    k = min(1.0, (u - ta) / 0.5) * fade
-                    out.append(('f', np.array([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], float), k, 69))
-                    out += ch0_alpha(at_time(its, u), fade, occ=False)
-                    out.append((fr[0], fr[1], fr[2], fr[3] * k, fr[4]))
-                if u >= t_head + 0.6:
-                    hd = ch7_relayer(ch7_inset_items(head_d(min(1.0, (u - t_head - 0.6) / 0.8)), a3['bounds'], boxes[2], frame=False)[0], 80)
-                    out += ch0_alpha(hd, fade)
-                if u >= t_eye:
-                    ey = ch7_relayer(ch7_inset_items(eye_d(min(1.0, (u - t_eye) / 1.6)), a3['bounds'], boxes[2], frame=False)[0], 80)
-                    out += ch0_alpha(ey, fade)
+            if k > 0.01:
+                out += ch0_scr(ch0_alpha(at_time(litany, u), k), camf(u))
             if u < t_r0:
                 out += rider.at(x0r, yr, 'stand')
             else:
-                x = rx(u)
-                out += rider.at(x, yr, 'gallop', phase=(u - t_r0) * 1.8)
+                out += rider.at(rx(u), yr, 'gallop', phase=(u - t_r0) * 1.6)
             return out
         S.dyn = dyn
-        cam = ch0_keys([(0.0, (1.0, 1060, 330)), (t_eye + 1.0, (1.04, 1060, 320)), (t_army + 1.8, (0.86, 1100, 560)),
-                        (t_r0 + 0.3, (0.86, 1050, 560)), (t_r1, (1.3, x1r + 150, 760)), (S.dur, (1.36, x1r + 170, 770))])
-
-        def camf(u):
-            z, cx, cy = cam(u)
-            if u > t_r0:          # track the rider once he rides
-                cx = max(cx, rx(u) + 260)
-            return (z, cx, cy)
         S.cam = camf
         S.night = 0.0
-    return Shot(t0, draw, name='703 the dead, the giant, the head, the eye; he rides out', seed=1703)
+    return Shot(t0, draw, name='703 behind Odin: the dead, a giant, a head, an eye; he rides at the wolf', seed=1703)
 
 
 # =================================================================== 704 arming all the same
@@ -420,37 +412,61 @@ def ch7_hall_items():
 
 
 def s705(TM):
+    """p77 (fix round 1): the three things laid out in one balanced row on the desk, all in the frame: at the left a
+    sheet with a pale drawing of a hall c. 900 (a speaker by the fire, listeners on the benches) and under it 'c. 900:
+    unrecorded'; in the middle the scribe's vellum leaf with the quill; at the right the larger closed book with the
+    cross on its cover. The camera rests on each as it is named, then draws back to the whole row."""
     t0 = TM.ps(77) - 0.25
 
     def draw(S):
         sk = S.sk
         T = S.t
-        an = sets.set_desk(sk, 'scribe', pre=True, layer=0)
+        Y = 500
+        box = (150, Y - 175, 710, Y + 175)               # the hall sheet (560 x 350)
+        lx, vx = 1080, 1660
+        sk.at(-50)
+        sk.on(2)
+        Lf = sets.set_desk_leaf(sk, lx, Y, s=0.66, written=16, rows=20)
+        vol = sets.set_desk_volume(sk, vx, Y - 10, s=0.7, cross=True)
+        sk.on(1)                                          # the hall sheet's paper and shadow
+        sh = np.array([(box[0] - 18, box[1] - 18), (box[2] + 18, box[1] - 14), (box[2] + 16, box[3] + 18),
+                       (box[0] - 16, box[3] + 16)], float)
+        sk.wash(ellpoly((box[0] + box[2]) / 2 + 16, box[3] + 26, 300, 16, 24), UMBERW, 0.18)
+        sk.occ(sh)
+        sk.wash(sh, CREAMW, 0.35)
+        sk.add(np.vstack([sh, sh[:1]]), w=1.8, wob=0.4)
         myth.predrawn(sk, 0)
-        box = (560, -440, 1360, 10)
+        # the quill lying across the leaf, nib at the last written line
+        qk = Sketch(19)
+        qk.on(6)
+        qk.at(-50)
+        sets.set_desk_quill(qk, Lf['pen'][0], Lf['pen'][1], s=0.75, ang=-0.85)
+        quill = at_time(qk.items, 1e9)
         hall, hb = ch7_hall_items()
-        hall_in, _, _ = ch7_inset_items(hall, hb, box)
-        hall_in = ch7_relayer(hall_in, 60)
-        paper = ('f', np.array([(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])], float), 1.0, 59)
-        frame_l = ch7_frame_line(box, a=0.5, layer=95)
+        hall_in, _, _ = ch7_inset_items(hall, hb, (box[0] + 8, box[1] + 8, box[2] - 8, box[3] - 8))
+        hall_in = ch7_relayer(hall_in, 10)
         cs = Sketch(17)
-        cs.on(96)
+        cs.on(30)
         cs.at(T(TM.w(77, 'nine hundred')) - 0.2)
-        cs.text('c. 900: unrecorded', (box[0] + box[2]) / 2, box[3] + 50, size=46, font='serif_i', a=0.9, dur=0.5)
+        cs.text('c. 900: unrecorded', (box[0] + box[2]) / 2, box[3] + 72, size=46, font='serif_i', a=0.9, dur=0.4)
         cap = myth.soften_fades(cs.items)
         t_or, t_book = T(TM.w(77, 'or whether')), T(TM.w(77, 'their own book'))
-        vx0, vy0, vx1, vy1 = an['volume']['rect']
+        t_know = T(TM.w(77, 'is exactly'))
+        t_back = min(S.dur, max(t_book + 2.4, t_know + 1.4))
 
         def dyn(u):
-            return [paper] + hall_in + [frame_l] + at_time(cap, u)
+            # the label goes while the camera rests on the leaf and the book (it would sit cut at the frame's
+            # edge), and comes back with the whole row
+            k = 1.0 - ss((u - t_or - 0.1) / 0.5) + ss((u - t_back + 0.4) / 0.6)
+            return hall_in + quill + ch0_alpha(at_time(cap, u), min(1.0, max(0.0, k)), occ=False)
         S.dyn = dyn
-        cy_box = (box[1] + box[3]) / 2
-        S.cam = ch0_keys([(0.0, (1.85, (box[0] + box[2]) / 2, cy_box + 20)), (t_or - 0.2, (1.78, (box[0] + box[2]) / 2, cy_box + 30)),
-                          (t_or + 2.4, (0.78, 980, 250)), (t_book - 0.3, (0.79, 990, 255)),
-                          (t_book + 1.8, (1.25, (vx0 + vx1) / 2 - 180, (vy0 + vy1) / 2 + 40)),
-                          (S.dur, (0.8, 990, 250))])
+        hcx = (box[0] + box[2]) / 2
+        S.cam = ch0_keys([(0.0, (1.55, hcx + 30, Y + 30)), (max(0.5, t_or - 0.3), (1.6, hcx + 30, Y + 35)),
+                          (t_or + 1.2, (1.45, lx, Y + 10)), (max(t_or + 1.4, t_book - 0.4), (1.45, lx + 20, Y + 10)),
+                          (t_book + 1.0, (1.45, vx - 10, Y + 10)), (max(t_book + 1.2, t_know - 0.2), (1.45, vx - 20, Y + 10)),
+                          (t_back, (0.95, 985, Y + 40)), (S.dur, (0.95, 985, Y + 40))])
         S.night = 0.0
-    return Shot(t0, draw, name='705 a hall c. 900, or the writers\' gift', seed=1705)
+    return Shot(t0, draw, name="705 a hall c. 900, the writers' leaf, their book: one row on the desk", seed=1705)
 
 
 # =================================================================== 706 the dragon, and the dead woman sinks
@@ -557,21 +573,61 @@ def s707(TM):
 
 
 # =================================================================== 708 the road home (the end card holds on it)
+class ch7_Culled:
+    """a fixed list of dynamic items with each item's bounding box worked out once, so a close camera only hands
+    the renderer the items it can see (the Hel-road world is large; shot 708 pushes in on the rider)"""
+
+    def __init__(self, items):
+        self.items = list(items)
+        bb = []
+        for it in self.items:
+            if it[0] == 't':
+                bb.append(None)
+            else:
+                P = np.asarray(it[1], float)
+                w = it[2] if it[0] in ('s', 'r') else 0.0
+                bb.append((P[:, 0].min() - w, P[:, 1].min() - w, P[:, 0].max() + w, P[:, 1].max() + w))
+        self.bb = bb
+
+    def visible(self, cam, pad=80.0):
+        z, cx, cy = cam
+        x0, x1 = cx - W / 2 / z - pad, cx + W / 2 / z + pad
+        y0, y1 = cy - H / 2 / z - pad, cy + H / 2 / z + pad
+        return [it for it, b in zip(self.items, self.bb)
+                if b is None or (b[2] >= x0 and b[0] <= x1 and b[3] >= y0 and b[1] <= y1)]
+
+
+def ch7_follow_cam(an, film_t, t_ride, z):
+    """the camera that keeps the small rider on the Hel-road in the lower left third, looking up the road ahead"""
+    d = 420.0 + (film_t - t_ride) * HELROAD_SPEED
+    p, _ = ch7_road_pos(an, d)
+    return (z, p[0] + 430.0 / z, p[1] - 170.0 / z)
+
+
+def ch7_ride_zoom(film_t, t_ride, t_end):
+    """the slow push-in on the rider over shot 708 (fix round 1: he was a speck for 14 s)"""
+    return 1.12 + 0.5 * ss((film_t - t_ride) / max(1.0, t_end - t_ride))
+
+
 def s708(TM):
+    """p79 ('she goes back into the ground, he rides home ...'): the Hel-road; the camera follows the rider from
+    close behind and pushes slowly in on him as he climbs toward the grey light; the hound by the road does not
+    howl. The end card (chend.py) draws back from this frame to the whole road."""
     t0 = TM.w(79, 'she goes back') - 0.25
 
     def draw(S):
         base, an = ch7_helroad()
         rider = ch0_Rider(s=0.36, f=1, layer=40, pose='ride', nph=12)
         t_start = S.shot.start
+        t_end = t_start + S.dur
+
+        world = ch7_Culled(base)
+        cam = lambda u: ch7_follow_cam(an, t_start + u, t_start, ch7_ride_zoom(t_start + u, t_start, t_end))
 
         def dyn(u):
-            return list(base) + ch7_rider_items(rider, an, t_start + u, t_start)
+            return world.visible(cam(u)) + ch7_rider_items(rider, an, t_start + u, t_start)
         S.dyn = dyn
-        p0, _ = ch7_road_pos(an, 420.0)
-        z0 = 1.15
-        S.cam = ch0_keys([(0.0, (z0, max(960 / z0, p0[0] + 380), min(1080 - 540 / z0, p0[1] - 200))),
-                          (S.dur * 0.75, HELROAD_CAM), (S.dur, HELROAD_CAM)])
+        S.cam = cam
         S.night = an['night']
     return Shot(t0, draw, name='708 the Hel-road: he rides home with the knowledge', seed=1708)
 

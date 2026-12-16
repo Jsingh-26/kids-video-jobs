@@ -94,6 +94,31 @@ def ik_elbow(S, Hd, l1, l2, down=1):
     return E1 if (E1[1] - E2[1]) * down >= 0 else E2
 
 
+def open_hand(S, Hd, l1, l2, min_deg=115.0, raised_only=True):
+    """fix round 1 (the owner's rule: no square elbows): a hand raised above the shoulder (or any hand, with
+    raised_only=False) is moved out along the shoulder-hand line until the elbow opens to at least min_deg (a lifted
+    or reaching arm keeps a soft, open bend)"""
+    S, Hd = _A(S), _A(Hd)
+    if raised_only and Hd[1] >= S[1] - 0.05 * (l1 + l2):
+        return Hd
+    d = Hd - S
+    L = math.hypot(*d)
+    need = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(min_deg)))
+    if L >= need or L < 1e-6:
+        return Hd
+    return S + d / L * need
+
+
+def rounded(P, n=2, k=0.22):
+    """a closed polygon with its corners cut (Chaikin, n rounds): the carved figures' soft, worn shapes instead of
+    hard blocks (fix round 1: the relief figures read as boxes)"""
+    P = _A(P)
+    for _ in range(n):
+        Q = np.roll(P, -1, axis=0)
+        P = np.stack([(1 - k) * P + k * Q, k * P + (1 - k) * Q], 1).reshape(-1, 2)
+    return P
+
+
 def _inside(pts, P):
     """vectorised point-in-polygon (even-odd)"""
     pts = _A(pts)
@@ -299,15 +324,20 @@ def man(x, y, H, face=1, hand_f=None, hand_b=None, hat=False, hood=False, gown=F
     parts, det = [], []
     parts += _head(hx, hy, r, face, beard=beard)
     parts.append(capsule((x, ys - 0.02 * H), (hx, hy + r * 0.6), 0.035 * H))
+    # the shoulders slope and round over (fix round 1: a square-shouldered block read as a box)
+    sh_line = [(x - 0.045 * H, ys - 0.012 * H), (x - 0.105 * H, ys + 0.012 * H), (x - 0.128 * H, ys + 0.055 * H),
+               (x - 0.118 * H, ys + 0.15 * H)]
+    sh_front = [(x + 0.118 * H, ys + 0.15 * H), (x + 0.128 * H, ys + 0.055 * H), (x + 0.105 * H, ys + 0.012 * H),
+                (x + 0.045 * H, ys - 0.012 * H)]
     if gown:
-        body = np.array([(x - 0.12 * H, ys), (x + 0.12 * H, ys), (x + 0.15 * H, yh), (x + 0.21 * H, y - 0.01 * H),
-                         (x - 0.21 * H, y - 0.01 * H), (x - 0.15 * H, yh)])
+        body = rounded(np.array(sh_line + [(x - 0.14 * H, yh), (x - 0.21 * H, y - 0.01 * H), (x + 0.21 * H, y - 0.01 * H),
+                                           (x + 0.14 * H, yh)] + sh_front), 2, 0.2)
         parts.append(body)
         det.append(seg((x - 0.14 * H, yh + 0.02 * H), (x + 0.14 * H, yh + 0.02 * H)))
         det.append(smooth((x - 0.05 * H, ys + 0.1 * H), (x - 0.03 * H, yk), (x - 0.06 * H, y - 0.03 * H)))
     else:
-        body = np.array([(x - 0.12 * H, ys), (x + 0.12 * H, ys), (x + 0.11 * H, yh), (x + 0.17 * H, yk),
-                         (x - 0.17 * H, yk), (x - 0.11 * H, yh)])
+        body = rounded(np.array(sh_line + [(x - 0.1 * H, yh), (x - 0.165 * H, yk), (x + 0.165 * H, yk),
+                                           (x + 0.1 * H, yh)] + sh_front), 2, 0.2)
         parts.append(body)
         det.append(seg((x - 0.11 * H, yh), (x + 0.11 * H, yh)))
         ff = foot_f if foot_f is not None else (x + face * 0.09 * H, y - 0.02 * H)
@@ -317,21 +347,26 @@ def man(x, y, H, face=1, hand_f=None, hand_b=None, hat=False, hood=False, gown=F
         for fx, fy in (ff, (x - face * 0.06 * H, y - 0.02 * H)):
             parts.append(ellp(fx + face * 0.03 * H, fy, 0.055 * H, 0.025 * H, 14))
     if cloak:
-        parts.append(np.array([(x - face * 0.10 * H, ys - 0.01 * H), (x - face * 0.20 * H, y - 0.35 * H),
-                               (x - face * 0.24 * H, y - 0.12 * H), (x - face * 0.06 * H, y - 0.2 * H)]))
+        parts.append(rounded(np.array([(x - face * 0.08 * H, ys - 0.005 * H), (x - face * 0.15 * H, ys + 0.04 * H),
+                                       (x - face * 0.21 * H, y - 0.33 * H), (x - face * 0.24 * H, y - 0.13 * H),
+                                       (x - face * 0.06 * H, y - 0.2 * H)]), 2, 0.2))
     if hat:
         parts.append(ellp(hx, hy - r * 0.85, r * 1.9, r * 0.38, 22))
         parts.append(ellp(hx, hy - r * 1.15, r * 0.85, r * 0.55, 18))
     if hood:
-        parts.append(np.array([(hx - face * r * 1.25, hy - r * 0.2), (hx - face * r * 0.6, hy - r * 1.25),
-                               (hx + face * r * 0.6, hy - r * 1.2), (hx + face * r * 0.55, hy - r * 0.4),
-                               (hx - face * r * 0.3, hy + r * 0.2), (hx - face * r * 0.6, hy + r * 1.4),
-                               (hx - face * r * 1.3, hy + r * 1.3)]))
+        parts.append(rounded(np.array([(hx - face * r * 1.25, hy - r * 0.2), (hx - face * r * 0.6, hy - r * 1.25),
+                                       (hx + face * r * 0.6, hy - r * 1.2), (hx + face * r * 0.55, hy - r * 0.4),
+                                       (hx - face * r * 0.3, hy + r * 0.2), (hx - face * r * 0.6, hy + r * 1.4),
+                                       (hx - face * r * 1.3, hy + r * 1.3)]), 2, 0.2))
     out = {}
     for nm, sx, hd, dflt in (('f', face, hand_f, (x + face * 0.15 * H, y - 0.47 * H)),
                              ('b', -face, hand_b, (x - face * 0.15 * H, y - 0.47 * H))):
         S = np.array((x + sx * 0.11 * H, ys + 0.03 * H))
         Hd = _A(hd if hd is not None else dflt)
+        if nm == 'f' and abs(Hd[0] - x) > 0.16 * H:       # a hand held out in front: the elbow open, never square
+            Hd = open_hand(S, Hd, 0.18 * H, 0.17 * H, 112.0, raised_only=False)
+        else:
+            Hd = open_hand(S, Hd, 0.18 * H, 0.17 * H)
         E = ik_elbow(S, Hd, 0.18 * H, 0.17 * H)
         ga = 1 if nm == 'f' else -1
         parts.append((capsule(S, E, 0.042 * H, 0.036 * H), ga))
@@ -355,8 +390,11 @@ def seated(x, y, H, face=1, hand_f=None, hand_b=None, bench=True, hood=False, go
     parts, det = [], []
     parts += _head(hx, hy, r, face, beard=beard)
     parts.append(capsule((x, ys), (hx, hy + r * 0.6), 0.036 * H))
-    parts.append(np.array([(x - 0.12 * H, ys), (x + 0.12 * H, ys), (x + 0.12 * H, y - 0.02 * H),
-                           (x - 0.13 * H, y + 0.02 * H)]))
+    parts.append(rounded(np.array([(x - 0.045 * H, ys - 0.012 * H), (x - 0.105 * H, ys + 0.012 * H),
+                                   (x - 0.128 * H, ys + 0.055 * H), (x - 0.12 * H, ys + 0.16 * H),
+                                   (x - 0.13 * H, y + 0.02 * H), (x + 0.13 * H, y + 0.0 * H),
+                                   (x + 0.115 * H, ys + 0.16 * H), (x + 0.128 * H, ys + 0.055 * H),
+                                   (x + 0.105 * H, ys + 0.012 * H), (x + 0.045 * H, ys - 0.012 * H)]), 2, 0.2))
     if kneel:
         knee = (x + face * 0.16 * H, y + 0.22 * H)
         foot = (x - face * 0.14 * H, y + 0.24 * H)
@@ -375,10 +413,10 @@ def seated(x, y, H, face=1, hand_f=None, hand_b=None, bench=True, hood=False, go
         parts.append(np.array([(bx0, y), (bx1, y), (bx1, y + 0.25 * H), (bx0, y + 0.25 * H)]))
         det.append(seg((bx0 + 0.02 * H, y + 0.06 * H), (bx1 - 0.02 * H, y + 0.06 * H)))
     if hood:
-        parts.append(np.array([(hx - face * r * 1.25, hy - r * 0.2), (hx - face * r * 0.6, hy - r * 1.25),
-                               (hx + face * r * 0.6, hy - r * 1.2), (hx + face * r * 0.55, hy - r * 0.4),
-                               (hx - face * r * 0.3, hy + r * 0.2), (hx - face * r * 0.6, hy + r * 1.4),
-                               (hx - face * r * 1.3, hy + r * 1.3)]))
+        parts.append(rounded(np.array([(hx - face * r * 1.25, hy - r * 0.2), (hx - face * r * 0.6, hy - r * 1.25),
+                                       (hx + face * r * 0.6, hy - r * 1.2), (hx + face * r * 0.55, hy - r * 0.4),
+                                       (hx - face * r * 0.3, hy + r * 0.2), (hx - face * r * 0.6, hy + r * 1.4),
+                                       (hx - face * r * 1.3, hy + r * 1.3)]), 2, 0.2))
     if hat:
         parts.append(ellp(hx, hy - r * 0.85, r * 1.9, r * 0.38, 22))
         parts.append(ellp(hx, hy - r * 1.15, r * 0.85, r * 0.55, 18))
@@ -387,6 +425,10 @@ def seated(x, y, H, face=1, hand_f=None, hand_b=None, bench=True, hood=False, go
                              ('b', -face, hand_b, (x + face * 0.1 * H, y - 0.07 * H))):
         S = np.array((x + sx * 0.11 * H, ys + 0.03 * H))
         Hd = _A(hd if hd is not None else dflt)
+        if nm == 'f' and abs(Hd[0] - x) > 0.16 * H:       # a hand held out in front: the elbow open, never square
+            Hd = open_hand(S, Hd, 0.18 * H, 0.17 * H, 112.0, raised_only=False)
+        else:
+            Hd = open_hand(S, Hd, 0.18 * H, 0.17 * H)
         E = ik_elbow(S, Hd, 0.18 * H, 0.17 * H)
         ga = 1 if nm == 'f' else -1
         parts.append((capsule(S, E, 0.042 * H, 0.036 * H), ga))

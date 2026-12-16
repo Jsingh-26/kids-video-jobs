@@ -1,14 +1,15 @@
 """Myths in Ink, film 2 (Ragnarok): the end card, after p79 ('... before any of it has begun.').
 
 One shot from TM.pe(79) + 1.0 to the end of the film (myth.END_CARD seconds plus the 1 s tail). It continues shot
-708's last picture without a visible change: the Hel-road (ch7.ch7_helroad, already drawn) under the same still
-camera (ch7.HELROAD_CAM), the rider small at lower left still climbing at the same pace toward the thin grey light at
+708's last picture without a visible change: the Hel-road (ch7.ch7_helroad, already drawn); the camera starts
+exactly where shot 708 ended (close behind the rider) and draws back over the first seconds to the whole road
+(ch7.HELROAD_CAM, fix round 1), the rider small at lower left still climbing at the same pace toward the thin grey light at
 the top right, the hound sitting by the road. On the right the end card inks in: the runestone band, 'Myths in Ink',
 one green rule, 'Subscribe for more' (cards.end_card, plan section 6). The lower right below the panel stays clear
 for YouTube's end-screen element (one suggested video). No voice, no arrows.
 """
 import myth
-from myth import Shot, env
+from myth import Shot, env, ss
 from ink2 import Sketch, at_time
 import cards
 import ch7
@@ -25,14 +26,21 @@ def end_shot(TM):
         # the card is laid out in screen coordinates (right side, cards.END_RECT), carried into the world for the
         # still, zoomed-out camera so it lands exactly where the plan puts it
         ck = Sketch(164)
-        cards.end_card(ck, t0=0.4, dur=2.6, lift=0.8)
+        cards.end_card(ck, t0=1.0, dur=2.4, lift=0.8)
         card = myth.soften_fades(ck.items)
+
+        c0 = ch7.ch7_follow_cam(an, t_start, t_ride, ch7.ch7_ride_zoom(t_start, t_ride, t_start))
+        c1 = ch7.HELROAD_CAM
+
+        def cam(u):
+            k = ss(u / 2.8)
+            return tuple(a + (b - a) * k for a, b in zip(c0, c1))
 
         def dyn(u):
             return (list(base) + ch7.ch7_rider_items(rider, an, t_start + u, t_ride)
-                    + ch0_scr(at_time(card, u), ch7.HELROAD_CAM))
+                    + ch0_scr(at_time(card, u), cam(u)))
         S.dyn = dyn
-        S.cam = ch7.HELROAD_CAM
+        S.cam = cam
         S.night = an['night']
     return Shot(t_start, draw, name='164 end card: Myths in Ink / Subscribe for more', seed=164)
 

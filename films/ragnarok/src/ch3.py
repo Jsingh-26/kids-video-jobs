@@ -38,7 +38,8 @@ import stone
 from pal import (OCHRE, GOLDW, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, SKIN, LINEN, FIRE, EMBER, IRON,
                  GOLDH)
 
-NIGHT_CARD = 0.3        # cards after the drain: the umber lies over the card paper too (lettering stays legible)
+NIGHT_CARD = 0.42       # cards after the drain: the umber lies over the card paper too (lettering stays legible;
+                        # fix round 1: the umber rule wants cards, desk and stone at ~0.35-0.45 until the daughter-sun)
 
 
 # =================================================================== helpers
@@ -206,6 +207,72 @@ def _rect(x0, y0, x1, y1):
     return np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], float)
 
 
+def ch3_head(sk, i0, i1=None, k=0.6):
+    """fix round 1: items i0..i1 (a set, a card frame) moved earlier in time, keeping their order and pace, so that a
+    share k of their inking is already done at the shot's first frame (no shot opens on empty paper)"""
+    its = sk.items
+    i1 = len(its) if i1 is None else i1
+    if i1 <= i0:
+        return
+    beg = min(it[-2] for it in its[i0:i1])
+    end = max(it[-2] + it[-1] for it in its[i0:i1])
+    sh = beg + k * (end - beg)
+    for j in range(i0, i1):
+        its[j] = its[j][:-2] + (its[j][-2] - sh, its[j][-1])
+
+
+def ch3_retime_span(sk, idx, t0, dur):
+    """the items at indices idx re-inked between t0 and t0 + dur, keeping their order"""
+    if not idx:
+        return
+    beg = min(sk.items[j][-2] for j in idx)
+    end = max(sk.items[j][-2] + sk.items[j][-1] for j in idx)
+    f = dur / max(1e-6, end - beg)
+    for j in idx:
+        it = sk.items[j]
+        sk.items[j] = it[:-2] + (t0 + (it[-2] - beg) * f, max(0.02, it[-1] * f))
+
+
+def ch3_drop_near(sk, i0, i1, x, y, r, layers=None):
+    """drop the items of i0..i1 whose centre lies within r of (x, y) (e.g. the winter set's pale sun disc)"""
+    keep = []
+    for j, it in enumerate(sk.items):
+        if i0 <= j < i1 and it[0] != 't' and (layers is None or it[-3] in layers):
+            cx, cy = _centre(it)
+            if math.hypot(cx - x, cy - y) < r:
+                continue
+        keep.append(it)
+    sk.items[:] = keep
+
+
+def ch3_tab(sk, x0, y0, x1, y1, lift=0.6):
+    """a paper tab under a label on a busy or dark picture: the paper hides every line behind it, a soft light lifts
+    the night off it, and a hair-line rule edges its top and bottom"""
+    sk.occ(_rect(x0, y0, x1, y1), dur=0.15)
+    sk.glow(_rect(x0 + 10, y0 + 6, x1 - 10, y1 - 6), a=lift, dur=0.2)
+    sk.add(seg((x0 + 6, y0), (x1 - 6, y0)), w=1.2, a=0.6, dur=0.15, wob=0.2)
+    sk.add(seg((x0 + 6, y1), (x1 - 6, y1)), w=1.2, a=0.6, dur=0.15, wob=0.2)
+
+
+def ch3_screen_label(txt, x, y, t0, size=46, sub=None, anchor='mm', lift=0.6, layer=90):
+    """a label laid out in SCREEN coordinates on its own paper tab (use with ch3_fix in the shot's dyn, so it stays
+    whole inside the title-safe area for the whole camera move); returns its timed items"""
+    q = Sketch(5)
+    q.on(layer)
+    q.at(t0)
+    f = ink2.font('serif', size)
+    wd = f.getbbox(txt.upper())[2] + size * 0.16 * len(txt)
+    if sub:
+        wd = max(wd, ink2.font('serif_i', int(size * 0.8)).getbbox(sub)[2])
+    xl = x - wd / 2 if anchor[0] == 'm' else (x if anchor[0] == 'l' else x - wd)
+    ch3_tab(q, xl - 34, y - size * 0.95, xl + wd + 34, y + size * (2.0 if sub else 0.85), lift=lift)
+    cards.label(q, txt, x, y, size=size, anchor=anchor, dur=0.25)
+    if sub:
+        cards._text(q, sub, x, y + size * 1.15, size=max(cards.SUB_MIN, int(size * 0.8)), font='serif_i', anchor=anchor,
+                    a=0.9, dur=0.25)
+    return q.items
+
+
 # ------------------------------------------------------------------- card pieces
 def ch3_tally(sk, t_frame, t_snow, t_war):
     """shot 058: FIMBULVETR, 'the great winter'; six tally strokes: three under snowflakes (inked at t_snow), three under
@@ -315,13 +382,76 @@ def ch3_star_items(stars, u, k, L):
     return out
 
 
+def ch3_far_world(sk, gfn, farm=880, sea=(1180, 1540), hall=1730, layer=6):
+    """shot 081: the world far off on the horizon, a few strokes each: a turf-roofed farmstead (longhouse and byre), a
+    reach of sea, a gabled hall. Drawn complete (they are there when the shot opens). Returns their centres."""
+    L0 = sk.layer
+    sk.on(layer).at(-50)
+    out = []
+    # the farmstead
+    gy = gfn(farm) - 4
+    for (cx, wd, hh) in ((farm, 120, 66), (farm + 190, 64, 44)):
+        wy = gy - hh * 0.38                       # the top of the low wall under the turf roof
+        wall = np.array([(cx - wd * 0.92, gy), (cx - wd * 0.92, wy), (cx + wd * 0.92, wy), (cx + wd * 0.92, gy)])
+        sk.occ(wall)
+        sk.wash(wall, STONE, 0.5)
+        sk.add(np.vstack([wall, wall[:1]]), w=1.6, a=0.9)
+        for xx in np.arange(cx - wd * 0.85, cx + wd * 0.85, 14):
+            sk.add(seg((xx, gy - 3), (xx + 6, wy + 3)), w=0.8, a=0.45)
+        roof = smooth((cx - wd, wy + 4), (cx - wd * 0.85, gy - hh * 0.85), (cx, gy - hh), (cx + wd * 0.85, gy - hh * 0.85),
+                      (cx + wd, wy + 4))
+        P = np.vstack([roof, roof[:1]])
+        sk.occ(P)
+        sk.wash(P, UMBERW, 0.6)
+        sk.add(roof, w=2.0, a=0.95)
+        sk.add(seg((cx - wd, wy + 4), (cx + wd, wy + 4)), w=1.4, a=0.85)
+        sk.inkfill(_rect(cx - 7, gy - hh * 0.3, cx + 7, gy), a=0.85)
+    # a bare tree by the house
+    tx_ = farm - 175
+    sk.add(smooth((tx_, gy), (tx_ + 2, gy - 50), (tx_ - 4, gy - 90)), w=2.2)
+    for (a_, l_) in ((-0.8, 40), (0.7, 36), (-0.2, 30), (1.1, 26)):
+        b0 = np.array([tx_ - 1, gy - 60 - 8 * abs(a_)])
+        sk.add(seg(b0, b0 + l_ * np.array([math.sin(a_), -math.cos(a_)])), w=1.2, a=0.85)
+    out.append((farm + 40, gy - 30))
+    # the sea: a paler reach on the horizon with a few wave ticks
+    xa, xb = sea
+    gy = gfn((xa + xb) / 2) - 6
+    band = np.array([(xa, gy - 26), (xb, gy - 30), (xb + 40, gy + 6), (xa - 40, gy + 6)])
+    sk.occ(band)
+    sk.wash(band, SEA, 0.55)
+    sk.glow(band, a=0.25)
+    sk.add(seg((xa - 30, gy - 26), (xb + 30, gy - 30)), w=2.0, a=0.95)
+    rng = np.random.default_rng(81)
+    for row, yo in enumerate((-17, -7)):
+        for x in np.arange(xa + 10 + 20 * row, xb - 10, 52):
+            y = gy + yo + rng.uniform(-2, 2)
+            sk.add(smooth((x, y), (x + 11, y - 4), (x + 22, y)), w=1.2, a=0.75)
+    out.append(((xa + xb) / 2, gy - 10))
+    # the hall: a long gabled hall with crossed gable ends
+    gy = gfn(hall) - 4
+    body = np.array([(hall - 86, gy), (hall - 86, gy - 30), (hall + 86, gy - 30), (hall + 86, gy)])
+    roof = np.array([(hall - 98, gy - 26), (hall - 64, gy - 74), (hall + 64, gy - 74), (hall + 98, gy - 26)])
+    for P in (body, roof):
+        sk.occ(P)
+        sk.wash(P, UMBERW, 0.6 if P is roof else 0.45)
+        sk.add(np.vstack([P, P[:1]]), w=2.0, a=0.95)
+    for gx_ in (hall - 64, hall + 64):
+        sk.add(seg((gx_ - 12, gy - 90), (gx_ + 12, gy - 60)), w=1.6, a=0.9)
+        sk.add(seg((gx_ + 12, gy - 90), (gx_ - 12, gy - 60)), w=1.6, a=0.9)
+    sk.add(seg((hall - 10, gy), (hall - 10, gy - 20)), w=1.4, a=0.8)
+    out.append((hall, gy - 40))
+    sk.on(L0)
+    return out
+
+
 def ch3_umber_sky(sk, x0, x1, y0, y1, a=0.85):
     """a deep umber wash over the sky (the night as paint, so that stars can be cut through it as dots of paper)"""
     sk.wash(_rect(x0, y0, x1, y1), DARK, a, dur=0.1)
 
 
-def ch3_soundwaves(cx, cy, u, t0, period=0.55, n=7, r0=60, speed=520, L=60, ang=(-75, 75), a=0.8):
-    """widening ink arcs from a horn's bell at (cx, cy), opening toward +x between angles ang (degrees)"""
+def ch3_soundwaves(cx, cy, u, t0, period=0.55, n=7, r0=60, speed=520, L=60, ang=(-75, 75), a=0.8, reach=2600.0):
+    """widening ink arcs from a horn's bell at (cx, cy), opening toward +x between angles ang (degrees); each fades
+    out as its radius nears reach"""
     out = []
     if u < t0:
         return out
@@ -330,7 +460,7 @@ def ch3_soundwaves(cx, cy, u, t0, period=0.55, n=7, r0=60, speed=520, L=60, ang=
         if u < tj:
             continue
         r = r0 + (u - tj) * speed
-        f = max(0.0, 1.0 - r / 2600.0)
+        f = max(0.0, 1.0 - r / reach)
         if f <= 0.02:
             continue
         P = arc(cx, cy, r, r * 0.92, ang[0], ang[1], 60)
@@ -354,7 +484,7 @@ def shots(TM):
     # sun with no ochre in it; a slow push through the snow to the buried door.
     def d_winter(S):
         sk = S.sk
-        an = sets.set_farm(sk, 'winter', t0=0.05, dur=5.2, layer=0)
+        an = sets.set_farm(sk, 'winter', t0=-2.9, dur=5.2, layer=0)        # over half inked at the cut (fix round 1)
         dx, dy = an['door']
         snow = an['dyn']['snow']
         S.dyn = lambda u: snow(u, k=min(1.0, 0.25 + u / 3.0), edges=True)
@@ -369,7 +499,7 @@ def shots(TM):
         sk.on(10)
         t_snow = S.t(w(29, 'three winters together'))
         t_war = S.t(w(29, 'three years of war'))
-        ch3_tally(sk, 0.0, max(0.9, t_snow + 0.1), t_war - 0.35)
+        ch3_tally(sk, -0.7, max(0.9, t_snow + 0.1), t_war - 0.35)    # the band half run at the cut
         S.cam = drift(1.0, (960, 540), 1.07, (990, 545), S.dur)
         S.night = 0.0
     out.append(ch3_shot(cut(29, 'three winters together'), d_tally, '058 tally: three winters and three', 332,
@@ -379,10 +509,10 @@ def shots(TM):
     # the threshold; the Seeress's line 'Brothers shall fight and fell each other' as a strip when it is spoken.
     def d_brothers(S):
         sk = S.sk
-        an = sets.set_farm(sk, 'yard', t0=0.05, dur=3.6, layer=0)
+        an = sets.set_farm(sk, 'yard', t0=-2.9, dur=3.6, layer=0)          # the doorway mostly there at the cut
         (lx, ly), (rx, ry) = an['left'], an['right']
         dx, gy = an['door']
-        t_fig = 2.0
+        t_fig = 0.7
         A = ch3_build(cast.crowd('farmer', 'axe', variant=2), dx - 300, ly, 1.75, 1, 20, t0=t_fig, dur=1.6, seed=3)
         Bm = ch3_build(cast.crowd('farmer', 'axe', variant=2), dx + 300, ry, 1.75, -1, 30, t0=t_fig + 0.5, dur=1.6, seed=4)
         sk.items += A + Bm
@@ -405,6 +535,8 @@ def shots(TM):
     def d_emblems(S):
         sk = S.sk
         an = sets.set_farm(sk, 'winter', pre=True, layer=0)
+        # fix round 1: the pale sun disc sat half cut by the top edge behind the strip: this shot leaves it out
+        ch3_drop_near(sk, *an['items'], 0.76 * 1920, 190, 80, layers=(0,))
         names = (('axe', 'axe-time'), ('sword', 'sword-time'), ('shield', 'shields are sundered'), ('wolf', 'wolf-time'))
         sx = an['weepers'][0][0]
         xs = (300, 690, 1080 if abs(sx - 1080) > 170 else sx - 220, 1600)
@@ -421,7 +553,7 @@ def shots(TM):
         q = Sketch(5)
         q.on(80)
         cards.quote_strip(q, cards.QUOTES['061'][1], 'Voluspa 45, tr. Bellows', t0=S.t(w(30, 'axe-time')) - 0.1, dur=1.6,
-                          y=232)
+                          y=300)      # two lines: the band's top clear of the title-safe edge
         Q = q.items
         # the second line arrives with 'wind-time'
         for i, it in enumerate(Q):
@@ -591,22 +723,49 @@ def shots(TM):
     out.append(ch3_shot(cut(31, 'catches her'), d_swallow, '063 the jaws close on the sun: the ochre drains', 342,
                         drained=None))
 
-    # 064 ... and the stars go out: the emptied umber sky; the stars, points of lifted light, go out one by one.
+    # 064 ... and the stars go out: (fix round 1: a drawn landscape, not an empty sky) the winter farm again, now at
+    # night under an umber sky full of stars; as the words come the stars wink out one after another (each flares a
+    # little, then closes to nothing), until only the dark farm is left.
     def d_stars(S):
         sk = S.sk
-        an = sets.set_sky(sk, 'dark', t0=0.0, dur=0.6, layer=0)
-        rng = np.random.default_rng(64)
-        stars = [(rng.uniform(40, 1880), rng.uniform(30, 780), rng.uniform(2.6, 5.4), rng.uniform(0.02, 1.0))
-                 for _ in range(75)]
-        t_out = S.t(w(31, 'stars go out'))
-        kf = lambda u: ss((u - t_out + 0.1) / 3.2) * 1.02
+        an = sets.set_farm(sk, 'winter', pre=True, layer=0)
+        ch3_drop_near(sk, *an['items'], 0.76 * 1920, 190, 80, layers=(0,))
         sk.on(1)
         sk.at(-5)
-        ch3_umber_sky(sk, -200, 2120, -200, an['horizon'] - 20, a=0.4)
-        sk.wash(_rect(-200, an['horizon'] - 60, 2120, 1300), DARK, 0.55, dur=0.1)
-        S.dyn = lambda u: ch3_star_items(stars, u, kf(u), 2)
-        S.cam = drift(1.0, (960, 560), 1.07, (960, 470), S.dur)
-        S.night = 0.58
+        ch3_umber_sky(sk, -300, 2220, -300, 455, a=0.5)
+        sk.wash(_rect(-300, 440, 2220, 520), DARK, 0.25, dur=0.1)
+        sk.wash(_rect(-300, 500, 2220, 1400), DARK, 0.22, dur=0.1)
+        rng = np.random.default_rng(64)
+        t_out = S.t(w(31, 'stars go out'))
+        n = 64
+        stars = []
+        for q in range(n):
+            x, y = rng.uniform(40, 1880), rng.uniform(-60, 400)
+            if y > 300 and (380 < x < 1380):
+                y -= 200               # not behind the roofs
+            stars.append((x, y, rng.uniform(4.0, 8.5), rng.uniform(0.0, 1.0)))
+        span = max(1.6, S.dur - t_out - 0.6)
+        kf = lambda u: (u - t_out + 0.15) / span
+
+        def dyn(u):
+            k = kf(u)
+            out = []
+            for (x, y, r, th) in stars:
+                d = (th - k) * 6.0            # > 1: lit; 1 .. 0: flares then closes; < 0: gone
+                if d <= 0:
+                    continue
+                tw = 0.88 + 0.12 * math.sin(u * 2.7 + x * 0.37)
+                if d >= 1:
+                    rr, a = r, tw
+                else:
+                    rr, a = r * (1.0 + 0.6 * math.sin(math.pi * min(1.0, (1 - d) * 1.6))) * (d ** 0.5), d
+                out.append(('f', ellpoly(x, y, rr, rr, 10), a, 2))
+                out.append(('w', ellpoly(x, y, rr * 3.2, rr * 3.2, 14), GLOW, 0.9 * a, 2))
+
+            return out
+        S.dyn = dyn
+        S.cam = drift(1.0, (960, 470), 1.05, (960, 430), S.dur)
+        S.night = 0.55
     out.append(ch3_shot(cut(31, 'and the stars go out'), d_stars, '064 the stars go out', 343))
     # ------------------------------------------------------------------ p32
     # 065 The sources do not agree on the animal: the versions table, each row inked as its source is named.
@@ -614,7 +773,7 @@ def shots(TM):
         sk = S.sk
         sk.on(10)
         i0 = len(sk.items)
-        r = cards.versions_table(sk, 'wolf_sun', t0=0.0, dur=3.0)
+        r = cards.versions_table(sk, 'wolf_sun', t0=-0.6, dur=3.0)
         rows = r['rows']
         t1 = S.t(w(32, 'one poem says'))
         t2 = S.t(w(32, 'the Seeress says only'))
@@ -628,7 +787,7 @@ def shots(TM):
             return None
         fn.times = {0: t1 - 0.1, 1: t2 - 0.1, 'foot': t2 + 1.6}
         ch3_retime(sk, i0, fn)
-        S.cam = drift(1.0, (960, 520), 1.06, (960, 560), S.dur)
+        S.cam = drift(1.0, (960, 540), 1.025, (960, 540), S.dur)     # fix round 1: the band stays inside the frame
         S.night = NIGHT_CARD
     out.append(ch3_shot(ps(32) - 0.25, d_versions_sun, '065 versions: who takes the sun', 351))
 
@@ -637,16 +796,16 @@ def shots(TM):
     def d_ironwood(S):
         sk = S.sk
         sk.on(10)
-        an = stone.iron_wood(sk, 960, 430, s=1.0, t0=0.0, dur=2.4)
+        an = stone.iron_wood(sk, 960, 430, s=1.0, t0=-1.3, dur=2.4)     # the panel half cut at the cut
         cx = sum(c[0] for c in an['cubs']) / 3
         cy = an['cubs'][0][1]
         q = Sketch(5)
         q.on(80)
-        cards.quote_strip(q, cards.QUOTES['066'][1], cards.QUOTES['066'][2], t0=1.2, dur=1.4, y=955, lift=0.5)
+        cards.quote_strip(q, cards.QUOTES['066'][1], cards.QUOTES['066'][2], t0=0.5, dur=1.4, y=955, lift=0.5)
         Q = q.items
         S.dyn = lambda u: ch3_fix(at_time(Q, u), ch3_cam(S, u))
         S.cam = drift(1.0, (960, 500), 1.12, (cx - 120, 480), S.dur)
-        S.night = 0.38
+        S.night = 0.42
     out.append(ch3_shot(cut(32, 'born to a giantess'), d_ironwood, '066 the Iron Wood, carved stone', 352))
 
     # ------------------------------------------------------------------ p33
@@ -655,32 +814,34 @@ def shots(TM):
     # link, one link open; the camera pushes in from the hound to the open link.
     def d_garm(S):
         sk = S.sk
-        an = sets.set_helroad(sk, 'cave', t0=0.0, dur=2.6, layer=0)
+        an = sets.set_helroad(sk, 'cave', t0=-1.6, dur=2.6, layer=0)       # the cave mouth mostly there at the cut
         hx, hy = an['hound']
         t_howl = S.t(w(33, 'howls'))
         hs = 1.55
         Fa = B.wolf('stand', kind='garm', head=-0.1)
         Fb = B.wolf('howl_stand', kind='garm', jaw=0.5)
-        A = ch3_build(Fa, hx - 60, hy, hs, 1, 20, t0=1.6, dur=1.4, rig='beasts')
+        A = ch3_build(Fa, hx - 60, hy, hs, 1, 20, t0=0.3, dur=1.4, rig='beasts')
         Bh = ch3_build(Fb, hx - 60, hy, hs, 1, 20, rig='beasts')
         col = B.anchor(Fa, 'collar', hx - 60, hy, hs, 1)
         colb = B.anchor(Fb, 'collar', hx - 60, hy, hs, 1)
         ring = an['ring']
         mouth = B.anchor(Fb, 'nose', hx - 60, hy, hs, 1)
-        t_ch = 3.2
+        t_ch = 1.9
         ca = Sketch(6); ca.on(32); ca.at(t_ch)
         links = B.chain(ca, col, ring, link=20, sag=0.18, open_at=5, col=IRON)
         cb = Sketch(6); cb.on(32); cb.at(-10)
         B.chain(cb, colb, ring, link=20, sag=0.18, open_at=5, col=IRON)
         ol = links[5]
-        sk.on(60)
-        ch3_label(sk, 'Garm', hx - 60, hy - 380, size=46, t0=0.9, lift=0.55)
+        # fix round 1: the label was crossed by the cliff line: it now sits on its own paper tab, fixed on the screen
+        # in the open dark at the upper left, whole for the whole push-in
+        Lb = ch3_screen_label('Garm', 300, 170, 0.5, size=48)
 
         def dyn(u):
             if u < t_howl:
                 its = at_time(A, u) + at_time(ca.items, u)
             else:
                 its = at_time(Bh, u) + at_time(cb.items, u)
+            its += ch3_fix(at_time(Lb, u), ch3_cam(S, u))
             its += ch3_soundwaves(mouth[0] + 10, mouth[1] - 10, u, t_howl + 0.2, period=0.6, n=5, r0=40, speed=380,
                                   L=40, ang=(-150, -20), a=0.55)
             return its
@@ -691,18 +852,32 @@ def shots(TM):
         S.night = 0.62
     out.append(ch3_shot(ps(33) - 0.25, d_garm, '067 Garm howls; one link open', 361))
 
-    # 068 ... the fetters will burst, and the wolf run free: the refrain strip over the dark of the cave, lettered once
-    # and ghosted twice behind itself like a bell; the camera slides along the strip into its echoes.
+    # 068 ... the fetters will burst, and the wolf run free: the refrain strip over the dark of the cave, lettered once,
+    # then (fix round 1: it was cut at both ends by a slide along the strip) its echoes rise above it, fainter and
+    # smaller each time, like a bell dying away: every line whole inside the frame, the camera only leaning in.
     def d_refrain(S):
         sk = S.sk
-        an = sets.set_helroad(sk, 'cave', pre=True, x0=-200, width=3400, layer=0)
+        an = sets.set_helroad(sk, 'cave', pre=True, x0=-200, width=2400, layer=0)
+        line, ref = cards.QUOTES['068'][1][0], 'Voluspa 44, 49, 58 (refrain), tr. Bellows'
+        y = 610
         sk.on(80)
-        r = cards.refrain_strip(sk, cards.QUOTES['068'][1][0], 'Voluspa 44, 49, 58 (refrain), tr. Bellows', t0=0.0,
-                                dur=3.2, lift=0.7)
-        xs = r['xs']
+        cards.refrain_strip(sk, line, ref, t0=-0.3, dur=3.2, lift=0.7, ghosts=0, y=y)
         t_free = S.t(w(33, 'and the wolf run free'))
-        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t_free, (1.02, 980, 540)),
-                                  (S.dur, (1.02, min(xs[1] - 300, 960 + 900), 540))])
+        txt = '“' + line + '”'
+        for k, (dy, size, a) in enumerate(((-160, 60, 0.45), (-262, 52, 0.24))):
+            tk = t_free + 0.9 + 0.7 * k
+            wd = cards.tw(txt, size, 'serif_i')
+            sk.on(78).at(tk)
+            # a soft lens of paper under each echo (the cave's lines never run through the lettering)
+            rr_ = size * 0.72
+            cy_ = y + dy - size * 0.08
+            hx_ = wd / 2 + 40
+            lens = np.vstack([arc(960 + hx_, cy_, rr_, rr_, -90, 90, 14), arc(960 - hx_, cy_, rr_, rr_, 90, 270, 14)])
+            sk.items.append(('f', lens, 0.9, 78, tk, 0.4))
+            sk.glow(lens, a=0.5 * a / 0.45, dur=0.5)
+            sk.on(80)
+            cards._text(sk, txt, 960, y + dy, size=size, font='serif_i', a=a, dur=0.5)
+        S.cam = drift(1.0, (960, 540), 1.03, (960, 525), S.dur)
         S.night = 0.62
     out.append(ch3_shot(cut(33, 'the fetters will burst'), d_refrain, '068 refrain: the fetters will burst', 362))
 
@@ -712,14 +887,14 @@ def shots(TM):
     def d_tree(S):
         sk = S.sk
         sk.on(10)
-        r = cards.family_tree(sk, 'loki', t0=0.0, dur=2.4)
+        r = cards.family_tree(sk, 'loki', t0=-0.6, dur=2.4)
         fx, fy = r['pos']['fenrir']
         sk.on(14)
         sk.at(S.t(w(34, 'whom the gods bound')))
         i0 = len(sk.items)
         B.chain(sk, (fx - 110, fy + 110), (fx + 110, fy + 110), link=16, sag=0.12, col=IRON)
         sk.squeeze(i0, S.t(w(34, 'whom the gods bound')), S.t(w(34, 'whom the gods bound')) + 0.9)
-        S.cam = drift(1.0, (960, 520), 1.08, (820, 560), S.dur)
+        S.cam = drift(1.0, (960, 540), 1.025, (940, 545), S.dur)     # fix round 1: no push past the card
         S.night = NIGHT_CARD
     out.append(ch3_shot(ps(34) - 0.25, d_tree, "069 Loki's children", 371))
 
@@ -734,10 +909,11 @@ def shots(TM):
         its = ch3_build(Ft, gx, gy, 1.6, 1, 20, t0=0.05, dur=0.9)
         hx, hy = cast.anchor(Ft, 'hand_n', gx, gy, 1.6, 1)
         sk.items += ch3_pale(its, 0.62)
-        sk.on(60)
-        ch3_label(sk, 'Tyr', gx - 170, gy - 470, size=40, t0=0.6)
+        # fix round 1: the label on its own tab, fixed on the screen (the push-in used to carry it toward the edge)
+        Lb = ch3_screen_label('Tyr', 330, 190, 0.5, size=46, sub="his right hand", lift=0.5)
+        S.dyn = lambda u: ch3_fix(at_time(Lb, u), ch3_cam(S, u))
         S.cam = drift(1.3, (gx + 60, gy - 260), 1.7, ((gx + hx) / 2 + 20, hy - 40), S.dur)
-        S.night = 0.3
+        S.night = 0.42
     out.append(ch3_shot(cut(34, 'at the cost of'), d_tyr, "071 Tyr's hand (memory)", 372))
 
     # 070 ... he comes with his lower jaw scraping the earth and his upper jaw against the sky: Fenrir's head too big
@@ -745,15 +921,15 @@ def shots(TM):
     # snapped fetter on the foreleg. The camera tilts up from the jaw on the earth to the jaw in the sky.
     def d_fenrir(S):
         sk = S.sk
-        an = sets.set_vigrid(sk, 'empty', t0=0.0, dur=1.6, layer=0)
+        an = sets.set_vigrid(sk, 'empty', t0=-1.0, dur=1.6, layer=0)
         gy = 900
         t_up = S.t(w(34, 'his upper jaw'))
         sk.on(40)
-        sk.at(0.3)
+        sk.at(0.0)
         i0 = len(sk.items)
         B.fenrir_jaws(sk, 420, gy, f=-1, jaw=0.9)
-        sk.squeeze(i0, 0.3, 2.6)
-        sk.items[i0:] = [it[:-2] + (0.3, 0.05) if it[0] == 'f' else it for it in sk.items[i0:]]
+        sk.squeeze(i0, -1.0, 1.6)            # the head already half inked at the cut (no bare paper cut-out)
+        sk.items[i0:] = [it[:-2] + (-1.0, 0.05) if it[0] == 'f' else it for it in sk.items[i0:]]
         S.cam = lambda u: env(u, [(0, (1.15, 760, 600)), (t_up - 0.4, (1.15, 800, 600)), (t_up + 1.4, (1.15, 900, 470)),
                                   (S.dur, (1.15, 920, 470))])
         S.night = 0.42
@@ -866,13 +1042,13 @@ def shots(TM):
         sk.on(0)
         sk.at(0.0)
         pts = sets.set_desk_parings(sk, 1150, 690, n=6, s=2.2)
-        sk.squeeze(0, 0.0, 0.8)
+        sk.squeeze(0, -0.6, 0.2)
         t_trim = S.t(w(36, 'untrimmed'))
         hand_l = Sketch(3)
         hand_l.on(20)
-        hand_l.at(0.3)
+        hand_l.at(-0.4)
         cast.big_hand_norse(hand_l, 760, 560, s=0.95, pose='open', ang=-0.25, f=1, flip=-1)
-        hand_l.squeeze(0, 0.3, 1.2)
+        hand_l.squeeze(0, -0.4, 0.5)
         tip = np.array([1085.0, 470.0])
 
         def knife_hand(u):
@@ -882,20 +1058,20 @@ def shots(TM):
             k = env(u, [(0, 0.0), (t_trim - 0.5, 0.0), (t_trim, 1.0), (t_trim + 0.35, 0.0)])
             cast.big_hand_norse(q, 1400 - 40 * k, 300 + 30 * k, s=0.95, pose='grasp', ang=2.25, f=1, holding='knife')
             return at_time(q.items, 1e9)
-        Kin = Sketch(4); Kin.on(30); Kin.at(0.5)
+        Kin = Sketch(4); Kin.on(30); Kin.at(0.1)
         cast.big_hand_norse(Kin, 1400, 300, s=0.95, pose='grasp', ang=2.25, f=1, holding='knife')
-        Kin.squeeze(0, 0.5, 1.4)
+        Kin.squeeze(0, 0.1, 1.0)
         new = Sketch(6); new.on(15); new.at(-10)
         B.nail_parings(new, 0, 0, n=1, s=2.2, spread=0.0, seed=9)
         NP = at_time(new.items, 1e9)
         q = Sketch(5)
         q.on(80)
-        cards.caption(q, 'Naglfar: Voluspa 50  ·  the nails: Snorri, Gylfaginning 51', t0=1.0, size=38)
+        cards.caption(q, 'Naglfar: Voluspa 50  ·  the nails: Snorri, Gylfaginning 51', t0=0.6, size=38)
         Cq = q.items
 
         def dyn(u):
             its = at_time(hand_l.items, u)
-            its += at_time(Kin.items, u) if u < 1.5 else knife_hand(u)
+            its += at_time(Kin.items, u) if u < 1.05 else knife_hand(u)
             if u > t_trim + 0.05:
                 k = ss((u - t_trim - 0.05) / 0.7)
                 c = tip + (np.array([1210.0, 700.0]) - tip) * k
@@ -904,7 +1080,7 @@ def shots(TM):
             return its
         S.dyn = dyn
         S.cam = lambda u: (1.0 + 0.08 * ss(u / S.dur), 980 + 40 * ss(u / S.dur), 540, )
-        S.night = 0.3
+        S.night = 0.42
     out.append(ch3_shot(cut(36, 'and Snorri pauses'), d_parings, '075 trim the nails of the dead', 392))
 
     # ------------------------------------------------------------------ p37
@@ -913,7 +1089,7 @@ def shots(TM):
         sk = S.sk
         sk.on(10)
         i0 = len(sk.items)
-        cards.versions_table(sk, 'steers', t0=0.0, dur=3.0)
+        cards.versions_table(sk, 'steers', t0=-0.6, dur=3.0)
         t1 = S.t(w(37, 'in Snorri'))
         t2 = S.t(w(37, "the Seeress's poem"))
 
@@ -923,8 +1099,9 @@ def shots(TM):
             return 0 if x < 960 else 1
         fn.times = {0: t1 - 0.1, 1: t2 - 0.1}
         ch3_retime(sk, i0, fn)
-        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t1, (1.08, 720, 600)), (t2 - 0.3, (1.08, 760, 600)),
-                                  (t2 + 1.0, (1.08, 1200, 600)), (S.dur, (1.1, 1220, 600))])
+        # fix round 1: the card stays whole in the frame (it was pushed off-frame); a small lean toward each helm
+        S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t1, (1.02, 940, 545)), (t2 - 0.3, (1.02, 945, 545)),
+                                  (t2 + 1.0, (1.025, 980, 545)), (S.dur, (1.03, 975, 545))])
         S.night = NIGHT_CARD
     out.append(ch3_shot(ps(37) - 0.25, d_steers, '076 who steers: two helms', 401))
 
@@ -932,25 +1109,25 @@ def shots(TM):
     # oar on the dark sea, a broken iron band on his wrist, the crew behind him in grey silhouette; push in on his face.
     def d_loki_helm(S):
         sk = S.sk
-        an = sets.set_sea(sk, 'dark', t0=0.0, dur=1.0, layer=0)
+        an = sets.set_sea(sk, 'dark', t0=-0.8, dur=1.0, layer=0)
         hy = an['horizon']
         sx, sy = 1000, hy + 150
         ss_ = 1.7
         Fs = B.longship('side', 'naglfar', steering=False)
         sk.on(30)
-        sk.at(0.2)
+        sk.at(-0.5)
         i0 = len(sk.items)
         B.put(sk, Fs, sx, sy, ss_)
-        sk.squeeze(i0, 0.2, 1.4)
+        sk.squeeze(i0, -0.5, 0.8)
         helm = B.anchor(Fs, 'helm', sx, sy, ss_)
         deck = [B.anchor(Fs, 'deck', sx, sy, ss_)] if False else [tuple(np.array(p) * ss_ + (sx, sy)) for p in Fs.anchors['deck']]
         crew = []
         for j, p in enumerate(deck[2:-1:2]):
             crew += ch3_build(cast.crowd('crew', 'stand', variant=j % 5, mode='grey'), p[0], p[1] + 6, 0.95, 1,
-                              14 + 0.1 * j, t0=1.0 + 0.15 * j, dur=0.6)
+                              14 + 0.1 * j, t0=0.5 + 0.15 * j, dur=0.6)
         sk.items += crew
         Fl = cast.loki('steer', dress='oar')
-        L = ch3_build(Fl, helm[0], helm[1] + 4, 1.2, 1, 40, t0=1.2, dur=1.2)
+        L = ch3_build(Fl, helm[0], helm[1] + 4, 1.2, 1, 40, t0=0.6, dur=1.2)
         sk.items += L
         head = cast.anchor(Fl, 'head', helm[0], helm[1] + 4, 1.2, 1)
         t_helm = S.t(w(37, 'standing at the helm'))
@@ -995,7 +1172,10 @@ def shots(TM):
         t_ride = S.t(w(38, 'ride the sons'))
         t_surt = S.t(w(38, 'behind Surt'))
         t_sword = S.t(w(38, 'whose sword'))
-        an = sets.set_sky(sk, 'split', t0=0.0, dur=max(1.2, t_split + 0.9), layer=0)
+        # fix round 1: the smoke-dark sky and the land are there at the cut; only the tear inks, on 'the sky splits'
+        an = sets.set_sky(sk, 'split', pre=True, layer=0)
+        i0, i1 = an['items']
+        ch3_retime_span(sk, [j for j in range(i0, i1) if sk.items[j][-3] in (1, 2)], max(0.2, t_split - 0.1), 1.0)
         gx, gy = an['gap']
         if not rider_cells:
             rider_cells.extend(rider_cell(p) for p in (0.1, 0.35, 0.6, 0.85))
@@ -1008,14 +1188,19 @@ def shots(TM):
         i0 = len(sk.items)
         tip = cast.surt(sk, sx, sy, 1.55, -1, 'raised')
         sk.squeeze(i0, t_surt - 0.1, t_surt + 0.9)
+        # fix round 1: his dark body comes with its paper (no pale ghost of him before the ink)
+        for j in range(i0, len(sk.items)):
+            it = sk.items[j]
+            if it[0] in ('f', 'k', 'q'):
+                sk.items[j] = it[:-2] + (t_surt - 0.1, 0.3)
         sk.on(69)
         sk.at(t_sword)
         sk.glow(ellpoly(tip[0] + 70, tip[1] + 160, 160, 300, 30), a=0.9, dur=1.0)
         sk.on(90)
-        lab = Sketch(5)
-        lab.on(90)
-        ch3_label(lab, 'Surt', 1010, 950, size=48, t0=t_surt + 0.3, sub='and the sons of Muspell', anchor='rm', lift=0.45)
-        Lb = lab.items
+        # fix round 1: the label was covered by the riders: now on a paper tab at the upper left, under the tear, where
+        # no rider passes
+        Lb = ch3_screen_label('Surt', 140, 390, t_surt + 0.3, size=48, sub='and the sons of Muspell', anchor='lm',
+                              lift=0.5)
         D = S.dur
 
         def dyn(u):
@@ -1076,60 +1261,70 @@ def shots(TM):
     # roots of the ash; he stands at 'stand up' and lifts the long horn at 'blow the horn'; the camera rises with it.
     def d_heimdall(S):
         sk = S.sk
-        an = sets.set_tree(sk, 'roots', t0=0.0, dur=2.2, layer=0)
+        an = sets.set_tree(sk, 'roots', t0=-1.9, dur=2.2, layer=0)        # roots and seat mostly there at the cut
         st_x, st_y = an['seat']
         fx, fy = an['stand']
         t_up = S.t(w(39, 'stand up'))
         t_horn = S.t(w(39, 'blow the horn'))
         hs = 1.5
-        A = ch3_build(cast.young_god('seated', as_='heimdall'), st_x, st_y + 62, hs, 1, 20, t0=1.6, dur=1.2)
+        A = ch3_build(cast.young_god('seated', as_='heimdall'), st_x, st_y + 62, hs, 1, 20, t0=0.3, dur=1.0)
         Bs = ch3_build(cast.young_god('stand', as_='heimdall'), fx - 120, fy, hs, 1, 20)
         Fh = cast.young_god('rise_horn', as_='heimdall')
         C = ch3_build(Fh, fx - 120, fy, hs, 1, 20)
         head = cast.anchor(Fh, 'head', fx - 120, fy, hs, 1)
         lab = Sketch(5)
         lab.on(90)
-        ch3_label(lab, 'Heimdall', 1560, 170, size=46, t0=1.0, sub='the watchman of the gods', lift=0.5)
+        ch3_label(lab, 'Heimdall', 1560, 170, size=46, t0=0.6, sub='the watchman of the gods', lift=0.5)
         Lb = lab.items
         S.dyn = lambda u: ch3_phases(u, [(-1, A), (t_up, Bs), (t_horn, C)]) + ch3_fix(at_time(Lb, u), ch3_cam(S, u))
-        S.cam = lambda u: env(u, [(0, (1.2, fx - 140, fy - 230)), (t_up, (1.2, fx - 140, fy - 240)),
-                                  (t_horn + 1.2, (1.3, fx - 60, head[1] + 40)), (S.dur, (1.32, fx - 40, head[1] + 20))])
+        c0 = lambda u: env(u, [(0, (1.2, fx - 140, fy - 230)), (t_up, (1.2, fx - 140, fy - 240)),
+                               (t_horn + 1.2, (1.3, fx - 60, head[1] + 40)), (S.dur, (1.32, fx - 40, head[1] + 20))])
+        # fix round 1: never past the set's right edge (a bare strip of paper showed at the right)
+        S.cam = lambda u: (c0(u)[0], min(c0(u)[1], 2010 - 960 / c0(u)[0]), c0(u)[2])
         S.night = 0.45
     out.append(ch3_shot(ps(39) - 0.25, d_heimdall, '080 Heimdall stands and lifts the horn', 421))
 
-    # 081 ... loud blows Heimdall, the horn is aloft: the sound drawn as widening ink arcs from the horn across the whole
-    # frame, crossing three small pale vignettes of the world (a farm, the sea, a hall); the camera pulls back with them.
+    # 081 ... loud blows Heimdall, the horn is aloft: (fix round 1: one clean move, no insets) Heimdall alone on a rock
+    # at the left edge of one wide landscape, the horn up; the sound goes out as widening ink arcs across the open sky
+    # and over the far world on the horizon: a farmstead, a reach of sea, a hall, each catching a pulse of light as an
+    # arc passes it. The camera pulls back from the horn to the whole width. The quote sits at the top of the screen.
     def d_horn(S):
         sk = S.sk
-        an = sets.set_tree(sk, 'roots', pre=True, layer=0)
-        fx, fy = an['stand']
-        hs = 1.5
+        an = sets.set_tree(sk, 'whole', pre=True, x0=-60, width=2040, layer=0, seed=309)
+        gfn = an['ground']
+        hs = 1.0
+        rx_, ry_ = 250, gfn(250) + 30
+        sk.on(4).at(-50)
+        sets.rock(sk, rx_, ry_, 230, 84, a=1.0, wa=0.45, cracks=2, w=2.6)
+        fy = ry_ - 78
         Fh = cast.young_god('rise_horn', as_='heimdall')
-        sk.items += ch3_build(Fh, fx - 120, fy, hs, 1, 20)
-        bell = cast.anchor(Fh, 'horn_bell', fx - 120, fy, hs, 1) if 'horn_bell' in Fh.anchors else \
-            cast.anchor(Fh, 'hand_n', fx - 120, fy, hs, 1)
-        # three pale vignettes of the world the sound crosses
-        boxes = [(1500, 70, 1840, 250), (1560, 310, 1900, 490), (1500, 550, 1840, 730)]
-        sk.on(50)
-        for (kind, var), box, t0 in zip((('farm', 'winter'), ('sea', 'dark'), ('hall', 'hel')), boxes, (0.5, 0.9, 1.3)):
-            q = Sketch(7)
-            q.on(0)
-            q.at(-10)
-            fn = {'farm': sets.set_farm, 'sea': sets.set_sea, 'hall': sets.set_hall}[kind]
-            a2 = fn(q, var, pre=True, pale=0.7, layer=0)
-            sets.inset(q, a2, box)
-            its = [it[:-3] + (50.1 + 0.05 * it[-3], t0, 0.6) for it in q.items]
-            sk.items.append(('f', _rect(*box), 1.0, 50.0, t0, 0.3))
-            sk.items += its
+        sk.items += ch3_build(Fh, rx_ - 20, fy, hs, 1, 20)
+        bell = cast.anchor(Fh, 'horn_bell', rx_ - 20, fy, hs, 1)
+        feats = ch3_far_world(sk, gfn, farm=820, sea=(1170, 1530), hall=1730, layer=6)
         q = Sketch(5)
         q.on(80)
         cards.quote_strip(q, cards.QUOTES['081'][1], cards.QUOTES['081'][2], t0=S.t(w(39, 'loud blows')) - 0.1, dur=1.4,
-                          y=955, lift=0.5)
+                          y=185, lift=0.5)
         Q = q.items
-        t0w = 0.2
-        S.dyn = lambda u: (ch3_soundwaves(bell[0], bell[1], u, t0w, period=0.38, n=16, r0=50, speed=520, L=60,
-                                          ang=(-80, 80), a=0.9) + ch3_fix(at_time(Q, u), ch3_cam(S, u)))
-        S.cam = drift(1.25, (min(bell[0] + 200, 1220), bell[1] + 60), 1.0, (960, 540), S.dur)
+        t0w, period, speed = 0.25, 0.42, 620.0
+        dists = [math.hypot(fx - bell[0], fy_ - bell[1]) for (fx, fy_) in feats]
+
+        def dyn(u):
+            its = ch3_soundwaves(bell[0], bell[1], u, t0w, period=period, n=16, r0=50, speed=speed, L=60,
+                                 ang=(-52, 38), a=0.9, reach=2300)
+            for (fx, fy_), dd in zip(feats, dists):
+                pulse = 0.0
+                for jj in range(16):
+                    r = 50 + (u - (t0w + jj * period)) * speed
+                    if r > 0:
+                        pulse = max(pulse, 1 - abs(r - dd) / 90.0)
+                if pulse > 0:
+                    its.append(('w', ellpoly(fx, fy_ - 30, 150, 70, 24), GLOW, 0.5 * pulse, 9))
+            its += ch3_fix(at_time(Q, u), ch3_cam(S, u))
+            return its
+        S.dyn = dyn
+        S.cam = lambda u: env(u, [(0, (1.5, 600, bell[1] + 110)), (0.5, (1.5, 610, bell[1] + 105)),
+                                  (3.6, (1.0, 960, 540)), (S.dur, (1.0, 960, 548))])
         S.night = 0.45
     out.append(ch3_shot(cut(39, 'and the Seeress says'), d_horn, '081 loud blows Heimdall', 422))
 
@@ -1138,14 +1333,14 @@ def shots(TM):
     # root, his eight-legged horse standing behind him; a head is suggested in the water by three strokes only.
     def d_well(S):
         sk = S.sk
-        an = sets.set_tree(sk, 'well', t0=0.0, dur=2.0, layer=0)
+        an = sets.set_tree(sk, 'well', t0=-1.2, dur=2.0, layer=0)         # the well mostly there at the cut
         kx, ky = an['kneel']
         wx, wy, wrx, wry = an['water']
         t_adv = S.t(w(40, 'to ask for advice'))
         Hs = B.sleipnir(0.0, 'stand')
         hx_ = kx - 290
-        sk.items += ch3_build(Hs, hx_, an['ground'](hx_) + 6, 0.8, 1, 20, t0=1.0, dur=1.2, rig='beasts')
-        sk.items += ch3_build(cast.odin('kneel'), kx, ky, 1.2, 1, 40, t0=1.3, dur=1.2)
+        sk.items += ch3_build(Hs, hx_, an['ground'](hx_) + 6, 0.8, 1, 20, t0=0.2, dur=1.2, rig='beasts')
+        sk.items += ch3_build(cast.odin('kneel'), kx, ky, 1.2, 1, 40, t0=0.4, dur=1.2)
         head = an['dyn']['head']
         lab = Sketch(5)
         lab.on(90)
@@ -1161,13 +1356,21 @@ def shots(TM):
     # up the trunk with a slight tremor.
     def d_tree_shiver(S):
         sk = S.sk
-        an = sets.set_tree(sk, 'whole', t0=0.0, dur=1.2, layer=0)
+        an = sets.set_tree(sk, 'whole', t0=-1.0, dur=1.2, layer=0)
         tx, ty = an['tree_base']
         t_sh = S.t(w(40, 'shivers from root'))
-        Tin = ch3_build(B.yggdrasil(worlds=True), tx, ty, 0.86, 1, 30, t0=0.4, dur=2.6, rig='beasts')
+        # fix round 1: the tree is scaled to stand whole in the frame (from its roots to the top of its crown, inside
+        # the edges), and the camera arrives at that whole view before it shivers
+        Fy = B.yggdrasil(worlds=True)
+        P1 = np.vstack([np.asarray(it[1], float) for it in B.items(Fy, 0, 0, 1.0, 1, 30) if it[0] != 't'])
+        (bx0, by0), (bx1, by1) = P1.min(0), P1.max(0)
+        st = min(0.86, (ty - 46) / max(1.0, -by0), 1840 / max(1.0, bx1 - bx0))
+        Tin = [it[:-2] + (it[-2] - 1.8, it[-1]) for it in ch3_build(Fy, tx, ty, st, 1, 30, t0=0.0, dur=2.8, rig='beasts')]
+        # (built from 0 and moved 1.8 s earlier: about two thirds inked at the cut)
+        top = ty + by0 * st
         lab = Sketch(5)
         lab.on(90)
-        ch3_label(lab, 'Yggdrasil', 150, 960, size=46, t0=1.0, anchor='lm', lift=0.45)
+        ch3_label(lab, 'Yggdrasil', 150, 960, size=46, t0=0.6, anchor='lm', lift=0.45)
         Lb = lab.items
 
         def dyn(u):
@@ -1175,14 +1378,16 @@ def shots(TM):
             if u < t_sh:
                 its = at_time(Tin, u)
             else:
-                its = B.yggdrasil_dyn(u, tx, ty, 0.86, shiver=7.0 * k, layer=30, falling=int(14 * min(1, k * 2)),
+                its = B.yggdrasil_dyn(u, tx, ty, st, shiver=7.0 * k, layer=30, falling=int(14 * min(1, k * 2)),
                                       worlds=True)
             its += ch3_fix(at_time(Lb, u), ch3_cam(S, u))
             return its
         S.dyn = dyn
         trem = lambda u: (3.0 * math.sin(u * 37) * ss((u - t_sh) / 0.6) * (1 - ss((u - t_sh - 3.5) / 2.0)))
-        base = lambda u: env(u, [(0, (1.7, tx + 60, ty - 180)), (t_sh - 0.4, (1.25, tx, ty - 330)),
-                                 (t_sh + 2.2, (1.0, tx, 540)), (S.dur, (1.0, tx, 530))])
+        cy_whole = min(540.0, (top + ty) / 2 + 20)
+        t_whole = max(1.6, t_sh - 0.4)
+        base = lambda u: env(u, [(0, (1.45, tx + 40, ty - 250)), (0.3, (1.45, tx + 40, ty - 255)),
+                                 (t_whole, (1.0, tx, cy_whole)), (S.dur, (1.0, tx, cy_whole - 4))])
         S.cam = lambda u: (base(u)[0], base(u)[1] + 0.6 * trem(u + 1.3), base(u)[2] + trem(u))
         S.night = 0.45
     out.append(ch3_shot(cut(40, 'and the ash tree'), d_tree_shiver, '083 Yggdrasil shivers', 432))

@@ -6,15 +6,17 @@ world pixels; a card is laid out for the frame at cam (1, 960, 540) and is built
 
 Conventions (plan 5a, 5d)
   - Card furniture: the RUNESTONE BAND (runestone_band), a single ribbon of two parallel ink lines running round the
-    card, crossing itself once in a simple knot at the lower left and ending in a plain blunt terminal. The band is
-    EMPTY (no runes, no animal head): nothing false is "written". It inks in from the knot.
+    card as one closed loop, with a knot at the lower left: just past the corner the bottom run curls up inward,
+    loops back over itself and runs on, crossing itself once (fix round 1: no loose stub). The band is EMPTY (no runes,
+    no animal head): nothing false is "written". It inks in from the knot.
   - One short accent rule on every card (accent_rule; the accent ink, sk.red, draws MISTLETOE GREEN in this film).
     The accent is used on cards ONLY for that rule and the small leaf of the story timeline / the rebirth table.
   - Quotations: ENGLISH ONLY (Bellows 1923), reference and translator lower right like a footnote, the green rule
     under the reference. The only Old Norse allowed on any card: NORSE_OK (Thokk's 'haldi Hel því er hefir.' and the
     refrain 'Vituð ér enn, eða hvat?'); quote_card / refrain_strip raise ValueError on any other Old Norse line.
-  - Lettering: EB Garamond. Minimum sizes at 1080p: quotes Q_MIN 66, labels LBL_MIN 38, references REF_MIN 28
-    (SUB_MIN 34 used for italic second lines). Small lettering (< 50 px) appears FAST and whole (FAST_SMALL s),
+  - Lettering: EB Garamond. Minimum sizes at 1080p: quotes Q_MIN 66, labels LBL_MIN 42, references REF_MIN 34
+    (SUB_MIN 38 used for italic second lines and references); _text never letters below TEXT_MIN (34; italic 36)
+    and inks small lettering that is meant to be read (alpha >= 0.6) at least SMALL_INK dark (fix round 1). Small lettering (< 50 px) appears FAST and whole (FAST_SMALL s),
     because a slow left-to-right wipe of small text read as cut-off words in review.
   - Card spellings: Bellows's (Baldr, Othin, Hoth) inside quotations, plain English forms elsewhere.
   - Fire is ochre/umber wash with ink lines (never accent ink); no blood colour.
@@ -22,6 +24,11 @@ Conventions (plan 5a, 5d)
     and sits in front of the drawing it labels.
 
 Public API (all return a dict of anchors unless noted)
+  Title-safe (fix round 1)
+    safe_cam(cam, boxes, area=SAFE, zmax=None) -> cam(u)   a camera move adjusted so the world boxes stay title-safe
+    card_cam(dur, z1=1.045, ...) -> cam(u)                 the card push-in, the band never crossing the frame edge
+    safe_xy(txt, x, y, size, font, anchor, cam=None, dur=None) -> (x, y)   a label nudged title-safe for a move
+    text_box_world(txt, x, y, size, font, anchor) ; is_title_safe(boxes, cam, dur) ; SAFE, FRAME_IN, BAND_BOX
   Furniture
     runestone_band(sk, rect=CARD_RECT, t0=0, dur=1.6, bw=24, w=2.3, a=1.0, knot=True, wash=0.32)
         -> {'inner': rect inside the band, 'outer': rect, 'band': bw, 'path': centreline Nx2, 'knot': (x, y)}
@@ -46,7 +53,8 @@ Public API (all return a dict of anchors unless noted)
         history form: TL_X(year), TL_MARKS, tl_line, tl_mark, tl_span (world ~3300 px wide)
         story form:   STORY (six emblems; world ~4000 px wide), story_emblem(sk, k, x, y, s)
         tally form:   a full card (shot 058)
-    duels_card(sk, t0, dur, n=5, vidar=False, pair_dur=0.9) ; duel_pair(sk, k, t0)  (pairs inked as spoken)
+    duels_card(sk, t0, dur, n=5, vidar=False, pair_times=None, times=None) ; duel_pair(sk, k, t0) ; duels_add(sk, k, t)
+        times={0: t, 1: t, ..., 'vidar': t}: each pair inks exactly when it is named (fix round 1)
     versions_table(sk, kind, t0, dur, rows_revealed=None, card=True)
         kind: 'wolf_sun' (065) | 'steers' (076) | 'snorri' (110) | 'mighty' (143) | 'rebirth' (144)
   Titles
@@ -66,12 +74,19 @@ from pal import (OCHRE, GOLDW, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKY
 CARD_RECT = (62, 54, 1858, 1026)        # the runestone band's outer edge on a full-frame card
 END_RECT = (1090, 130, 1830, 560)       # the end card's panel (right side; YouTube's element goes below it)
 # minimum lettering sizes at 1080p (font size): quotes, labels / names, references / glosses
-Q_MIN, LBL_MIN, REF_MIN = 66, 38, 28
-SUB_MIN = 34      # italic second lines / glosses / references (never under REF_MIN + 6)
+# fix round 1 (critique #7: references and small labels read 6-8 px tall on a phone): every size up a notch, a floor
+# in _text itself (TEXT_MIN, whatever a caller asks), and small lettering always in full dark ink
+Q_MIN, LBL_MIN, REF_MIN = 66, 42, 34
+SUB_MIN = 38      # italic second lines / glosses / references (never under REF_MIN + 4)
+TEXT_MIN = 34     # no lettering anywhere is smaller than this (italic: TEXT_MIN + 2)
+SMALL_INK = 0.95  # small lettering (< 50 px) meant to be read is inked at least this dark
 NOTE_FONT = 'serif_i'
 SAFE = (96, 54, 1824, 1026)             # the 5% title-safe area of the screen
 FAST_SMALL = 0.14                       # lettering under 50 px appears in this time (quick and whole)
+LEAD = 0.1                              # fix round 1 (critique #8): a card's first lettering starts this soon after
+#                                         its cut, together with the band (no seconds of empty card)
 TR = 'H. A. Bellows (1923)'
+REF_SIZE = 42                           # a card's source reference (lower right)
 NORSE_OK = ('haldi Hel því er hefir.', 'haldi Hel því er hefir', 'Vituð ér enn, eða hvat?')
 _TXT = [0]
 
@@ -101,7 +116,11 @@ def _fit(sk, i0, t0, dur, stretch=True, max_stretch=3.0):
 
 
 def _text(sk, txt, x, y, size=40, font='serif', anchor='mm', a=1.0, red=False, dur=None, track=0, adv=0.9):
-    """sk.text on its own sub-layer (small render box, in front of its layer)"""
+    """sk.text on its own sub-layer (small render box, in front of its layer). Never smaller than TEXT_MIN (italic
+    TEXT_MIN + 2); small lettering meant to be read (a >= 0.6) is inked at least SMALL_INK dark."""
+    size = max(size, TEXT_MIN + (2 if font == 'serif_i' else 0))
+    if size < 50 and a >= 0.6:
+        a = max(a, SMALL_INK)
     if size < 50:      # small lettering appears quickly and whole (review: slow wipes of small text read as cut words)
         dur = FAST_SMALL if dur is None else min(dur, FAST_SMALL)
     if anchor[1] == 'm' and len(txt) > 1:   # centre on a common baseline, not on this text's own ink box
@@ -184,36 +203,56 @@ def _normals(P):
 
 
 def _band_path(rect, knot=True, inset=40, r=40):
-    """centreline of the ribbon (screen coords) from its start terminal round the card to its end terminal.
-    The start comes in level from the card's left edge a little above the lower-left corner, passes under the left
-    run, swoops down into the bottom run; the ribbon runs round anticlockwise on screen (bottom, right side up, top
-    leftward, left side down) and its end comes straight down the left side, crosses OVER the start at right angles
-    (the knot) and stops in a blunt terminal in the corner below it.
-    Returns (C, n_start): C[:n_start] is the start piece (the strand under the crossing)."""
+    """centreline of the ribbon (screen coords): ONE closed loop round the card, no loose ends. knot=True: at the
+    lower-left corner the left side runs on down past the corner and turns back in a small round loop outside the
+    corner, crossing itself once at the corner point (over there on the way down) and running on along the
+    bottom; the path starts at the top of that loop, heading right (fix round 1: the old knot ended in a stub that
+    read as an unfinished pipe). knot=False: plain rounded corners.
+    Returns (C, rl): the closed centreline and the corner loop's radius (0 without a knot)."""
     x0, y0, x1, y1 = rect
     I = inset
     X0, Y0, X1, Y1 = x0 + I, y0 + I, x1 - I, y1 - I
-    k = I / 40.0
-
-    def P(u, v):        # corner-local: u right of the rect's left edge, v up from its bottom edge
-        return (x0 + u * k, y1 - v * k)
     if knot:
-        start = smooth(P(2, 112), P(40, 112), P(80, 109), P(112, 90), P(136, 60), P(166, 42), P(220, 40))
+        # a ribbon curl on the bottom run just past the corner: a prolate cycloid that rises inward, loops back over
+        # itself and runs on (one crossing, closed, no ends). The path starts where the curl starts.
+        q = I / 40.0
+        R, kk = 15.0 * q, 3.0
+        xs = X0 + r + 4 * q
+        tt = np.linspace(0, 2 * math.pi, 90)
+        curl = np.stack([xs + R * (tt + kk * np.sin(tt)), Y1 - R * kk * (1 - np.cos(tt))], 1)
+        rl = R * kk
+        start = [curl, seg(tuple(curl[-1]), (X1 - r, Y1))]
     else:
-        start = np.array([(X0 + r, Y1), (X0 + r + 10, Y1)], float)
-    pieces = [start, seg(start[-1], (X1 - r, Y1)), arc(X1 - r, Y1 - r, r, r, 90, 0),
-              seg((X1, Y1 - r), (X1, Y0 + r)), arc(X1 - r, Y0 + r, r, r, 0, -90),
-              seg((X1 - r, Y0), (X0 + r, Y0)), arc(X0 + r, Y0 + r, r, r, -90, -180)]
+        rl = 0.0
+        start = [arc(X0 + r, Y1 - r, r, r, 135, 90, 10), seg((X0 + r, Y1), (X1 - r, Y1))]
+    pieces = start + [arc(X1 - r, Y1 - r, r, r, 90, 0),
+                      seg((X1, Y1 - r), (X1, Y0 + r)), arc(X1 - r, Y0 + r, r, r, 0, -90),
+                      seg((X1 - r, Y0), (X0 + r, Y0)), arc(X0 + r, Y0 + r, r, r, -90, -180)]
     if knot:
-        end = np.vstack([seg((X0, Y0 + r), P(40, 112)), seg(P(40, 112), P(40, 14))[1:]])
+        pieces += [seg((X0, Y0 + r), (X0, Y1 - r)), arc(X0 + r, Y1 - r, r, r, 180, 90), seg((X0 + r, Y1), (xs, Y1))]
     else:
-        end = np.vstack([seg((X0, Y0 + r), (X0, Y1 - r)), arc(X0 + r, Y1 - r, r, r, 180, 90)])
-    pieces.append(end)
+        pieces += [seg((X0, Y0 + r), (X0, Y1 - r)), arc(X0 + r, Y1 - r, r, r, 180, 135, 10)]
     C = np.vstack([p if i == 0 else p[1:] for i, p in enumerate(pieces)])
     C = _resample(C, 3.0)
-    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))])
-    n_start = int(np.searchsorted(d, plen_(start) + 60))
-    return C, n_start
+    return C, rl
+
+
+def _xings(A, B):
+    """crossing points of two polylines -> list of (point, index in A, index in B)"""
+    out = []
+    a0, a1 = A[:-1], A[1:]
+    for j in range(len(B) - 1):
+        q, sq = B[j], B[j + 1] - B[j]
+        r_ = a1 - a0
+        den = r_[:, 0] * sq[1] - r_[:, 1] * sq[0]
+        ok = np.abs(den) > 1e-9
+        qp = q - a0
+        t = np.where(ok, (qp[:, 0] * sq[1] - qp[:, 1] * sq[0]) / np.where(ok, den, 1), -1)
+        u = np.where(ok, (qp[:, 0] * r_[:, 1] - qp[:, 1] * r_[:, 0]) / np.where(ok, den, 1), -1)
+        hit = np.where(ok & (t >= 0) & (t < 1) & (u >= 0) & (u < 1))[0]
+        for i in hit:
+            out.append((a0[i] + r_[i] * t[i], int(i), j))
+    return out
 
 
 def plen_(P):
@@ -236,54 +275,73 @@ def _runs(mask):
 
 def runestone_band(sk, rect=CARD_RECT, t0=0.0, dur=1.6, bw=24, w=2.3, a=1.0, knot=True, c=None, inset=None,
                    wash=0.32):
-    """The card's ribbon band: two parallel ink lines bw px apart running round rect (rounded corners), crossing
-    itself once in a simple knot at the lower left (the end passes over the start; the start's lines break under
-    it) and ending in plain blunt terminals. Empty: no runes. Inks in from the knot, round the card, back to the knot.
-    c: ignored (film 1's meander cell; kept so meander_border calls still work).
+    """The card's ribbon band: two parallel ink lines bw px apart running round rect as ONE closed loop (no loose
+    ends). knot=True: the knot at the lower left - just past the corner the bottom run curls up inward, loops back
+    over itself and runs on (one crossing, the falling strand over the rising one); fix round 1: the old knot
+    ended in a stub that read as an unfinished pipe. Empty: no runes. Inks in from the knot, round the
+    card, back through the knot. c: ignored (film 1's meander cell; kept so meander_border calls still work).
     Returns {'inner': rect inside the band (+14 px clearance), 'outer': rect, 'band': bw, 'path': centreline,
     'knot': (x, y) of the crossing}."""
     T0 = _t(sk, t0)
     x0, y0, x1, y1 = rect
     ins = inset if inset is not None else (40 if (x1 - x0) > 900 else 26)
-    C, ns = _band_path(rect, knot, inset=ins, r=40 if ins >= 40 else 28)
+    rc = 40 if ins >= 40 else 28
+    C, rl = _band_path(rect, knot, inset=ins, r=rc)
     N = _normals(C)
     h = bw / 2.0
-    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))])
-    Ltot = d[-1]
+    L0 = math.floor(sk.layer) + 0.4     # the ribbon lies over anything else drawn on the card's layer (a map's frame
+    #                                     and sea run under the knot's curl), under the card's lettering (+0.5 ...)
+    D = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))])
+    Lt = D[-1]
     keep = np.ones(len(C), bool)
-    kx = ky = None
+    P = np.array([x0 + ins, y1 - ins], float)
+    patch = None
     if knot:
-        # the start piece goes UNDER the end piece: break its lines where the end's band covers them
-        E = C[ns + (len(C) - ns) // 2:]
-        for i in range(ns):
-            dd = np.hypot(E[:, 0] - C[i, 0], E[:, 1] - C[i, 1]).min()
-            if dd < h + 6:
-                keep[i] = False
-        j = np.where(~keep)[0]
-        if len(j):
-            kx, ky = C[j].mean(0)
+        nc = int(np.searchsorted(D, Lt * 0.06)) + 2         # the curl is at the start of the path
+        A_ = C[:nc]
+        xs_ = [(p_, i_, j_) for p_, i_, j_ in _xings(A_, A_) if j_ > i_ + 6]
+        if xs_:
+            P, ia_, ib_ = xs_[0]
+            dP = np.hypot(C[:, 0] - P[0], C[:, 1] - P[1])
+            idx = np.arange(len(C))
+            mid = (ia_ + ib_) // 2
+            keep[(idx < mid) & (dP < h + 6)] = False          # the rising strand goes UNDER
+            ov = np.where((idx >= mid) & (idx < nc) & (dP < h + 10))[0]
+            if len(ov):
+                patch = (int(ov.min()), int(ov.max()) + 1)
     for side in (+1, -1):
-        L = C + N * h * side
+        Lq = C + N * h * side
         for ra, rb in _runs(keep):
             if rb - ra < 2:
                 continue
-            Q = L[ra:rb]
-            tq = T0 + dur * d[ra] / Ltot
-            dq = max(0.03, dur * (d[rb - 1] - d[ra]) / Ltot)
-            sk.items.append(('s', sk.wobble(Q, 0.25), w * (0.95 if side > 0 else 0.85), a, sk.layer, tq, dq))
-    # blunt terminals: a short cap joining the two lines at each end
-    for i, tq in ((0, T0), (len(C) - 1, T0 + dur * 0.98)):
-        p, n = C[i], N[i]
-        sk.items.append(('s', np.array([p + n * h, p - n * h]), w * 0.95, a, sk.layer, tq, 0.06))
-    if wash > 0:        # the ribbon's body: a faint stone wash between its lines, bleeding in after the line
-        for a_ in range(0, len(C) - 1, 150):     # in pieces: one polygon round the whole crossing ribbon would
-            b_ = min(len(C), a_ + 152)            # leave a hole (even-odd fill) where it crosses itself
+            Q = Lq[ra:rb]
+            tq = T0 + dur * D[ra] / Lt
+            dq = max(0.03, dur * (D[rb - 1] - D[ra]) / Lt)
+            sk.items.append(('s', sk.wobble(Q, 0.25), w * (0.95 if side > 0 else 0.85), a, L0, tq, dq))
+    if wash > 0:        # the ribbon's body: a faint stone wash between its lines, in pieces (one polygon round the
+        a_ = 0          # crossing ribbon would leave an even-odd hole; the knot's loop in short pieces)
+        while a_ < len(C) - 1:
+            step = 20 if (knot and D[a_] < Lt * 0.07) else 150
+            b_ = min(len(C), a_ + step + 2)
             Bp = np.vstack([C[a_:b_] + N[a_:b_] * h, (C[a_:b_] - N[a_:b_] * h)[::-1]])
-            sk.items.append(('w', Bp, tuple(STONE), wash, sk.layer, T0 + dur * (0.3 + 0.5 * d[a_] / Ltot), dur * 0.4))
+            if step == 20:      # the curl is solid paper: what lies under it on the card is hidden
+                Bo = np.vstack([C[a_:b_] + N[a_:b_] * (h + 1.2), (C[a_:b_] - N[a_:b_] * (h + 1.2))[::-1]])
+                sk.items.append(('f', Bo, 1.0, L0 - 0.02, T0 + dur * D[a_] / Lt, 0.02))
+            sk.items.append(('w', Bp, tuple(STONE), wash, L0, T0 + dur * (0.3 + 0.5 * D[a_] / Lt), dur * 0.4))
+            a_ += step
+    if patch:           # the strand coming down crosses OVER: its piece is laid again on fresh paper above
+        ia, ib = patch
+        tq = T0 + dur * D[ia] / Lt
+        Pc = np.vstack([C[ia:ib] + N[ia:ib] * (h + 0.8), (C[ia:ib] - N[ia:ib] * (h + 0.8))[::-1]])
+        sk.items.append(('f', Pc, 1.0, L0 + 0.2, tq, 0.02))
+        if wash > 0:
+            sk.items.append(('w', Pc, tuple(STONE), wash, L0 + 0.25, tq + 0.05, dur * 0.3))
+        for side in (+1, -1):
+            sk.items.append(('s', (C + N * h * side)[ia:ib], w * (0.95 if side > 0 else 0.85), a, L0 + 0.3, tq,
+                             max(0.03, dur * (D[ib - 1] - D[ia]) / Lt)))
     sk.t = T0 + dur
     m = ins + h + 14
-    return dict(inner=(x0 + m, y0 + m, x1 - m, y1 - m), outer=rect, band=bw, path=C,
-                knot=(kx, ky) if kx is not None else (x0 + ins, y1 - ins))
+    return dict(inner=(x0 + m, y0 + m, x1 - m, y1 - m), outer=rect, band=bw, path=C, knot=tuple(P))
 
 
 def meander_border(sk, rect=CARD_RECT, t0=0.0, dur=1.6, c=None, a=1.0, w=1.9):
@@ -314,6 +372,97 @@ def accent_rule(sk, x, y, w=110, t0=None, dur=0.4, lw=3.2):
 
 
 red_rule = accent_rule
+
+
+# =================================================================== title-safe helpers (fix round 1, critique #6)
+FRAME_IN = (10, 10, 1910, 1070)          # "inside the frame" (for the card's band: never crosses the frame edge)
+BAND_BOX = (CARD_RECT[0] + 26, CARD_RECT[1] + 26, CARD_RECT[2] - 26, CARD_RECT[3] - 26)   # the band's outer edge
+
+
+def text_box_world(txt, x, y, size=40, font='serif', anchor='mm', track=0.0, pad=0.0):
+    """the world box (x0, y0, x1, y1) a line of lettering covers, grown by pad"""
+    b = text_box(dict(txt=txt, x=x, y=y, size=size, font=font, anchor=anchor, track=track))
+    return (b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)
+
+
+def _cam_at(cam, u):
+    return cam(u) if callable(cam) else cam
+
+
+def safe_cam(cam, boxes, area=SAFE, zmax=None):
+    """A camera (a (zoom, cx, cy) tuple or a function of shot time u, like S.cam) adjusted at every moment so each
+    world box in `boxes` - (x0, y0, x1, y1), e.g. text_box_world(...) or BAND_BOX - stays inside `area` of the screen
+    (SAFE: the 5% title-safe area; FRAME_IN: just inside the frame edge). The zoom is capped first (a push-in stops
+    before a box would have to cross the edge), then the centre moves the least that keeps every box inside. The
+    adjustment is continuous, so a smooth move stays smooth. Returns a function u -> (zoom, cx, cy).
+    Use: S.cam = cards.safe_cam(myth.drift(1.0, (960, 540), 1.25, (700, 500), S.dur), [box1, box2])."""
+    boxes = [tuple(map(float, b)) for b in boxes]
+    ax0, ay0, ax1, ay1 = area
+    hw0, hw1, hh0, hh1 = ax0 - 960.0, ax1 - 960.0, ay0 - 540.0, ay1 - 540.0
+
+    def f(u):
+        z, cx, cy = map(float, _cam_at(cam, u))
+        if zmax is not None:
+            z = min(z, zmax)
+        if not boxes:
+            return (z, cx, cy)
+        bx0 = min(b[0] for b in boxes); bx1 = max(b[2] for b in boxes)
+        by0 = min(b[1] for b in boxes); by1 = max(b[3] for b in boxes)
+        z = min(z, (ax1 - ax0) / max(1.0, bx1 - bx0), (ay1 - ay0) / max(1.0, by1 - by0))
+        # cx must satisfy, for every box: (x0 - cx) * z >= hw0  and  (x1 - cx) * z <= hw1
+        lo = max(b[2] - hw1 / z for b in boxes)
+        hi = min(b[0] - hw0 / z for b in boxes)
+        cx = min(max(cx, lo), hi) if lo <= hi else (lo + hi) / 2
+        lo = max(b[3] - hh1 / z for b in boxes)
+        hi = min(b[1] - hh0 / z for b in boxes)
+        cy = min(max(cy, lo), hi) if lo <= hi else (lo + hi) / 2
+        return (z, cx, cy)
+    return f
+
+
+def safe_xy(txt, x, y, size=40, font='serif', anchor='mm', cam=None, dur=None, track=0.0, area=SAFE, pad=6.0,
+            t_from=0.0, steps=24):
+    """(x, y) moved the least so the lettering stays inside `area` (title-safe by default) in every frame of a camera
+    move: cam = a (zoom, cx, cy) or a function of shot time u sampled from t_from to dur (default: the still frame).
+    For a label that rides on a moving camera; for a block of text prefer safe_cam (move the camera instead)."""
+    b = text_box_world(txt, x, y, size, font, anchor, track, pad)
+    cams = [(1.0, 960.0, 540.0)] if cam is None else (
+        [_cam_at(cam, t_from + (dur - t_from) * k / max(1, steps - 1)) for k in range(steps)]
+        if callable(cam) and dur is not None else [_cam_at(cam, 0.0)])
+    dx = dy = 0.0
+    for _ in range(3):
+        for (z, cx, cy) in cams:
+            sx0 = (b[0] + dx - cx) * z + 960; sx1 = (b[2] + dx - cx) * z + 960
+            sy0 = (b[1] + dy - cy) * z + 540; sy1 = (b[3] + dy - cy) * z + 540
+            if sx0 < area[0]:
+                dx += (area[0] - sx0) / z
+            elif sx1 > area[2]:
+                dx -= (sx1 - area[2]) / z
+            if sy0 < area[1]:
+                dy += (area[1] - sy0) / z
+            elif sy1 > area[3]:
+                dy -= (sy1 - area[3]) / z
+    return (x + dx, y + dy)
+
+
+def is_title_safe(boxes, cam, dur=None, area=SAFE, steps=24):
+    """True when every world box stays inside `area` for the whole camera move (sampled); a check for still.py runs"""
+    cams = ([_cam_at(cam, dur * k / max(1, steps - 1)) for k in range(steps)] if callable(cam) and dur
+            else [_cam_at(cam, 0.0)])
+    for (z, cx, cy) in cams:
+        for b in boxes:
+            if ((b[0] - cx) * z + 960 < area[0] - 0.5 or (b[2] - cx) * z + 960 > area[2] + 0.5 or
+                    (b[1] - cy) * z + 540 < area[1] - 0.5 or (b[3] - cy) * z + 540 > area[3] + 0.5):
+                return False
+    return True
+
+
+def card_cam(dur, z1=1.045, c1=(960, 532), z0=1.0, c0=(960, 540), boxes=None):
+    """the usual slow push-in on a full-frame card, capped so the band never crosses the frame edge and the given
+    boxes (default none) stay title-safe: a function u -> (zoom, cx, cy)"""
+    import myth
+    cam = safe_cam(myth.drift(z0, c0, z1, c1, dur), [BAND_BOX], area=FRAME_IN)
+    return safe_cam(cam, boxes) if boxes else cam
 
 
 # =================================================================== small lettering helpers
@@ -426,11 +575,11 @@ def chapter_card(sk, numeral, title, t0=0.0, dur=2.5, rect=CARD_RECT, border_pre
         _fit(sk, i1, T0, dur, stretch=False)
     else:
         B = runestone_band(sk, rect, T0, dur * 0.62)
-        sk.at(T0 + dur * 0.40)
+        sk.at(T0 + LEAD)
         _text(sk, numeral, cx, ny, size=66, font='serif', track=10, dur=0.25 + 0.08 * len(numeral))
-        accent_rule(sk, cx, ry, w=110, t0=T0 + dur * 0.5, dur=0.35)
-        sk.at(T0 + dur * 0.58)
-        _text(sk, T, cx, ty, size=size, font='serif', track=size * 0.16, dur=dur * 0.38)
+        accent_rule(sk, cx, ry, w=110, t0=T0 + LEAD + 0.35, dur=0.35)
+        sk.at(T0 + LEAD + 0.55)
+        _text(sk, T, cx, ty, size=size, font='serif', track=size * 0.16, dur=min(dur * 0.38, 1.1))
         _fit(sk, i0, T0, dur, stretch=False)
     return dict(inner=B['inner'], title_y=ty, numeral_y=ny, rule_y=ry, knot=B['knot'])
 
@@ -450,7 +599,7 @@ def chapter_shot(start, end, numeral, title=None, seed=5, border_pre=False):
             chapter_card(S.sk, numeral, title, t0=0.1, dur=1.9, border_pre=True)
         else:
             chapter_card(S.sk, numeral, title, t0=0.0, dur=2.8)
-        S.cam = myth.drift(1.0, (960, 540), 1.045, (960, 532), S.dur)
+        S.cam = card_cam(S.dur)
         S.night = 0.0
 
     sh = myth.Shot(start, draw, name=f'chapter {numeral}', seed=seed)
@@ -562,7 +711,7 @@ def quote_card(sk, english_lines, ref, translator=TR, t0=0.0, dur=4.0, highlight
     cy = min(cy, rect[3] - 250 - (len(lines) - 1) * lh / 2)
     y0 = cy - lh * (len(lines) - 1) / 2
     out, hl, mk = [], None, []
-    tq = T0 + dur * 0.24
+    tq = T0 + LEAD
     norse_y = None
     if marks:
         ym = y0 - (size * 1.55 if norse else 0) - 165
@@ -593,18 +742,18 @@ def quote_card(sk, english_lines, ref, translator=TR, t0=0.0, dur=4.0, highlight
             _text(sk, margin, rect[0] + 110, y, size=LBL_MIN + 6, font='serif', a=0.85, dur=0.1)
     if hl:
         sk.add(seg((hl[0] - 2, hl[2]), (hl[1] + 2, hl[2] + 1.5)), w=2.6, dur=0.4, wob=0.3)
-    sk.at(T0 + dur * 0.78)
+    sk.at(min(T0 + dur * 0.78, tq + budget + 0.3))
     xr, yb = rect[2] - 80, rect[3] - 112
-    yref = yb - (46 if translator else 0)
-    _text(sk, ref, xr, yref, size=36, font='serif_i', anchor='rm', a=0.95)
+    yref = yb - (50 if translator else 0)
+    _text(sk, ref, xr, yref, size=REF_SIZE, font='serif_i', anchor='rm', a=0.95)
     if translator:
         _text(sk, translator if translator.startswith('tr.') or translator.startswith('rendering')
               else 'tr. ' + translator, xr, yb, size=SUB_MIN, font='serif_i', anchor='rm', a=0.85)
-    wref = max(tw(ref, 36, 'serif_i'), tw('tr. ' + translator, SUB_MIN, 'serif_i') if translator else 0)
+    wref = max(tw(ref, REF_SIZE, 'serif_i'), tw('tr. ' + translator, SUB_MIN, 'serif_i') if translator else 0)
     yr = yb + 36
     accent_rule(sk, xr - min(110, wref) / 2, yr, w=min(110, wref), dur=0.3, lw=2.8)
     if note:
-        _text(sk, note, rect[0] + 80, yb, size=SUB_MIN, font='serif_i', anchor='lm', a=0.85)
+        _text(sk, note, rect[0] + 250, yb, size=SUB_MIN, font='serif_i', anchor='lm', a=0.85)
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(lines=out, highlight=hl, ref_xy=(xr, yref), rule_y=yr, norse_y=norse_y, marks=mk)
 
@@ -699,7 +848,7 @@ def quote_strip(sk, line, ref, t0=0.0, dur=2.5, y=930, x0=96, x1=1824, lift=0.0,
     sk.add(seg((x0, by0), (x1, by0)), w=1.6, a=0.85, dur=dur * 0.2, wob=0.2)
     sk.add(seg((x0, by0 + 6), (x1, by0 + 6)), w=1.0, a=0.6, dur=dur * 0.2, wob=0.2)
     sk.add(seg((x0, by1), (x1, by1)), w=1.6, a=0.85, dur=dur * 0.2, wob=0.2)
-    sk.at(T0 + dur * 0.2)
+    sk.at(T0 + LEAD)
     tot = sum(len(l) for l in lines)
     for k, l in enumerate(lines):
         _text(sk, l, (x0 + x1) / 2, by0 + 22 + lh * (k + 0.5), size=size, font='serif_i', dur=dur * 0.5 * len(l) / tot)
@@ -738,7 +887,7 @@ def refrain_strip(sk, line, ref, t0=0.0, dur=3.0, norse=None, y=540, ghosts=2, g
     band_strip(sk, sx0, sx1, by1, T0, dur * 0.25)
     times = []
     ty = y + (18 if norse else 0)
-    tq = T0 + dur * 0.22
+    tq = T0 + LEAD
     if norse:
         sk.at(tq)
         _text(sk, norse, x_center, by0 + 46, size=46, font='serif', a=0.9, dur=0.25)
@@ -959,7 +1108,7 @@ def _halo(sk, txt, x, y, size, font='serif', anchor='mm', track=0.0, pad=5):
     sk.on(L)
 
 
-_MAPCTX = {'safe': None, 'avoid': ()}
+_MAPCTX = {'safe': None, 'avoid': (), 'boxes': None}
 
 
 def _place_label(box, safe=None, avoid=()):
@@ -1035,6 +1184,22 @@ def _mlabel(sk, txt, x, y, size=38, anchor='mm', a=1.0, caps=True, font=None, tr
         b = text_box(dict(txt=T, x=x, y=y, size=size, font=f, anchor=anchor, track=tr))
         dx, dy = _place_label((b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6), safe, avoid)
         x, y = x + dx, y + dy
+    placed = _MAPCTX.get('boxes')
+    if placed is not None:
+        # fix round 1 (critique #20: IRELAND ran into BRITAIN): a label never overlaps one already lettered; it
+        # steps up or down (the shorter way) until it is clear by 10 px
+        b = text_box(dict(txt=T, x=x, y=y, size=size, font=f, anchor=anchor, track=tr))
+        bb = [b[0] - 16, b[1] - 6, b[2] + 16, b[3] + 6]
+        for _ in range(6):
+            hit = [q for q in placed if bb[0] < q[2] and bb[2] > q[0] and bb[1] < q[3] and bb[3] > q[1]]
+            if not hit:
+                break
+            q = hit[0]
+            up, down = bb[3] - q[1], q[3] - bb[1]
+            d_ = -up if up <= down else down
+            y += d_
+            bb[1] += d_; bb[3] += d_
+        placed.append(tuple(bb))
     if halo:
         _halo(sk, T, x, y, size, f, anchor, tr)
     _text(sk, T, x, y, size=size, font=f, anchor=anchor, a=a, track=tr, dur=dur)
@@ -1137,8 +1302,8 @@ def _map_labels(view, pr):
         L += [('iceland', 'Iceland', at('iceland', 0, 92), 40, True, 'mm', 1.0),
               ('norway', 'Norway', at('norway'), 40, True, 'mm', 1.0),
               ('denmark', 'Denmark', at('denmark', 70, 10), 40, True, 'lm', 1.0),
-              ('britain', 'Britain', at('britain', 10, 0), 38, True, 'mm', 0.9),
-              ('ireland', 'Ireland', at('ireland', -10, 0), 38, True, 'mm', 0.9),
+              ('britain', 'Britain', at('britain', 70, -4), 40, True, 'mm', 0.95),
+              ('ireland', 'Ireland', at('ireland', -84, 64), 40, True, 'mm', 0.95),
               ('faroes', 'Faroes', at('faroes', 0, 46), 38, False, 'mm', 0.85),
               ('atlantic', 'North Atlantic', pr(-17.5, 58.5), 44, False, 'mm', 0.8),
               ('northsea', 'North Sea', pr(3.0, 56.6), 40, False, 'mm', 0.8)]
@@ -1180,13 +1345,14 @@ def map_card(sk, view='natl', t0=0.0, dur=5.0, labels=True, dots=None, ring=None
     rng = np.random.default_rng(seed)
     _MAPCTX['safe'] = safe if safe is not None else (1.0, 960, 540)
     _MAPCTX['avoid'] = tuple(avoid or ())
+    _MAPCTX['boxes'] = []
     V = VIEWS[view]
     pr = ProjLCC(V['lon0'], V['lat1'], V['lat2'], V['fit'], MAP_BOX)
     panel = pr.panel
     px0, py0, px1, py1 = panel
     if border:
         runestone_band(sk, CARD_RECT, T0, dur * 0.22)
-    sk.at(T0 + dur * 0.08)
+    sk.at(T0 + 0.05)
     sk.add(_close(_rect(px0 - 7, py0 - 7, px1 + 7, py1 + 7)), w=1.1, a=0.8, wob=0.2, dur=dur * 0.12)
     sk.add(_close(_rect(px0, py0, px1, py1)), w=1.8, a=0.95, wob=0.2, dur=dur * 0.12)
     LAND = getattr(GEO, V['data'])
@@ -1225,7 +1391,7 @@ def map_card(sk, view='natl', t0=0.0, dur=5.0, labels=True, dots=None, ring=None
                 pieces.append((S, 2.4 if span > 160 else (1.9 if span > 40 else 1.4)))
     pieces.sort(key=lambda p: -p[1])
     totlen = sum(ink2.plen(Q) for Q, _ in pieces) or 1
-    tc = T0 + dur * 0.15
+    tc = T0 + min(dur * 0.15, 0.35)
     t_coast = dur * 0.36
     t = tc
     for Q, ww in pieces:
@@ -1275,7 +1441,7 @@ def map_card(sk, view='natl', t0=0.0, dur=5.0, labels=True, dots=None, ring=None
                 continue
             _mlabel(sk, txt, x, y, size=sz, caps=caps, anchor=anc, a=a, track=(3 if not caps else None))
     if note:
-        _mlabel(sk, note, px0 + 30, py1 - 40, size=40, caps=False, anchor='lm', a=0.95)
+        _mlabel(sk, note, px0 + 150, py1 - 40, size=40, caps=False, anchor='lm', a=0.95)   # clear of the knot
     # cartouche, top left inside the panel, with the card's green rule
     sk.at(T0 + dur * 0.9)
     title = V['title']
@@ -1291,7 +1457,7 @@ def map_card(sk, view='natl', t0=0.0, dur=5.0, labels=True, dots=None, ring=None
                wob=0.1, dur=0.2)
     label(sk, title, bx0 + 22, by0 + 36, size=LBL_MIN, anchor='lm')
     accent_rule(sk, bx0 + 58, by0 + 68, w=70, dur=0.25, lw=2.6)
-    _MAPCTX['safe'], _MAPCTX['avoid'] = None, ()
+    _MAPCTX['safe'], _MAPCTX['avoid'], _MAPCTX['boxes'] = None, (), None
     _fit(sk, i0, T0, dur, stretch=False)
     return dict(proj=pr, panel=panel, pts=pts, tracks=trk, times=dict(coast=tc, sea=ts, labels=tl_))
 
@@ -1495,7 +1661,7 @@ def family_tree(sk, which='loki', t0=0.0, dur=5.0, rect=CARD_RECT, card=True, x=
         sk.occ(r, dur=0.3)
         if lift > 0:
             sk.glow(r, a=lift, dur=0.4)
-        sk.at(T0 + dur * 0.1)
+        sk.at(T0 + LEAD)
         label(sk, 'Odin', x - 34, y, size=sz, anchor='rm')
         _text(sk, '+', x, y - 2, size=40, font='serif')
         label(sk, 'Frigg', x + 34, y, size=sz, anchor='lm')
@@ -1509,7 +1675,7 @@ def family_tree(sk, which='loki', t0=0.0, dur=5.0, rect=CARD_RECT, card=True, x=
     sz = 48
     pos = {'loki': (700, 300), 'angrboda': (1220, 300), 'fenrir': (480, 600), 'jormungand': (960, 600),
            'hel': (1440, 600)}
-    sk.at(T0 + dur * 0.15)
+    sk.at(T0 + LEAD)
     label(sk, 'Loki', *pos['loki'], size=sz)
     _text(sk, '+', 960, 297, size=44, font='serif')
     label(sk, 'Angrboda', *pos['angrboda'], size=sz)
@@ -1721,7 +1887,7 @@ def timeline(sk, form='history', t0=0.0, dur=4.0, x_from=None, x_to=None, marks=
         return dict(xs=xs, y=y + 120, width=b + 400)
     if form == 'tally':
         runestone_band(sk, CARD_RECT, T0, dur * 0.25)
-        sk.at(T0 + dur * 0.15)
+        sk.at(T0 + LEAD)
         label(sk, 'Fimbulvetr', 960, 200, size=50)
         _text(sk, '“the great winter”', 960, 262, size=44, font='serif_i', a=0.9)
         accent_rule(sk, 960, 310, w=100, dur=0.3)
@@ -1770,25 +1936,58 @@ def duel_pair(sk, k, t0=None, dur=0.9, vidar=False):
     return dict(y=y)
 
 
-def duels_card(sk, t0=0.0, dur=4.0, n=5, vidar=False, pair_times=None):
+def duels_card(sk, t0=0.0, dur=4.0, n=5, vidar=False, pair_times=None, times=None):
     """The duels card (shot 089): ODIN - FENRIR / THOR - THE SERPENT / FREYR - SURT / TYR - GARM / HEIMDALL - LOKI,
-    a short ink line between each pair; below a green rule, VIDAR - FENRIR (vidar=True).  n: how many pairs this call
-    inks (in order, spread over dur), or pass pair_times = [absolute t, ...] to ink each pair as it is spoken (the card
-    is then not retimed); later pairs can also be added with duel_pair(sk, k, t).
-    Returns {'ys': [...], 'vidar_y'}."""
+    a short ink line between each pair; below a green rule, VIDAR - FENRIR (vidar=True). Three ways to time it:
+      n           ink the first n pairs, spread evenly over dur (the card is retimed to fit dur);
+      pair_times  [absolute t, ...] (one per pair, in order; None or a missing entry = that pair is not inked by
+                  this call), the card is not retimed;
+      times       fix round 1 (critique #8): {pair index 0..4 or 'vidar': absolute t} - each named pair inks exactly
+                  at its time (as the narration names it) and no other pair, no dash and no empty slot is drawn
+                  until its own time; the band and the green rule start at the cut (t0).
+    Later pairs can also be added at any time with duel_pair(sk, k, t) / duels_add(sk, k, t).
+    Returns {'ys': [...], 'vidar_y', 'times': {k: t inked}}."""
     T0 = _t(sk, t0)
     i0 = len(sk.items)
+    if times is not None:
+        runestone_band(sk, CARD_RECT, T0, min(1.2, max(0.6, dur * 0.25)))
+        accent_rule(sk, 960, 800, w=110, t0=T0 + LEAD + 0.2, dur=0.3)
+        done = {}
+        for k, tk in sorted(((k, v) for k, v in times.items() if v is not None), key=lambda kv: kv[1]):
+            if k == 'vidar':
+                duel_pair(sk, 0, max(T0, tk), dur=0.8, vidar=True)
+            else:
+                duel_pair(sk, int(k), max(T0, tk), dur=0.8)
+            done[k] = max(T0, tk)
+        sk.t = max([T0 + dur] + [v + 0.8 for v in done.values()])
+        return dict(ys=[DUEL_Y0 + k * DUEL_DY for k in range(5)], vidar_y=VIDAR_Y, times=done)
     runestone_band(sk, CARD_RECT, T0, dur * 0.25 if not pair_times else 1.0)
+    done = {}
     for k in range(n):
-        tk = pair_times[k] if pair_times else T0 + dur * (0.25 + 0.55 * k / max(1, n))
+        if pair_times:
+            tk = pair_times[k] if k < len(pair_times) else None
+            if tk is None:
+                continue
+        else:
+            tk = T0 + LEAD + dur * 0.55 * k / max(1, n)
         duel_pair(sk, k, tk, dur=0.9 if pair_times else dur * 0.12)
+        done[k] = tk
     accent_rule(sk, 960, 800, w=110, t0=(T0 + 0.6 if pair_times else T0 + dur * 0.3), dur=0.3)
     if vidar:
         tv = pair_times[n] if pair_times and len(pair_times) > n else T0 + dur * 0.85
-        duel_pair(sk, 0, tv, dur=0.9 if pair_times else dur * 0.12, vidar=True)
+        if tv is not None:
+            duel_pair(sk, 0, tv, dur=0.9 if pair_times else dur * 0.12, vidar=True)
+            done['vidar'] = tv
     if not pair_times:
         _fit(sk, i0, T0, dur, stretch=False)
-    return dict(ys=[DUEL_Y0 + k * DUEL_DY for k in range(5)], vidar_y=VIDAR_Y)
+    return dict(ys=[DUEL_Y0 + k * DUEL_DY for k in range(5)], vidar_y=VIDAR_Y, times=done)
+
+
+def duels_add(sk, k, t, dur=0.8):
+    """add one pair to a duels card at absolute time t, exactly when it is named: k = 0..4 (DUELS) or 'vidar'"""
+    if k == 'vidar':
+        return duel_pair(sk, 0, t, dur=dur, vidar=True)
+    return duel_pair(sk, int(k), t, dur=dur)
 
 
 # =================================================================== versions tables
@@ -1834,7 +2033,7 @@ def _table(sk, spec, T0, dur, rows_revealed, cols=(200, 1000, 1720), ht=330, rh=
     rows = spec['rows']
     ht += 50 * (3 - len(rows))
     n = len(rows) if rows_revealed is None else max(1, min(len(rows), rows_revealed))
-    sk.at(T0 + dur * 0.08)
+    sk.at(T0 + LEAD)
     label(sk, spec['title'], 960, 170, size=46)
     accent_rule(sk, 960, 222, w=110, dur=0.3)
     for x, txt in zip((cols[0] + 20, cols[1] + 20), spec['head']):
@@ -1886,7 +2085,7 @@ def versions_table(sk, kind='wolf_sun', t0=0.0, dur=5.0, rows_revealed=None, car
         runestone_band(sk, CARD_RECT, T0, dur * 0.2)
     rows = []
     if kind == 'steers':
-        sk.at(T0 + dur * 0.1)
+        sk.at(T0 + LEAD)
         label(sk, 'Who steers the ship', 960, 170, size=46)
         accent_rule(sk, 960, 222, w=110, dur=0.3)
         for k, (x, who, src, q) in enumerate(((620, 'Hrym', 'Snorri', 'a giant'),
@@ -1898,7 +2097,7 @@ def versions_table(sk, kind='wolf_sun', t0=0.0, dur=5.0, rows_revealed=None, car
             _text(sk, src, x, 910, size=SUB_MIN + 4, font='serif_i', a=0.8)
             rows.append((700, 930, T0 + dur * (0.25 + 0.35 * k)))
     elif kind == 'snorri':
-        sk.at(T0 + dur * 0.1)
+        sk.at(T0 + LEAD)
         label(sk, 'Only in Snorri', 960, 200, size=50)
         accent_rule(sk, 960, 256, w=110, dur=0.3)
         n = len(SNORRI_ONLY) if rows_revealed is None else rows_revealed
@@ -1943,10 +2142,10 @@ def end_card(sk, t0=0.0, dur=3.0, rect=END_RECT, lift=0.0, layer=90):
     runestone_band(sk, rect, T0, dur * 0.45, bw=18, w=2.0)
     cx = (x0 + x1) / 2
     cy = (y0 + y1) / 2
-    sk.at(T0 + dur * 0.4)
-    _text(sk, 'Myths in Ink', cx, cy - 56, size=88, font='serif', dur=dur * 0.3)
+    sk.at(T0 + LEAD)
+    _text(sk, 'Myths in Ink', cx, cy - 56, size=88, font='serif', dur=min(1.0, dur * 0.3))
     accent_rule(sk, cx, cy + 14, w=100, dur=0.3)
-    sk.at(T0 + dur * 0.75)
+    sk.at(T0 + min(dur * 0.5, 1.4))
     label(sk, 'Subscribe for more', cx, cy + 80, size=42)
     sk.on(L0)
     _fit(sk, i0, T0, dur, stretch=False)

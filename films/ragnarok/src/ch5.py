@@ -38,8 +38,8 @@ from myth import Shot, env, drift, predrawn
 from ink2 import Sketch, seg, poly, ell, ellpoly, smooth, quad, at_time, W, H, GLOW
 from pal import OCHRE, UMBERW, STONE, IRON, EMBER, CREAMW
 
-STONE_NIGHT = 0.05     # carved stone, cards, maps: the plain paper light (a breath of warmth)
-DESK_NIGHT = 0.42      # the desk, lamp-lit, in the umber of the burned world
+STONE_NIGHT = 0.4      # carved stone under the umber wash of p31-p66 (fix round 1: the ochre returns only at p66)
+DESK_NIGHT = 0.52      # the desk, lamp-lit, in the umber of the burned world
 SEA_NIGHT = 0.7        # the empty water after the fire (the set suggests 0.78: a shade lighter so it reads)
 
 
@@ -148,11 +148,111 @@ def ch5_plain_label(sk, txt, x, y, t, size=40, a=0.85, font='serif_i', anchor='m
     C._text(sk, txt, x, y, size=size, font=font, anchor=anchor, a=a)
 
 
+# =================================================================== fix round 1: umber, drawn openings, the sea
+UMBER_CARD = 0.4       # cards, tables, maps, timeline and stone in the umber stretch (p31-p66): paper toned, text dark
+UMBER_DESK = 0.5       # the lamp-lit desk in the same stretch
+
+
+def ch5_umber_shot(sh, night=UMBER_CARD):
+    """a kit shot (a chapter card) put under the umber wash: its draw runs, then the night is set"""
+    orig = sh.draw
+
+    def draw(S):
+        orig(S)
+        ch5_head(S.sk, 0, None, frac=0.55, lead=1.4)     # the band is there at the cut; numeral and title follow
+        S.night = night
+    sh.draw = draw
+    return sh
+
+
+def ch5_head(sk, i0, i1=None, frac=0.6, lead=1.0):
+    """a shot never opens on bare paper: of items i0..i1 (inked in order), the first `frac` of the drawing time is
+    already there at the shot's first frame and the rest inks from 0 to `lead` s, keeping its order"""
+    items = sk.items
+    i1 = len(items) if i1 is None else i1
+    if i1 <= i0:
+        return
+    beg = min(it[-2] for it in items[i0:i1])
+    end = max(it[-2] + it[-1] for it in items[i0:i1])
+    span = max(1e-6, end - beg)
+    cut_t = beg + frac * span
+    k = lead / max(1e-6, end - cut_t)
+    for j in range(i0, i1):
+        t0, d = items[j][-2], items[j][-1]
+        if t0 + d <= cut_t:
+            items[j] = items[j][:-2] + (-1.0, 0.0)
+        else:
+            a = max(0.0, (t0 - cut_t) * k)
+            items[j] = items[j][:-2] + (a, max(0.02, min(d, (t0 + d - cut_t)) * k))
+
+
+def ch5_timber_items(x, y, s=1.0, ang=0.0, layer=30, seed=5, glow=0.0):
+    """a charred timber floating (dynamic items): a long plank with burnt, broken ends, cracks and char, an iron nail;
+    the water line across it (the lower part hidden by the sea's own front strip drawn after it)"""
+    rng = np.random.default_rng(seed)
+    L, T = 300 * s, 34 * s
+    top = [(-L / 2 + 14 * s, -T / 2), (L / 2 - 20 * s, -T / 2 - 2 * s)]
+    # jagged burnt ends
+    re = [(L / 2 - 20 * s + rng.uniform(4, 22) * s, -T / 2 + T * f) for f in (0.15, 0.4, 0.62, 0.85)]
+    le = [(-L / 2 + rng.uniform(-4, 18) * s, T / 2 - T * f) for f in (0.2, 0.45, 0.7, 0.9)]
+    P = np.array(top + re + [(L / 2 - 30 * s, T / 2), (-L / 2 + 10 * s, T / 2)] + le, float)
+    c, sn = math.cos(ang), math.sin(ang)
+    R = np.array([[c, -sn], [sn, c]])
+
+    def X(Q):
+        return np.asarray(Q, float) @ R.T + (x, y)
+    B = X(P)
+    out = [('f', B, 1.0, layer), ('w', B, tuple(UMBERW), 0.75, layer), ('w', B, tuple(IRON), 0.35, layer),
+           ('s', np.vstack([B, B[:1]]), 2.6 * s ** 0.5, 1.0, layer + 0.1)]
+    # charred ends: dark ink fill near both ends
+    for sg in (-1, 1):
+        x0_ = sg * L / 2 - sg * 46 * s
+        Q = np.array([(x0_, -T / 2), (sg * L / 2, -T / 2), (sg * L / 2, T / 2), (x0_ - sg * 10 * s, T / 2)], float)
+        out.append(('k', X(Q), 0.55, layer + 0.05))
+    for j in range(5):                                    # grain and cracks
+        yy = -T / 2 + T * (j + 1) / 6
+        xa = rng.uniform(-L * 0.35, -L * 0.05)
+        xb = xa + rng.uniform(L * 0.2, L * 0.5)
+        out.append(('s', X(seg((xa, yy), (xb, yy + rng.uniform(-2, 2) * s), 5)), 1.1, 0.55, layer + 0.1))
+    out.append(('s', X(np.array([(L * 0.18, -T / 2), (L * 0.22, -T * 0.1), (L * 0.19, T * 0.2)])), 1.4, 0.8, layer + 0.1))
+    out.append(('k', X(ellpoly(L * 0.05, -T * 0.05, 4 * s, 4 * s, 8)), 0.9, layer + 0.12))
+    if glow > 0.01:                                       # a last ember in the char, going out
+        out.append(('w', X(ellpoly(L / 2 - 26 * s, 0, 16 * s, 9 * s, 12)), tuple(EMBER), 0.6 * glow, layer + 0.15))
+    return out
+
+
+def ch5_sea_motion(hor, x0=-200, x1=2120, seed=7, layer=12):
+    """the slow swell (dyn u -> items): long low crest lines that rise and fall and drift, the nearer ones bigger and
+    slower; returns (f, y_at(x, u)) where y_at gives the near-water surface height used to float things"""
+    rng = np.random.default_rng(seed)
+    crests = []
+    for i in range(9):
+        k = (i + 1) / 9.0                                  # 0 far .. 1 near
+        y = hor + 30 + (1080 - hor) * k ** 1.35
+        for j in range(2 + int(k * 2)):
+            crests.append((y, rng.uniform(x0, x1), rng.uniform(260, 620) * (0.6 + k), k, rng.uniform(0, 6.28)))
+
+    def yat(x, u, k=0.85):
+        return 9 * k * math.sin(u * 0.55 + x / 420.0) + 4 * k * math.sin(u * 0.9 + x / 170.0)
+
+    def f(u):
+        out = []
+        for (y, xc, ln, k, ph) in crests:
+            xc2 = (xc - u * (10 + 18 * k) - x0) % (x1 - x0) + x0
+            xs = np.linspace(xc2 - ln / 2, xc2 + ln / 2, 24)
+            amp = 3 + 10 * k
+            ys = y + yat(xs[12], u, k) - amp * np.sin(np.linspace(0, math.pi, 24)) ** 1.5
+            a = (0.35 + 0.4 * k) * (0.6 + 0.4 * math.sin(u * 0.4 + ph) ** 2)
+            out.append(('s', np.stack([xs, ys], 1), 1.0 + 1.6 * k, a, layer))
+        return out
+    return f, yat
+
+
 # =================================================================== the timeline
 TY = C.TL_Y
 
 
-def ch5_tl_base(sk, snorri=True, seeress=False, x0=None, x1=None):
+def ch5_tl_base(sk, snorri=True, seeress=False, x0=None, x1=None, codex=True):
     """the history timeline as part 5 left it, fully drawn at the shot's first frame: the runestone bands, the axis,
     Iceland adopts Christianity, Snorri, Codex Regius (seeress=True: also the 'c. 1000 (uncertain)' marker of p52)"""
     i0 = len(sk.items)
@@ -163,7 +263,8 @@ def ch5_tl_base(sk, snorri=True, seeress=False, x0=None, x1=None):
     C.tl_mark(sk, 'iceland', 0.0, 0.5)
     if snorri:
         C.tl_mark(sk, 'snorri', 0.0, 0.5)
-    C.tl_mark(sk, 'codex', 0.0, 0.5)
+    if codex:
+        C.tl_mark(sk, 'codex', 0.0, 0.5)
     if seeress:
         ch5_tl_seeress(sk, 0.0, 0.5)
     predrawn(sk, i0)
@@ -262,31 +363,94 @@ def ch5_turn_dyn(A, B, cx, t0, t_mid, t1, edge_rect, half_w, layer=40):
     return f
 
 
+def ch5_hall_floor(sk, x=960, y=500, s=1.0, t0=0.0, dur=3.6, seed=113):
+    """Vafthrudnismal in carved stone, seen as a wide room (fix round 1: replaces the kit's close giant's-hall panel,
+    which the film had already shown three times): a long panel; at the right the giant, huge, on a high seat between
+    two carved pillars, his open hand out across the room; at the far left, small, the wanderer in the broad hat with
+    his staff, a hand lifted to ask; between them the long hall floor: the long hearth with its low flames, the roof
+    posts at each end and the tie beam and rafters above, cut as incised lines. Built from stone.py's primitives.
+    Panel 1560 x 700 at s=1. Returns {'rect', 'giant_head', 'wanderer_head', 'floor_y'}"""
+    T0, i0, L = SN._begin(sk, t0)
+    W_, H_ = 1560 * s, 700 * s
+    x0, y0 = x - W_ / 2, y - H_ / 2
+    _O, _F = SN._panel_slab(sk, x0, y0, x0 + W_, y0 + H_, T0, dur * 0.25, seed=seed)
+    fl = y0 + H_ - 62 * s
+    parts, det = [], []
+    # the giant on his high seat (right), facing left
+    gx = x0 + W_ - 330 * s
+    GH = 640 * s
+    gy = fl - 0.26 * GH
+    g = SN.seated(gx, gy, GH, face=-1, beard=True, bench=False,
+                  hand_f=(gx - 0.36 * GH, gy - 0.26 * GH), hand_b=(gx - 0.08 * GH, gy - 0.06 * GH))
+    parts += g['parts']
+    det += g['details']
+    seat = np.array([(gx - 0.12 * GH, gy), (gx + 0.2 * GH, gy), (gx + 0.2 * GH, fl), (gx - 0.1 * GH, fl)])
+    parts.append((seat, -5))
+    det.append(seg((gx - 0.1 * GH, gy + 0.07 * GH), (gx + 0.18 * GH, gy + 0.07 * GH)))
+    for px in (gx - 0.43 * GH, gx + 0.27 * GH):             # the two pillars of the high seat, knobbed
+        parts.append((SN.capsule((px, fl), (px, gy - 0.62 * GH), 16 * s), -6))
+        parts.append((SN.ellp(px, gy - 0.66 * GH, 26 * s, 26 * s, 16), -6))
+    # the wanderer, small and far across the floor (left), facing right, staff in the back hand
+    wx = x0 + 300 * s
+    WH = 330 * s
+    w = SN.man(wx, fl, WH, face=1, hat=True, beard=True, cloak=True,
+               hand_f=(wx + 0.3 * WH, fl - 0.62 * WH), hand_b=(wx - 0.16 * WH, fl - 0.5 * WH))
+    parts += [(P, gr + 20) for P, gr in w['parts']]
+    det += w['details']
+    hb = w['hand_b']
+    parts.append((SN.spear((hb[0], fl - 4 * s), (hb[0] - 6 * s, fl - 1.08 * WH), w=8 * s)[0], 21))
+    # the long hearth on the floor between them, with low flames
+    hx0, hx1 = x0 + 500 * s, gx - 0.56 * GH
+    parts.append((np.array([(hx0, fl - 30 * s), (hx1, fl - 30 * s), (hx1 + 10 * s, fl), (hx0 - 10 * s, fl)]), -10))
+    for k in range(int((hx1 - hx0) / (46 * s))):
+        fx = hx0 + 30 * s + k * 46 * s
+        h = (40 + 26 * math.sin(k * 1.7)) * s
+        det.append(smooth((fx - 12 * s, fl - 32 * s), (fx - 4 * s, fl - 32 * s - h * 0.6), (fx + 4 * s, fl - 32 * s - h),
+                          (fx + 6 * s, fl - 32 * s - h * 0.4), (fx + 12 * s, fl - 32 * s)))
+    # the roof posts at each end, the tie beam and the rafters (incised: the room around them)
+    for px in (x0 + 130 * s, x0 + W_ - 110 * s):
+        parts.append((SN.capsule((px, fl), (px, y0 + 70 * s), 18 * s), -20))
+    det.append(seg((x0 + 60 * s, y0 + 110 * s), (x0 + W_ - 60 * s, y0 + 110 * s)))
+    det.append(seg((x0 + 60 * s, y0 + 124 * s), (x0 + W_ - 60 * s, y0 + 124 * s)))
+    for k in range(9):
+        rx = x0 + 120 * s + k * (W_ - 240 * s) / 8
+        det.append(seg((rx, y0 + 110 * s), (rx + 60 * s, y0 + 40 * s)))
+    # floor boards running away under the hearth
+    det.append(seg((x0 + 60 * s, fl + 2 * s), (x0 + W_ - 60 * s, fl + 2 * s)))
+    sk.on(L)
+    SN.raise_parts(sk, parts, det, T0 + dur * 0.25, dur * 0.55, depth=s, clip=SN._bb(_F))
+    SN.lichen(sk, (x0 + 20, y0 + 20, x0 + W_ - 20, y0 + H_ - 20), n=40, dots=150, seed=seed, t0=T0 + dur * 0.75,
+              dur=dur * 0.2)
+    SN._end(sk, i0, T0, dur, L)
+    return dict(rect=(x0, y0, x0 + W_, y0 + H_), giant_head=g['head'], wanderer_head=w['head'], floor_y=fl)
+
+
 # =================================================================== the shots
 def shots(TM):
     w, we, ps, pe = TM.w, TM.we, TM.ps, TM.pe
-    out = [C.chapter_shot(TM.card_start(51), None, 'V', 'Three Tellings')]
+    out = [ch5_umber_shot(C.chapter_shot(TM.card_start(51), None, 'V', 'Three Tellings'))]
 
     # ------------------------------------------------------------- p51: the empty water after the fire
     t_because = ch5_w(TM, 51, 'because the story so far') - 0.25
 
     def s105(S):
+        """the empty water after the fire: a slow swell rolls under the umber sky, the last glow along the horizon
+        goes out, steam lifts and thins, and one burnt timber drifts across the near water (the anchor that changes)"""
         sk = S.sk
         an = St.set_sea(sk, 'dark', pre=True, layer=0, seed=311)
         hor = an['horizon']
         swell = an['dyn'].get('swell')
+        motion, yat = ch5_sea_motion(hor, seed=51, layer=12)
         rng = np.random.default_rng(51)
         wisps = [(rng.uniform(560, 1380), rng.uniform(0, 0.55), rng.uniform(60, 120)) for _ in range(7)]
         D = S.dur
 
         def steam(u):
             res = []
-            # the last of the fire: a low ochre-umber glow along the horizon, going out
             k = max(0.0, 1.0 - u / (D * 0.85))
             if k > 0.01:
                 res.append(('w', ellpoly(960, hor - 4, 520, 26, 30), tuple(EMBER), 0.22 * k, 8.5))
                 res.append(('w', ellpoly(960, hor - 10, 380, 60, 30), GLOW, 0.18 * k, 8.4))
-            # steam rising off the water where the land went down, thinning and fading
             for x, ph, r in wisps:
                 for j in range(2):
                     q = (u / D * 0.9 + ph + j * 0.5) % 1.0
@@ -298,8 +462,20 @@ def shots(TM):
                     res.append(('w', SN.ellp(xx, yy, r * 0.22 * (0.7 + q), r * 0.9 * (0.6 + 0.6 * q), 18,
                                              ang=0.25 * math.sin(ph * 9 + q)), GLOW, a, 8.6))
             return res
-        S.dyn = ch5_dyns(swell, steam)
-        S.cam = drift(1.0, (960, 540), 1.08, (960, hor + 20), S.dur)
+
+        def timber(u):
+            x = 1380 - 26 * u
+            y = 850 + yat(x, u, 1.0)
+            ang = -0.07 + 0.05 * math.sin(u * 0.55 + x / 420.0 + 0.8)
+            out = ch5_timber_items(x, y, s=1.45, ang=ang, layer=30, seed=105, glow=max(0.0, 1 - u / (0.6 * D)))
+            # the water lapping over its lower edge, and a ring of ripple round it
+            out.append(('w', ellpoly(x, y + 32, 290, 14, 24), (60, 50, 42), 0.35, 30.3))
+            out.append(('s', ell(x + 6, y + 28, 265, 14, 200, 10), 1.4, 0.55, 30.3))
+            far_x = 520 + 12 * u
+            out += ch5_timber_items(far_x, 640 + yat(far_x, u, 0.35) * 0.4, s=0.35, ang=0.12, layer=14, seed=7)
+            return out
+        S.dyn = ch5_dyns(swell, motion, steam, timber)
+        S.cam = drift(1.0, (960, 560), 1.1, (1090, 690), S.dur)
         S.night = SEA_NIGHT
     out.append(Shot(TM.card_end(51), s105, name='105 the empty water after the fire', seed=105))
 
@@ -309,6 +485,7 @@ def shots(TM):
         t_st = S.t(ch5_w(TM, 51, 'stitched', end=True))
         t_seam = S.t(ch5_w(TM, 51, 'the seams show'))
         an = St.set_desk(sk, 'stitched', t0=0.0, dur=max(2.5, t_st + 0.5), layer=0, seed=331)
+        ch5_head(sk, 0, None, frac=0.6, lead=max(1.0, t_st + 0.3))      # leaves there; the stitching on the word
         seams = an['stitched']['seams']
         # the lamp
         sk.on(9)
@@ -339,10 +516,10 @@ def shots(TM):
         sk.at(t_1270 - 0.1)
         sk.add(ell(xc, TY - 48, 44, 44, 210, 20), w=1.9, a=0.9, wob=0.3, dur=0.45)
         C._text(sk, 'the earliest copy', xc, TY + 70 + 32 + 46 + 56, size=40, font='serif_i', a=0.85)
-        S.cam = ch5_cam([(0.0, (0.86, 2250, 540)), (max(0.8, t_1000 - 2.2), (1.06, 1350, 520)),
-                         (t_chr + 1.2, (1.08, 1370, 545)), (t_but + 0.2, (1.07, 1380, 545)),
-                         (t_1270 + 0.6, (0.86, 2030, 560)), (S.dur, (0.88, 2050, 560))])
-        S.night = 0.0
+        # the whole stretch from the Seeress's bracket to 'the earliest copy' stays in the title-safe frame
+        S.cam = ch5_cam([(0.0, (0.94, 1960, 545)), (max(0.8, t_1000 - 0.6), (0.96, 1960, 545)),
+                         (S.dur, (0.97, 1965, 550))])
+        S.night = UMBER_CARD
     out.append(Shot(ps(52) - 0.25, s107, name='107 the timeline: c. 1000 (uncertain), copied c. 1270', seed=107))
 
     # ------------------------------------------------------------- p53: Snorri copies and fills the gaps
@@ -359,6 +536,7 @@ def shots(TM):
         R.L(4)
         St.set_desk_codex(sk, 1920 * 0.2, 640, s=0.85, open=True)
         R.finish({})
+        ch5_head(sk, 0, None, frac=0.65, lead=0.8)          # the two books are on the desk at the cut
         # the right page's second column: rows 4.. are written now, on the words
         pw, ph, lh = 360 * vs, 480 * vs, 15 * vs
         bx0, bx1 = vx + 40 * vs, vx + pw - 40 * vs
@@ -402,9 +580,10 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         C.runestone_band(sk, C.CARD_RECT, 0.0, 1.2)
-        sk.at(0.6)
+        predrawn(sk, 0)                                    # the card is there at the cut; its title letters at once
+        sk.at(0.1)
         C.label(sk, 'Only in Snorri', 960, 190, size=50)
-        C.accent_rule(sk, 960, 246, w=110, t0=0.9, dur=0.3)
+        C.accent_rule(sk, 960, 246, w=110, t0=0.4, dur=0.3)
         items = [(('Tyr against Garm', 'Teer against Garm'), 'Tyr against Garm'),
                  (('Heimdall against Loki',), 'Heimdall against Loki'),
                  (("the dead men's nails",), 'the dead men’s nails (Naglfar)'),
@@ -419,20 +598,29 @@ def shots(TM):
         sk.at(0.4)
         C._text(sk, 'Snorri’s Edda, Gylfaginning 49–51', 1780, 925, size=36, font='serif_i', anchor='rm', a=0.85)
         S.cam = drift(1.03, (960, 500), 1.06, (960, 575), S.dur)
-        S.night = 0.0
+        S.night = UMBER_CARD
     out.append(Shot(t_some, s110, name='110 only in Snorri', seed=110))
 
     # ------------------------------------------------------------- p54: the giant's hall in stone
     t_winter = ch5_w(TM, 54, 'the great winter') - 0.25
 
     def s111(S):
+        """Odin questions the giant across his hall floor, cut in stone: the wanderer small at the far left, the
+        giant huge on his high seat at the right; the camera travels from the wanderer across the hearth to the giant"""
         sk = S.sk
         sk.on(0)
-        SN.giants_hall(sk, 960, 490, s=1.0, t0=0.1, dur=3.6, stake=True)
+        i0 = len(sk.items)
+        an = ch5_hall_floor(sk, 960, 500, s=1.0, t0=0.0, dur=3.0)
+        ch5_head(sk, i0, None, frac=0.6, lead=1.0)
+        t_q = S.t(ch5_w(TM, 54, 'has Odin question', 'Odin question'))
+        t_g = S.t(ch5_w(TM, 54, 'a giant'))
         ov = Sketch(11)
         ch5_caption(ov, 'Vafthrudnismal, ‘the Lay of Vafthrudnir’', S.t(ch5_w(TM, 54, 'the Lay of')) - 0.1,
-                    x=110, y=1000)
-        S.cam = drift(1.14, (830, 520), 1.2, (1090, 505), S.dur)
+                    x=130, y=990)
+        wh, gh, fl_ = an['wanderer_head'], an['giant_head'], an['floor_y']
+        S.cam = ch5_cam([(0.0, (1.0, 960, 520)), (max(1.2, t_q - 0.4), (1.0, 960, 520)),
+                         (t_q + 1.0, (1.3, wh[0] + 360, fl_ - 230)), (t_g + 0.2, (1.3, wh[0] + 390, fl_ - 230)),
+                         (t_g + 2.2, (1.3, gh[0] - 300, fl_ - 230)), (S.dur, (1.0, 960, 530))])
         S.dyn = ch5_overlay(ov, S.cam)
         S.night = STONE_NIGHT
     out.append(Shot(ps(54) - 0.25, s111, name="111 the giant's hall, cut in stone", seed=111))
@@ -442,19 +630,21 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         q = C.quote_from_plan(sk, '112', t0=0.0, dur=3.6, highlight='mighty winter')
+        ch5_head(sk, 0, None, frac=0.3, lead=1.6)          # the band there at the cut, the words lettered at once
         ly = q['lines'][-1][1] + 120
         sk.at(3.0)
         C._text(sk, 'the great winter: Fimbulvetr', 960, ly, size=42, font='serif_i', a=0.8)
         S.cam = drift(1.0, (960, 540), 1.045, (960, 530), S.dur)
-        S.night = 0.0
+        S.night = UMBER_CARD
     out.append(Shot(t_winter, s112, name='112 quote: the mighty winter (Vafthrudnismal 44)', seed=112))
 
     # ------------------------------------------------------------- p55: Saxo's telling in stone
     def s113(S):
         sk = S.sk
         sk.on(0)
-        PX, PY, PSX = 960, 460, 0.95
-        an = SN.saxo_panel(sk, PX, PY, s=PSX, t0=0.1, dur=3.8)
+        PX, PY, PSX = 960, 500, 0.95
+        an = SN.saxo_panel(sk, PX, PY, s=PSX, t0=0.0, dur=3.4)
+        ch5_head(sk, 0, None, frac=0.6, lead=1.0)
         x0, y0, x1, y1 = an['rect']
         t_saxo = S.t(ch5_w(TM, 55, 'Saxo'))
         t_riv = S.t(ch5_w(TM, 55, 'two rivals'))
@@ -481,7 +671,7 @@ def shots(TM):
         C._text(sk, 'no Loki', xr, 995, size=42, font='serif_i', anchor='rm', a=0.9)
         ov = Sketch(13)
         ch5_caption(ov, 'Saxo Grammaticus, Gesta Danorum', t_saxo - 0.1, x=110, y=975, sub='Denmark, c. 1200')
-        S.cam = ch5_cam([(0.0, (1.3, 760, 470)), (max(1.0, t_riv - 0.8), (1.0, 960, 540)),
+        S.cam = ch5_cam([(0.0, (1.06, 900, 520)), (max(1.0, t_riv - 0.8), (1.0, 960, 540)),
                          (S.dur, (1.02, 960, 540))])
         S.dyn = ch5_overlay(ov, S.cam)
         S.night = STONE_NIGHT
@@ -497,6 +687,7 @@ def shots(TM):
         t_c = S.t(ch5_w(TM, 56, 'Cumbria'))
         m = C.map_card(sk, 'irish', t0=0.05, dur=min(6.5, max(3.0, t_g - 0.6)),
                        labels=('ireland', 'scotland', 'england', 'irishsea'), dots=())
+        ch5_head(sk, 0, None, frac=0.6, lead=1.0)
         gx, gy = m['pts']['gosforth']
         cx_, cy_ = m['pts']['cumbria']
         sk.on(3)
@@ -508,9 +699,9 @@ def shots(TM):
         C._mlabel(sk, 'Cumbria', cx_ + 60, cy_ - 70, size=40, caps=True, anchor='mm', a=0.85,
                   safe=(1.0, 960, 540))
         zc = (gx + 120, gy - 20)
-        S.cam = ch5_cam([(0.0, (1.0, 960, 540)), (max(1.0, t_g - 2.5), (1.08, 1020, 520)),
-                         (t_g + 0.8, (1.45, zc[0], zc[1])), (S.dur, (1.52, zc[0], zc[1]))])
-        S.night = 0.0
+        # the whole map stays in the frame: no push past its labels
+        S.cam = ch5_cam([(0.0, (1.0, 960, 540)), (S.dur, (1.03, 975, 545))])
+        S.night = UMBER_CARD
     out.append(Shot(ps(56) - 0.25, s115, name='115 the Irish Sea: Gosforth, Cumbria', seed=115))
 
     # ------------------------------------------------------------- p56: the cross, whole
@@ -518,6 +709,7 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         an = SN.gosforth_cross(sk, x=820, y_base=1000, s=1.0, t0=0.0, dur=2.6, face='west', figure=True)
+        ch5_head(sk, 0, None, frac=0.6, lead=1.0)
         top, base = an['top'], an['base']
         t_m = S.t(ch5_w(TM, 56, 'four metres'))
         t_c = S.t(ch5_w(TM, 56, 'carved between'))
@@ -545,6 +737,7 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         SN.gosforth_panel(sk, 'loki', 960, 540, s=PS, t0=0.05, dur=2.4)
+        ch5_head(sk, 0, None, frac=0.6, lead=0.9)
         t_sn = S.t(ch5_w(TM, 57, 'beneath a snake'))
         t_wo = S.t(ch5_w(TM, 57, 'while a woman'))
         t_bo = S.t(ch5_w(TM, 57, 'a bowl'))
@@ -570,6 +763,7 @@ def shots(TM):
         xa, xb, yc = 610, 1310, 470
         sk.on(0)
         SN.gosforth_panel(sk, 'heimdall', xa, yc, s=ps2, t0=0.0, dur=min(1.8, max(0.8, t_ja - 0.6)))
+        ch5_head(sk, 0, None, frac=0.6, lead=0.7)
         sk.on(2)
         SN.gosforth_panel(sk, 'vidar', xb, yc, s=ps2, t0=max(0.3, t_ja - 0.3), dur=1.6)
         yl = yc + 774 / 2 + 46
@@ -612,6 +806,7 @@ def shots(TM):
         sk = S.sk
         sk.on(0)
         an = SN.kirk_andreas(sk, 'A', KX, KY, s=KS, t0=0.05, dur=2.6)
+        ch5_head(sk, 0, None, frac=0.6, lead=1.0)
         t_man = S.t(ch5_w(TM, 58, 'a man with a spear'))
         t_bi = S.t(ch5_w(TM, 58, 'a bird'))
         t_ft = S.t(ch5_w(TM, 58, 'his foot'))
@@ -686,7 +881,7 @@ def shots(TM):
     def s123(S):
         sk = S.sk
         sk.on(0)
-        ch5_tl_base(sk, seeress=True)
+        ch5_tl_base(sk, seeress=True, codex=False)
         t_carv = S.t(ch5_w(TM, 59, 'were carving'))
         t_three = S.t(ch5_w(TM, 59, 'some three centuries'))
         t_sn = S.t(ch5_w(TM, 59, 'before Snorri'))
@@ -696,9 +891,9 @@ def shots(TM):
         xs = C._tl_cx('snorri')
         sk.at(t_sn + 0.3)
         sk.add(ell(xs, TY - 48, 44, 44, 210, 20), w=1.9, a=0.9, wob=0.3, dur=0.45)
+        # Gosforth to 'the earliest copy': the pull-back ends with every label inside the title-safe frame
         S.cam = ch5_cam([(0.0, (1.0, 1180, 560)), (max(0.5, t_carv - 0.6), (1.0, 1180, 560)),
-                         (t_three + 0.6, (0.84, 1640, 600)), (t_sn + 0.8, (0.82, 1720, 600)),
-                         (S.dur, (0.8, 1730, 600))])
-        S.night = 0.0
+                         (t_three + 0.6, (0.92, 1640, 600)), (S.dur, (0.92, 1645, 600))])
+        S.night = UMBER_CARD
     out.append(Shot(t_right, s123, name='123 the timeline: Gosforth, some three centuries before Snorri', seed=123))
     return out

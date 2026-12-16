@@ -55,6 +55,7 @@ import beasts
 import sets
 import cards
 import stone
+from ch5 import ch5_umber_shot, ch5_head, ch5_timber_items, ch5_sea_motion
 from myth import Shot, drift, env, ss
 from ink2 import (Sketch, at_time, seg, poly, arc, ell, ellpoly, smooth, quad, bez, rot, GLOW, HIC, cut,
                   clip_poly_below)
@@ -62,7 +63,8 @@ from pal import (OCHRE, GOLDW, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREA
                  GOLDH, SKIN)
 
 W, H = 1920, 1080
-NIGHT_NEW = 0.16          # the sunless new-earth day before the daughter rides (p60-p65)
+NIGHT_NEW = 0.48          # the new earth under the umber sky until the daughter rides (p60-p65; fix round 1)
+UMBER_CARD = 0.4         # cards in the umber stretch (until shot 614)
 
 
 # =================================================================== helpers
@@ -93,7 +95,7 @@ def ch6_strip(sk, lines, ref, t_text, t_end, lift=0.0, y=930):
                         (D, max(t_text + 1.4, t_end + 0.8))])
 
 
-def ch6_card(sk, shot, cues, t_ref, band=1.0):
+def ch6_card(sk, shot, cues, t_ref, band=1.0, pre=False):
     """a quote card (cards.QUOTES[shot]) with the band inked in `band` s from 0, each quoted line lettered from its
     cue (shot times, one per line) and the reference, translator and green rule at t_ref"""
     i0 = len(sk.items)
@@ -121,11 +123,22 @@ def ch6_card(sk, shot, cues, t_ref, band=1.0):
         if it[0] == 'r':                                # the green rule under the reference
             out.append(it[:-2] + (t_ref + 0.3, min(0.4, it[-1])))
             continue
-        # band and furniture: squeezed into [0, band]
+        # band and furniture: squeezed into [0, band] (pre: already there at the cut)
+        if pre:
+            out.append(it[:-2] + (-1.0, 0.0))
+            continue
         a, d = it[-2], it[-1]
         f = band / 3.2
         out.append(it[:-2] + (min(band, a * f), max(0.02, d * f)))
     sk.items[i0:] = out
+
+
+def ch6_pre_before(sk, i0, T):
+    """items i0.. that start before shot time T are there at the first frame (a card's band and heading)"""
+    for k in range(i0, len(sk.items)):
+        it = sk.items[k]
+        if it[-2] < T:
+            sk.items[k] = it[:-2] + (-1.0, 0.0)
 
 
 def ch6_pre(sk, i0, i1=None):
@@ -488,18 +501,42 @@ def ch6_emblem_hall(sk, x, y, s=1.0):
 
 
 def ch6_emblem_return(sk, x, y, s=1.0):
-    """a god returning from the dead: a dark gateway in a low mound, a young figure stepping up out of it"""
-    M = smooth((x - 190 * s, y), (x - 120 * s, y - 70 * s), (x - 20 * s, y - 96 * s), (x + 80 * s, y - 60 * s),
-               (x + 190 * s, y))
+    """a god returning from the dead (Voluspa 62, Balder comes back): a low grassy burial mound and a plain young
+    figure stepping up out of it, one foot still in the turf. No door, no tomb, no cross (fix round 1: the card cites
+    Revelation, and an empty tomb is the Gospels' Easter picture)."""
+    L = sk.layer
+    M = smooth((x - 190 * s, y), (x - 130 * s, y - 62 * s), (x - 30 * s, y - 92 * s), (x + 70 * s, y - 84 * s),
+               (x + 150 * s, y - 44 * s), (x + 190 * s, y))
     body = np.vstack([M, [(x + 190 * s, y + 20 * s), (x - 190 * s, y + 20 * s)]])
+    # the mound behind (its back slope and the gap in the turf the figure comes up through)
+    sk.on(L)
     sk.occ(body)
+    sk.wash(body, UMBERW, 0.3)
+    sk.wash(body, OLIVE, 0.18)
     sk.add(M, w=3.0)
-    sk.wash(body, UMBERW, 0.35)
-    gate = np.vstack([arc(x - 40 * s, y - 40 * s, 44 * s, 52 * s, 180, 360, 16), [(x + 4 * s, y), (x - 84 * s, y)]])
-    sk.inkfill(gate, a=0.8)
-    sk.add(np.vstack([gate, gate[:1]]), w=2.4)
-    F = cast.balder('walk', stride=0.5, lift=(0, 8))
-    cast.put(sk, F, x + 70 * s, y - 6 * s, 0.42 * s, 1)
+    gx, gy = x + 10 * s, y - 88 * s
+    sk.add(smooth((gx - 46 * s, gy + 6 * s), (gx, gy + 14 * s), (gx + 46 * s, gy + 4 * s)), w=2.0, a=0.8)
+    # the figure, stepping up: the back foot still down in the mound, the front foot on its crest
+    sk.on(L + 1)
+    F = cast.balder('walk', stride=0.6, lift=(0, 16))
+    cast.put(sk, F, gx, gy + 52 * s, 0.78 * s, 1)
+    # the near lip of the turf in front of the figure's lower legs (above every layer the figure uses)
+    sk.on(L + 30)
+    lip = np.vstack([smooth((gx - 70 * s, gy + 8 * s), (gx - 20 * s, gy + 2 * s), (gx + 34 * s, gy + 6 * s),
+                            (gx + 72 * s, gy + 12 * s)),
+                     smooth((gx + 80 * s, gy + 40 * s), (gx, gy + 46 * s), (gx - 80 * s, gy + 40 * s))])
+    sk.occ(lip)
+    sk.wash(lip, UMBERW, 0.3)
+    sk.wash(lip, OLIVE, 0.18)
+    sk.add(smooth((gx - 70 * s, gy + 8 * s), (gx - 20 * s, gy + 2 * s), (gx + 34 * s, gy + 6 * s),
+                  (gx + 72 * s, gy + 12 * s)), w=2.4)
+    for k in range(9):                                     # turf tufts along the crest (ink, not the accent)
+        tx = x - 160 * s + k * 40 * s
+        ty = float(np.interp(tx, M[:, 0], M[:, 1]))
+        if abs(tx - gx) < 70 * s:
+            continue
+        sk.add(np.array([(tx - 6 * s, ty + 2), (tx - 2 * s, ty - 12 * s), (tx + 1 * s, ty + 2), (tx + 6 * s, ty - 10 * s),
+                         (tx + 8 * s, ty + 2)]), w=1.2, a=0.7)
     sk.add(seg((x - 200 * s, y + 2), (x + 200 * s, y + 2)), w=1.6, a=0.7)
 
 
@@ -511,7 +548,7 @@ def ch6_emblem_book(sk, x, y, s=1.0):
 # =================================================================== the shots
 def shots(TM):
     k0 = 60
-    out = [cards.chapter_shot(TM.card_start(k0), None, 'VI', 'The Green Earth')]
+    out = [ch5_umber_shot(cards.chapter_shot(TM.card_start(k0), None, 'VI', 'The Green Earth'), UMBER_CARD)]
     out += _rising(TM)
     out += _falls(TM)
     out += _idavoll(TM)
@@ -537,12 +574,12 @@ def _rising(TM):
         sk = S.sk
         an = sets.set_sea(sk, 'rising', pre=True, layer=0)
         swell = an['dyn']['swell']
-        t_far = S.t(TM.w(60, 'arrives without')) - 0.2
+        t_far = min(1.2, S.t(TM.w(60, 'arrives without')) - 0.2)     # the far land breaks the surface early
         t_see = S.t(TM.w(60, 'one more thing')) - 0.3
         dur = S.dur
 
         def ks(u):
-            return (0.55 * ss((u - t_far) / 4.0), 0.45 * ss((u - t_far - 1.6) / 4.0),
+            return (ss((u - t_far) / 5.0), 0.9 * ss((u - t_far - 1.6) / 5.0),
                     0.2 * ss((u - t_see) / max(1.2, dur - t_see)))
 
         def steam(u):
@@ -550,7 +587,18 @@ def _rising(TM):
             if k < 0.03:
                 return []
             return sets.steam_items(200, 1720, 560, u, k=k, L=60, n=11, h=230, seed=3)
-        S.dyn = lambda u: swell(u) + steam(u) + E.items(u, ks(u), 0.0)
+        motion, yat = ch5_sea_motion(560, seed=60, layer=44)
+
+        def timber(u):
+            # the burnt timber of shot 105 still drifting in the near water, a slow swell under it
+            x = 1240 - 24 * (u + 8.0)
+            y = 900 + yat(x, u, 1.0)
+            out = ch5_timber_items(x, y, s=1.3, ang=-0.06 + 0.05 * math.sin(u * 0.55 + x / 420.0 + 0.8), layer=46,
+                                   seed=105)
+            out.append(('w', ellpoly(x, y + 29, 260, 13, 24), (60, 50, 42), 0.35, 46.3))
+            out.append(('s', ell(x + 6, y + 25, 240, 13, 200, 10), 1.4, 0.55, 46.3))
+            return out
+        S.dyn = lambda u: swell(u) + steam(u) + E.items(u, ks(u), 0.0) + motion(u) + timber(u)
         S.cam = drift(1.0, (960, 560), 1.1, (980, 545), dur)
         S.night = 0.66
 
@@ -567,7 +615,7 @@ def _rising(TM):
 
         def kk(u):
             a = ss(u / max(1.0, t_green + 0.6))
-            return (0.55 + 0.4 * a, 0.45 + 0.5 * a, 0.2 + 0.8 * a)
+            return (1.0, 0.9 + 0.1 * a, 0.2 + 0.8 * a)
 
         def gg(u):
             g = (u - t_green) / 3.6
@@ -578,8 +626,8 @@ def _rising(TM):
         S.cam = lambda u: env(u, [(0.0, (1.3, 960, 600)), (t_green + 0.4, (1.2, 960, 540)), (dur, (1.15, 960, 520))])
         ov = ch6_Overlay(seed=12)
         ch6_strip(ov.sk, cards.QUOTES['125'][1], 'Voluspa 59, tr. Bellows', 0.35, t_end - 0.2, lift=0.85)
-        S.dyn = lambda u: swell(u) + E.items(u, kk(u), gs=gg(u), light=light(u)) + ov.items(u, S.cam)
-        S.night = lambda u: 0.6 - 0.42 * ss((u - t_green) / 3.6)
+        S.dyn = lambda u: swell(u) + E.items(u, kk(u), gs=gg(u), light=0.25 * light(u)) + ov.items(u, S.cam)
+        S.night = lambda u: 0.62 - 0.14 * ss((u - t_green) / 3.6)     # still umber: the green is the only colour
 
     return [Shot(TM.card_end(60), empty, name='601 the dark water: land breaks the surface', seed=601),
             Shot(TM.w(60, 'now do I see') - 0.25, rise, name='602 the earth rises all green', seed=602)]
@@ -714,6 +762,7 @@ def _idavoll(TM):
         their names lettered over them as each is spoken"""
         sk = S.sk
         sets.set_sea(sk, 'meadow', t0=0.0, dur=3.0, layer=0, x0=0, width=2400)
+        ch5_head(sk, 0, None, frac=0.6, lead=1.2)
         dur = S.dur
         vid, val, pr, pr_st = _sons_loops(s)
         t_in = 2.4
@@ -747,12 +796,8 @@ def _idavoll(TM):
         S.dyn = dyn
         S.cam = drift(1.0, (1120, 545), 1.05, (1080, 560), dur)
 
-    def pieces(S):
-        """606: the four stand talking; the camera goes down into the grass before them, where the gold pieces lie;
-        on 'in the grass they find' the grass parts, and on 'gold playing pieces' a hand lifts one"""
-        sk = S.sk
-        sets.set_sea(sk, 'meadow', pre=True, layer=0, x0=0, width=2400)
-        dur = S.dur
+    def _four(sk):
+        """the four standing on Idavoll as they stopped (Vidar turned to the others), and Thor's hammer at rest"""
         sk.at(-50)
         for (x, y, as_, pose, f, L) in ((X_IDA[0] + 30, Y_IDA, 'vidar', 'stand', 1, 40),
                                         (X_IDA[1], Y_IDA + 8, 'vali', 'speak', -1, 52),
@@ -762,6 +807,15 @@ def _idavoll(TM):
             cast.put(sk, cast.young_god(pose, as_=as_), x, y, s, f)
         sk.on(88)
         beasts.hammer(sk, X_IDA[2] + 150 * s, Y_IDA + 6, s=0.5 * s, f=-1, ang=0.0)
+
+    def pieces(S):
+        """606: the four stand talking, whole; on 'in the grass they find' the camera drops quickly to the grass at
+        their feet (heads out of frame on purpose), the grass parts and the gold playing pieces lie there; on 'gold
+        playing pieces' a hand lifts one"""
+        sk = S.sk
+        sets.set_sea(sk, 'meadow', pre=True, layer=0, x0=0, width=2400)
+        dur = S.dur
+        _four(sk)
         t_find = S.t(TM.w(62, 'in the grass')) - 0.3
         px, py = 980, 1010
         sk.on(100).at(-50)
@@ -798,8 +852,10 @@ def _idavoll(TM):
             y = py + 10 + 330 * (1 - q) - 80 * lift
             return ch6_shift(hand_items, x, y)
         S.dyn = lambda u: grass(u) + hand(u)
-        S.cam = lambda u: env(u, [(0.0, (1.0, 1080, 560)), (min(t_find, dur * 0.45), (1.3, 1020, 760)),
-                                  (t_find + 1.2, (2.0, 1000, 930)), (dur, (2.1, 1000, 925))])
+        # the four whole while they talk; then one quick move down into the grass at their feet, where the frame
+        # holds low, their heads out of it on purpose (never a slow tilt that leaves them cut at the neck)
+        S.cam = lambda u: env(u, [(0.0, (1.0, 1080, 560)), (max(0.5, t_find - 0.5), (1.05, 1070, 570)),
+                                  (t_find + 0.5, (2.35, 1000, 948)), (dur, (2.45, 1000, 952))])
         S.night = NIGHT_NEW
 
     return [Shot(TM.ps(62) - 0.25, sons, name="605 Idavoll: the sons return", seed=605),
@@ -814,9 +870,9 @@ def _balder(TM):
         dur = S.dur
         t1 = S.t(TM.w(63, 'then fields unsowed'))
         t2 = S.t(TM.w(63, 'all ills grow'))
-        ch6_card(sk, '131', [t1 - 0.1, t2 - 0.1], 1.1)
+        ch6_card(sk, '131', [t1 - 0.1, t2 - 0.1], 0.3, pre=True)
         S.cam = drift(1.0, (960, 540), 1.04, (960, 532), dur)
-        S.night = 0.0
+        S.night = UMBER_CARD
 
     def back(S):
         """608: Balder and Hod come up over the rise and down toward us, Hod's eyes closed, Balder's hand on his arm"""
@@ -856,7 +912,9 @@ def _balder(TM):
         S.cam = drift(1.05, (1500, 560), 1.12, (1380, 590), dur)
         S.night = NIGHT_NEW
 
-    return [Shot(TM.ps(63) - 0.25, card, name='607 quote: Voluspa 62', seed=607),
+    # 606 holds on the hand and the pieces through 'And then the line that reverses the first chapter:'; the card
+    # cuts in on the quote itself, so it never sits empty
+    return [Shot(TM.w(63, 'then fields unsowed') - 0.25, card, name='607 quote: Voluspa 62', seed=607),
             Shot(TM.w(63, 'and Balder comes back') - 0.25, back, name='608 Balder and Hod come back', seed=608)]
 
 
@@ -874,6 +932,7 @@ def _lif(TM):
         the hollow; at the frame edges fire and snow pass and do not enter; their names on the names"""
         sk = S.sk
         an = sets.set_tree(sk, 'wood', t0=0.0, dur=3.0, layer=0)
+        ch5_head(sk, 0, None, frac=0.6, lead=1.2)
         out_ = an['dyn']['outside']
         px, py = an['pair']
         sk.at(2.2)
@@ -890,16 +949,16 @@ def _lif(TM):
         dur = S.dur
         S.dyn = lambda u: out_(u, min(1.0, u / 2.5))
         S.cam = drift(1.0, (960, 560), 1.5, (960, py - 130), dur)
-        S.night = 0.28
+        S.night = 0.5
 
     def card(S):
         """610: Vafthrudnismal 45, the three lines, lettered as spoken"""
         sk = S.sk
         dur = S.dur
         c = [S.t(TM.w(64, 'who hide in')), S.t(TM.w(64, 'while the world')), S.t(TM.w(64, 'with nothing to eat'))]
-        ch6_card(sk, '133', [0.4, max(1.6, c[1] - 0.6), max(3.0, c[2] - 0.2)], 1.0, band=0.9)
+        ch6_card(sk, '133', [0.3, max(1.6, c[1] - 0.6), max(3.0, c[2] - 0.2)], 1.0, pre=True)
         S.cam = drift(1.0, (960, 540), 1.04, (960, 532), dur)
-        S.night = 0.0
+        S.night = UMBER_CARD
 
     def dew(S):
         """611: close in the wood: one leaf hangs from a twig with a bead of dew at its tip; a cupped hand comes up
@@ -961,7 +1020,7 @@ def _lif(TM):
                     ('s', ell(target[0], target[1] - 12, rx, ry, 200, 10), 1.6, 0.85, LB)]
         S.dyn = lambda u: hand(u) + drop(u)
         S.cam = drift(1.0, (980, 520), 1.1, (1000, 560), dur)
-        S.night = 0.2
+        S.night = 0.48
 
     def many(S):
         """612: the pair walk out of the wood onto the green slope and stand still; behind them, in lighter line,
@@ -1078,7 +1137,7 @@ def _daughter(TM):
             return (0.92, 1080 + 120 * k, 680 - 30 * k)
         S.cam = cam
         S.dyn = lambda u: ch6_shift(dd, *arcf(fpos(u))) + ov.items(u, cam)
-        S.night = lambda u: 0.45 * (1 - ss((u - 0.3) / 4.0))
+        S.night = lambda u: 0.52 * (1 - ss((u - 0.4) / 3.6))     # the umber lifts: the ochre is back
 
     return [Shot(TM.ps(66) - 0.25, memory, name="613 the sun, the wolf, and a daughter no less bright", seed=613),
             Shot(TM.w(66, 'and that the girl') - 0.25, rides, name="614 the daughter rides; the ochre returns",
@@ -1103,40 +1162,39 @@ def _pen(TM):
         S.night = 0.0
 
     def echoes(S):
-        """616: four small emblems inked as each is named along a strip of paper: a world burned, a hall roofed with
-        gold for the righteous, a god coming back up out of a grave, and, last, a closed book with a cross: the
-        Bible's last book; thin dotted lines from the three to the book"""
+        """616: four small emblems in one row, all in the frame, each inked as it is named: a world burned, a hall
+        roofed with gold for the righteous, a god stepping up out of a mound, and, last, a closed book with a cross:
+        the Bible's last book; thin dotted lines from the three to the book"""
         sk = S.sk
         dur = S.dur
-        xs = [330, 1000, 1670, 2340]
-        y = 580
-        sc = 1.3
-        cues = [S.t(TM.w(67, 'a burned world')) - 0.3, S.t(TM.w(67, 'a hall roofed')) - 0.3,
+        xs = [330, 760, 1190, 1610]
+        y = 560
+        sc = 1.0
+        cues = [min(0.1, S.t(TM.w(67, 'a burned world')) - 0.3), S.t(TM.w(67, 'a hall roofed')) - 0.3,
                 S.t(TM.w(67, 'an innocent god')) - 0.3, S.t(TM.w(67, "Bible's last")) - 0.6]
         fns = [ch6_emblem_burned, ch6_emblem_hall, ch6_emblem_return, ch6_emblem_book]
-        labs = [('a world burned', None), ('a hall roofed with gold', 'Voluspa 64'),
-                ('a god returns from the dead', 'Voluspa 62'), ("the Bible's last book", 'Revelation 20–21')]
+        labs = [(('a world burned',), None), (('a hall roofed', 'with gold'), 'Voluspa 64'),
+                (('a god returns', 'from the dead'), 'Voluspa 62'), (("the Bible's", 'last book'), 'Revelation 20–21')]
         for k, (x, t, fn, (lab, sub)) in enumerate(zip(xs, cues, fns, labs)):
             sk.on(10 + 4 * k)
             i0 = len(sk.items)
             sk.at(0.0)
             fn(sk, x, y, sc)
-            sk.squeeze(i0, 0.0, 1.6)
-            ch6_retime(sk, i0, [(0.0, t), (1.6, t + 1.6)])
-            sk.on(12 + 4 * k).at(t + 0.9)
-            cards._text(sk, lab, x, y + 130, size=54, font='serif_i', a=0.95)
+            sk.squeeze(i0, 0.0, 1.4)
+            ch6_retime(sk, i0, [(0.0, t), (1.4, t + 1.4)])
+            sk.on(13 + 4 * k).at(t + 0.6)
+            for j, line in enumerate(lab):
+                cards._text(sk, line, x, y + 110 + 54 * j, size=46, font='serif_i', a=0.95, dur=0.25)
             if sub:
-                sk.at(t + 1.2)
-                cards._text(sk, sub, x, y + 192, size=42, font='serif_i', a=0.8)
+                sk.at(t + 0.9)
+                cards._text(sk, sub, x, y + 110 + 54 * len(lab) + 8, size=36, font='serif_i', a=0.8, dur=0.25)
         # dotted threads to the book
         sk.on(8)
         for k in range(3):
-            P = quad((xs[k] + 60, y - 230), ((xs[k] + xs[3]) / 2, y - 430 + 50 * k), (xs[3] - 90, y - 190))
+            P = quad((xs[k] + 40, y - 150), ((xs[k] + xs[3]) / 2, y - 330 + 50 * k), (xs[3] - 60, y - 190))
             for j, q in enumerate(sets.dashed(P, 12, 12)):
                 sk.items.append(('s', q, 1.4, 0.6, 8, cues[3] + 0.5 + 0.02 * j + 0.15 * k, 0.05))
-        S.cam = lambda u: env(u, [(0.0, (1.1, 600, 560)), (cues[1] + 0.5, (1.1, 1000, 560)),
-                                  (cues[2] + 0.5, (1.1, 1550, 560)), (cues[3] + 0.4, (1.05, 1900, 560)),
-                                  (cues[3] + 2.4, (0.78, 1335, 500)), (dur, (0.77, 1335, 495))])
+        S.cam = drift(1.0, (960, 560), 1.04, (965, 570), dur)
         S.night = 0.0
 
     return [Shot(TM.ps(67) - 0.25, leaf, name='615 who held the pen: the cross in the margin', seed=615),
@@ -1154,9 +1212,10 @@ def _mighty(TM):
         ch6_pre(sk, 0)
         t3 = S.t(TM.w(68, 'three parts')) - 0.2
         t1 = S.t(TM.w(68, 'one stanza')) - 0.2
-        sk.at(0.2)
+        sk.at(0.0)
         cards.label(sk, 'The honest answer', 960, 200, size=46)
         cards.accent_rule(sk, 960, 252, w=110, dur=0.3)
+        ch6_pre(sk, 0)                         # the card and its heading are there at the cut
         for k, num in enumerate(('I', 'II', 'III')):
             y = 420 + k * 170
             sk.at(t3 + 0.25 * k)
@@ -1171,6 +1230,7 @@ def _mighty(TM):
         """618: Voluspa 65 (Hauksbok only), with the small H in the margin"""
         sk = S.sk
         cards.quote_from_plan(sk, '140', t0=0.0, dur=min(5.0, S.dur - 0.5))
+        ch5_head(sk, 0, None, frac=0.3, lead=1.4)
         S.cam = drift(1.0, (960, 540), 1.04, (960, 532), S.dur)
         S.night = 0.0
 
@@ -1201,6 +1261,7 @@ def _copies(TM):
         """620: the two copies: the blank gap ringed in the small Codex Regius; then the later book, the stanza ringed"""
         sk = S.sk
         an = sets.set_desk(sk, 'two', t0=0.0, dur=2.2, layer=0)
+        ch5_head(sk, 0, None, frac=0.6, lead=1.0)
         dur = S.dur
         gx, gy = an['codex']['gap']
         vr = an['volume']['rect']
@@ -1217,7 +1278,7 @@ def _copies(TM):
         sk.add(ell(vx, vy, 150, 52, 200, 20), w=2.4, wob=0.6, dur=0.7)
         t_pan = max(t_c + 0.9, t_l - 2.2)
         S.cam = lambda u: env(u, [(0.0, (1.35, gx + 60, gy + 40)), (t_pan, (1.3, gx + 120, gy + 60)),
-                                  (t_l - 0.3, (1.2, (gx + vx) / 2 + 120, 560)), (dur, (1.16, (gx + vx) / 2 + 140, 560))])
+                                  (t_l - 0.3, (1.06, (gx + vx) / 2, 560)), (dur, (1.04, (gx + vx) / 2, 560))])
         S.night = 0.0
 
     def mighty(S):
@@ -1230,6 +1291,7 @@ def _copies(TM):
         tH = S.t(TM.w(69, 'Howksboke')) - 0.6
         ch6_retime(sk, i0, [(0.0, 0.0), (1.3, 0.9), (2.7, max(2.0, tH)), (4.1, max(3.0, tH + 1.6)),
                             (6.0, max(4.6, tH + 3.2))])
+        ch6_pre_before(sk, i0, 0.95)          # band, title and header there at the cut
         S.cam = drift(1.0, (960, 540), 1.05, (960, 560), dur)
         S.night = 0.0
 
@@ -1259,8 +1321,10 @@ def _copies(TM):
         tv = S.t(TM.w(70, 'the Lay of')) - 0.2
         ch6_retime(sk, i0, [(0.0, 0.0), (1.3, 0.9), (2.7, max(1.8, tb)), (4.1, max(2.6, tb + 1.0)),
                             (6.0, max(3.6, tv + 1.4))])
+        ch6_pre_before(sk, i0, 0.95)
         t_p = S.t(TM.w(70, 'a plainer work'))
-        S.cam = lambda u: env(u, [(0.0, (1.0, 960, 540)), (t_p, (1.02, 960, 545)), (dur, (1.22, 940, 640))])
+        # the push-in on the Vafthrudnismal row stops where the title still sits inside the title-safe frame
+        S.cam = lambda u: env(u, [(0.0, (1.0, 960, 540)), (t_p, (1.01, 960, 542)), (dur, (1.03, 958, 556))])
         S.night = 0.0
 
     return [Shot(TM.ps(69) - 0.25, two, name='620 the two copies: absent, present', seed=620),
@@ -1315,10 +1379,13 @@ def _neighbours(TM):
         cc = ((cb[0] + cb[2]) / 2, (cb[1] + cb[3]) / 2)
         sk.on(30)
         sk.at(0.6)
-        cards._text(sk, 'west face', 700, 1040, size=38, font='serif_i', a=0.85)
-        cards._text(sk, 'east face', 1220, 1040, size=38, font='serif_i', a=0.85)
+        cards._text(sk, 'west face', 700, 1032, size=38, font='serif_i', a=0.85)
+        cards._text(sk, 'east face', 1220, 1032, size=38, font='serif_i', a=0.85)
         t_m = S.t(TM.w(71, 'this myth')) - 0.2
-        cards.margin_note(sk, 'usually read as Loki and Sigyn', lb[0] - 70, lc[1] + 10, size=40, t0=0.8,
+        # two short lines (fix round 1: the one long line ran off the left edge under the close camera)
+        sk.at(0.25)
+        cards._text(sk, 'usually read as', lb[0] - 70, lc[1] - 42, size=34, font='serif_i', anchor='rm', a=0.85)
+        cards.margin_note(sk, 'Loki and Sigyn', lb[0] - 70, lc[1] + 10, size=40, t0=0.35,
                           point=(lb[0] - 4, lc[1]), anchor='rm')
         cards.margin_note(sk, 'the Crucifixion', cb[2] + 70, cc[1], size=40, t0=max(2.5, t_m - 1.6),
                           point=(cb[2] + 4, cc[1]), anchor='lm')
@@ -1379,6 +1446,7 @@ def _middle(TM):
         wavers, and stops; the line is left unfinished; slow pull back (runs until the next chapter's first shot)"""
         sk = S.sk
         an = sets.set_desk(sk, 'divide', t0=0.0, dur=1.6, layer=0)
+        ch5_head(sk, 0, None, frac=0.6, lead=0.8)
         dur = min(S.dur, S.t(TM.ps(73)) - 0.25) if TM.n >= 73 else S.dur
         lx0, lx1, ly = an['line']
         t_d = S.t(TM.w(72, 'draw the line')) - 0.3

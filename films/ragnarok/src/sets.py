@@ -33,6 +33,10 @@ FILM 2 SETS (story-plan 5c; every variant the shot list 5e needs).  Calling conv
   S14 set_desk('books'|'leaf'|'codex_open'|'knife'|'shoe'|'stitched'|'ruler'|'copy'|'two'|'divide'|'wide'|'scribe')
       objects: set_desk_codex, set_desk_volume, set_desk_leaf, set_desk_quill, set_desk_knife, set_desk_parings,
       set_desk_ruler, set_desk_shoe, set_desk_stitched, thick_shoe
+  FIX ROUND 1: any set_xxx(..., ink_from=0.6) (or partly_drawn(sk, an, k)) opens with that share of its inking
+  already down and inks only the rest from t0; ridge() crest shading no longer makes block artifacts (Hel-road);
+  _host draws warriors with spears, shields, banners and riders; fire_band draws rising tongues and umber smoke;
+  set_desk_shoe(cut=True, knife=False) is the cobbler's trimmed sole; thick_shoe the offcut sole.
   Helpers: inset(sk, an, box) (shrink a drawn set into a box, clipped: the pale insets), vanish_items(), dashed(),
   flame_items() / flame() (Norse fire), fire_band(), snow_items(), steam_items(), haze_band(), side_shade(),
   sprig_items() / mistletoe() (THE accent), green_tufts() (accent grass, p60 on only), oak(), ve_post(), high_seat(),
@@ -250,12 +254,36 @@ def ridge(sk, pts, col=OLIVE, wa=0.35, w=4.5, base=1500, shade=0.55, occ=True, c
                 flick(sk, q, w=1.3, a=0.5 * a)
     wash(sk, body, col, wa)
     if crest > 0:
-        # a second, darker wash on the shaded slopes only, its lower edge broken
-        for i in range(1, len(P) - 6, 6):
-            seg_ = P[i:i + 7]
+        # a second, darker wash on the shaded (falling) slopes only: one sliver per continuous falling run, its lower
+        # edge tapering into the crest line at both ends and wavering (short straight-sided patches rasterise as dark
+        # blocks: the 'block artifacts' on the Hel-road hills)
+        for i in range(1, len(P) - 6, 6):          # (keeps the sketch's random sequence as it was: the sets'
+            seg_ = P[i:i + 7]                      # layouts after this call stay unchanged)
             if seg_[-1][1] - seg_[0][1] > 12:
-                lo = (seg_ + (rng.uniform(-10, 0), rng.uniform(40, 90)))[::-1]
-                wash(sk, np.vstack([seg_, lo]), col, wa * crest, delay=0.3, k=1)
+                rng.uniform(-10, 0), rng.uniform(40, 90)
+        rng = np.random.default_rng(int(abs(P[0][0]) * 7 + abs(P[0][1]) * 13) % 100000)
+        n_ = len(P)
+        dyx = np.gradient(P[:, 1]) / (np.abs(np.gradient(P[:, 0])) + 1e-6)
+        fall = dyx > 0.08
+        i = 0
+        while i < n_:
+            if not fall[i]:
+                i += 1
+                continue
+            j = i
+            while j < n_ and fall[j]:
+                j += 1
+            if j - i >= 6:
+                seg_ = P[i:j]
+                drop = seg_[-1][1] - seg_[0][1]
+                if drop > 12:
+                    dep = min(110.0, 30 + drop * 0.5) * rng.uniform(0.8, 1.1)
+                    tt = np.linspace(0, 1, len(seg_))
+                    prof = np.sin(np.pi * tt) ** 0.7
+                    lo = np.stack([seg_[:, 0] - 6 * prof,
+                                   seg_[:, 1] + dep * prof * (1 + 0.1 * np.sin(tt * 7 + dep))], 1)[::-1]
+                    wash(sk, np.vstack([seg_, lo[1:-1]]), col, wa * crest * 0.8, delay=0.3, k=1)
+            i = j
     return P
 
 
@@ -5379,10 +5407,15 @@ def set_helroad(sk, variant='ridges', t0=0.0, pre=False, x0=0, width=1920, layer
             nxt_x = rx_ - W * 0.105
             C = smooth((rx_, ry_ + 4), (rx_ + 70, ry_ + 50), ((rx_ + nxt_x) / 2 + 40, ry_ + 92), (nxt_x - 30, ry_ + 170))
             wroad = 24 + 6 * i
-            body = np.vstack([C + strip_offset(C, wroad / 2), (C - strip_offset(C, wroad / 2))[::-1]])
+            # the strip narrows to nothing at its lower end (it runs on round the hill, out of sight): a square cut
+            # end read as a dark block
+            tq = np.linspace(0, 1, len(C))[:, None]
+            half = (wroad / 2) * np.clip((1 - tq) / 0.22, 0, 1) ** 0.6
+            off = strip_offset(C, 1.0)
+            body = np.vstack([C + off * half, (C - off * half)[::-1]])
             sk.occ(body)
-            ln(sk, C + strip_offset(C, wroad / 2), w=1.6 + 0.1 * i, a=0.75)
-            ln(sk, C - strip_offset(C, wroad / 2), w=1.6 + 0.1 * i, a=0.75)
+            ln(sk, C + off * half, w=1.6 + 0.1 * i, a=0.75)
+            ln(sk, C - off * half, w=1.6 + 0.1 * i, a=0.75)
             wash(sk, body, STONE, 0.18)
             wash(sk, body, DARK, 0.04 + 0.05 * i, k=1)
             for _ in range(2 + i // 2):
@@ -6969,65 +7002,199 @@ def set_sea(sk, variant='empty', t0=0.0, pre=False, x0=0, width=1920, layer=0, s
 
 
 # =================================================================== S12 the plain of Vigrid
+def _warrior_sil(x, y, sc, f, rng, kind='gods', rider=False, banner=False):
+    """one figure of a host as silhouette shapes (polygons to ink-fill) and lines ((P, w) to stroke), standing at
+    (x, y) facing f: helmeted head, cloaked body, legs; a round shield on the near arm; a spear rising above the
+    heads (the forest of spear points is what reads as an army); rider=True on a horse; banner=True carries a pole
+    with a swallow-tailed cloth. kind 'giants': taller, broader, bare shaggy heads, clubs and axes."""
+    fills, lines = [], []
+    big = kind == 'giants'
+    k = sc * (1.32 if big else 1.0)
+    hh = 100 * k
+    if rider:
+        # the horse: barrel, neck and head toward f, four legs in a walk, tail; the rider sits above its back
+        by = y - 0.62 * hh
+        barrel = ellpoly(x, by, 34 * k, 14 * k, 16)
+        neck = np.array([(x + f * 22 * k, by - 8 * k), (x + f * 40 * k, by - 34 * k), (x + f * 52 * k, by - 30 * k),
+                         (x + f * 56 * k, by - 20 * k), (x + f * 44 * k, by - 16 * k), (x + f * 32 * k, by + 4 * k)])
+        fills += [barrel, neck]
+        for dx, sw in ((-24, -4), (-16, 5), (18, -5), (26, 4)):
+            lines.append((np.array([(x + f * dx * k, by + 8 * k), (x + f * (dx + sw) * k, y)]), 4.2 * k ** 0.6))
+        lines.append((np.array([(x - f * 32 * k, by - 4 * k), (x - f * 42 * k, by + 18 * k)]), 3.0 * k ** 0.6))
+        sy = by - 10 * k
+        fills.append(np.array([(x - 9 * k, sy), (x - 7 * k, sy - 0.34 * hh), (x + 7 * k, sy - 0.34 * hh), (x + 9 * k, sy)]))
+        fills.append(ellpoly(x, sy - 0.42 * hh, 7 * k, 8 * k, 10))
+        fills.append(np.vstack([arc(x, sy - 0.43 * hh, 8 * k, 8.5 * k, 180, 360, 8), [(x + 8 * k, sy - 0.41 * hh)]]))
+        lines.append((np.array([(x - f * 4 * k, sy - 0.1 * hh), (x + f * 10 * k, sy - 1.05 * hh)]), 1.6 * k ** 0.5))
+        fills.append(np.array([(x + f * 9 * k, sy - 1.05 * hh), (x + f * 13 * k, sy - 1.16 * hh),
+                               (x + f * 12 * k, sy - 0.98 * hh)]))
+        return fills, lines
+    if sc < 0.45 and not banner:
+        # far ranks: one shape (body and legs), the head, the spear: they mass into the host
+        bw = (17 if big else 12) * k
+        fills.append(np.array([(x - bw * 0.9, y), (x - bw, y - 0.8 * hh), (x - bw * 0.4, y - 0.86 * hh),
+                               (x + bw * 0.4, y - 0.86 * hh), (x + bw, y - 0.8 * hh), (x + bw * 0.9, y)]))
+        fills.append(ellpoly(x, y - 0.92 * hh, 8 * k, 9 * k, 8))
+        lines.append((np.array([(x - f * 6 * k, y - 0.3 * hh), (x + f * 3 * k, y - (1.6 if not big else 1.3) * hh)]),
+                      1.4 * k ** 0.5))
+        return fills, lines
+    # legs (a slight stride), tunic and cloak, head and helmet
+    st = rng.uniform(4, 9) * k
+    fills.append(np.array([(x - 9 * k, y - 0.46 * hh), (x - st - 4 * k, y), (x - st + 3 * k, y), (x, y - 0.26 * hh),
+                           (x + st - 3 * k, y), (x + st + 4 * k, y), (x + 9 * k, y - 0.46 * hh)]))
+    bw = (17 if big else 12) * k
+    fills.append(np.array([(x - bw * 1.15, y - 0.4 * hh), (x - bw, y - 0.8 * hh), (x - bw * 0.5, y - 0.86 * hh),
+                           (x + bw * 0.5, y - 0.86 * hh), (x + bw, y - 0.8 * hh), (x + bw * 1.15, y - 0.4 * hh)]))
+    hr = (9.5 if big else 7.5) * k
+    fills.append(ellpoly(x + f * 1.5 * k, y - 0.91 * hh, hr, hr * 1.08, 12))
+    if big:
+        for j in range(4):                                       # shaggy hair, no helmet
+            a_ = math.pi * (1.1 + 0.25 * j)
+            p0 = np.array([x + math.cos(a_) * hr, y - 0.91 * hh + math.sin(a_) * hr])
+            lines.append((np.array([p0, p0 + (-f * 5 * k, -4 * k)]), 1.6 * k ** 0.5))
+    else:
+        fills.append(np.vstack([arc(x + f * 1.5 * k, y - 0.92 * hh, hr * 1.12, hr * 1.15, 180, 360, 10),
+                                [(x + f * 1.5 * k + hr * 1.12, y - 0.9 * hh)]]))
+    if big:
+        if rng.random() < 0.5:                                   # a club over the shoulder, or an axe held up
+            lines.append((np.array([(x + f * 8 * k, y - 0.55 * hh), (x + f * 26 * k, y - 1.25 * hh)]), 5.0 * k ** 0.6))
+            fills.append(ellpoly(x + f * 27 * k, y - 1.28 * hh, 7 * k, 9 * k, 10))
+        else:
+            lines.append((np.array([(x + f * 10 * k, y - 0.5 * hh), (x + f * 14 * k, y - 1.3 * hh)]), 2.4 * k ** 0.6))
+            fills.append(np.array([(x + f * 13 * k, y - 1.3 * hh), (x + f * 30 * k, y - 1.36 * hh),
+                                   (x + f * 30 * k, y - 1.1 * hh), (x + f * 14 * k, y - 1.16 * hh)]))
+        return fills, lines
+    # the round shield on the near arm (seen a little from the side), its boss left as a hint
+    fills.append(ellpoly(x + f * 11 * k, y - 0.6 * hh, 10 * k, 15 * k, 14))
+    # the spear, leaning forward a little, its leaf-shaped head above the helmets
+    top = np.array([x + f * (2 + rng.uniform(0, 6)) * k, y - (1.55 + rng.uniform(-0.08, 0.08)) * hh])
+    lines.append((np.array([(x - f * 6 * k, y - 0.25 * hh), top]), 1.6 * k ** 0.5))
+    d = top - np.array([x - f * 6 * k, y - 0.25 * hh])
+    d = d / (np.hypot(*d) + 1e-9)
+    nr = np.array([-d[1], d[0]])
+    fills.append(np.array([top - d * 2 * k, top + nr * 3.2 * k + d * 6 * k, top + d * 15 * k, top - nr * 3.2 * k + d * 6 * k]))
+    if banner:
+        pole_top = np.array([x - f * 4 * k, y - 2.1 * hh])
+        lines.append((np.array([(x - f * 4 * k, y - 0.4 * hh), pole_top]), 2.0 * k ** 0.5))
+        cloth = np.array([pole_top + (0, 4 * k), pole_top + (-f * 46 * k, 10 * k), pole_top + (-f * 34 * k, 22 * k),
+                          pole_top + (-f * 46 * k, 34 * k), pole_top + (0, 36 * k)])
+        fills.append(cloth)
+    return fills, lines
+
+
 def _host(sk, xa, xb, rows, kind='gods', seed=0, a=1.0, inner='right'):
-    """massed silhouettes in ranks (back rows small and pale, front rows larger and nearer the middle): 'gods' (helmeted
-    heads, round shields, upright spears) or 'giants' (big bulky figures, clubs, a few fire-riders). inner: the side
-    facing the enemy, where each rank reaches further forward"""
+    """massed silhouettes in ranks (back rows small and pale, front rows larger and nearer the middle): 'gods' (the
+    gods and the dead: helmeted warriors with round shields and a forest of upright spears, a few riders and raven
+    banners) or 'giants' (bigger, shaggy-headed figures with clubs and axes, a few fire-riders with ochre flames).
+    Each figure is a readable silhouette (head, body, legs, shield, spear), spaced so the front ranks read as men
+    and the back ranks mass into a host. inner: the side facing the enemy, where each rank reaches further
+    forward."""
     rng = np.random.default_rng(seed)
+    f = 1 if inner == 'right' else -1
+    nrow = len(rows)
     for r_, (y, s, al) in enumerate(rows):
         reach = 60 * r_
         xa_, xb_ = (xa, xb + reach) if inner == 'right' else (xa - reach, xb)
-        x = xa_ + rng.uniform(0, 30 * s)
+        gap = (30 if r_ >= nrow - 2 else 24) * s
+        x = xa_ + rng.uniform(0, gap)
+        i = 0
         while x < xb_:
             edge = min(x - xa_, xb_ - x) / (60 * s + 1)
             if edge < 1 and rng.random() > edge:
-                x += 24 * s
+                x += gap
                 continue
-            sc = s * (1.4 if kind == 'giants' else 1.0) * rng.uniform(0.9, 1.1)
-            yy = y + rng.uniform(-10, 10) * s * (1 + r_ * 0.3)
-            hh = 100 * sc
-            body = np.array([(x - 15 * sc, yy), (x - 13 * sc, yy - hh * 0.72), (x + 13 * sc, yy - hh * 0.72), (x + 15 * sc, yy)])
-            head = ellpoly(x, yy - hh * 0.82, 10 * sc, 11 * sc, 10)
-            sk.inkfill(body, a=al * a, dur=0.1)
-            sk.inkfill(head, a=al * a, dur=0.1)
-            if kind == 'gods':
-                sk.inkfill(ellpoly(x + 12 * sc, yy - hh * 0.45, 17 * sc, 19 * sc, 12), a=al * a, dur=0.1)
-                sk.add(seg((x - 10 * sc, yy - hh * 0.3), (x - 8 * sc + rng.uniform(-6, 6) * sc, yy - hh * 1.45)), w=1.4 * sc ** 0.5, a=al * a, dur=0.05, adv=0.2)
-            else:
-                sk.inkfill(ellpoly(x, yy - hh * 0.6, 22 * sc, 20 * sc, 12), a=al * a, dur=0.1)
-                if rng.random() < 0.4:
-                    sk.add(seg((x + 14 * sc, yy - hh * 0.55), (x + 30 * sc, yy - hh * 1.2)), w=3.0 * sc ** 0.5, a=al * a, dur=0.05, adv=0.2)
-                if rng.random() < 0.05 and r_ < 3:
-                    flame(sk, x, yy - hh * 1.0, s=0.6 * sc, tongues=2, seed=int(x) % 7)
-            x += 24 * s * rng.uniform(0.7, 1.15)
+            sc = s * rng.uniform(0.92, 1.08)
+            yy = y + rng.uniform(-8, 8) * s * (1 + r_ * 0.2)
+            rider = (r_ in (1, 2, 3)) and rng.random() < (0.1 if kind == 'gods' else 0.07)
+            banner = kind == 'gods' and r_ <= 2 and rng.random() < 0.06
+            fills, lines = _warrior_sil(x, yy, sc, f, rng, kind, rider=rider, banner=banner)
+            aa = al * a
+            for P in fills:
+                sk.inkfill(P, a=aa, dur=0.06)
+            for P, w in lines:
+                sk.add(P, w=w, a=aa, dur=0.04, adv=0.2, wob=0.05)
+            if kind == 'giants' and rider:
+                flame(sk, x, yy - 120 * sc * 1.32, s=0.5 * sc * 1.32, tongues=2, seed=int(x) % 7)
+            x += gap * (2.2 if rider else 1.0) * rng.uniform(0.75, 1.2)
+            i += 1
 
 
 def fire_band(x0, x1, y, h, u=0.0, k=1.0, L=FG_LAYER, seed=0, a=1.0, ink=True):
-    """a running line of fire along the ground from x0 to x1 at y: a jagged crown of tongues h tall (FIRE wash with an
-    EMBER base and a broken ink edge along the tips), as dynamic items; u animates the tongues"""
+    """a running line of fire along the ground from x0 to x1 at y, as dynamic items (u animates it): separate
+    rising flame TONGUES of uneven height (ochre FIRE washes with an EMBER core, curving and flickering, their tips
+    leaning with the wind, a broken ink line on the taller ones) over a low burning ground band, and umber SMOKE
+    rising from them and spreading over the land behind (dark washes that drift and widen with u). No accent ink."""
     if x1 - x0 < 4 or k <= 0:
         return []
     rng = np.random.default_rng(seed)
-    n = max(3, int((x1 - x0) / (h * 0.45)))
-    xs = np.linspace(x0, x1, 2 * n + 1)
-    top = []
+    out = []
     ph0 = rng.uniform(0, 6)
-    for i, x in enumerate(xs):
-        if i % 2:
-            env = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(x / (h * 3.1) + ph0)) ** 1.5
-            hh = h * k * env * rng.uniform(0.45, 1.0) * (1 + 0.18 * math.sin(u * 7 + i * 1.7))
-            top.append((x + h * 0.08 * math.sin(u * 3 + i), y - hh))
-        else:
-            top.append((x, y - h * k * rng.uniform(0.12, 0.3)))
-    top = np.array(top)
-    top = smooth(*top, n=4)
-    edge = np.array([(x, y + 4 * math.sin(x / 37.0)) for x in np.linspace(x1, x0, 12)])
-    body = np.vstack([top, edge])
-    base = np.vstack([top * (1, 0) + (0, 1) * (y - (y - top[:, 1]) * 0.35).reshape(-1, 1), edge])
-    out = [('w', body, FIRE, 0.7 * a, L), ('w', base, EMBER, 0.55 * a, L)]
-    if ink:
-        for q in dashed(top, h * 0.9, h * 0.35, phase=rng.uniform(0, h)):
-            out.append(('s', q, 1.5, 0.8 * a, L))
+    dens = lambda x: 0.5 + 0.5 * math.sin(x / (h * 2.7) + ph0) * math.cos(x / (h * 6.1) + ph0 * 2)
+    # smoke: plumes rising off the thickest burning, leaning with the wind, widening and thinning as they climb and
+    # spreading into a low umber pall over the land behind (they drift with u)
+    nplume = max(1, int((x1 - x0) / (h * 3.2)))
+    for j in range(nplume):
+        r_ = np.random.default_rng(seed * 77 + j)
+        xb = x0 + (j + r_.uniform(0.2, 0.8)) * (x1 - x0) / nplume
+        if dens(xb) < 0.35:
+            continue
+        H_ = h * k * r_.uniform(2.2, 3.4)
+        ys = np.linspace(y - h * k * 0.3, y - H_, 12)
+        g = (ys[0] - ys) / max(1.0, ys[0] - ys[-1])
+        drift = (h * 0.9 + 25 * math.sin(u * 0.3 + j)) * g ** 1.3
+        half = h * (0.25 + 0.9 * g) * (1 + 0.12 * np.sin(g * 8 + u * 0.8 + j))
+        xc = xb - drift + h * 0.12 * np.sin(g * 6 + u * 0.6 + j)
+        tt = np.linspace(math.pi, 0, 9)
+        cap = np.stack([xc[-1] + half[-1] * np.cos(tt), ys[-1] - half[-1] * 0.7 * np.sin(tt) *
+                        (1 + 0.15 * np.sin(tt * 5 + u + j))], 1)            # a rounded, billowing top
+        P = np.vstack([np.stack([xc - half, ys], 1), cap[1:-1], np.stack([xc + half, ys], 1)[::-1]])
+        out.append(('w', P, DARK if j % 2 else UMBERW, (0.2 if j % 2 else 0.28) * a * min(1.0, k * 1.5), L))
+    # embers on the ground under the burning stretches (ragged patches, never one long stripe)
+    xs = np.linspace(x0, x1, max(8, int((x1 - x0) / (h * 0.5))))
+    for i in range(len(xs) - 1):
+        xm = 0.5 * (xs[i] + xs[i + 1])
+        if dens(xm) < 0.3:
+            continue
+        r_ = np.random.default_rng(seed * 31 + i)
+        yo = h * r_.uniform(-0.38, 0.3)
+        P = ellpoly(xm, y + yo, (xs[1] - xs[0]) * 0.75, h * k * r_.uniform(0.08, 0.16) + 2, 10)
+        out.append(('w', P, EMBER, 0.38 * a, L))
+    # the tongues
+    sp = max(h * 0.34, (x1 - x0) / 70.0, 10.0)
+    n = max(2, int((x1 - x0) / sp))
+    for i in range(n):
+        r_ = np.random.default_rng(seed * 1000 + i)
+        xc = x0 + (i + r_.uniform(0.1, 0.9)) * (x1 - x0) / n
+        dn = dens(xc)
+        if dn < 0.22 and r_.random() < 0.8:
+            continue                                   # an unburnt gap: the fire runs in fronts, not a hedge
+        th = h * k * r_.uniform(0.45, 1.15) * (0.55 + 0.6 * dn) * (0.85 + 0.25 * math.sin(u * (5 + r_.uniform(0, 3)) + i * 1.7))
+        bw = sp * r_.uniform(1.0, 1.6)
+        lean = h * 0.25 * (0.6 + 0.4 * math.sin(u * 1.3 + i * 0.4)) * r_.choice((-1, 1)) * 0.6 + h * 0.12
+        t = np.linspace(0, 1, 11)
+        wob = h * 0.07 * np.sin(t * 5 + u * (6 + i % 3) + i)
+        cxs = xc + lean * t ** 1.6 + wob * t
+        half = bw / 2 * (1 - t) ** 0.75 * (1 + 0.25 * np.sin(t * 7 + i))
+        yb_ = y + h * r_.uniform(-0.42, 0.38)          # each tongue stands a little nearer or farther
+        ys = yb_ - th * t
+        P = np.vstack([np.stack([cxs - half, ys], 1), np.stack([cxs + half, ys], 1)[::-1]])
+        out.append(('w', P, FIRE, 0.62 * a, L))
+        if th > h * 0.55:
+            core = np.vstack([np.stack([cxs - half * 0.45, yb_ - th * 0.6 * t], 1),
+                              np.stack([cxs + half * 0.45, yb_ - th * 0.6 * t], 1)[::-1]])
+            out.append(('w', core, OCHRE, 0.55 * a, L))
+            if ink and r_.random() < 0.55:
+                side = np.stack([cxs + half, ys], 1)[2:]
+                out.append(('s', side, 1.3, 0.75 * a, L))
+                if r_.random() < 0.5:
+                    out.append(('s', np.stack([cxs - half, ys], 1)[4:], 1.1, 0.55 * a, L))
+        # a loose flame licking above some tongues
+        if r_.random() < 0.25:
+            ph_ = (u * 0.9 + r_.uniform(0, 1)) % 1.0
+            cy_ = yb_ - th * (1.05 + 0.5 * ph_)
+            cx_ = xc + lean * (1.1 + 0.4 * ph_)
+            q = ellpoly(cx_, cy_, bw * 0.12 * (1 - ph_), th * 0.12 * (1 - ph_) + 1, 8)
+            out.append(('w', q, FIRE, 0.6 * a * (1 - ph_), L))
     return out
 
 
@@ -7479,12 +7646,18 @@ def _sole(L, w):
     return np.vstack([up, toe, dn, heel])
 
 
-def set_desk_shoe(sk, x, y, s=1.0, cut=True):
+def set_desk_shoe(sk, x, y, s=1.0, cut=True, knife=False):
     """a leather shoe sole seen from above with (cut=True) a toe-piece and a heel-piece trimmed off and lying beside it
     (shot 100); the cobbler's knife goes with set_desk_knife(kind='cobbler'). Returns dict(sole, toe, heel)"""
     P = _sole(420 * s, 150 * s) + (x, y)
     _shadow_(sk, x + 10 * s, y + 70 * s, 200 * s, 14 * s, a=0.15)
     if cut:
+        # fix round 1: the cobbler's sole with its stitch holes, the toe-piece just cut away and curling off the fresh
+        # edge, the heel-piece lying by (beasts.cobbler_trim; knife=True lays the knife on the cut too)
+        import beasts as _B
+        A = _B.cobbler_trim(sk, x, y, s * 1.0, knife=knife)
+        return dict(sole=A['sole'], toe=A['scrap'], heel=A['heel'])
+    if False:
         keep = P[(P[:, 0] > x - 170 * s) & (P[:, 0] < x + 170 * s)]
         sk.occ(keep)
         ln(sk, np.vstack([keep, keep[:1]]), w=2.2)
@@ -7506,6 +7679,11 @@ def set_desk_shoe(sk, x, y, s=1.0, cut=True):
 def thick_shoe(sk, x, y, s=1.0, pieces=True, a=1.0):
     """the outline of one very thick shoe (Vidar's), side view, its sole built up of many stacked scraps (pieces=True
     draws the layers). (x, y) = the middle of its foot. Returns dict(top=(x, y))"""
+    if pieces:
+        # fix round 1: a turnshoe on a sole of stitched leather offcuts (beasts.shoe_layers, all layers at once)
+        import beasts as _B
+        _B.shoe_layers(sk, x, y, s, sk.t, [sk.t + 0.1 * k for k in range(7)], layer=sk.layer)
+        return dict(top=(x, y - 268 * s))
     upper = smooth((x - 170 * s, y - 150 * s), (x - 160 * s, y - 260 * s), (x - 60 * s, y - 280 * s), (x - 20 * s, y - 200 * s),
                    (x + 80 * s, y - 180 * s), (x + 190 * s, y - 150 * s))
     sk.occ(np.vstack([upper, [(x + 190 * s, y - 140 * s), (x - 170 * s, y - 140 * s)]]))
@@ -7636,3 +7814,53 @@ def set_desk(sk, variant='books', t0=0.0, pre=False, x0=0, width=1920, layer=0, 
         raise ValueError('set_desk variant: ' + variant)
     an.update(night=0.0, bounds=(x0, x0 + width, 0, 1080))
     return R.finish(an)
+
+
+# =================================================================== sets that open partly drawn (fix round 1)
+def partly_drawn(sk, an, k=0.6, t0=None):
+    """make a set that was inked from t0 open PARTLY DRAWN: the share k of its inking (its main lines and the
+    washes under them: a set inks big forms first) is already down at the shot's first frame, and only the rest
+    inks in, starting at t0 (default: the set's own first stroke time) at its own pace. an: the set's anchors (its
+    'items' slice and 't_end' are updated in place). Returns an. Use it (or pass ink_from=k to any set_xxx) so a
+    shot never opens on blank paper while the voice runs."""
+    i0, i1 = an['items']
+    its = sk.items[i0:i1]
+    if not its or k <= 0:
+        return an
+    t_s = min(it[-2] for it in its)
+    t_e = max(it[-2] + it[-1] for it in its)
+    if t_s <= PRE_T + 1:
+        return an                                  # already pre-drawn
+    T = max(1e-6, t_e - t_s)
+    cut = t_s + min(1.0, k) * T
+    start = t_s if t0 is None else t0
+    out = []
+    for it in its:
+        if it[-2] < cut:
+            out.append(it[:-2] + (PRE_T, min(it[-1], 0.5)))
+        else:
+            out.append(it[:-2] + (start + (it[-2] - cut), it[-1]))
+    sk.items[i0:i1] = out
+    an['t_end'] = max([start] + [it[-2] + it[-1] for it in out if it[-2] > PRE_T + 1])
+    an['ink_from'] = k
+    return an
+
+
+def _with_ink_from(fn):
+    import functools
+
+    @functools.wraps(fn)
+    def wrapped(sk, *a, ink_from=None, **kw):
+        an = fn(sk, *a, **kw)
+        if ink_from and not kw.get('pre', False) and isinstance(an, dict) and 'items' in an:
+            partly_drawn(sk, an, ink_from, kw.get('t0', None))
+        return an
+    wrapped.__doc__ = (fn.__doc__ or '') + '\n    ink_from=k (0..1): open with the share k of the set already drawn ' \
+                                           '(see partly_drawn).'
+    return wrapped
+
+
+for _nm in [n for n in list(globals()) if n.startswith('set_') and callable(globals()[n])
+            and not n.startswith('set_desk_')]:
+    globals()[_nm] = _with_ink_from(globals()[_nm])
+del _nm
