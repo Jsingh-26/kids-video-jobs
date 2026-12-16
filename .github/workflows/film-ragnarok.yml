@@ -4,7 +4,7 @@ run-name: "Build + Gemini review: ragnarok (${{ github.sha }})"
 # film in parallel chunks (render.py), adds the voice and a ducked music bed, captions and chapters (finish.py), cuts
 # the three vertical Shorts (shorts.py) and the thumbnail (src/thumb.py), has Gemini watch every chapter and every Short,
 # commits the answers to reviews/, keeps the exact files with the run (artifact "ragnarok-for-review", 60 days) and
-# hands the same files back on branch review/ragnarok-files (pieces under 50 MB). Uploads nothing anywhere.
+# hands STILLS back on branch review/ragnarok-stills (no video in this public repo). Uploads nothing anywhere.
 on:
   push:
     branches: [claude/project-thread-cdt8e4]
@@ -131,24 +131,35 @@ jobs:
             out/qc/
           retention-days: 60
           if-no-files-found: ignore
-      - name: Hand the same files back for review
+      - name: Hand back stills for review (no video in the public repo)
         if: always()
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Owner rule (Dec 15): never put an unpublished video in this public repo for review. The film and Shorts stay
+          # in the run's artifact (for the Upload button); only stills and text come back on review/ragnarok-stills.
           [ -f out/film.mp4 ] || exit 0
-          d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d
-          cp out/film.mp4 out/short1.mp4 out/short2.mp4 out/short3.mp4 out/thumbnail.jpg out/captions.en.srt out/chapters.txt out/shorts.json out/SHA256SUMS $d/
+          d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d/frames
+          cp out/thumbnail.jpg out/captions.en.srt out/chapters.txt out/shorts.json out/SHA256SUMS $d/
           cp out/description.txt out/shorts-descriptions.txt out/tags.txt out/CREDITS.md $d/ 2>/dev/null
           [ -d out/qc ] && cp -r out/qc $d/
+          # contact sheets: the film every 2 s (6 x 5 tiles of 320x180 = 60 s a sheet), each Short every 1 s
+          ffmpeg -v error -i out/film.mp4 -vf "fps=1/2,scale=320:180,drawtext=text='%{pts\:hms}':x=4:y=4:fontsize=14:fontcolor=red:box=1:boxcolor=white@0.8,tile=6x5" -q:v 4 $d/frames/film_%03d.jpg || \
+          ffmpeg -v error -i out/film.mp4 -vf "fps=1/2,scale=320:180,tile=6x5" -q:v 4 $d/frames/film_%03d.jpg
+          for k in 1 2 3; do ffmpeg -v error -i out/short$k.mp4 -vf "fps=1,scale=180:320,tile=10x6" -q:v 4 $d/frames/short${k}_%02d.jpg; done
           cd $d
           echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
-          for f in film.mp4 short1.mp4 short2.mp4 short3.mp4; do split -b 45m -d -a 2 $f $f.part; rm $f; done
-          git init -q -b review/ragnarok-files
+          git init -q -b review/ragnarok-stills
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add . && git commit -q -m "Files for review: ragnarok (run ${{ github.run_id }})"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/ragnarok-files
+          git add . && git commit -q -m "Stills for review: ragnarok (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/ragnarok-stills
+          # test build 1 (Dec 16) put the video on review/ragnarok-files before the owner's rule was applied here:
+          # replace that branch with a note so no unpublished video stays on a branch of this public repo
+          e=$RUNNER_TEMP/empty; rm -rf $e; mkdir -p $e; cd $e
+          echo "Removed: review files now stay in the build run's artifact (no video in this public repo)." > README.txt
+          git init -q -b review/ragnarok-files && git add . && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Remove review video files"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/ragnarok-files || true
       - name: Commit the reviews
         if: always()
         run: |

@@ -1,7 +1,7 @@
 name: Gemini review only - Myths in Ink (Ragnarok)
 run-name: "Review only: ragnarok (${{ github.sha }})"
-# Runs when films/ragnarok/review/review-request.txt changes on this branch. Takes the last build's files from branch
-# review/ragnarok-files, cuts the clips named in the request (lines "clip: NAME START END PART0 PART1", film seconds)
+# Runs when films/ragnarok/review/review-request.txt changes on this branch. Takes a build's files from that build run's
+# artifact ragnarok-for-review (request line "run: RUN_ID"; no video is kept in this public repo), cuts the clips named in the request (lines "clip: NAME START END PART0 PART1", film seconds)
 # and the Shorts named ("short: N"), has Gemini watch them with the film's prompts, and commits the answers to reviews/.
 on:
   push:
@@ -9,6 +9,7 @@ on:
     paths: [films/ragnarok/review/review-request.txt]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: review-ragnarok
   cancel-in-progress: false
@@ -18,12 +19,21 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Files of the last build
+      - name: Which build
+        id: run
+        run: |
+          echo "id=$(grep -o '^run: *[0-9]*' films/ragnarok/review/review-request.txt | tail -1 | grep -o '[0-9]*')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ragnarok-for-review
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: art
+      - name: Files of that build
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
-          git fetch -q --depth 1 origin review/ragnarok-files
-          mkdir -p hb && git --work-tree=hb checkout FETCH_HEAD -- . && git reset -q
-          cd hb && for f in film short1 short2 short3; do cat $f.mp4.part* > $f.mp4 2>/dev/null || true; done; sha256sum -c SHA256SUMS 2>&1 | head; cat SOURCE
+          mkdir -p hb && cp -r art/*/. hb/ 2>/dev/null || cp -r art/. hb/
+          ls hb | head -30
       - name: Gemini watches
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
