@@ -53,13 +53,13 @@ def font(name, size, bold=False):
 SHORTS = [
     dict(name='short1', hook=['THE GODS', 'WERE TOLD'], sub=None,
          segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(75) - 0.2, T.pe(75) + 0.6)], last_part=75,
-         title='Why the Norse gods knew they would lose'),
+         title='Odin knew exactly how he would die'),
     dict(name='short2', hook=['THE WOLF', 'AND THE SUN'], sub=None,
          segs=[(T.ps(31) - 0.3, T.pe(32) + 0.5), (T.ps(66) - 0.2, T.pe(66) + 0.6)], last_part=66,
          title='The wolf that swallows the sun'),
     dict(name='short3', hook=['TWO PEOPLE', 'SURVIVE RAGNAROK'], sub=None,
          segs=[(T.ps(50) - 0.3, T.pe(50) + 0.5), (T.ps(64) - 0.2, T.pe(65) + 0.6)], last_part=65,
-         title='The two humans who survive Ragnarok'),
+         title='Two people survive Ragnarok'),
 ]
 END = 3.0
 COVER = 1.2          # seconds the finished first picture shows before the live drawing

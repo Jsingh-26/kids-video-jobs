@@ -72,14 +72,15 @@ voice *= g
 print(f'voice: {os.path.basename(vw)}, {len(voice_n) / SR:.1f} s of narration on a {DUR:.1f} s film')
 
 # ------------------------------------------------------------------ music bed, chapter by chapter
-BEDS = [  # (from film time, pieces in order)
-    (0.0, ['km-night-vigil']),
-    (T.card_start(6), ['km-teller-of-the-tales']),
-    (T.card_start(12), ['km-angevin']),
-    (T.card_start(20), ['km-ascending-the-vale', 'km-heart-of-nowhere']),
-    (T.card_start(34), ['km-lost-time', 'km-decline']),
-    (T.card_start(47), ['km-suonatore-di-liuto', 'km-teller-of-the-tales']),
-    (T.card_start(57), ['km-healing']),
+BEDS = [  # (from film time, pieces in order) - film 2 (Ragnarok): cold, dark northern beds; the light comes back at VI
+    (0.0, ['km-lightless-dawn']),
+    (T.card_start(6), ['km-long-note-four']),
+    (T.card_start(17), ['km-ossuary-6-air']),
+    (T.card_start(29), ['km-echoes-of-time-v2']),
+    (T.card_start(41), ['km-dark-times']),
+    (T.card_start(51), ['km-long-note-four', 'km-lightless-dawn']),
+    (T.card_start(60), ['km-winter-reflections', 'km-healing']),
+    (T.ps(73) - 0.5, ['km-long-note-four']),
 ]
 _cache = {}
 
