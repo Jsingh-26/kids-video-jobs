@@ -291,8 +291,8 @@ def d003_column(TM):
                 return 0.18 + 0.45 * ss((u + 0.6) / max(1.0, t_tr + 0.6))
             return 0.63 + 0.37 * ss((u - t_br + 0.6) / 2.4)
         col = ch0_column(summit, k, L=30, h=600, scale=0.92, wind=1, spread=1.0, glow=0.9, seed=3)
-        cap = ch0_hud(lambda s_: cards.caption(s_, 'about 30 km across the bay', x=120, y=985, size=46, t0=t_km - 0.2,
-                                               dur=0.5))
+        cap = ch0_hud(lambda s_: cards.caption(s_, 'about 30 km across the bay', x=960, y=985, size=46, t0=t_km - 0.2,
+                                               dur=0.5, anchor='mm', rule=False))
         # tilt up with the column as it grows; pull back and drift right along the branches
         S.cam = cards.safe_cam(ch0_keys([(0.0, (1.32, summit[0] + 40, 610)), (t_cl, (1.3, summit[0] + 40, 590)),
                                          (t_tr, (1.12, summit[0] + 70, 410)), (t_br + 0.5, (1.02, 960, 470)),
@@ -417,7 +417,7 @@ def d007_street(TM):
         col = ch0_column(A['summit'], lambda u: 0.45 + 0.1 * ss(u / 6.0), L=8, h=330, scale=0.3, wind=1, spread=0.8,
                          glow=0.8, seed=3)
         S.dyn = lambda u: col.items(u) + walkers.items(u) + mule_items(u)
-        S.cam = ch0_keys([(0.0, (1.18, 720, 640)), (S.dur, (1.18, 1120, 600))])
+        S.cam = ch0_keys([(0.0, (1.18, 720, 640)), (S.dur, (1.18, 1100, 600))])
         S.night = A['night']
     return draw
 

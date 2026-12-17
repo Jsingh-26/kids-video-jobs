@@ -466,7 +466,7 @@ def d028_paint(TM):
     a thin rust wash), quickly; pull back to show older notices half whitewashed over; 'election notices'"""
     def draw(S):
         sk = S.sk
-        A = sets.set_wall(sk, 'notice', t0=-1.0, pre=False, dur=1.2, ink_from=0.7, seed=41)
+        A = sets.set_wall(sk, 'notice', t0=-1.0, pre=False, dur=1.2, ink_from=0.7, seed=41, old_notices=False)
         t_el = S.t(TM.w(11, 'election notices'))
         t_p = max(0.5, S.t(TM.w(11, 'Painted')) - 0.3)
         items, boxes = _notice_items(A, t_p, max(2.0, S.dur - t_p - 0.6))
@@ -502,7 +502,7 @@ def d030_drinkers(TM):
     the English (our rendering) and the reference"""
     def draw(S):
         sk = S.sk
-        A = sets.set_wall(sk, 'notice', pre=True, seed=41)
+        A = sets.set_wall(sk, 'notice', pre=True, seed=41, old_notices=False)
         items, boxes = _notice_items(A, -50.0, 1.0)
         sk.items += items
         t_v = S.t(TM.w(11, 'Vatia'))

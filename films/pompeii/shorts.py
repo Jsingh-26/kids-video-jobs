@@ -77,14 +77,12 @@ WIDE_SHOTS = ()
 # Subject spans read off film frames (films/pompeii/devtools/short_preview.py --raw), with the column reframed for
 # height (script 7: it suits vertical).
 CROP = {
-    '001': (1100, [(0.0, 1000), (0.6, 1060), (1.0, 1120)]),   # the mother at the parapet, the far mountain
-    '002': (1100, [(0.0, 1000), (1.0, 1120)]),                # the admiral joins her; the stroke rises
-    '003': (933, 960),                                        # the column climbing (tall, centred on it)
-    '004': (1200, [(0.0, 900), (1.0, 1060)]),                 # the crown spreads; the pine beside it
-    '005': (1000, 900),                                       # the boy apart with his scroll
+    '001': (1150, [(0.0, 1000), (0.6, 1060), (1.0, 1120)]),   # the mother at the parapet, the far mountain
+    '003': (933, 960),                                        # the column climbing (tall); the caption sits centred
+    '005': (1150, [(0.0, 1180), (1.0, 1330)]),                # the adults, the boy apart, the column and the pine
     '009': (1100, [(0.0, 980), (1.0, 820)]),                  # the admiral down the steps
-    '010': (1000, 960),                                       # the boy back at his table
-    '011': (1200, [(0.0, 760), (1.0, 1160)]),                 # the writing line becomes the shore
+    '010': (1000, [(0.0, 1080), (1.0, 1180)]),                # the boy sits down at his table
+    '011': (1200, [(0.0, 760), (1.0, 1160)]),                 # the hand writes; the line runs off the tablet
 }
 TALL_W = 933
 
