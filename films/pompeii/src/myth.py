@@ -118,6 +118,31 @@ class Timing:
                 self.W.append([w, round(t, 3), round(t + d * 0.92, 3)])
                 t += d + end_pause
             t += 0.5 + 0.45
+        # the voice is in but not yet timed word by word (no narration.words.json for these parts): lay each estimated
+        # part onto its real place in the join (audio/pompeii/offsets.json: [part, start, dur]), so previews and
+        # shots follow the real pace until Whisper's word times arrive
+        self.from_offsets = False
+        offs = _find(os.path.join(ROOT, 'audio', 'pompeii', 'offsets.json'))
+        if offs and self.k_real < self.n:
+            O = {int(p): (float(a), float(d)) for p, a, d in json.load(open(offs))}
+            i = sum(len(self.text[k]) for k in range(1, self.k_real + 1))
+            for k in range(self.k_real + 1, self.n + 1):
+                nw = len(self.text[k])
+                if k in O:
+                    a0, b0 = self.W[i][1], self.W[i + nw - 1][2]
+                    st, du = O[k]
+                    a1, b1 = st + 0.12, st + max(0.5, du - 0.55)      # Kokoro: speech starts at once, ~0.55 s of tail
+                    f = (b1 - a1) / max(1e-6, b0 - a0)
+                    for j in range(i, i + nw):
+                        self.W[j][1] = round(a1 + (self.W[j][1] - a0) * f, 3)
+                        self.W[j][2] = round(a1 + (self.W[j][2] - a0) * f, 3)
+                    self.from_offsets = True
+                elif self.from_offsets:       # a part after the voiced ones: keep it after the last real one
+                    sh = self.W[i - 1][2] + 0.95 - self.W[i][1]
+                    for j in range(i, i + nw):
+                        self.W[j][1] += sh
+                        self.W[j][2] += sh
+                i += nw
         # map each part to its word index range
         self.idx = {}
         i = 0
