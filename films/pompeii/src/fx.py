@@ -676,7 +676,7 @@ def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.95,
         items.append(('w', ellpoly(dx_ - ux * 0.2 * hh, dy_ - 0.1 * hh, 0.4 * hh * kh, 0.2 * hh * kh, 18), PUMICE_G, 0.18, L - 0.04))
     # lofting ash: pale, outline-free, partly hidden behind the body
     for j, (x, y, r, a) in enumerate(wisps):
-        if a > 0.04:
+        if a > 0.04 and r > 0.5:   # a wisp shrunk to nothing (r can dip below 0 late in the surge) draws nothing
             rw = np.random.default_rng(seed + 900 + j)
             for q in range(3):
                 items.append(('w', ellpoly(x + rw.normal(0, r * 0.5), y + rw.normal(0, r * 0.3), r * rw.uniform(0.8, 1.4),

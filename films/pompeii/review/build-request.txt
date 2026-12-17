@@ -1,2 +1,2 @@
-full build 2 (shapely added to the draw runners; his thumbnail; slot Sat Dec 19) 2026-12-17T07:48:10Z
+full build 3 (surge wisp fix in chapter 5) 2026-12-17T08:24:54Z
 chunks: 20
