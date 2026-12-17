@@ -1,7 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
 VERDICT: FIX
 NOTES:
-1. 2:06 – On the "Who Steers the Ship" comparison card, an incomplete steering oar blade begins drawing on the right side with no shaft or text before abruptly cutting away at 2:07. Either remove the stray unfinished drawing element on the right or finish the entry (e.g., Loki / the Seeress) before cutting to the ship.
+1. 0:19 - The two axe-wielding figures have stiff right-angle arm poses (elbows lifted horizontally with forearms hanging down); adjust their poses to look natural.
 
 VERDICT: FIX

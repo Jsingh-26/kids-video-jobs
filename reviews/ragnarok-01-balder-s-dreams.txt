@@ -1,7 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: PASS
+VERDICT: FIX
 NOTES:
-none
+1. 1:49–1:53: Loki's right arm is drawn in a stiff right-angle pose with the upper arm horizontal and forearm hanging straight down; re-animate to a natural posture.
 
-VERDICT: PASS
+VERDICT: FIX

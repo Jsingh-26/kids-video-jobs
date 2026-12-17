@@ -1,7 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: FIX
-NOTES:
-1. 0:45: Under "Codex Regius, c. 1270", the subtitle text "the Poetic Edda" is clipped horizontally along the top edge, cutting off the ascenders of the letters (making "the" look truncated/distorted). Adjust the bounding box or vertical alignment so the text renders fully.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

@@ -1,6 +1,9 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 00:54 – The text caption at the bottom left misspells the poem name as "Vafbrudnismal, 'the Lay of Vafbrudnir'" (using 'b' instead of 'th'). Correct to "Vafthrudnismal, 'the Lay of Vafthrudnir'".
+2. 01:03 – The attribution text at the bottom right misspells the poem title as "Vafbruthnismol 44". Correct to "Vafthrudnismal 44" (or "Vafthrudnismol 44").
+
+VERDICT: FIX
