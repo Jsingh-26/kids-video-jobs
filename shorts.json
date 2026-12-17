@@ -1,0 +1,30 @@
+[
+ {
+  "name": "short1",
+  "title": "The only eyewitness to Pompeii was 17",
+  "voiced": true,
+  "film_from": 1.2,
+  "film_to": 58.21,
+  "seconds": 45.32,
+  "under_60": true,
+  "end_card_s": 3.0,
+  "hook": [
+   "THE ONLY EYEWITNESS",
+   "TO POMPEII WAS 17."
+  ],
+  "layout": {
+   "mid": [
+    470,
+    1442
+   ],
+   "tall": [
+    470,
+    1720
+   ],
+   "wide": [
+    610,
+    1218
+   ]
+  }
+ }
+]
