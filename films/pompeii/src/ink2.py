@@ -1,4 +1,5 @@
-"""Ink engine for Myths in Ink (16:9): warm brown-black reed-pen line on cream paper, earth washes, one red ink
+"""Ink engine for Lost Worlds / Myths in Ink (16:9). Lost Worlds film 1 (Pompeii): accent ink = ember orange #D9642B.
+Ink engine for Myths in Ink (16:9): warm brown-black reed-pen line on cream paper, earth washes, one red ink
 (pomegranate red) and a night mode (umber over the paper, lifted locally by GLOW washes: torchlight).
 Forked from the Wisdom Tales engine (marker-on-white).
 
@@ -18,7 +19,7 @@ SS = 2
 WR = 4                      # washes are painted at 1/4 size, then blown up: soft, bleeding edges
 PAPER = np.array([241, 230, 208], np.float32)   # warm cream laid paper
 INK = np.array([43, 29, 20], np.float32)        # sepia-black
-RED = np.array([47, 107, 79], np.float32)        # FILM 2: the accent ink is MISTLETOE GREEN (#2F6B4F); the name RED is kept for the API (sk.red, redfill, red=True)
+RED = np.array([217, 100, 43], np.float32)       # LOST WORLDS FILM 1 (Pompeii): the accent ink is EMBER ORANGE (#D9642B), the mountain's fire only; the name RED is kept for the API (sk.red, redfill, red=True)
 UMBER = np.array([74, 56, 43], np.float32)      # night: the paper under an umber wash
 HIC = (256, 256, 256)       # highlight wash colour (sentinel)
 GLOW = (257, 257, 257)      # light wash (sentinel): lifts the night locally (torch, hearth, the Sun)
@@ -223,6 +224,17 @@ class Sketch:
         self.t += d * adv
         return self
 
+    def pale(self, P, w=2.4, a=1.0, speed=None, wob=0.5, dur=None, adv=0.85):
+        """a line in PALE ink (lighter than the paper; drawn over the night): marks in the dark, white cast outlines"""
+        P = np.asarray(P, float)
+        if len(P) < 2:
+            return self
+        P = self.wobble(P, wob)
+        d = dur if dur is not None else max(0.04, plen(P) / (speed or self.speed))
+        self.items.append(('p', P, w, a, self.layer, self.t, d))
+        self.t += d * adv
+        return self
+
     def redfill(self, poly_, a=1.0, dur=0.35):
         self.items.append(('q', np.asarray(poly_, float), a, self.layer, self.t, dur))
         return self
@@ -287,7 +299,7 @@ def at_time(items, u):
         if u < t0:
             continue
         f = 1.0 if d <= 0 else min(1.0, (u - t0) / d)
-        if it[0] in ('s', 'r'):
+        if it[0] in ('s', 'r', 'p'):
             P = it[1] if f >= 1 else cut(it[1], f)
             if len(P) > 1:
                 out.append((it[0], P, it[2], it[3], it[4]))
@@ -445,6 +457,16 @@ def render_items(items, cam):
     off = None
     if BOIL is not None:
         off = np.random.default_rng(1000 + BOIL).normal(0, BOIL_PX, (4096, 2, 2))
+    PL = None
+    pale_its = [it for it in items if it[0] == 'p']
+    if pale_its:
+        im = Image.new("L", (W * SS, H * SS), 0)
+        dp = ImageDraw.Draw(im)
+        for it in pale_its:
+            _line(dp, tf(it[1], SS), it[2] * z * SS, it[3])
+        PL = np.asarray(im.reduce(SS), np.float32) / 255.0
+    _LAST['pale'] = PL
+    items = [it for it in items if it[0] != 'p']
     for L in layers:
         its = [it for it in items if it[-1] == L]
         strokes, fills, masks, washes = [], [], [], {}
@@ -602,8 +624,13 @@ def wash_tex():
     return _P['wt']
 
 
-def compose(D, WF, R=None, LT=None, night=None):
-    """paper x washes, under the umber night (lifted by light), then ink and red ink on top"""
+_LAST = {'pale': None}
+PALE = np.array([246, 240, 226], np.float32)    # pale ink (lighter than the paper): marks in the dark, cast outlines
+
+
+def compose(D, WF, R=None, LT=None, night=None, pale=None):
+    """paper x washes, under the umber night (lifted by light), then ink and red ink on top; then PALE ink (the 'p'
+    items of the last render_items call, or pale= an array) over everything"""
     P, G = paper()
     base = P * WF
     n = NIGHT if night is None else night
@@ -618,6 +645,11 @@ def compose(D, WF, R=None, LT=None, night=None):
     if R is not None:
         r = np.clip(R * (0.75 + 0.25 * G), 0, 1)[..., None]
         out = out * (1 - r) + RED[None, None, :] * r
+    PLA = pale if pale is not None else _LAST.get('pale')
+    _LAST['pale'] = None
+    if PLA is not None and PLA.shape == D.shape:
+        p = np.clip(PLA * (0.8 + 0.2 * G), 0, 1)[..., None]
+        out = out * (1 - p) + PALE[None, None, :] * p
     return out
 
 

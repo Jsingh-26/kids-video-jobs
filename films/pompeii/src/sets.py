@@ -1,0 +1,2304 @@
+"""Lost Worlds, film 1 (Pompeii): the drawn locations (plan 5c, S1-S15 and the one-off settings).
+
+Calling convention (the Myths in Ink sets convention, kept so chapter builders work the same way):
+
+    set_xxx(sk, variant, t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon', ash=0.0,
+            pale=False, seed=..., **kw)
+
+  sk       an ink2.Sketch: the set inks into it big forms first, detail after, washes bleeding in after the lines
+  variant  the dressing / camera place (each set's docstring lists them)
+  t0       shot time of the first stroke (ignored with pre=True);  pre=True: fully drawn at the shot's first frame
+  x0,width the world span in x (pass 2600-3400 for long pans; layouts stretch to any width >= 1920)
+  layer    the set uses layers layer .. layer+9 (put figures at layer+10 .. layer+30; fx default to layer+40)
+  speed    ink speed px/s (default 3600);  dur: squeeze the inking into dur s (default ceiling MAX_DRAW = 14 s)
+  tod      time of day / light (pal.LIGHT): 'noon' | 'grey' | 'dusk' | 'lamp' | 'night' | 'black' | 'dawn' |
+           'greyday' | 'modern'. Sets the returned 'night' value, the sky and ground washes, lit lamps.
+  ash      the deposit at that moment, in METRES (0 = clean; 0.15 = the first hour; 0.5 = 5-6 pm; 1.0-1.4 = midnight,
+           white then grey pumice; 2.5 = after the surges; 5 = buried). Every set that stands on ground at Pompeii,
+           Stabiae or Misenum takes it: pumice fills the street to that depth, heaps on roofs and sills, drifts
+           against doors; above 1.4 m the top is grey pumice; above 2.2 m thin dark surge bands lie on top.
+  pale     True (or a strength 0..1): the pale 'memory' line (shot 036, 213)
+  ink_from 0..1: open with that share of the inking already down (shots that return to a set)
+
+Returns a dict of anchors:
+  'ground'  x -> y where figures stand (on top of the deposit when ash > 0)   'bounds' (x0, x1, y0, y1)
+  'night'   the night value for compose()            'glows' [(x, y, r)] light sources (lamps, windows)
+  'dyn'     {name: f(u, ...) -> dynamic items}       't_end', 'items' (i0, i1), 'layers' (first, last)
+  'ppm'     pixels per metre at that set's scale     named points listed in each docstring
+  'fig'     suggested figure layer (layer + 12)      'fx' suggested fx layer (layer + 40)
+
+Sets (variants):
+  S1  set_misenum('terrace' | 'steps' | 'colonnade' | 'upper' | 'door' | 'harbour' | 'table')
+  S3  set_street('wide' | 'bakery' | 'oven' | 'bar' | 'fuller' | 'stones' | 'temple' | 'trench' | 'stable' | 'shop' |
+                 'doorstep' | 'upper' | 'roofline' | 'cup')
+  S4  set_wall('notice' | 'graffiti' | 'charcoal' | 'test')
+  S5  set_mountain('long' | 'ridges' | 'green' | 'vines' | 'summit' | 'slope' | 'street_end')   (the column: fx.py)
+      set_section('chamber' | 'scale' | 'collapse')  the cut-away mountain diagram with its scale bar
+  S6  set_house('ext' | 'roof' | 'door' | 'atrium' | 'threshold' | 'kitchen' | 'brazier' | 'strongbox' | 'beam' |
+                'section' | 'bedroom' | 'service' | 'layers')
+  S7  set_gate('gate' | 'tombs')
+  S8  set_sea('side' | 'deck' | 'bow' | 'stern' | 'bay')            (the warship rig: fx.warship)
+  S9  set_stabiae('shore' | 'bath' | 'dining' | 'window' | 'courtyard' | 'colonnade' | 'hall' | 'door')
+  S10 set_herculaneum('bluff' | 'sheds' | 'sea' | 'section')
+  S11 set_plan('town' | 'dots' | 'split' | 'buried', dots=..., surge=0..1, excavated=False)
+  S12 set_misenum_night('house' | 'courtyard' | 'street' | 'road' | 'shore' | 'roadside' | 'landscape' | 'sky')
+  S13 set_desk('tablet' | 'letter' | 'shelves' | 'scroll' | 'title_page' | 'two_letters' | 'journals' | 'inscriptions'
+               | 'manuscripts' | 'book' | 'chest')
+  S14 set_horizon('ships' | 'empty')                               (the wide Mediterranean maps: cards.lw_map)
+  S15 set_after('hollow' | 'plaster' | 'cast' | 'case' | 'fields' | 'shaft' | 'trench')
+  one-offs  set_hillside('sheep' | 'pine'), set_landing(), set_storeroom(), set_rome_hall(), set_darkness()
+Props (draw at the sketch cursor, on the current layer): umbrella_pine, cypress, vine_rows, house_front, roof_tiles,
+column_ion, arch, door, shutter, awning, amphora, dolium_counter, mill, oven, vat, stepping_stones, cart, lamp_stand,
+hanging_lamp, brazier, fruit_bowl, strongbox, couch, bed, bench, table, scroll, tablet, jar, tomb_front, sailcloth,
+deposit (the ash/pumice fill: deposit(sk, x0, x1, ground_y, metres, ppm, ...)), pumice_heap, ruler_gauge.
+"""
+import math
+import numpy as np
+from ink2 import (Sketch, seg, poly, arc, ell, ellpoly, bez, quad, smooth, wave, rot, plen, GLOW, HIC)
+from pal import (OCHRE, TERRA, OLIVE, SAGE, UMBERW, DARK, STONE, SEA, SKYW, CREAMW, LINEN, WINE, IRON, ASH, PUMICE_W,
+                 PUMICE_G, SURGE, VINE, PLASTER, RUST, BRICK, WOOD, HULL, BRONZE, DUSK, DAWNW, SMOKE, LEAFG, EMBERW,
+                 LIGHT)
+
+DEF_SPEED = 3600.0
+MAX_DRAW = 14.0
+PRE_T = -900.0
+FG = 40
+_WS = 1.0
+_WOB = 1.0
+
+
+# =================================================================== run context
+class _Run:
+    """sets the sketch cursor, layer and speed for one set and restores them afterwards"""
+
+    def __init__(self, sk, t0, pre, layer, speed, dur, seed=None, pale=False, ink_from=0.0):
+        self.sk, self.pre, self.dur, self.L0 = sk, pre, dur, layer
+        self.pale = pale
+        self.ink_from = ink_from
+        self.i0 = len(sk.items)
+        self.saved = (sk.layer, sk.speed, sk.t, sk.rng)
+        self.t_start = PRE_T if pre else t0
+        sk.speed = speed or DEF_SPEED
+        sk.at(self.t_start)
+        sk.on(layer)
+        if seed is not None:
+            sk.rng = np.random.default_rng(seed)
+
+    def L(self, k):
+        self.sk.on(self.L0 + k)
+        return self.sk
+
+    def finish(self, an):
+        sk = self.sk
+        cursor = sk.t
+        if self.pre:
+            sk.squeeze(self.i0, PRE_T, -0.05)
+        else:
+            sk.squeeze(self.i0, self.t_start, self.t_start + (self.dur or MAX_DRAW))
+            if self.dur:     # stretch short sets to fill a longer dur a little (never more than 1.6x)
+                its = sk.items[self.i0:]
+                end = max((it[-2] + it[-1] for it in its), default=self.t_start)
+                if end - self.t_start > 0.05 and end < self.t_start + self.dur * 0.6:
+                    k = min(1.6, self.dur * 0.75 / (end - self.t_start))
+                    sk.items[self.i0:] = [it[:-2] + (self.t_start + (it[-2] - self.t_start) * k, it[-1] * k)
+                                          for it in its]
+        if self.ink_from > 0 and not self.pre:
+            its = sk.items[self.i0:]
+            if its:
+                end = max(it[-2] + it[-1] for it in its)
+                cut_t = self.t_start + (end - self.t_start) * self.ink_from
+                out = []
+                for it in its:
+                    if it[-2] + it[-1] <= cut_t:
+                        out.append(it[:-2] + (PRE_T, 0.0))
+                    else:
+                        t_ = max(self.t_start, it[-2] - (cut_t - self.t_start))
+                        out.append(it[:-2] + (t_, it[-1]))
+                sk.items[self.i0:] = out
+        if self.pale:
+            _pale_items(sk, self.i0, self.pale)
+            an['pale'] = True
+        its = sk.items[self.i0:]
+        end = max((it[-2] + it[-1] for it in its), default=self.t_start)
+        layers = [it[-3] for it in its]
+        sk.layer, sk.speed, t_prev, sk.rng = self.saved
+        sk.t = t_prev if self.pre else min(cursor, end)
+        an['t_end'] = end
+        an['items'] = (self.i0, len(sk.items))
+        an['layers'] = (min(layers), max(layers)) if layers else (self.L0, self.L0)
+        an.setdefault('glows', [])
+        an.setdefault('dyn', {})
+        an.setdefault('night', 0.0)
+        an.setdefault('fig', self.L0 + 12)
+        an.setdefault('fx', self.L0 + 40)
+        return an
+
+
+def _pale_items(sk, i0, k):
+    """the pale memory line: ink lighter and thinner, washes almost gone, no light"""
+    k = 0.45 if k is True else float(k)
+    out = []
+    for it in sk.items[i0:]:
+        if it[0] in ('s', 'r'):
+            out.append(('s', it[1], it[2] * 0.7, it[3] * k) + it[4:])
+        elif it[0] in ('k', 'q'):
+            out.append(('k', it[1], it[2] * k * 0.5) + it[3:])
+        elif it[0] == 'w':
+            if it[2] in (GLOW,):
+                continue
+            out.append(('w', it[1], it[2], it[3] * 0.35 * k) + it[4:])
+        else:
+            out.append(it)
+    sk.items[i0:] = out
+
+
+def partly_drawn(sk, an, k):
+    """make a set built earlier open with share k of its inking already down"""
+    i0, i1 = an['items']
+    its = sk.items[i0:i1]
+    if not its:
+        return an
+    t0 = min(it[-2] for it in its)
+    end = max(it[-2] + it[-1] for it in its)
+    cut_t = t0 + (end - t0) * k
+    sk.items[i0:i1] = [it[:-2] + (PRE_T, 0.0) if it[-2] + it[-1] <= cut_t else
+                       it[:-2] + (max(t0, it[-2] - (cut_t - t0)), it[-1]) for it in its]
+    return an
+
+
+# =================================================================== strokes (the house pen)
+def pen(sk, P, w=4.0, a=1.0, wob=0.8, adv=0.85, speed=None):
+    """a reed-pen stroke with a pressure taper: thin at both ends, full width in the middle"""
+    P = np.asarray(P, float)
+    if len(P) < 2:
+        return
+    w *= _WS
+    P = sk.wobble(P, wob * _WOB)
+    d_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    Ltot = d_[-1]
+    d = max(0.04, Ltot / (speed or sk.speed))
+    t = sk.t
+    sk.items.append(('s', P, w * 0.55, a, sk.layer, t, d))
+    if Ltot > 24 and len(P) >= 4:
+        i0 = int(np.searchsorted(d_, Ltot * 0.14))
+        i1 = int(np.searchsorted(d_, Ltot * 0.86))
+        if i1 - i0 >= 2:
+            sk.items.append(('s', P[i0:i1], w, a, sk.layer, t + d * 0.14, d * 0.72))
+    sk.t = t + d * adv
+
+
+def ln(sk, P, w=2.0, a=1.0, wob=0.6, **kw):
+    sk.add(P, w=w * _WS, a=a, wob=wob * _WOB, **kw)
+
+
+def flick(sk, P, w=1.4, a=0.8, wob=0.3):
+    """a tiny detail stroke that hardly advances the clock"""
+    sk.add(P, w=w * _WS, a=a, wob=wob * _WOB, dur=0.05, adv=0.22)
+
+
+def tone(col, k):
+    """the same wash colour under another key (ink2 paints all washes of one colour in a layer as one mask: a toned
+    copy stacks on top instead of replacing)"""
+    return (col[0], col[1], min(255, col[2] + k)) if k else tuple(col)
+
+
+def wash(sk, P, col, a=0.4, dur=1.1, delay=0.15, k=0):
+    sk.wash(np.asarray(P, float), tone(col, k), a, dur=dur, delay=delay)
+
+
+def rect(x0, y0, x1, y1):
+    return np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], float)
+
+
+def closed(P):
+    P = np.asarray(P, float)
+    return np.vstack([P, P[:1]])
+
+
+def strip(P, w):
+    """a polygon of width w around the polyline P"""
+    P = np.asarray(P, float)
+    d = np.gradient(P, axis=0)
+    n = np.stack([-d[:, 1], d[:, 0]], 1)
+    n /= np.maximum(1e-9, np.hypot(n[:, 0], n[:, 1]))[:, None]
+    return np.vstack([P + n * w / 2, (P - n * w / 2)[::-1]])
+
+
+def hatch(sk, P, ang=40, sp=10, w=1.2, a=0.5, total=0.5):
+    sk.hatch(np.asarray(P, float), ang=ang, sp=sp, w=w * _WS, a=a, total=total)
+
+
+def soft_band(sk, x0, x1, ytop, ybot, col, a, n=3, amp=16, seed=0, delay=0.2, down=False):
+    """a graded wash with wavy edges, strongest at the bottom (down=True: at the top)"""
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        f = (k + 1) / n
+        xs = np.linspace(x0 - 30, x1 + 30, 40)
+        if down:
+            yb = ytop + (ybot - ytop) * f + amp * np.sin(xs / 140.0 + rng.uniform(0, 6)) * f
+            P = np.vstack([[(x0 - 30, ytop - 4)], [(x1 + 30, ytop - 4)], np.stack([xs, yb], 1)[::-1]])
+        else:
+            yt = ybot - (ybot - ytop) * f + amp * np.sin(xs / 140.0 + rng.uniform(0, 6)) * f
+            P = np.vstack([np.stack([xs, yt], 1), [(x1 + 30, ybot + 4), (x0 - 30, ybot + 4)]])
+        wash(sk, P, col, a / n, delay=delay * k, k=k + 1)
+
+
+def wobbly(P, amp, rng, step=30.0):
+    """a closed or open polyline nudged by smooth noise (hand-drawn edges for washes)"""
+    P = np.asarray(P, float)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    n = max(2, int(d[-1] / step) + 2)
+    ctrl = rng.normal(0, amp, (n, 2))
+    s = np.linspace(0, d[-1], n)
+    return P + np.stack([np.interp(d, s, ctrl[:, 0]), np.interp(d, s, ctrl[:, 1])], 1)
+
+
+def dashed(sk, P, dash=12.0, gap=9.0, w=1.6, a=0.85, dur=0.6):
+    """a dashed ink line along P (used for dotted outlines and sight-lines)"""
+    P = np.asarray(P, float)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    L = d[-1]
+    n = int(L // (dash + gap))
+    t = sk.t
+    for k in range(n + 1):
+        a0, b0 = k * (dash + gap), min(L, k * (dash + gap) + dash)
+        if b0 - a0 < 2:
+            continue
+        ts = np.linspace(a0, b0, 4)
+        Q = np.stack([np.interp(ts, d, P[:, 0]), np.interp(ts, d, P[:, 1])], 1)
+        sk.items.append(('s', Q, w, a, sk.layer, t + dur * k / max(1, n), 0.06))
+    sk.t = t + dur
+
+
+def _rng(sk):
+    return sk.rng
+
+
+# =================================================================== light (tod) and ground
+def sky_light(sk, R, x0, x1, y_top, y_hor, tod, an, k_sky=1.0):
+    """the light of the moment over a set's sky: washes, grey coming down, night value into an"""
+    Lg = LIGHT[tod]
+    an['night'] = Lg['night']
+    an['tod'] = tod
+    sk_ = R.L(0)
+    if Lg['sky'] is not None:
+        col, a = Lg['sky']
+        soft_band(sk_, x0, x1, y_top - 40, y_hor + 4, col, a * k_sky, n=3, amp=18, seed=7, delay=0.1)
+    if Lg['ash_sky'] > 0:
+        soft_band(sk_, x0, x1, y_top - 60, y_top + (y_hor - y_top) * 0.9, ASH, 0.32 * Lg['ash_sky'] * k_sky, n=3,
+                  amp=26, seed=9, delay=0.4, down=True)
+    if tod == 'dusk':
+        soft_band(sk_, x0, x1, y_hor - 160, y_hor + 4, OCHRE, 0.25, n=2, amp=10, seed=3)
+
+
+def ground_light(sk, R, x0, x1, y0, y1, tod):
+    Lg = LIGHT[tod]
+    if Lg['ground'] is not None:
+        col, a = Lg['ground']
+        wash(R.L(8), rect(x0 - 20, y0, x1 + 20, y1), col, a, delay=0.6, k=3)
+
+
+# =================================================================== the deposit (ash in metres)
+def deposit(sk, x0, x1, gy, metres, ppm, R=None, layer=None, seed=0, surface=True, stones=True, section=False,
+            top_fn=None, fill_to=None):
+    """the pumice and ash fill from ground y gy up to `metres` (ppm px per metre), drawn as a layered deposit:
+    white pumice (to 1.4 m), grey pumice above, dark surge bands above 2.2 m. section=True draws the boundaries as
+    ruled lines with hatching (the cut-away diagrams); otherwise a soft lumpy surface with pebbles on top.
+    Occludes what is behind it (drawn on the current layer). Returns the surface function x -> y."""
+    if metres <= 0.01:
+        return lambda x: gy
+    rng = np.random.default_rng(seed + 11)
+    h = metres * ppm
+    xs = np.linspace(x0 - 20, x1 + 20, max(12, int((x1 - x0) / 40)))
+    if top_fn is None:
+        top = gy - h + (np.sin(xs / 97.0 + seed) * 3 + np.sin(xs / 31.0 + 2 * seed) * 1.6) * min(1.0, metres * 2)
+    else:
+        top = np.array([top_fn(x) for x in xs])
+    yb_all = gy + 6 if fill_to is None else fill_to
+    body = np.vstack([np.stack([xs, top], 1), [(x1 + 20, yb_all), (x0 - 20, yb_all)]])
+    sk.occ(body)
+    # bands
+    bounds = [(0.0, min(metres, 1.4), PUMICE_W, 0.85), (1.4, min(metres, 2.2), PUMICE_G, 0.8),
+              (2.2, metres, SURGE, 0.6)]
+    for k, (m0, m1, col, a) in enumerate(bounds):
+        if m1 <= m0:
+            continue
+        yb, yt = gy - m0 * ppm, gy - m1 * ppm
+        if m0 == 0.0 and fill_to is not None:
+            yb = fill_to
+        ytt = np.maximum(top, yt) if m1 >= metres - 1e-6 else np.full_like(xs, yt)
+        P = np.vstack([np.stack([xs, ytt], 1), np.stack([xs, np.full_like(xs, yb)], 1)[::-1]])
+        wash(sk, P, col, a, delay=0.2 + 0.15 * k, k=k + 1)
+        if m0 > 0:
+            yy = yb + np.sin(xs / 60.0 + k) * (0.6 if section else 2.0)
+            if section:
+                sk.add(np.stack([xs, yy], 1), w=1.6, a=0.75, wob=0.2)
+            else:
+                flick(sk, np.stack([xs, yy], 1), w=1.0, a=0.35)
+    if metres > 2.2:      # thin dark surge bands
+        for j in range(int(min(5, (metres - 2.2) * 3)) + 1):
+            yb = gy - (2.25 + j * 0.28) * ppm
+            if yb < top.min() + 4:
+                break
+            P = np.vstack([np.stack([xs, np.full_like(xs, yb - 3)], 1), np.stack([xs, np.full_like(xs, yb + 3)], 1)[::-1]])
+            wash(sk, P, SURGE, 0.5, delay=0.3, k=4 + j)
+    # the surface line
+    sk.add(np.stack([xs, top], 1), w=2.0, a=0.85, wob=0.5)
+    if section:
+        hatch(sk, body, ang=12, sp=18, w=0.9, a=0.22, total=0.3)
+    # pumice pebbles: small open rings and dots through the deposit, larger near the surface
+    if stones:
+        n = int((x1 - x0) * min(h, 700) / 520)
+        for _ in range(n):
+            x = rng.uniform(x0, x1)
+            ytop = np.interp(x, xs, top)
+            dd = h * rng.uniform(0, 1) ** 1.6
+            yy = ytop + 3 + dd
+            m_here = (gy - yy) / ppm
+            r = rng.uniform(1.8, 4.6) * (1.25 if dd < 14 else 1.0) * min(1.6, max(0.7, ppm / 135.0))
+            dark = m_here > 1.4
+            if rng.random() < 0.6:
+                flick(sk, ell(x, yy, r, r * 0.8, rng.uniform(0, 360), 6), w=1.0, a=0.55 if not dark else 0.7)
+            else:
+                sk.inkfill(ellpoly(x, yy, r * 0.55, r * 0.5, 6), a=rng.uniform(0.3, 0.55), dur=0.1)
+        if not section:
+            wash(sk, body, ASH, 0.16, delay=0.25, k=9)
+    return lambda x: float(np.interp(x, xs, top))
+
+
+def pumice_heap(sk, x0, x1, y, h, seed=0, a=0.85, col=PUMICE_W):
+    """a heap (on a roof, a sill, against a door): a mound with pebbles"""
+    rng = np.random.default_rng(seed)
+    xs = np.linspace(x0, x1, 18)
+    f = np.sin(np.linspace(0, np.pi, 18)) ** 0.8
+    top = y - h * f + rng.normal(0, 1.2, 18)
+    body = np.vstack([np.stack([xs, top], 1), [(x1, y + 2), (x0, y + 2)]])
+    sk.occ(body)
+    wash(sk, body, col, a, delay=0.2)
+    sk.add(np.stack([xs, top], 1), w=1.6, a=0.8, wob=0.4)
+    for _ in range(int((x1 - x0) / 10)):
+        x = rng.uniform(x0 + 4, x1 - 4)
+        yy = np.interp(x, xs, top) + rng.uniform(2, max(3, h * 0.6))
+        flick(sk, ell(x, yy, 2.4, 2.0, rng.uniform(0, 360), 6), w=0.8, a=0.45)
+    return body
+
+
+def ruler_gauge(sk, x, gy, ppm, metres=2.0, step=0.5, label=True, a=0.9, side=1):
+    """a depth gauge: a ruled post beside a wall, ticked every `step` metres (labels are the card builder's job:
+    returns {'ticks': [(m, (x, y))]})"""
+    top = gy - metres * ppm
+    pen(sk, seg((x, gy + 4), (x, top)), 3.0, a)
+    ticks = []
+    m = 0.0
+    while m <= metres + 1e-6:
+        y = gy - m * ppm
+        L = 26 if abs(m - round(m)) < 1e-6 else 14
+        flick(sk, seg((x, y), (x + side * L, y)), w=2.0 if L > 20 else 1.4, a=a)
+        ticks.append((m, (x + side * (L + 10), y)))
+        m += step
+    return dict(ticks=ticks, top=(x, top))
+
+
+# =================================================================== landscape props
+def ridge(sk, pts, col=OLIVE, wa=0.35, w=4.0, base=1500, shade=0.5, occ=True, a=1.0):
+    """a hill line with its wash and slope hatching on the falling slopes"""
+    P = smooth(*pts)
+    body = np.vstack([P, [(P[-1][0], base), (P[0][0], base)]])
+    if occ:
+        sk.occ(body)
+    pen(sk, P, w, a)
+    rng = sk.rng
+    if shade > 0:
+        for i in range(2, len(P) - 2, 2):
+            x, y = P[i]
+            dx, dy = P[i + 1] - P[i - 1]
+            if dx == 0:
+                continue
+            sl = dy / dx
+            if sl > 0.1 and rng.random() < shade:
+                L = rng.uniform(14, 34) * (0.6 + min(1.0, sl))
+                ang = math.atan2(1.0, -0.55)
+                flick(sk, np.array([(x + 3, y + 5), (x + 3 + math.cos(ang) * L, y + 5 + math.sin(ang) * L)]),
+                      w=1.2, a=0.45 * a)
+    if wa > 0:
+        wash(sk, body, col, wa)
+    return P
+
+
+def sea(sk, x0, x1, y_hor, y_bot, a=0.7, wa=0.32, dash=True, col=SEA):
+    """the sea: a horizon line, horizontal dashes spreading toward the viewer, an olive-grey wash"""
+    pen(sk, seg((x0, y_hor), (x1, y_hor)), 2.4, a)
+    rng = sk.rng
+    if dash:
+        y, k = y_hor + 8, 0
+        while y < y_bot - 4:
+            gap = 6 + k * 3.2
+            x = x0 + rng.uniform(0, 80)
+            while x < x1 - 20:
+                L = rng.uniform(26, 80) * (1 + k * 0.16)
+                if rng.random() < 0.6:
+                    flick(sk, seg((x, y), (min(x1, x + L), y + rng.uniform(-0.8, 0.8))), w=1.0 + 0.07 * k, a=0.4 * a)
+                x += L + rng.uniform(40, 140)
+            y += gap
+            k += 1
+    wash(sk, rect(x0, y_hor, x1, y_bot), col, wa)
+    soft_band(sk, x0, x1, y_hor, y_hor + (y_bot - y_hor) * 0.4, col, wa * 0.5, n=2, amp=8, seed=3, down=True)
+
+
+def sea_glints(x0, x1, y_hor, y_bot, u, L, a=0.4, seed=3, n=36):
+    """dynamic: short dashes sliding on the sea"""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        f = rng.uniform(0.15, 1.0) ** 1.6
+        y = y_hor + 8 + f * (y_bot - y_hor - 12)
+        spd = 6 + 14 * f
+        x = x0 + (rng.uniform(0, 1) * (x1 - x0) + u * spd) % (x1 - x0)
+        Ld = 14 + 40 * f
+        ph = (u * 0.5 + rng.uniform(0, 1)) % 1.0
+        al = a * math.sin(math.pi * ph)
+        if al > 0.05:
+            out.append(('s', seg((x, y), (x + Ld, y), 3), 1.0 + f, al, L))
+    return out
+
+
+def umbrella_pine(sk, x, y, h=420, a=1.0, wa=0.45, seed=0, lean=0.06):
+    """the stone pine (Pinus pinea): a bare, slightly bent trunk forking high and a flat, broad crown (shot 004/067)"""
+    rng = np.random.default_rng(seed)
+    top = (x + lean * h, y - h * 0.72)
+    trunk = smooth((x, y), (x + lean * h * 0.3, y - h * 0.35), (top[0] - 6, top[1] + 20), top)
+    tw = h * 0.035
+    body = np.vstack([strip(trunk, tw)])
+    sk.occ(body)
+    pen(sk, trunk + (-tw / 2, 0), 2.6, a)
+    pen(sk, trunk + (tw / 2, 0), 2.2, a)
+    wash(sk, body, UMBERW, 0.5)
+    # forks
+    for dx in (-0.32, -0.12, 0.18, 0.36):
+        b = quad(top, (top[0] + dx * h * 0.4, top[1] - h * 0.05), (top[0] + dx * h, top[1] - h * 0.1))
+        pen(sk, b, 2.0, a * 0.9)
+    # crown: a flat lumpy cap, wider than tall
+    cw, ch = h * 0.75, h * 0.22
+    cx, cy = top[0] + h * 0.02, top[1] - h * 0.12
+    xs = np.linspace(-1, 1, 40)
+    upper = cy - ch * (1 - xs ** 2) ** 0.55 - rng.normal(0, 0.012, 40) * h
+    lump = np.array([cx + xs * cw, upper]).T
+    under = np.array([cx + xs[::-1] * cw * 0.96, cy + ch * 0.1 + 8 * np.sin(xs[::-1] * 9 + seed)]).T
+    crown = np.vstack([lump, under])
+    sk.occ(crown)
+    pen(sk, lump, 3.0, a)
+    ln(sk, under, w=1.8, a=a * 0.8)
+    for _ in range(26):
+        px = cx + rng.uniform(-0.9, 0.9) * cw
+        py = cy - rng.uniform(-0.1, 0.8) * ch
+        flick(sk, arc(px, py, 18, 9, 200, 340, 8), w=1.1, a=0.45 * a)
+    wash(sk, crown, LEAFG, wa)
+    wash(sk, np.vstack([np.array([cx + xs * cw, cy + 2 * np.ones(40)]).T, under]), DARK, wa * 0.35, k=1)
+    return dict(top=(cx, cy - ch), crown=crown)
+
+
+def cypress(sk, x, y, h=260, a=1.0, wa=0.5):
+    r = h * 0.11
+    left = smooth((x, y), (x - r, y - h * 0.4), (x - r * 0.6, y - h * 0.8), (x, y - h))
+    right = smooth((x, y - h), (x + r * 0.6, y - h * 0.8), (x + r, y - h * 0.4), (x, y))
+    body = np.vstack([left, right])
+    sk.occ(body)
+    pen(sk, left, 2.0, a)
+    pen(sk, right, 2.0, a)
+    wash(sk, body, LEAFG, wa)
+
+
+def bush(sk, x, y, r=40, a=0.8, wa=0.4, col=LEAFG):
+    rng = sk.rng
+    pts = []
+    for i in range(9):
+        t = math.pi * (1 - i / 8)
+        rr = r * (1 + rng.uniform(-0.15, 0.15))
+        pts.append((x + math.cos(t) * rr, y - math.sin(t) * rr * 0.75))
+    P = smooth(*pts)
+    body = np.vstack([P, [(x + r, y + 2), (x - r, y + 2)]])
+    sk.occ(body)
+    ln(sk, P, w=1.8, a=a)
+    wash(sk, body, col, wa)
+
+
+def vine_rows(sk, x0, x1, y0, y1, n=7, a=0.7, slope=0.0, green=True, pickers=0, seed=0):
+    """vineyard rows in long parallel strokes across a slope, small posts and leaf scribbles; pale green wash
+    (chapter 1 only). pickers: that many tiny figures among the rows (silhouette blobs, cast.py does better ones)"""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        f = i / max(1, n - 1)
+        y = y0 + (y1 - y0) * f
+        xa, xb = x0 + slope * (y - y0), x1 - slope * (y - y0) * 0.2
+        P = seg((xa, y), (xb, y - (xb - xa) * 0.03))
+        ln(sk, P, w=1.2 + 1.2 * f, a=a)
+        x = xa + rng.uniform(10, 40)
+        while x < xb - 10:
+            yy = y - (x - xa) * 0.03
+            flick(sk, seg((x, yy), (x, yy - 8 - 10 * f)), w=1.0, a=a * 0.7)
+            if rng.random() < 0.7:
+                flick(sk, arc(x + 6, yy - 10 - 10 * f, 7 + 6 * f, 4 + 4 * f, 190, 350, 6), w=0.9, a=a * 0.6)
+            x += rng.uniform(16, 30) * (1 + f)
+        out.append((xa, xb, y))
+    if green:
+        wash(sk, rect(x0, y0 - 20, x1, y1 + 10), VINE, 0.35)
+    return out
+
+
+# =================================================================== architecture props
+def tiles(sk, x0, x1, y, h=26, a=0.85, ridge_=True, slope=0.0, wa=0.38):
+    """a tiled roof edge seen from the street: the eave line, imbrex ridges as short verticals, terracotta wash"""
+    P = np.array([(x0 - 10, y), (x1 + 10, y), (x1 - 8 + slope, y - h), (x0 + 8 - slope, y - h)], float)
+    sk.occ(P)
+    ln(sk, seg((x0 - 10, y), (x1 + 10, y)), w=2.2, a=a)
+    ln(sk, seg((x0 + 8 - slope, y - h), (x1 - 8 + slope, y - h)), w=1.6, a=a)
+    x = x0
+    while x < x1:
+        flick(sk, seg((x, y - 2), (x + 2, y - h + 2)), w=1.1, a=a * 0.6)
+        x += 18
+    wash(sk, P, TERRA, wa)
+    return P
+
+
+def roof_pitch(sk, x0, x1, y, h, a=0.9, wa=0.4, rows=6):
+    """a pitched tiled roof seen from the side (a triangle with tile courses)"""
+    xm = (x0 + x1) / 2
+    P = np.array([(x0 - 14, y), (xm, y - h), (x1 + 14, y)], float)
+    sk.occ(P)
+    pen(sk, P, 2.6, a)
+    for k in range(1, rows):
+        f = k / rows
+        flick(sk, seg((x0 - 14 + (xm - x0 + 14) * f, y - h * f), (x1 + 14 - (x1 + 14 - xm) * f, y - h * f)), w=1.0,
+              a=a * 0.45)
+    wash(sk, P, TERRA, wa)
+    return P
+
+
+def wall_block(sk, x0, y0, x1, y1, col=PLASTER, wa=0.45, a=0.9, courses=False, cracks=0, w=2.6):
+    """a plastered wall face: outline, base dado band, faint coursing (opus incertum showing where plaster fell)"""
+    R_ = rect(x0, y0, x1, y1)
+    sk.occ(R_)
+    pen(sk, seg((x0, y1), (x0, y0)), w, a)
+    pen(sk, seg((x0, y0), (x1, y0)), w, a)
+    pen(sk, seg((x1, y0), (x1, y1)), w, a)
+    ln(sk, seg((x0, y1 - (y1 - y0) * 0.16), (x1, y1 - (y1 - y0) * 0.16)), w=1.2, a=a * 0.5)
+    wash(sk, R_, col, wa)
+    wash(sk, rect(x0, y1 - (y1 - y0) * 0.16, x1, y1), RUST, 0.18, k=1)
+    rng = sk.rng
+    if courses:
+        for _ in range(int((x1 - x0) * (y1 - y0) / 9000)):
+            x = rng.uniform(x0 + 10, x1 - 30)
+            y = rng.uniform(y0 + 10, y1 - 20)
+            flick(sk, ell(x, y, rng.uniform(8, 16), rng.uniform(5, 8), rng.uniform(0, 360), 6), w=0.8, a=0.3)
+    for _ in range(cracks):
+        x = rng.uniform(x0 + 20, x1 - 20)
+        P = [(x, y1)]
+        for k in range(5):
+            P.append((P[-1][0] + rng.uniform(-14, 14), P[-1][1] - (y1 - y0) * rng.uniform(0.08, 0.16)))
+        ln(sk, np.array(P), w=1.4, a=0.8)
+    return R_
+
+
+def door(sk, x, y, w2=46, h=170, a=0.9, dark=0.65, open_=False, leaves=True, arch_=False):
+    """a doorway (centre x, sill y): jambs, lintel, the dark opening (umber wash) or two closed leaves with studs"""
+    x0, x1 = x - w2, x + w2
+    top = y - h
+    if arch_:
+        P = np.vstack([[(x0, y)], arc(x, top + w2, w2, w2, 180, 360, 16), [(x1, y)]])
+    else:
+        P = np.array([(x0, y), (x0, top), (x1, top), (x1, y)], float)
+    sk.occ(np.vstack([P, [(x0, y)]]))
+    pen(sk, P, 2.6, a)
+    ln(sk, seg((x0 - 10, top - 8), (x1 + 10, top - 8)), w=2.0, a=a * 0.9) if not arch_ else None
+    ln(sk, seg((x0 - 8, y + 2), (x1 + 8, y + 2)), w=2.2, a=a)
+    inner = np.vstack([P[:-1] if not arch_ else P, [(x1, y), (x0, y)]])
+    if open_ or not leaves:
+        wash(sk, inner, UMBERW, dark)
+        wash(sk, inner, DARK, dark * 0.5, k=1)
+    else:
+        ln(sk, seg((x, y), (x, top + (w2 if arch_ else 0))), w=1.6, a=a * 0.8)
+        for xx in (x0 + w2 * 0.5, x + w2 * 0.5):
+            for yy in np.linspace(top + 30, y - 24, 4):
+                sk.inkfill(ellpoly(xx, yy, 2.0, 2.0, 6), a=0.6, dur=0.1)
+        wash(sk, inner, WOOD, 0.45)
+    return dict(sill=(x, y), top=(x, top), inner=inner, x0=x0, x1=x1)
+
+
+def window(sk, x, y, w2=22, h=36, a=0.85, lit=False, dark=0.6, shutter=False):
+    P = rect(x - w2, y - h, x + w2, y)
+    sk.occ(P)
+    ln(sk, closed(P), w=1.8, a=a)
+    if lit:
+        wash(sk, P, OCHRE, 0.6)
+    else:
+        wash(sk, P, UMBERW, dark)
+    if shutter:
+        ln(sk, seg((x, y - h), (x, y)), w=1.2, a=a * 0.7)
+    return P
+
+
+def column_ion(sk, x, yb, h, r=16, a=0.9, wa=0.3, col=STONE, fluted=True, brick=False):
+    """a slim column with a base and a simple capital (the colonnades at Misenum and Stabiae)"""
+    P1 = seg((x - r, yb - 8), (x - r * 0.85, yb - h + 12))
+    P2 = seg((x + r, yb - 8), (x + r * 0.85, yb - h + 12))
+    body = np.vstack([P1, P2[::-1]])
+    sk.occ(body)
+    pen(sk, P1, 2.2, a)
+    pen(sk, P2, 2.2, a)
+    ln(sk, closed(rect(x - r * 1.35, yb - 9, x + r * 1.35, yb)), w=1.6, a=a)
+    ln(sk, closed(rect(x - r * 1.5, yb - h, x + r * 1.5, yb - h + 12)), w=1.6, a=a)
+    flick(sk, arc(x - r * 1.5, yb - h + 6, 6, 6, 90, 330, 8), w=1.1, a=a)
+    flick(sk, arc(x + r * 1.5, yb - h + 6, 6, 6, -150, 90, 8), w=1.1, a=a)
+    if fluted:
+        for dx in (-0.45, 0.0, 0.45):
+            flick(sk, seg((x + dx * r, yb - 14), (x + dx * r * 0.85, yb - h + 16)), w=0.9, a=a * 0.4)
+    wash(sk, body, BRICK if brick else col, wa)
+    wash(sk, np.vstack([seg((x + r * 0.3, yb - 8), (x + r * 0.25, yb - h + 12)), P2[::-1]]), UMBERW, 0.22, k=1)
+    return body
+
+
+def arch(sk, x, y, w2, h, a=0.9, depth=0.0, dark=0.6, voussoirs=True, col=STONE):
+    """an arch opening in a wall (gate, boat shed): the opening (dark), voussoir ring"""
+    spring = y - h + w2
+    inner = np.vstack([[(x - w2, y)], arc(x, spring, w2, w2, 180, 360, 24), [(x + w2, y)]])
+    outer = np.vstack([[(x - w2 - 26, y)], arc(x, spring, w2 + 26, w2 + 26, 180, 360, 24), [(x + w2 + 26, y)]])
+    pen(sk, inner, 2.6, a)
+    ln(sk, outer[1:-1], w=1.8, a=a * 0.85)
+    if voussoirs:
+        for ang in np.linspace(185, 355, 9):
+            c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            flick(sk, seg((x + c * w2, spring + s_ * w2), (x + c * (w2 + 26), spring + s_ * (w2 + 26))), w=1.2, a=a * 0.7)
+    wash(sk, closed(inner), UMBERW, dark)
+    wash(sk, closed(inner), DARK, dark * 0.5, k=1)
+    return dict(inner=inner, spring=spring)
+
+
+def awning(sk, x0, x1, y, drop=40, a=0.85, col=LINEN, broken=False):
+    pole = 60
+    if broken:
+        P = np.array([(x0, y), (x1, y + drop * 0.4), (x1 - 30, y + drop * 1.8), (x0 + 10, y + drop)], float)
+    else:
+        P = np.array([(x0, y), (x1, y + drop * 0.4), (x1, y + drop), (x0, y + drop * 0.6)], float)
+    sk.occ(P)
+    ln(sk, closed(P), w=1.8, a=a)
+    for k in range(1, 5):
+        xx = x0 + (x1 - x0) * k / 5
+        flick(sk, seg((xx, y + drop * 0.08 * k), (xx, y + drop * (0.6 + 0.08 * k))), w=0.9, a=a * 0.5)
+    wash(sk, P, col, 0.5)
+    if not broken:
+        ln(sk, seg((x1 - 4, y + drop), (x1 - 4, y + drop + pole + 40)), w=2.2, a=a)
+    return P
+
+
+def amphora(sk, x, y, h=70, a=0.9, wa=0.45, col=TERRA, lean=0.0):
+    """an amphora standing on its point (or leaned): body, neck, two handles"""
+    r = h * 0.2
+    pts = [(0, 0), (-r * 0.3, -h * 0.12), (-r, -h * 0.45), (-r * 0.9, -h * 0.68), (-r * 0.35, -h * 0.76),
+           (-r * 0.3, -h * 0.95), (r * 0.3, -h * 0.95), (r * 0.35, -h * 0.76), (r * 0.9, -h * 0.68), (r, -h * 0.45),
+           (r * 0.3, -h * 0.12), (0, 0)]
+    P = smooth(*pts)
+    P = rot(P, (0, 0), lean) + (x, y)
+    sk.occ(P)
+    ln(sk, P, w=1.8, a=a)
+    for sg in (-1, 1):
+        H_ = rot(np.array(arc(sg * r * 0.55, -h * 0.84, r * 0.35, h * 0.08, 90 + sg * 90 - 80, 90 + sg * 90 + 80, 8)),
+                 (0, 0), lean) + (x, y)
+        flick(sk, H_, w=1.4, a=a)
+    wash(sk, P, col, wa)
+    return P
+
+
+def jar(sk, x, y, r=30, h=None, a=0.9, wa=0.45, col=TERRA, lid=False):
+    """a round storage jar (dolium) standing on the ground"""
+    h = h or r * 1.7
+    pts = [(-r * 0.5, 0), (-r, -h * 0.35), (-r * 0.95, -h * 0.7), (-r * 0.45, -h), (r * 0.45, -h), (r * 0.95, -h * 0.7),
+           (r, -h * 0.35), (r * 0.5, 0)]
+    P = smooth(*pts) + (x, y)
+    sk.occ(np.vstack([P, [(x + r * 0.5, y), (x - r * 0.5, y)]]))
+    ln(sk, P, w=1.8, a=a)
+    ln(sk, ell(x, y - h, r * 0.45, r * 0.12, 0, 10), w=1.4, a=a)
+    if lid:
+        sk.inkfill(ellpoly(x, y - h - 2, r * 0.42, r * 0.11, 14), a=0.7)
+    wash(sk, P, col, wa)
+    return P
+
+
+def lamp_oil(sk, x, y, s=1.0, a=0.9, lit=False):
+    """a small clay oil lamp (seen from the side): body, nozzle, handle; lit: an ochre flame (never the accent)"""
+    body = smooth((x - 16 * s, y), (x - 18 * s, y - 8 * s), (x, y - 12 * s), (x + 18 * s, y - 8 * s), (x + 26 * s, y - 6 * s),
+                  (x + 24 * s, y), (x - 16 * s, y))
+    sk.occ(body)
+    ln(sk, body, w=1.5, a=a)
+    flick(sk, arc(x - 20 * s, y - 6 * s, 6 * s, 5 * s, 90, 270, 8), w=1.2, a=a)
+    wash(sk, body, TERRA, 0.45)
+    if lit:
+        fl = smooth((x + 24 * s, y - 6 * s), (x + 20 * s, y - 16 * s), (x + 25 * s, y - 28 * s), (x + 29 * s, y - 16 * s),
+                    (x + 24 * s, y - 6 * s))
+        wash(sk, fl, OCHRE, 0.9)
+        ln(sk, fl, w=1.0, a=0.7)
+    return (x + 25 * s, y - 16 * s)
+
+
+def lamp_stand(sk, x, y, h=150, a=0.9, lit=True):
+    """a tall bronze lampstand with a lamp on top"""
+    ln(sk, seg((x, y), (x, y - h)), w=2.4, a=a)
+    for dx in (-18, 0, 18):
+        flick(sk, seg((x, y - 20), (x + dx, y)), w=1.8, a=a)
+    ln(sk, seg((x - 14, y - h), (x + 14, y - h)), w=2.0, a=a)
+    return lamp_oil(sk, x - 4, y - h - 1, 0.9, a, lit)
+
+
+def brazier(sk, x, y, s=1.0, a=0.9, lit=False):
+    """a bronze brazier on three legs with charcoal in it (shot 053, 258)"""
+    bowl = smooth((x - 60 * s, y - 70 * s), (x - 50 * s, y - 50 * s), (x, y - 42 * s), (x + 50 * s, y - 50 * s), (x + 60 * s, y - 70 * s))
+    rim = np.vstack([bowl, [(x - 60 * s, y - 70 * s)]])
+    sk.occ(rim)
+    pen(sk, bowl, 2.4, a)
+    ln(sk, seg((x - 62 * s, y - 70 * s), (x + 62 * s, y - 70 * s)), w=2.0, a=a)
+    for dx in (-40, 0, 40):
+        P = quad((x + dx * 0.8 * s, y - 46 * s), (x + dx * 1.1 * s, y - 20 * s), (x + dx * 1.2 * s, y))
+        ln(sk, P, w=2.2, a=a)
+        flick(sk, ell(x + dx * 1.2 * s, y - 2, 5 * s, 3 * s, 0, 8), w=1.2, a=a)
+    rng = sk.rng
+    for _ in range(9):
+        cx = x + rng.uniform(-44, 44) * s
+        sk.inkfill(ellpoly(cx, y - 72 * s - rng.uniform(0, 6) * s, 6 * s, 4 * s, 7), a=0.8, dur=0.1)
+    wash(sk, rim, BRONZE, 0.5)
+    if lit:
+        wash(sk, rect(x - 50 * s, y - 90 * s, x + 50 * s, y - 70 * s), OCHRE, 0.6)
+
+
+def fruit_bowl(sk, x, y, s=1.0, a=0.95):
+    """a bowl of pomegranates and walnuts, drawn carefully and larger than usual (shot 052): crowned pomegranates,
+    wrinkled walnuts. Pomegranates in a dull red-brown WINE wash (never the accent)."""
+    bowl = smooth((x - 150 * s, y - 60 * s), (x - 120 * s, y - 10 * s), (x, y), (x + 120 * s, y - 10 * s), (x + 150 * s, y - 60 * s))
+    rng = np.random.default_rng(4)
+    fruits = []
+    for (dx, dy, r, kind) in ((-80, -92, 46, 'p'), (10, -112, 52, 'p'), (92, -88, 42, 'p'), (-30, -60, 24, 'w'),
+                              (40, -58, 22, 'w'), (-112, -62, 20, 'w'), (118, -60, 21, 'w')):
+        cx, cy, rr = x + dx * s, y + dy * s, r * s
+        if kind == 'p':
+            P = np.vstack([arc(cx, cy, rr, rr * 0.95, -60, 240, 30), [(cx - rr * 0.25, cy - rr * 1.05), (cx - rr * 0.18, cy - rr * 1.25),
+                           (cx - rr * 0.05, cy - rr * 1.1), (cx + rr * 0.08, cy - rr * 1.28), (cx + rr * 0.2, cy - rr * 1.08),
+                           (cx + rr * 0.3, cy - rr * 1.22), (cx + rr * 0.5, cy - rr * 0.86)]])
+            sk.occ(P)
+            pen(sk, P, 2.6, a)
+            flick(sk, arc(cx + rr * 0.2, cy - rr * 0.2, rr * 0.5, rr * 0.6, -40, 50, 8), w=1.1, a=0.5)
+            wash(sk, P, WINE, 0.55)
+            wash(sk, ellpoly(cx - rr * 0.35, cy - rr * 0.3, rr * 0.3, rr * 0.22, 12), CREAMW, 0.5, k=1)
+        else:
+            P = ellpoly(cx, cy, rr, rr * 0.85, 18)
+            sk.occ(P)
+            pen(sk, closed(P), 2.0, a)
+            ln(sk, seg((cx - rr * 0.1, cy - rr * 0.85), (cx + rr * 0.05, cy + rr * 0.85)), w=1.2, a=0.8)
+            for _ in range(4):
+                qx = cx + rng.uniform(-0.6, 0.6) * rr
+                flick(sk, wave(qx - rr * 0.2, qx + rr * 0.2, cy + rng.uniform(-0.5, 0.5) * rr, 2, 6), w=0.9, a=0.5)
+            wash(sk, P, BRICK, 0.45)
+        fruits.append((cx, cy, rr))
+    body = np.vstack([bowl, [(x + 150 * s, y - 60 * s), (x - 150 * s, y - 60 * s)]])
+    sk.occ(body)
+    pen(sk, bowl, 2.8, a)
+    ln(sk, ell(x, y - 60 * s, 150 * s, 14 * s, 180, 360, 24), w=1.6, a=a * 0.8)
+    ln(sk, seg((x - 40 * s, y + 2), (x + 40 * s, y + 2)), w=2.2, a=a)
+    wash(sk, body, BRONZE, 0.45)
+    return dict(fruits=fruits, centre=(x, y - 70 * s))
+
+
+def strongbox(sk, x, y, s=1.0, a=0.95, open_=False, empty=True):
+    """an iron-bound wooden chest (shot 088): bands, studs, hasp; open_ shows the empty inside and the raised lid"""
+    w, h = 170 * s, 110 * s
+    B = rect(x - w / 2, y - h, x + w / 2, y)
+    sk.occ(B)
+    pen(sk, closed(B), 2.8, a)
+    for f in (0.2, 0.8):
+        xx = x - w / 2 + w * f
+        ln(sk, seg((xx, y - h), (xx, y)), w=4.0, a=a * 0.8)
+        for yy in np.linspace(y - h + 14, y - 12, 4):
+            sk.inkfill(ellpoly(xx, yy, 3 * s, 3 * s, 6), a=0.8, dur=0.05)
+    wash(sk, B, WOOD, 0.5)
+    if open_:
+        lid = np.array([(x - w / 2, y - h), (x + w / 2, y - h), (x + w / 2 + 10 * s, y - h - 70 * s), (x - w / 2 + 10 * s, y - h - 74 * s)])
+        sk.occ(lid)
+        pen(sk, closed(lid), 2.4, a)
+        wash(sk, lid, WOOD, 0.4)
+        inside = np.array([(x - w / 2 + 8, y - h + 2), (x + w / 2 - 8, y - h + 2), (x + w / 2 - 14, y - h + 30 * s),
+                           (x - w / 2 + 14, y - h + 30 * s)])
+        wash(sk, inside, DARK, 0.6, k=1)
+    else:
+        ln(sk, seg((x - w / 2, y - h + 24 * s), (x + w / 2, y - h + 24 * s)), w=1.8, a=a)
+        ln(sk, closed(rect(x - 10 * s, y - h + 20 * s, x + 10 * s, y - h + 46 * s)), w=1.6, a=a)
+        wash(sk, rect(x - w / 2, y - h, x + w / 2, y - h + 24 * s), IRON, 0.3, k=1)
+    return dict(top=(x, y - h), box=B)
+
+
+def couch(sk, x, y, w=300, s=1.0, a=0.9, col=WINE):
+    """a dining couch (lectus): turned legs, mattress, a raised end"""
+    h = 80 * s
+    top = y - h
+    mat = np.array([(x - w / 2, top), (x + w / 2, top), (x + w / 2, top + 22 * s), (x - w / 2, top + 22 * s)])
+    sk.occ(mat)
+    pen(sk, closed(mat), 2.2, a)
+    wash(sk, mat, col, 0.42)
+    end = smooth((x - w / 2, top), (x - w / 2 - 14 * s, top - 40 * s), (x - w / 2 + 16 * s, top - 52 * s))
+    ln(sk, end, w=2.4, a=a)
+    for xx in (x - w / 2 + 20, x + w / 2 - 20):
+        P = np.array([(xx - 5, top + 22 * s), (xx - 8, y - 30 * s), (xx - 3, y - 18 * s), (xx - 6, y), (xx + 6, y),
+                      (xx + 3, y - 18 * s), (xx + 8, y - 30 * s), (xx + 5, top + 22 * s)])
+        sk.occ(P)
+        ln(sk, P, w=1.6, a=a)
+        wash(sk, P, BRONZE, 0.4)
+    return dict(seat=(x, top), head=(x - w / 2 + 30, top))
+
+
+def bed(sk, x, y, w=320, s=1.0, a=0.9):
+    top = y - 70 * s
+    P = rect(x - w / 2, top, x + w / 2, top + 26 * s)
+    sk.occ(P)
+    pen(sk, closed(P), 2.2, a)
+    wash(sk, P, LINEN, 0.45)
+    for xx in (x - w / 2 + 14, x + w / 2 - 14):
+        ln(sk, seg((xx, top + 26 * s), (xx, y)), w=3.0, a=a)
+    pil = ellpoly(x - w / 2 + 44, top - 6, 36, 14, 16)
+    sk.occ(pil)
+    ln(sk, closed(pil), w=1.6, a=a)
+    wash(sk, pil, CREAMW, 0.5)
+    return dict(top=(x, top), head=(x - w / 2 + 44, top - 6))
+
+
+def bench(sk, x, y, w=260, h=60, a=0.9, col=STONE):
+    P = rect(x - w / 2, y - h, x + w / 2, y - h + 16)
+    sk.occ(P)
+    pen(sk, closed(P), 2.4, a)
+    for xx in (x - w / 2 + 24, x + w / 2 - 24):
+        Q = rect(xx - 10, y - h + 16, xx + 10, y)
+        sk.occ(Q)
+        ln(sk, closed(Q), w=1.8, a=a)
+        wash(sk, Q, col, 0.4)
+    wash(sk, P, col, 0.4)
+    return dict(seat=(x, y - h))
+
+
+def table(sk, x, y, w=220, h=110, a=0.9, round_=False):
+    top = y - h
+    if round_:
+        P = ellpoly(x, top, w / 2, 14, 24)
+        sk.occ(P)
+        pen(sk, closed(P), 2.2, a)
+        ln(sk, seg((x, top + 14), (x, y)), w=4.0, a=a)
+        for dx in (-30, 30):
+            flick(sk, seg((x, y - 20), (x + dx, y)), w=2.2, a=a)
+        wash(sk, P, WOOD, 0.45)
+    else:
+        P = rect(x - w / 2, top, x + w / 2, top + 12)
+        sk.occ(P)
+        pen(sk, closed(P), 2.2, a)
+        for xx in (x - w / 2 + 12, x + w / 2 - 12):
+            ln(sk, seg((xx, top + 12), (xx, y)), w=3.0, a=a)
+        wash(sk, P, WOOD, 0.45)
+    return dict(top=(x, top))
+
+
+def scroll_prop(sk, x, y, w=200, s=1.0, a=0.9, open_=True, lines=5, seed=0):
+    """a papyrus roll: open (two rolled ends with written columns between) or rolled with a tag"""
+    rng = np.random.default_rng(seed)
+    if open_:
+        h = 90 * s
+        sheet_ = rect(x - w / 2, y - h, x + w / 2, y)
+        sk.occ(sheet_)
+        ln(sk, seg((x - w / 2, y - h), (x + w / 2, y - h)), w=1.4, a=a)
+        ln(sk, seg((x - w / 2, y), (x + w / 2, y)), w=1.4, a=a)
+        for xe in (x - w / 2, x + w / 2):
+            R_ = ellpoly(xe, y - h / 2, 12 * s, h / 2 + 4, 16)
+            sk.occ(R_)
+            pen(sk, closed(R_), 2.2, a)
+            wash(sk, R_, OCHRE, 0.45)
+        for k in range(lines):
+            yy = y - h + 16 * s + k * (h - 26 * s) / max(1, lines - 1)
+            xa = x - w / 2 + 22
+            while xa < x + w / 2 - 30:
+                L = rng.uniform(14, 34) * s
+                flick(sk, seg((xa, yy), (min(x + w / 2 - 24, xa + L), yy + rng.uniform(-0.6, 0.6))), w=1.1, a=0.65)
+                xa += L + 6
+        wash(sk, sheet_, CREAMW, 0.55)
+        return dict(sheet=sheet_, lines=[(x - w / 2 + 22, y - h + 16 * s + k * (h - 26 * s) / max(1, lines - 1), x + w / 2 - 24)
+                                         for k in range(lines)])
+    R_ = rect(x - w / 2, y - 22 * s, x + w / 2, y)
+    sk.occ(R_)
+    pen(sk, closed(R_), 2.2, a)
+    ln(sk, ell(x + w / 2, y - 11 * s, 6 * s, 11 * s, 0, 12), w=1.4, a=a)
+    wash(sk, R_, OCHRE, 0.4)
+    return dict(sheet=R_)
+
+
+def tablet_prop(sk, x, y, s=1.0, a=0.95, written=0.6, stylus=False, seed=1, ang=0.0):
+    """a wax tablet: a wooden frame round a dark wax field with scratched lines (written = share filled)"""
+    rng = np.random.default_rng(seed)
+    w, h = 220 * s, 150 * s
+    out = rect(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+    inn = rect(x - w / 2 + 16 * s, y - h / 2 + 16 * s, x + w / 2 - 16 * s, y + h / 2 - 16 * s)
+    if ang:
+        out, inn = rot(out, (x, y), ang), rot(inn, (x, y), ang)
+    sk.occ(out)
+    pen(sk, closed(out), 2.6, a)
+    ln(sk, closed(inn), w=1.6, a=a)
+    wash(sk, out, WOOD, 0.45)
+    wash(sk, inn, DARK, 0.45, k=1)
+    rows = 6
+    lines = []
+    for k in range(rows):
+        yy = y - h / 2 + 30 * s + k * 18 * s
+        xe = x - w / 2 + 26 * s + (w - 52 * s) * (1.0 if (k + 1) / rows <= written else max(0.0, written * rows - k))
+        if xe <= x - w / 2 + 30 * s:
+            break
+        xa = x - w / 2 + 26 * s
+        while xa < xe:
+            L = rng.uniform(8, 22) * s
+            q = seg((xa, yy), (min(xe, xa + L), yy + rng.uniform(-0.6, 0.6)), 3)
+            if ang:
+                q = rot(q, (x, y), ang)
+            sk.items.append(('s', q, 1.4, 0.8, sk.layer, sk.t, 0.05))
+            sk.t += 0.012
+            xa += L + 5 * s
+        lines.append((x - w / 2 + 26 * s, yy, xe))
+    if stylus:
+        P = seg((x + w / 2 + 10, y + h / 2), (x + w / 2 + 100 * s, y - h / 2 + 10))
+        ln(sk, P, w=3.0, a=a)
+    return dict(field=inn, lines=lines, end=(lines[-1][2], lines[-1][1]) if lines else (x, y))
+
+
+def cart(sk, x, y, s=1.0, a=0.9, f=1, wheel_rot=0.0):
+    """a two-wheeled cart (side view), shafts toward +x*f"""
+    r = 46 * s
+    c = (x, y - r)
+    W_ = ellpoly(c[0], c[1], r, r, 28)
+    sk.occ(W_)
+    pen(sk, closed(W_), 2.6, a)
+    for k in range(6):
+        ang = wheel_rot + k * math.pi / 3
+        flick(sk, seg(c, (c[0] + math.cos(ang) * r, c[1] + math.sin(ang) * r)), w=1.4, a=a)
+    bed_ = rect(x - 110 * s, y - r - 46 * s, x + 90 * s, y - r - 14 * s)
+    sk.occ(bed_)
+    pen(sk, closed(bed_), 2.4, a)
+    ln(sk, seg((x + 90 * s * f if f > 0 else x - 110 * s, y - r - 22 * s), (x + 220 * s * f, y - r - 4 * s)), w=2.2, a=a)
+    wash(sk, bed_, WOOD, 0.45)
+    wash(sk, W_, WOOD, 0.3)
+    return dict(hub=c)
+
+
+def tomb_front(sk, x, y, w=150, h=200, kind='altar', a=0.9, seed=0):
+    """a tomb beside the road outside the gate: 'altar' (a block with a cornice), 'exedra' (a curved bench),
+    'aedicula' (a small temple front)"""
+    rng = np.random.default_rng(seed)
+    if kind == 'exedra':
+        P = np.vstack([[(x - w / 2, y)], arc(x, y - h * 0.2, w / 2, h * 0.5, 180, 360, 20), [(x + w / 2, y)]])
+        sk.occ(np.vstack([P, [(x - w / 2, y)]]))
+        pen(sk, P, 2.4, a)
+        ln(sk, seg((x - w / 2 + 10, y - h * 0.18), (x + w / 2 - 10, y - h * 0.18)), w=1.6, a=a)
+        wash(sk, P, STONE, 0.4)
+        return P
+    base = rect(x - w / 2, y - h * 0.18, x + w / 2, y)
+    body = rect(x - w * 0.4, y - h * 0.8, x + w * 0.4, y - h * 0.18)
+    corn = rect(x - w * 0.47, y - h * 0.9, x + w * 0.47, y - h * 0.8)
+    for P in (base, body, corn):
+        sk.occ(P)
+    for P in (base, body, corn):
+        pen(sk, closed(P), 2.2, a)
+    if kind == 'aedicula':
+        tri = np.array([(x - w * 0.47, y - h * 0.9), (x, y - h * 1.08), (x + w * 0.47, y - h * 0.9)])
+        sk.occ(tri)
+        pen(sk, tri, 2.2, a)
+        wash(sk, tri, STONE, 0.35)
+    else:
+        for sg in (-1, 1):
+            flick(sk, ell(x + sg * w * 0.38, y - h * 0.95, 9, 9, 0, 10), w=1.4, a=a)
+    # a blank inscription panel (ruled strokes, no real name)
+    ln(sk, closed(rect(x - w * 0.28, y - h * 0.66, x + w * 0.28, y - h * 0.42)), w=1.3, a=a * 0.8)
+    for k in range(3):
+        yy = y - h * 0.62 + k * h * 0.06
+        flick(sk, seg((x - w * 0.22, yy), (x + w * (0.22 - 0.06 * k), yy)), w=1.0, a=0.5)
+    for P in (base, body, corn):
+        wash(sk, P, STONE, 0.4)
+    wash(sk, rect(x + w * 0.15, y - h * 0.8, x + w * 0.4, y - h * 0.18), UMBERW, 0.2, k=1)
+    return body
+
+
+def sailcloth(sk, x, y, w=300, a=0.85):
+    """a sail spread on the sand (shot 207)"""
+    P = np.array([(x - w / 2, y + 6), (x + w / 2, y + 2), (x + w / 2 - 20, y - 22), (x - w / 2 + 16, y - 18)])
+    sk.occ(P)
+    ln(sk, closed(P), w=1.8, a=a)
+    for k in range(1, 5):
+        flick(sk, seg((x - w / 2 + w * k / 5, y + 4), (x - w / 2 + w * k / 5 + 6, y - 19)), w=0.9, a=0.4)
+    wash(sk, P, LINEN, 0.5)
+    return P
+
+
+def stepping_stones(sk, x, y, n=3, a=0.9, w=56, gap=70):
+    out = []
+    for k in range(n):
+        xx = x + (k - (n - 1) / 2) * gap
+        P = smooth((xx - w / 2, y), (xx - w / 2 + 6, y - 26), (xx + w / 2 - 6, y - 28), (xx + w / 2, y))
+        sk.occ(np.vstack([P, [(xx - w / 2, y)]]))
+        pen(sk, P, 2.4, a)
+        wash(sk, np.vstack([P, [(xx - w / 2, y)]]), STONE, 0.5)
+        out.append((xx, y - 28))
+    return out
+
+
+def lamp_glow(sk, x, y, r=110, a=0.85):
+    """the light round a lit lamp at night: GLOW washes on three layers for a soft falloff"""
+    L = sk.layer
+    for k, (rr, aa) in enumerate(((r, a * 0.7), (r * 0.6, a * 0.8), (r * 0.3, a))):
+        sk.on(L + k * 0.01)
+        sk.glow(ellpoly(x, y, rr, rr * 0.9, 24), a=aa, dur=0.6)
+    sk.on(L)
+
+
+
+
+# =================================================================== shared pieces of the bay
+def cone_profile(cx, base_y, half_w, h, flat=0.08, n=40, seed=0, burnt=False):
+    """the mountain of 79: ONE broad cone with gently concave flanks and a small flat top (Strabo); points left to
+    right along the skyline"""
+    rng = np.random.default_rng(seed)
+    xs = np.linspace(-1, 1, n)
+    ax = np.abs(xs)
+    prof = np.where(ax < flat, 1.0, 1.0 - np.clip((ax - flat) / (1 - flat), 0, 1) ** 0.72)
+    prof = prof - 0.04 * np.sin(xs * 9 + seed) * (1 - ax) * (0.5 if not burnt else 1.4)
+    ys = base_y - h * np.clip(prof, 0, 1) + rng.normal(0, 0.6, n)
+    return np.stack([cx + xs * half_w, ys], 1)
+
+
+def flank_shade(cone, base_y, k=0.45):
+    """the shaded right flank of a cone as a tapering sliver (no vertical edge under the summit)"""
+    n = len(cone)
+    R_ = cone[n // 2:]
+    top = R_[0]
+    inner = np.stack([top[0] + (R_[:, 0] - top[0]) * k, R_[:, 1] + (base_y - R_[:, 1]) * 0.0], 1)
+    inner[:, 1] = top[1] + (R_[:, 1] - top[1]) * 0.0 + (base_y - top[1]) * np.linspace(0, 1, len(R_))
+    return np.vstack([R_, inner[::-1]])
+
+
+def far_shore(sk, R, x0, x1, y_hor, mx, half_w=300, h=110, a=0.85, green=True, tod='noon', seed=0, haze=0.0,
+              layer=1):
+    """the far shore of the bay seen from Misenum: a low coast line with the one mountain (summit near (mx, y_hor-h)).
+    Returns the summit (x, y) and the skyline points."""
+    sk_ = R.L(layer)
+    rng = np.random.default_rng(seed)
+    # low coastal hills each side of the cone
+    left = smooth((x0 - 20, y_hor - 6), (mx - half_w * 1.4, y_hor - 14), (mx - half_w * 1.05, y_hor - 10))
+    right = smooth((mx + half_w * 1.05, y_hor - 9), (mx + half_w * 1.7, y_hor - 22), (mx + half_w * 2.2, y_hor - 30),
+                   (x1 + 20, y_hor - 12))
+    cone = cone_profile(mx, y_hor - 4, half_w, h, seed=seed)
+    sky_ = np.vstack([left, cone, right])
+    body = np.vstack([sky_, [(x1 + 20, y_hor + 2), (x0 - 20, y_hor + 2)]])
+    sk_.occ(body)
+    pen(sk_, cone, 2.6, a)
+    ln(sk_, left, w=1.6, a=a * 0.7)
+    ln(sk_, right, w=1.6, a=a * 0.7)
+    # slope hatching on the shaded right flank
+    for i in range(len(cone) // 2 + 2, len(cone) - 2, 2):
+        x, y = cone[i]
+        L = rng.uniform(10, 26)
+        flick(sk_, seg((x - 2, y + 4), (x - 2 - L * 0.45, y + 4 + L)), w=1.0, a=0.4 * a)
+    col = VINE if (green and tod in ('noon',)) else OLIVE
+    wash(sk_, body, col, 0.34 if green else 0.3)
+    wash(sk_, flank_shade(cone, y_hor), OLIVE, 0.2, k=1)
+    if haze > 0:
+        wash(sk_, body, SKYW, haze, k=2)
+    top = cone[len(cone) // 2]
+    return dict(summit=(float(top[0]), float(top[1])), skyline=sky_, cone=cone)
+
+
+def _parapet(sk, R, x0, x1, top, bot, floor_y, a=0.95, balusters=True, seed=0):
+    """the terrace parapet: a coping slab over a balustrade, the terrace floor in front"""
+    sk_ = R.L(5)
+    rng = np.random.default_rng(seed)
+    cop = rect(x0 - 30, top, x1 + 30, top + 34)
+    wallr = rect(x0 - 30, top + 34, x1 + 30, bot)
+    sk_.occ(cop)
+    sk_.occ(wallr)
+    pen(sk_, seg((x0 - 30, top), (x1 + 30, top)), 3.4, a)
+    pen(sk_, seg((x0 - 30, top + 34), (x1 + 30, top + 34)), 2.6, a)
+    pen(sk_, seg((x0 - 30, bot), (x1 + 30, bot)), 2.4, a)
+    if balusters:
+        x = x0 + 30
+        while x < x1:
+            P = smooth((x - 12, bot), (x - 18, bot - 30), (x - 9, bot - (bot - top - 34) * 0.55), (x - 15, top + 40))
+            Q = P.copy()
+            Q[:, 0] = 2 * x - Q[:, 0]
+            ln(sk_, P, w=1.6, a=a * 0.85)
+            ln(sk_, Q, w=1.6, a=a * 0.85)
+            body = np.vstack([P, Q[::-1]])
+            wash(sk_, body, STONE, 0.3)
+            x += 74
+    else:
+        # a solid wall with stone joints
+        for k in range(1, 4):
+            yy = top + 34 + (bot - top - 34) * k / 4
+            flick(sk_, seg((x0 - 30, yy), (x1 + 30, yy)), w=0.9, a=0.35)
+    wash(sk_, cop, STONE, 0.5)
+    wash(sk_, wallr, STONE, 0.22, k=1)
+    # joints in the coping
+    x = x0 + rng.uniform(60, 160)
+    while x < x1:
+        flick(sk_, seg((x, top + 2), (x, top + 32)), w=1.2, a=0.6)
+        x += rng.uniform(200, 320)
+    # the floor: big stone flags in perspective
+    sk2 = R.L(4)
+    fl = rect(x0 - 30, bot, x1 + 30, 1100)
+    sk2.occ(fl)
+    for k in range(4):
+        yy = bot + (1100 - bot) * (k + 1) ** 1.6 / 4 ** 1.6
+        flick(sk2, seg((x0 - 30, yy), (x1 + 30, yy)), w=1.0 + 0.3 * k, a=0.45)
+    cx = (x0 + x1) / 2
+    for dx in np.linspace(-1.2, 1.2, 9):
+        flick(sk2, seg((cx + dx * 500, bot), (cx + dx * 1100, 1100)), w=1.0, a=0.35)
+    wash(sk2, fl, STONE, 0.28)
+    return dict(top=top, bot=bot)
+
+
+# =================================================================== S1 Misenum (noon .. evening)
+def set_misenum(sk, variant='terrace', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None,
+                tod='noon', ash=0.0, pale=False, seed=11, ink_from=0.0, column_room=True):
+    """S1 Misenum: the villa terrace and parapet over the bay, colonnade, upper platform, house door, harbour.
+      'terrace'   OPENING FRAME: the parapet across the lower third, open water, the far shore with one low mountain.
+                  anchors: summit (column base), stand_l/stand_c/stand_r (feet points behind the parapet, figures from
+                  behind, s ~ 2.2), parapet_top, horizon, sightline (from terrace to the far shore)
+      'steps'     the terrace edge with a flight of steps down to the left; the harbour below; anchors steps[k], top,
+                  bottom, run (path of the small figures to the harbour)
+      'colonnade' a sunny colonnade, columns with four vignette bays (couch in the sun, plunge bath, tray, table of
+                  scrolls); width 2600 recommended; anchors bays[k] (x, floor y), reader (seat in the last bay)
+      'upper'     a flight of steps rising away to a higher platform with a rail, the bay opening beyond; anchors
+                  steps[k] (figure feet going up, smaller as they rise), rail, summit
+      'door'      the house door on a path: anchors door, sill, path (runner coming up), step (where tablets lie)
+      'harbour'   the quay, slipways with hulls, the small fast boat at the quay; anchors quay_y, boat, slips[k], summit
+      'table'     the boy's small table on the terrace in the foreground (scroll, wax tablet, stylus), the bay and the
+                  mountain over its top edge; anchors tablet, scroll, summit
+    tod: 'noon' (default), 'grey', 'dusk'. Leave the sky clear above the summit: fx.column draws the cloud."""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080), ppm=135.0)
+    sk_ = R.L(0)
+    if variant == 'terrace':
+        yh = 560
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.66, half_w=250, h=96, tod=tod, seed=seed)
+        sea(R.L(2), x0, X1, yh, 780, a=0.7, wa=0.3)
+        # a far headland at the left edge (Misenum's own coast) to frame the water
+        ridge(R.L(3), [(x0 - 40, 610), (x0 + 90, 602), (x0 + 210, 618), (x0 + 330, 650), (x0 + 420, 700)], col=OLIVE, wa=0.3, base=800, shade=0.3)
+        for k, (bx, by) in enumerate(((x0 + 70, 606), (x0 + 150, 606))):
+            cypress(R.L(3), bx, by + 6, h=70 + 20 * k, wa=0.4)
+        # a small sail far out on the bay
+        sl_ = R.L(2)
+        sx = x0 + width * 0.34
+        ln(sl_, smooth((sx, 600), (sx + 10, 580), (sx + 4, 556)), w=1.4)
+        wash(sl_, np.array([(sx, 600), (sx + 10, 580), (sx + 4, 556), (sx - 2, 600)]), LINEN, 0.5)
+        flick(sl_, seg((sx - 16, 602), (sx + 18, 602)), w=1.6)
+        par = _parapet(sk, R, x0, X1, 760, 905, 905, seed=seed)
+        # a potted shrub and a column base at the right edge (the villa)
+        column_ion(R.L(6), X1 - 110, 905, 960, r=48, wa=0.38)
+        for px in (x0 + width * 0.12,):
+            jar(R.L(7), px, 1020, r=70, h=110, wa=0.45)
+            for k in range(7):
+                bush(R.L(7), px - 60 + k * 20, 905 - (k % 2) * 16, r=34, wa=0.45)
+        an.update(summit=fs['summit'], horizon=yh, parapet_top=760, floor=905,
+                  stand_l=(x0 + width * 0.3, 1060), stand_c=(x0 + width * 0.45, 1070), stand_r=(x0 + width * 0.62, 1065),
+                  sightline=[(x0 + width * 0.42, 700), fs['summit']])
+        an['ground'] = lambda x: 1062.0
+    elif variant == 'table':
+        yh = 470
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.7, half_w=210, h=80, tod=tod, seed=seed)
+        sea(R.L(2), x0, X1, yh, 640, a=0.65, wa=0.3)
+        _parapet(sk, R, x0, X1, 630, 720, 720, balusters=False, seed=seed)
+        # the table top, close, filling the lower part
+        s2 = R.L(7)
+        top = np.array([(x0 - 40, 820), (X1 + 40, 800), (X1 + 40, 1100), (x0 - 40, 1100)])
+        s2.occ(top)
+        pen(s2, seg((x0 - 40, 820), (X1 + 40, 800)), 3.2)
+        for k in range(5):
+            flick(s2, seg((x0 - 40, 860 + 50 * k), (X1 + 40, 842 + 50 * k)), w=0.9, a=0.3)
+        wash(s2, top, WOOD, 0.4)
+        s3 = R.L(8)
+        sc = scroll_prop(s3, x0 + width * 0.36, 930, w=560, s=1.5, lines=5, seed=seed)
+        tb = tablet_prop(s3, x0 + width * 0.74, 960, s=1.1, written=0.5, seed=seed, ang=-0.06)
+        ln(s3, seg((x0 + width * 0.74 + 140, 1020), (x0 + width * 0.74 + 250, 900)), w=3.2)     # the stylus
+        an.update(summit=fs['summit'], horizon=yh, tablet=(x0 + width * 0.74, 960), scroll=(x0 + width * 0.36, 880),
+                  tablet_end=tb['end'], table_y=810)
+        an['ground'] = lambda x: 1062.0
+    elif variant == 'steps':
+        yh = 430
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.78, half_w=180, h=70, tod=tod, seed=seed)
+        sea(R.L(2), x0, X1, yh, 820, a=0.6, wa=0.3)
+        # harbour basin lower left: a mole and small hulls
+        hb = R.L(3)
+        mole = smooth((x0 - 20, 700), (x0 + 300, 690), (x0 + 520, 720), (x0 + 600, 760))
+        pen(hb, mole, 2.4)
+        wash(hb, np.vstack([mole, [(x0 + 600, 790), (x0 - 20, 790)]]), STONE, 0.4)
+        for k in range(5):
+            hx = x0 + 120 + k * 95
+            hull = smooth((hx - 34, 760), (hx - 26, 774), (hx + 26, 774), (hx + 40, 756))
+            pen(hb, hull, 1.8)
+            flick(hb, seg((hx, 762), (hx, 712)), w=1.2)
+            wash(hb, np.vstack([hull, [(hx - 34, 760)]]), HULL, 0.5)
+        gd = R.L(4)
+        gr = rect(x0 - 30, 800, X1 + 30, 1100)
+        gd.occ(gr)
+        ln(gd, wave(x0 - 30, x0 + width * 0.5, 800, 3, 120), w=1.4, a=0.6)
+        wash(gd, gr, SAGE, 0.32)
+        for k in range(14):
+            bush(gd, x0 + 40 + k * 70, 840 + (k % 3) * 18, r=26, wa=0.3)
+        # terrace (upper right) and the steps descending left
+        tr = R.L(5)
+        terr = np.array([(x0 + width * 0.52, 640), (X1 + 30, 640), (X1 + 30, 700), (x0 + width * 0.52 + 300, 700)])
+        tr.occ(terr)
+        pen(tr, seg((x0 + width * 0.52, 640), (X1 + 30, 640)), 3.0)
+        wash(tr, terr, STONE, 0.3)
+        st = []
+        n = 9
+        for k in range(n + 1):
+            f = k / n
+            xa = x0 + width * (0.52 - 0.42 * f)
+            ya = 640 + 330 * f
+            xb = xa + 260 - 60 * f
+            st.append(((xa + xb) / 2, ya))
+            pen(tr, seg((xa, ya), (xb, ya)), 2.0 + 0.6 * f, 0.9)
+            if k < n:
+                flick(tr, seg((xa, ya), (xa - 47, ya + 37)), w=1.4)
+        wallp = np.array([(x0 + width * 0.52 + 260, 640), (x0 + width * 0.1 + 200, 970), (x0 + width * 0.1 + 200, 1100),
+                          (X1 + 30, 1100), (X1 + 30, 640)])
+        tr.occ(wallp)
+        pen(tr, seg((x0 + width * 0.52 + 260, 640), (x0 + width * 0.1 + 200, 970)), 2.4)
+        wash(tr, wallp, STONE, 0.3, k=2)
+        for k in range(1, 6):
+            flick(tr, seg((x0 + width * 0.52 + 260 - 62 * k, 640 + 66 * k), (X1 + 30, 640 + 66 * k)), w=0.9, a=0.3)
+        ln(tr, seg((x0 + width * 0.52 + 300, 700), (X1 + 30, 700)), w=1.6, a=0.7)
+        wash(tr, np.array([(x0 + width * 0.52, 640), (x0 + width * 0.52 + 260, 640), (x0 + width * 0.1 + 200, 970),
+                           (x0 + width * 0.1, 970)]), STONE, 0.42, k=1)
+        an.update(summit=fs['summit'], horizon=yh, steps=st, top=st[0], bottom=st[-1],
+                  run=[st[-1], (x0 + 520, 900), (x0 + 360, 800)])
+        an['ground'] = lambda x: 1000.0
+    elif variant == 'colonnade':
+        floor = 900
+        sky_light(sk, R, x0, X1, 0, 620, tod, an)
+        # the garden beyond: a low hedge and the sea far behind
+        sea(R.L(1), x0, X1, 600, 700, a=0.5, wa=0.25)
+        bk = R.L(2)
+        for x in np.arange(x0 + 40, X1, 160):
+            bush(bk, x + sk.rng.uniform(-30, 30), 720, r=60, wa=0.35)
+        # back wall of the portico with a painted dado
+        wl = R.L(3)
+        wall_block(wl, x0 - 20, 330, X1 + 20, floor, col=PLASTER, wa=0.3)
+        n = max(5, int(width / 420))
+        xs = np.linspace(x0 + 160, X1 - 160, n)
+        bays = []
+        for i in range(n - 1):
+            cx = (xs[i] + xs[i + 1]) / 2
+            bays.append((cx, floor))
+            # each bay has a pale garden opening (the light) in the back wall
+            wash(wl, rect(xs[i] + 50, 380, xs[i + 1] - 50, floor - 120), SKYW, 0.45, k=2)
+            ln(wl, closed(rect(xs[i] + 50, 380, xs[i + 1] - 50, floor - 120)), w=1.6, a=0.7)
+        roof = R.L(4)
+        ent = rect(x0 - 20, 230, X1 + 20, 300)
+        roof.occ(ent)
+        pen(roof, seg((x0 - 20, 300), (X1 + 20, 300)), 3.0)
+        pen(roof, seg((x0 - 20, 230), (X1 + 20, 230)), 2.6)
+        wash(roof, ent, STONE, 0.4)
+        tiles(roof, x0 - 20, X1 + 20, 230, h=40)
+        cl = R.L(6)
+        for x in xs:
+            column_ion(cl, x, floor, floor - 300, r=24)
+        fl = R.L(5)
+        frect = rect(x0 - 20, floor, X1 + 20, 1100)
+        fl.occ(frect)
+        pen(fl, seg((x0 - 20, floor), (X1 + 20, floor)), 2.6)
+        wash(fl, frect, STONE, 0.3)
+        wash(fl, rect(x0 - 20, floor, X1 + 20, 1100), OCHRE, 0.12, k=1)
+        # vignettes: a couch in the sun, a plunge bath, a tray, a table of scrolls
+        vg = R.L(7)
+        kinds = ['couch', 'bath', 'tray', 'scrolls']
+        for i, (bx, by) in enumerate(bays[:4]):
+            k = kinds[i % 4]
+            if k == 'couch':
+                couch(vg, bx, by, w=230, col=LINEN)
+                soft = ellpoly(bx, by - 120, 160, 120, 20)
+                wash(vg, soft, OCHRE, 0.18, k=2)
+            elif k == 'bath':
+                P = np.array([(bx - 140, by), (bx + 140, by), (bx + 110, by + 40), (bx - 110, by + 40)])
+                vg.occ(P)
+                pen(vg, closed(P), 2.2)
+                for j in range(3):
+                    flick(vg, wave(bx - 100, bx + 100, by + 14 + 8 * j, 2, 30), w=1.0, a=0.5)
+                wash(vg, P, SEA, 0.45)
+            elif k == 'tray':
+                table(vg, bx, by, w=150, h=95, round_=True)
+                for dx in (-30, 6, 36):
+                    jar(vg, bx + dx, by - 96, r=10, h=24, wa=0.5)
+            else:
+                table(vg, bx, by, w=220, h=105)
+                for j in range(4):
+                    scroll_prop(vg, bx - 60 + j * 40, by - 106 - (j % 2) * 18, w=60, s=0.8, open_=False)
+        an.update(bays=bays, reader=(bays[min(3, len(bays) - 1)][0] + 70, floor), floor=floor,
+                  columns=[(float(x), floor) for x in xs])
+        an['ground'] = lambda x: float(floor + 60)
+    elif variant == 'upper':
+        yh = 470
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.6, half_w=230, h=88, tod=tod, seed=seed)
+        sea(R.L(2), x0, X1, yh, 640, a=0.6, wa=0.3)
+        # the upper platform's rail across the middle, the flight rising to it from the bottom of the frame
+        rl = R.L(4)
+        plat = rect(x0 - 30, 620, X1 + 30, 700)
+        rl.occ(plat)
+        pen(rl, seg((x0 - 30, 620), (X1 + 30, 620)), 2.6)
+        wash(rl, plat, STONE, 0.35)
+        for x in np.arange(x0 + 20, X1, 90):
+            ln(rl, seg((x, 620), (x, 560)), w=1.6, a=0.8)
+        pen(rl, seg((x0 - 30, 560), (X1 + 30, 560)), 2.6)
+        cx = x0 + width * 0.5
+        stp = R.L(6)
+        steps_ = []
+        n = 8
+        for k in range(n):
+            f = k / (n - 1)
+            y = 1080 - 380 * f ** 0.9
+            hw = 420 - 260 * f
+            P = rect(cx - hw, y - 380 / n * 0.9, cx + hw, y)
+            stp.occ(P)
+            pen(stp, seg((cx - hw, y), (cx + hw, y)), 2.6 - f)
+            wash(stp, P, STONE, 0.3 + 0.1 * (k % 2))
+            steps_.append((cx, y - 8))
+        for sg in (-1, 1):
+            side = np.array([(cx + sg * 430, 1100), (cx + sg * 160, 700), (cx + sg * 1200, 700), (cx + sg * 1200, 1100)])
+            stp.occ(side)
+            pen(stp, seg((cx + sg * 430, 1090), (cx + sg * 160, 700)), 2.6)
+            ln(stp, seg((cx + sg * 160, 700), (cx + sg * 1200, 700)), w=2.0)
+            wash(stp, side, STONE, 0.38, k=3)
+            for k in range(1, 5):
+                flick(stp, seg((cx + sg * (160 + 67 * k), 700 + 95 * k), (cx + sg * 1200, 700 + 95 * k)), w=0.9, a=0.3)
+        an.update(summit=fs['summit'], horizon=yh, steps=steps_, rail=(cx, 620))
+        an['ground'] = lambda x: 1060.0
+    elif variant == 'door':
+        sky_light(sk, R, x0, X1, 0, 600, tod, an)
+        # a garden slope with a path winding up from the lower left to the door at right
+        bg = R.L(1)
+        ridge(bg, [(x0 - 20, 560), (x0 + width * 0.3, 520), (x0 + width * 0.6, 545), (X1 + 20, 500)], col=OLIVE, wa=0.25,
+              base=1100, shade=0.2)
+        for x in (x0 + 180, x0 + 420, x0 + 700):
+            cypress(R.L(2), x, 640, h=300)
+        hs = R.L(4)
+        wall_block(hs, x0 + width * 0.55, 260, X1 + 40, 900, col=PLASTER, wa=0.45)
+        tiles(hs, x0 + width * 0.55, X1 + 40, 260, h=40)
+        d = door(hs, x0 + width * 0.74, 880, w2=80, h=300, open_=False)
+        # the step in front of the door (tablets go here)
+        stp = R.L(5)
+        st = rect(x0 + width * 0.74 - 150, 880, x0 + width * 0.74 + 150, 920)
+        stp.occ(st)
+        pen(stp, closed(st), 2.2)
+        wash(stp, st, STONE, 0.45)
+        # the path
+        pth = R.L(3)
+        L_ = smooth((x0 + 60, 1100), (x0 + width * 0.25, 1000), (x0 + width * 0.42, 960), (x0 + width * 0.62, 925), n=60)
+        R_ = smooth((x0 + 360, 1100), (x0 + width * 0.32, 1030), (x0 + width * 0.48, 985), (x0 + width * 0.66, 935), n=60)
+        ln(pth, L_, w=2.0)
+        ln(pth, R_, w=2.0)
+        wash(pth, np.vstack([L_, R_[::-1]]), OCHRE, 0.25)
+        wash(pth, rect(x0 - 20, 560, X1 + 20, 1100), SAGE, 0.25)
+        mid = (L_ + R_) / 2
+        an.update(door=d['sill'], sill=(x0 + width * 0.74, 880), step=(x0 + width * 0.74, 880), path=mid)
+        an['ground'] = lambda x: float(np.interp(x, mid[:, 0], mid[:, 1])) if x < mid[-1][0] else 900.0
+    elif variant == 'harbour':
+        yh = 450
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.7, half_w=200, h=76, tod=tod, seed=seed)
+        sea(R.L(2), x0, X1, yh, 860, a=0.6, wa=0.32)
+        # slipways along the left: sloping ramps with big hulls drawn up, roofs over some
+        sl = R.L(3)
+        slips = []
+        for k in range(4):
+            bx = x0 + 120 + k * 230
+            ramp = np.array([(bx - 90, 640), (bx + 90, 640), (bx + 120, 820), (bx - 60, 820)])
+            sl.occ(ramp)
+            ln(sl, closed(ramp), w=1.6)
+            wash(sl, ramp, STONE, 0.35)
+            roof_pitch(sl, bx - 90, bx + 90, 520, 60, wa=0.35)
+            for xx in (bx - 90, bx + 90):
+                ln(sl, seg((xx, 520), (xx, 640)), w=2.0)
+            slips.append((bx + 15, 730))
+        # the quay across the foreground
+        q = R.L(6)
+        quay = rect(x0 - 30, 900, X1 + 30, 1100)
+        q.occ(quay)
+        pen(q, seg((x0 - 30, 900), (X1 + 30, 900)), 3.2)
+        for x in np.arange(x0 + 40, X1, 150):
+            flick(q, seg((x, 900), (x - 10, 1100)), w=1.2, a=0.5)
+        wash(q, quay, STONE, 0.42)
+        for x in (x0 + width * 0.45, x0 + width * 0.8):
+            post = rect(x - 14, 860, x + 14, 905)
+            q.occ(post)
+            pen(q, closed(post), 2.2)
+            wash(q, post, WOOD, 0.5)
+        an.update(summit=fs['summit'], horizon=yh, quay_y=900, slips=slips, boat=(x0 + width * 0.6, 905))
+        an['ground'] = lambda x: 1000.0
+    else:
+        raise ValueError(variant)
+    ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
+
+
+# =================================================================== S5 the mountain
+def set_mountain(sk, variant='long', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon',
+                 ash=0.0, pale=False, seed=21, ink_from=0.0, burnt=False):
+    """S5 the mountain. The column itself is fx.column (put its base at an['summit']).
+      'long'        from Misenum across the bay: a low horizon, the far shore with the cone; huge sky for the column
+      'ridges'      three or four overlapping ridges in haze; the column rises from somewhere among them (shot 062);
+                    anchors summit (behind the second ridge)
+      'green'       the single broad cone close, green wash to the top, woods as soft stipple (shot 042)
+      'street_end'  the cone seen over Pompeii's rooftops from the street's end (shot 042 framing)
+      'vines'       the lower slopes: vine rows in long strokes, pickers' places, a wine jar in the foreground (043);
+                    anchors pickers [(x, y)], jar
+      'summit'      Strabo's summit: a flat barren grey top, pitted sooty rocks 'as if eaten by fire' (045-047);
+                    anchors hollow (where the ember spark goes)
+      'slope'       the slope the surge comes down: a gully, a field wall, a vineyard (171, 167); anchors gully (path
+                    down the slope, top to bottom), wall
+    tod: noon | grey | dusk | night | black | dawn. burnt=True: the flanks grey (after the eruption)."""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080), ppm=135.0)
+    rng = np.random.default_rng(seed)
+    green = tod in ('noon',) and not burnt
+    if variant == 'long':
+        yh = 760
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.42, half_w=330, h=130, tod=tod, seed=seed, green=green)
+        sea(R.L(2), x0, X1, yh, 1100, a=0.65, wa=0.3)
+        an.update(summit=fs['summit'], horizon=yh)
+    elif variant == 'ridges':
+        yh = 760
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        sea(R.L(4), x0, X1, yh, 1100, a=0.6, wa=0.3)
+        profiles = [(620, 0.55, 0.14), (660, 0.45, 0.2), (700, 0.38, 0.28), (735, 0.3, 0.38)]
+        summit = None
+        for k, (yb, amp, haze) in enumerate(profiles):
+            pts = []
+            for i in range(9):
+                f = i / 8
+                pts.append((x0 - 40 + (width + 80) * f, yb - 90 * amp * math.sin(math.pi * f * (1.2 + 0.3 * k) + k) -
+                            rng.uniform(0, 30) * amp))
+            sk_ = R.L(1 + k * 0.5 if False else 1)
+            sk_.on(R.L0 + 1 + k * 0.01)
+            P = ridge(sk_, pts, col=OLIVE, wa=0.2 + 0.05 * k, base=yh + 4, shade=0.2, a=0.55 + 0.12 * k)
+            wash(sk_, np.vstack([P, [(X1 + 40, yh), (x0 - 40, yh)]]), SKYW, 0.35 - 0.08 * k, k=2)
+            if k == 1:
+                i = int(len(P) * 0.55)
+                summit = (float(P[i][0]), float(P[i][1]))
+        an.update(summit=summit, horizon=yh)
+    elif variant in ('green', 'street_end'):
+        yb = 900 if variant == 'green' else 640
+        sky_light(sk, R, x0, X1, 0, yb, tod, an)
+        mx = x0 + width * 0.5
+        hw, h = (820, 560) if variant == 'green' else (560, 300)
+        cone = cone_profile(mx, yb, hw, h, seed=seed, burnt=burnt)
+        sk_ = R.L(2)
+        body = np.vstack([[(x0 - 40, yb + 10)], cone, [(X1 + 40, yb + 10)], [(X1 + 40, 1100), (x0 - 40, 1100)]])
+        sk_.occ(body)
+        pen(sk_, cone, 3.2)
+        ln(sk_, seg((x0 - 40, yb + 10), cone[0]), w=2.0)
+        ln(sk_, seg(cone[-1], (X1 + 40, yb + 10)), w=2.0)
+        wash(sk_, body, VINE if green else (OLIVE if not burnt else ASH), 0.42)
+        # woods as soft stipple on the upper slopes, vine rows below, gullies as long strokes
+        for _ in range(int(hw * h / 900)):
+            x = mx + rng.uniform(-0.9, 0.9) * hw
+            ytop = float(np.interp(x, cone[:, 0], cone[:, 1]))
+            y = ytop + rng.uniform(10, (yb - ytop) * 0.7)
+            if green:
+                flick(sk_, arc(x, y, 7, 5, 190, 350, 5), w=1.0, a=0.42)
+            else:
+                flick(sk_, seg((x, y), (x + 4, y + 2)), w=1.0, a=0.35)
+        for g in range(7):
+            f = -0.7 + g * 0.23
+            top = (mx + f * hw * 0.25, yb - h * 0.85)
+            P = quad(top, (mx + f * hw * 0.6, yb - h * 0.45), (mx + f * hw * 1.0, yb - 8))
+            flick(sk_, P, w=1.0, a=0.35)
+        wash(sk_, flank_shade(cone, yb), OLIVE, 0.22, k=1)
+        if burnt:
+            wash(sk_, body, PUMICE_G, 0.3, k=2)
+        if variant == 'street_end':
+            # Pompeii's rooftops in the foreground: a jumble of tiled roofs and a few walls
+            rf = R.L(5)
+            x = x0 - 40
+            while x < X1:
+                w_ = rng.uniform(160, 320)
+                ytop = rng.uniform(700, 780)
+                wall_block(rf, x, ytop, x + w_, 1100, col=PLASTER, wa=0.32)
+                if rng.random() < 0.6:
+                    roof_pitch(rf, x + 10, x + w_ - 10, ytop, rng.uniform(40, 70), wa=0.4)
+                else:
+                    tiles(rf, x, x + w_, ytop, h=24)
+                for k in range(int(w_ // 120)):
+                    window(rf, x + 50 + k * 110, ytop + 110, w2=16, h=30)
+                x += w_ - 6
+            an['ground'] = lambda x: 1062.0
+        an.update(summit=(float(cone[len(cone) // 2][0]), float(cone[len(cone) // 2][1])), horizon=yb)
+    elif variant == 'vines':
+        sky_light(sk, R, x0, X1, 0, 300, tod, an)
+        sk_ = R.L(1)
+        slope = smooth((x0 - 40, 220), (x0 + width * 0.4, 160), (x0 + width * 0.8, 90), (X1 + 40, 40))
+        body = np.vstack([slope, [(X1 + 40, 1100), (x0 - 40, 1100)]])
+        sk_.occ(body)
+        pen(sk_, slope, 3.0)
+        wash(sk_, body, SAGE if not green else VINE, 0.3)
+        rows = []
+        for i in range(10):
+            f = i / 9
+            y = 260 + 720 * f ** 1.3
+            xa, xb = x0 - 40, X1 + 40
+            yb_ = y - (xb - xa) * 0.12 * (1 - f)
+            P = smooth((xa, y), ((xa + xb) / 2, (y + yb_) / 2 + 8 * f), (xb, yb_))
+            pen(R.L(2), P, 1.2 + 2.6 * f, 0.85)
+            # vines along the row: posts and leaf clumps getting bigger toward the viewer
+            x = xa + rng.uniform(0, 40)
+            while x < xb:
+                yy = float(np.interp(x, P[:, 0], P[:, 1]))
+                hh = 10 + 60 * f ** 1.4
+                flick(R.L(2), seg((x, yy), (x + 1, yy - hh)), w=1.0 + 1.2 * f, a=0.8)
+                for _ in range(1 + int(3 * f)):
+                    flick(R.L(2), arc(x + rng.uniform(-hh * 0.3, hh * 0.5), yy - hh * rng.uniform(0.6, 1.0),
+                                      6 + 18 * f, 4 + 10 * f, 180, 360, 7), w=0.9 + f, a=0.6)
+                x += 26 + 90 * f ** 1.3
+            rows.append(P)
+        if green:
+            wash(R.L(3), body, VINE, 0.3, k=2)
+        pickers = [(x0 + width * 0.3, float(np.interp(x0 + width * 0.3, rows[4][:, 0], rows[4][:, 1]))),
+                   (x0 + width * 0.62, float(np.interp(x0 + width * 0.62, rows[5][:, 0], rows[5][:, 1]))),
+                   (x0 + width * 0.48, float(np.interp(x0 + width * 0.48, rows[3][:, 0], rows[3][:, 1])))]
+        fg = R.L(7)
+        amphora(fg, x0 + width * 0.12, 1080, h=330, lean=0.18, wa=0.5)
+        an.update(pickers=pickers, jar=(x0 + width * 0.12, 1080), rows=rows)
+    elif variant == 'summit':
+        sky_light(sk, R, x0, X1, 0, 600, tod, an)
+        sk_ = R.L(2)
+        top = smooth((x0 - 40, 700), (x0 + width * 0.15, 520), (x0 + width * 0.32, 470), (x0 + width * 0.68, 462),
+                     (x0 + width * 0.86, 520), (X1 + 40, 690))
+        body = np.vstack([top, [(X1 + 40, 1100), (x0 - 40, 1100)]])
+        sk_.occ(body)
+        pen(sk_, top, 3.2)
+        wash(sk_, body, ASH, 0.45)
+        # the flat floor of the summit, cracked, and pitted sooty rocks 'as if eaten by fire'
+        for k in range(16):
+            cx = x0 + rng.uniform(0.08, 0.92) * width
+            cy = rng.uniform(560, 1000)
+            rr = rng.uniform(30, 90) * (0.5 + (cy - 500) / 600)
+            pts = []
+            for i in range(11):
+                t = math.pi * (1 - i / 10)
+                q = 1 + rng.uniform(-0.25, 0.2)
+                pts.append((cx + math.cos(t) * rr * q, cy - math.sin(t) * rr * 0.7 * q))
+            P = np.array(pts)
+            body2 = np.vstack([P, [(cx + rr, cy + 4), (cx - rr, cy + 4)]])
+            sk_.occ(body2)
+            ln(sk_, P, w=2.0, a=0.9)
+            # broken strokes: pits and holes
+            for _ in range(int(rr / 6)):
+                px = cx + rng.uniform(-0.7, 0.7) * rr
+                py = cy - rng.uniform(0.1, 0.5) * rr
+                if rng.random() < 0.5:
+                    flick(sk_, ell(px, py, rng.uniform(2, 6), rng.uniform(2, 4), 0, 6), w=1.0, a=0.7)
+                else:
+                    sk_.inkfill(ellpoly(px, py, rng.uniform(1.5, 4), rng.uniform(1.5, 3), 6), a=0.6, dur=0.05)
+            wash(sk_, body2, DARK, 0.4)
+            wash(sk_, body2, ASH, 0.3, k=1)
+        for k in range(10):
+            x = x0 + rng.uniform(0.1, 0.9) * width
+            y = rng.uniform(520, 1000)
+            P = [(x, y)]
+            for j in range(4):
+                P.append((P[-1][0] + rng.uniform(20, 60), P[-1][1] + rng.uniform(-14, 14)))
+            dashed(sk_, np.array(P), dash=9, gap=6, w=1.2, a=0.6, dur=0.2)
+        an.update(hollow=(x0 + width * 0.52, 640))
+    elif variant == 'slope':
+        sky_light(sk, R, x0, X1, 0, 340, tod, an)
+        sk_ = R.L(1)
+        sl = smooth((x0 - 40, 160), (x0 + width * 0.5, 300), (X1 + 40, 520))
+        body = np.vstack([sl, [(X1 + 40, 1100), (x0 - 40, 1100)]])
+        sk_.occ(body)
+        pen(sk_, sl, 3.0)
+        wash(sk_, body, OLIVE if not green else VINE, 0.32)
+        # the gully: two banks curving down toward the camera
+        gl = R.L(2)
+        g1 = smooth((x0 + width * 0.28, 230), (x0 + width * 0.32, 520), (x0 + width * 0.4, 800), (x0 + width * 0.36, 1100))
+        g2 = smooth((x0 + width * 0.34, 250), (x0 + width * 0.42, 520), (x0 + width * 0.52, 800), (x0 + width * 0.56, 1100))
+        pen(gl, g1, 2.4)
+        pen(gl, g2, 2.4)
+        hatch(gl, np.vstack([g1, g2[::-1]]), ang=70, sp=16, w=1.0, a=0.35, total=0.4)
+        wash(gl, np.vstack([g1, g2[::-1]]), UMBERW, 0.28)
+        # a field wall across the slope and a vineyard below it
+        wall_y = lambda x: 640 + (x - x0) * 0.08
+        wx = np.linspace(x0 - 40, X1 + 40, 30)
+        W_ = np.stack([wx, [wall_y(x) for x in wx]], 1)
+        Wt = W_ - (0, 40)
+        wb = np.vstack([Wt, W_[::-1]])
+        gl.occ(wb)
+        pen(gl, Wt, 2.4)
+        pen(gl, W_, 2.0)
+        for x in np.arange(x0, X1, 46):
+            flick(gl, seg((x, wall_y(x) - 40), (x + 4, wall_y(x))), w=1.0, a=0.5)
+        wash(gl, wb, STONE, 0.45)
+        vine_rows(R.L(3), x0 - 40, X1 + 40, 760, 1060, n=6, a=0.75, green=green, seed=seed)
+        mid = (g1 + g2) / 2 if len(g1) == len(g2) else g1
+        an.update(gully=mid, wall=W_)
+    else:
+        raise ValueError(variant)
+    ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
+
+
+def set_section(sk, variant='chamber', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, pale=False,
+                seed=23, column_km=0.0, ink_from=0.0):
+    """S5 the mountain cut in half (a plain line diagram on clean paper, shots 068, 141, 164-165):
+      'chamber'   the cone in section: the magma chamber, the pipe; anchors chamber, vent (top of the pipe), jet (the
+                  path up the pipe and above the vent for fx.section_jet)
+      'scale'     the small cone at the foot of a tall vertical scale bar ruled every 5 km to 30 km (069-071);
+                  anchors bar_x, km(y) -> function km -> world y, vent, airliner (the ~11 km point)
+    column_km: when > 0, a plain grey column is drawn up to that height on the scale (otherwise fx draws it)."""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080), night=0.0)
+    if variant == 'chamber':
+        gy = 640
+        sk_ = R.L(2)
+        mx = x0 + width * 0.5
+        cone = cone_profile(mx, gy, 640, 300, flat=0.1, seed=seed)
+        pen(sk_, seg((x0 + 60, gy), cone[0]), 2.4)
+        pen(sk_, cone, 3.2)
+        pen(sk_, seg(cone[-1], (X1 - 60, gy)), 2.4)
+        ground = np.vstack([[(x0 + 60, gy)], cone, [(X1 - 60, gy), (X1 - 60, 1010), (x0 + 60, 1010)]])
+        sk_.occ(ground)
+        ln(sk_, closed(np.array([(x0 + 60, gy), (X1 - 60, gy), (X1 - 60, 1010), (x0 + 60, 1010)])), w=1.8, a=0.8)
+        hatch(sk_, ground, ang=25, sp=22, w=0.9, a=0.28, total=0.6)
+        wash(sk_, ground, STONE, 0.3)
+        # chamber and pipe
+        ch = ellpoly(mx, 900, 260, 70, 40)
+        top = cone[len(cone) // 2]
+        pipe_l = smooth((mx - 26, 840), (mx - 18, 700), (top[0] - 14, top[1]))
+        pipe_r = smooth((mx + 26, 840), (mx + 18, 700), (top[0] + 14, top[1]))
+        pipe = np.vstack([pipe_l, pipe_r[::-1]])
+        sk_.occ(ch)
+        sk_.occ(pipe)
+        pen(sk_, closed(ch), 2.8)
+        pen(sk_, pipe_l, 2.4)
+        pen(sk_, pipe_r, 2.4)
+        wash(sk_, ch, DARK, 0.45)
+        sk_.redfill(ellpoly(mx, 905, 220, 50, 40), a=0.28, dur=0.6)
+        wash(sk_, pipe, DARK, 0.4)
+        an.update(chamber=(mx, 900), vent=(float(top[0]), float(top[1])), jet=np.array([(mx, 880), (mx, 700), tuple(top),
+                  (top[0], top[1] - 400)]), ground=lambda x: gy)
+    elif variant == 'scale':
+        gy = 1000
+        bx = x0 + width * 0.68
+        kmpx = 30.0     # 30 px per km: 30 km = 900 px
+        km = lambda k: gy - k * kmpx
+        sk_ = R.L(2)
+        mx = x0 + width * 0.42
+        cone = cone_profile(mx, gy, 60, 36, flat=0.12, seed=seed)     # a little over 1 km: ~36 px
+        pen(sk_, seg((x0 + 80, gy), (X1 - 80, gy)), 2.4)
+        pen(sk_, cone, 2.6)
+        wash(sk_, np.vstack([cone, [(cone[-1][0], gy), (cone[0][0], gy)]]), OLIVE, 0.4)
+        pen(sk_, seg((bx, gy), (bx, km(30))), 3.0)
+        for k in range(0, 31):
+            L = 30 if k % 5 == 0 else 10
+            flick(sk_, seg((bx, km(k)), (bx + L, km(k))), w=2.2 if k % 5 == 0 else 1.2, a=0.95)
+        if column_km > 0:
+            top = km(column_km)
+            P = np.array([(mx - 26, gy - 30), (mx - 60, top + 120), (mx - 210, top + 40), (mx - 230, top), (mx + 380, top - 10),
+                          (mx + 360, top + 50), (mx + 70, top + 130), (mx + 26, gy - 30)])
+            Q = smooth(*P)
+            sk_.occ(Q)
+            pen(sk_, Q, 2.2)
+            wash(sk_, Q, ASH, 0.5)
+        top = cone[len(cone) // 2]
+        an.update(bar_x=bx, km=km, vent=(float(top[0]), float(top[1])), airliner=(mx + 140, km(11)),
+                  foot=(mx, gy), ground=lambda x: gy)
+    else:
+        raise ValueError(variant)
+    return R.finish(an)
+
+
+# =================================================================== S3 the Pompeii street (cross-section)
+UW, GF, UF = 640.0, 300.0, 190.0      # a street unit at s=1: width, ground floor height, upper floor height
+
+
+def mill(sk, x, gy, s=1.0, a=0.95, turned=0.0):
+    """an hourglass millstone (catillus over meta) on its round base, with the wooden frame sockets"""
+    h = 190 * s
+    base = rect(x - 70 * s, gy - 34 * s, x + 70 * s, gy)
+    sk.occ(base)
+    pen(sk, closed(base), 2.4, a)
+    wash(sk, base, STONE, 0.45)
+    meta = np.array([(x - 46 * s, gy - 34 * s), (x - 10 * s, gy - 118 * s), (x + 10 * s, gy - 118 * s), (x + 46 * s, gy - 34 * s)])
+    sk.occ(meta)
+    pen(sk, closed(meta), 2.2, a)
+    cat = smooth((x - 52 * s, gy - h), (x - 14 * s, gy - h * 0.62), (x - 52 * s, gy - 80 * s))
+    cat2 = cat.copy()
+    cat2[:, 0] = 2 * x - cat2[:, 0]
+    body = np.vstack([cat, cat2[::-1]])
+    sk.occ(body)
+    pen(sk, cat, 2.6, a)
+    pen(sk, cat2, 2.6, a)
+    ln(sk, seg((x - 52 * s, gy - h), (x + 52 * s, gy - h)), w=2.0, a=a)
+    ln(sk, seg((x - 52 * s, gy - 80 * s), (x + 52 * s, gy - 80 * s)), w=1.6, a=a)
+    sx = math.cos(turned) * 22 * s
+    for sg in (-1, 1):
+        P = rect(x + sg * sx - 8 * s, gy - h * 0.66, x + sg * sx + 8 * s, gy - h * 0.58)
+        sk.occ(P)
+        ln(sk, closed(P), w=1.4, a=a)
+    wash(sk, body, STONE, 0.5)
+    wash(sk, meta, STONE, 0.35, k=1)
+    wash(sk, np.vstack([cat2, [(x, gy - 80 * s), (x, gy - h)]]), UMBERW, 0.2, k=2)
+    return dict(top=(x, gy - h), centre=(x, gy - h * 0.6), r=70 * s)
+
+
+def oven(sk, x, gy, s=1.0, a=0.95, lit=True):
+    """the bread oven: a domed brick mass with an arched mouth, a chimney flue"""
+    w, h = 300 * s, 230 * s
+    body = np.vstack([[(x - w / 2, gy)], arc(x, gy - h * 0.55, w / 2, h * 0.45, 180, 360, 24), [(x + w / 2, gy)]])
+    sk.occ(closed(body))
+    pen(sk, body, 2.8, a)
+    m = arch(sk, x, gy - 50 * s, 60 * s, 110 * s, a=a, dark=0.0, voussoirs=True)
+    for k in range(5):
+        yy = gy - 20 * s - k * 36 * s
+        flick(sk, seg((x - w / 2 + 8, yy), (x - 80 * s, yy)), w=0.9, a=0.35)
+        flick(sk, seg((x + 80 * s, yy), (x + w / 2 - 8, yy)), w=0.9, a=0.35)
+    wash(sk, closed(body), BRICK, 0.42)
+    if lit:
+        wash(sk, closed(m['inner']), OCHRE, 0.8, k=3)
+        wash(sk, ellpoly(x, gy - 90 * s, 50 * s, 40 * s, 16), OCHRE, 0.45, k=4)
+    else:
+        wash(sk, closed(m['inner']), DARK, 0.6, k=3)
+    fl = rect(x - 18 * s, gy - h - 60 * s, x + 18 * s, gy - h + 20 * s)
+    sk.occ(fl)
+    ln(sk, closed(fl), w=1.8, a=a)
+    wash(sk, fl, BRICK, 0.4)
+    return dict(mouth=(x, gy - 95 * s), floor=(x, gy - 50 * s))
+
+
+def dolium_counter(sk, x0, x1, gy, s=1.0, a=0.95, jars=4, l_shape=True):
+    """the L-shaped bar counter with round jar mouths in its marble top (seen in section: front face and top)"""
+    h = 120 * s
+    top_y = gy - h
+    front = rect(x0, top_y, x1, gy)
+    sk.occ(front)
+    pen(sk, closed(front), 2.6, a)
+    topw = np.array([(x0 - 6, top_y), (x1 + 6, top_y), (x1 - 20 * s, top_y - 26 * s), (x0 + 14 * s, top_y - 26 * s)])
+    sk.occ(topw)
+    pen(sk, closed(topw), 2.2, a)
+    mouths = []
+    for k in range(jars):
+        cx = x0 + (x1 - x0) * (k + 0.6) / (jars + 0.2)
+        P = ellpoly(cx, top_y - 13 * s, 26 * s, 8 * s, 18)
+        sk.occ(P)
+        pen(sk, closed(P), 1.8, a)
+        wash(sk, P, DARK, 0.6)
+        mouths.append((cx, top_y - 13 * s))
+    # marble patches on the front (opus sectile)
+    rng = sk.rng
+    for _ in range(int((x1 - x0) / 40)):
+        px, py = rng.uniform(x0 + 10, x1 - 30), rng.uniform(top_y + 10, gy - 20)
+        flick(sk, closed(np.array([(px, py), (px + 18 * s, py + 3), (px + 14 * s, py + 16 * s), (px - 2, py + 12 * s)])),
+              w=0.9, a=0.5)
+    wash(sk, front, STONE, 0.42)
+    wash(sk, topw, CREAMW, 0.5)
+    if l_shape:
+        side = np.array([(x1, gy), (x1, top_y), (x1 + 60 * s, top_y - 40 * s), (x1 + 60 * s, gy - 40 * s)])
+        sk.occ(side)
+        pen(sk, closed(side), 2.0, a)
+        wash(sk, side, STONE, 0.5, k=1)
+    return dict(top=top_y, mouths=mouths, lean=(x1 - 40 * s, top_y))
+
+
+def vat(sk, x, gy, s=1.0, a=0.95, cloth=True):
+    """a fuller's treading vat: a low basin with side walls for the hands; cloth in it"""
+    w, h = 130 * s, 80 * s
+    P = rect(x - w / 2, gy - h, x + w / 2, gy)
+    sk.occ(P)
+    pen(sk, closed(P), 2.4, a)
+    for sg in (-1, 1):
+        wl = rect(x + sg * w / 2 - 12 * s, gy - h - 70 * s, x + sg * w / 2 + 12 * s, gy - h)
+        sk.occ(wl)
+        ln(sk, closed(wl), w=2.0, a=a)
+        wash(sk, wl, STONE, 0.45)
+    wash(sk, P, STONE, 0.4)
+    if cloth:
+        flick(sk, wave(x - w / 2 + 8, x + w / 2 - 8, gy - h + 12 * s, 4 * s, 26 * s), w=1.4, a=0.7)
+        wash(sk, rect(x - w / 2 + 6, gy - h + 4, x + w / 2 - 6, gy - h + 26 * s), LINEN, 0.5, k=1)
+    return dict(stand=(x, gy - h + 18 * s))
+
+
+def scaffold(sk, x0, x1, y_top, gy, a=0.9, levels=3):
+    """a lattice of scaffold poles lashed together (temple under repair)"""
+    xs = np.linspace(x0, x1, 5)
+    for x in xs:
+        ln(sk, seg((x, gy), (x + 4, y_top)), w=2.2, a=a)
+    for k in range(levels):
+        y = gy - (gy - y_top) * (k + 1) / (levels + 0.4)
+        ln(sk, seg((x0 - 20, y), (x1 + 20, y - 4)), w=2.0, a=a)
+        rect_ = rect(x0, y - 8, x1, y)
+        wash(sk, rect_, WOOD, 0.4)
+        for x in xs:
+            flick(sk, seg((x - 5, y - 6), (x + 6, y + 6)), w=1.2, a=a)
+    for i in range(len(xs) - 1):
+        ln(sk, seg((xs[i], gy - 10), (xs[i + 1], y_top + 40)), w=1.2, a=a * 0.7)
+    return [(float(x), gy) for x in xs]
+
+
+def temple_front(sk, x, gy, w=520, h=560, a=0.95, n=6, podium=110):
+    """a temple front on a tall podium with steps: columns, architrave, pediment"""
+    pod = rect(x - w / 2, gy - podium, x + w / 2, gy)
+    sk.occ(pod)
+    pen(sk, closed(pod), 2.6, a)
+    wash(sk, pod, STONE, 0.42)
+    st = rect(x - w * 0.3, gy - podium, x + w * 0.3, gy)
+    for k in range(6):
+        flick(sk, seg((x - w * 0.3, gy - podium * k / 6), (x + w * 0.3, gy - podium * k / 6)), w=1.2, a=0.7)
+    ln(sk, closed(st), w=1.6, a=a)
+    cy = gy - podium
+    ch = h - podium - 150
+    for k in range(n):
+        cx = x - w / 2 + 30 + (w - 60) * k / (n - 1)
+        column_ion(sk, cx, cy, ch, r=18, wa=0.32)
+    arch_ = rect(x - w / 2 - 10, cy - ch - 50, x + w / 2 + 10, cy - ch)
+    sk.occ(arch_)
+    pen(sk, closed(arch_), 2.4, a)
+    wash(sk, arch_, STONE, 0.4)
+    ped = np.array([(x - w / 2 - 20, cy - ch - 50), (x, cy - ch - 150), (x + w / 2 + 20, cy - ch - 50)])
+    sk.occ(ped)
+    pen(sk, ped, 2.6, a)
+    ln(sk, np.array([(x - w / 2 + 30, cy - ch - 58), (x, cy - ch - 128), (x + w / 2 - 30, cy - ch - 58)]), w=1.4, a=a * 0.7)
+    wash(sk, ped, STONE, 0.4)
+    return dict(top=(x, cy - ch - 150), floor=(x, cy), steps=(x, gy))
+
+
+def _unit(sk, R, kind, x, gy, s, tod, ash, seed=0, lamps=None):
+    """one street unit (a shop bay cut open like a doll's house) from x to x + UW*s; returns its anchors"""
+    rng = np.random.default_rng(seed)
+    w = UW * s
+    gf, uf = GF * s, UF * s
+    x1 = x + w
+    top = gy - gf - uf
+    out = dict(x0=x, x1=x1, cx=x + w / 2)
+    night = LIGHT[tod]['night']
+    lit = LIGHT[tod]['lamp']
+    if kind == 'temple':
+        t = temple_front(R.L(3), x + w / 2, gy, w=w * 0.86, h=gf + uf + 70 * s)
+        sc = scaffold(R.L(4), x + w * 0.1, x + w * 0.5, gy - gf - uf * 0.7, gy)
+        out.update(t, scaffold=sc, workers=[(x + w * 0.2, gy - (gf + uf * 0.7) / 3.4 * 2), (x + w * 0.38, gy - (gf + uf * 0.7) / 3.4)])
+        return out
+    if kind == 'fountain':
+        b = R.L(4)
+        bas = rect(x + w * 0.3, gy - 70 * s, x + w * 0.7, gy)
+        b.occ(bas)
+        pen(b, closed(bas), 2.4)
+        wash(b, bas, STONE, 0.45)
+        pil = rect(x + w * 0.45, gy - 170 * s, x + w * 0.55, gy - 70 * s)
+        b.occ(pil)
+        pen(b, closed(pil), 2.2)
+        wash(b, pil, STONE, 0.5)
+        flick(b, quad((x + w * 0.5, gy - 130 * s), (x + w * 0.44, gy - 110 * s), (x + w * 0.42, gy - 72 * s)), w=1.4, a=0.7)
+        # a house wall behind
+        wall_block(R.L(2), x, top + 30 * s, x1, gy, col=PLASTER, wa=0.38)
+        tiles(R.L(2), x, x1, top + 30 * s, h=28 * s)
+        for k in range(3):
+            window(R.L(2), x + w * (0.2 + 0.3 * k), top + 150 * s, w2=16 * s, h=30 * s, lit=lit)
+        out.update(spout=(x + w * 0.42, gy - 72 * s), stand=(x + w * 0.2, gy))
+        return out
+    # the cut-away building: back wall, party walls, floor beam, upper room, roof
+    bg = R.L(2)
+    back = rect(x, top, x1, gy)
+    bg.occ(back)
+    wash(bg, back, PLASTER if kind != 'stable' else STONE, 0.5)
+    wash(bg, rect(x, gy - gf, x1, gy), UMBERW, 0.16 + 0.2 * (kind in ('stable', 'shop')), k=1)
+    # dado and a painted panel or two on the back wall of the ground floor
+    ln(bg, seg((x, gy - gf * 0.28), (x1, gy - gf * 0.28)), w=1.2, a=0.45)
+    wash(bg, rect(x, gy - gf * 0.28, x1, gy), RUST, 0.16, k=2)
+    # upper room: a small window in the back wall and a stool
+    window(bg, x + w * 0.7, gy - gf - uf * 0.35, w2=18 * s, h=34 * s, lit=lit, shutter=True)
+    st = R.L(5)
+    for xe in (x, x1):
+        pier = rect(xe - 14 * s, top, xe + 14 * s, gy)
+        st.occ(pier)
+        pen(st, seg((xe - 14 * s, gy), (xe - 14 * s, top)), 2.6)
+        pen(st, seg((xe + 14 * s, gy), (xe + 14 * s, top)), 2.6)
+        wash(st, pier, STONE, 0.5)
+        for k in range(1, 7):
+            flick(st, seg((xe - 14 * s, top + (gy - top) * k / 7), (xe + 14 * s, top + (gy - top) * k / 7)), w=0.9, a=0.4)
+    beam = rect(x, gy - gf - 16 * s, x1, gy - gf)
+    st.occ(beam)
+    pen(st, closed(beam), 2.4)
+    wash(st, beam, WOOD, 0.55)
+    for k in range(1, 6):
+        xx = x + w * k / 6
+        st.inkfill(ellpoly(xx, gy - gf - 8 * s, 6 * s, 6 * s, 10), a=0.75, dur=0.05)
+    tiles(st, x - 14 * s, x1 + 14 * s, top, h=34 * s)
+    rf = rect(x - 14 * s, top, x1 + 14 * s, top + 12 * s)
+    pen(st, closed(rf), 2.0)
+    wash(st, rf, WOOD, 0.5)
+    # contents
+    c = R.L(6)
+    if kind == 'bakery':
+        out['mills'] = [mill(c, x + w * 0.22, gy, s * 0.9), mill(c, x + w * 0.46, gy, s * 0.9)]
+        out['oven'] = oven(c, x + w * 0.78, gy, s * 0.8, lit=True)
+        out['donkey'] = (x + w * 0.34, gy + 4)
+        out['baker'] = (x + w * 0.6, gy)
+        # shelves with round loaves
+        for k in range(3):
+            xx = x + w * 0.62 + k * 40 * s
+            yy = gy - gf + 70 * s
+            loaf = ellpoly(xx, yy, 18 * s, 9 * s, 14)
+            c.occ(loaf)
+            ln(c, closed(loaf), w=1.4)
+            wash(c, loaf, OCHRE, 0.6)
+        ln(c, seg((x + w * 0.56, gy - gf + 80 * s), (x + w * 0.74, gy - gf + 80 * s)), w=2.0)
+    elif kind == 'bar':
+        out['counter'] = dolium_counter(c, x + w * 0.12, x + w * 0.7, gy, s)
+        out['ladle'] = (x + w * 0.36, gy)
+        out['lean'] = (x + w * 0.78, gy)
+        for k in range(4):
+            amphora(c, x + w * (0.82 + 0.03 * k), gy, h=80 * s, lean=0.25, wa=0.45)
+        ln(c, seg((x + w * 0.1, gy - gf * 0.72), (x + w * 0.62, gy - gf * 0.72)), w=2.0)
+        for k in range(6):
+            jar(c, x + w * (0.14 + 0.08 * k), gy - gf * 0.72, r=12 * s, h=26 * s, wa=0.45, col=BRONZE if k % 2 else TERRA)
+        hx, hy = x + w * 0.45, gy - gf + 20 * s
+        flick(c, seg((hx, gy - gf), (hx, hy + 30 * s)), w=1.2)
+        out['lamp'] = lamp_oil(c, hx - 18 * s, hy + 44 * s, s * 1.2, lit=lit)
+    elif kind == 'fuller':
+        out['vats'] = [vat(c, x + w * (0.18 + 0.22 * k), gy, s) for k in range(3)]
+        ln(c, smooth((x + w * 0.06, gy - gf * 0.8), (x + w * 0.5, gy - gf * 0.72), (x + w * 0.94, gy - gf * 0.8)), w=1.6)
+        for k in range(5):
+            cx = x + w * (0.12 + 0.18 * k)
+            cl = np.array([(cx - 30 * s, gy - gf * 0.78), (cx + 30 * s, gy - gf * 0.76), (cx + 26 * s, gy - gf * 0.45),
+                           (cx - 24 * s, gy - gf * 0.47)])
+            c.occ(cl)
+            ln(c, closed(cl), w=1.4)
+            for j in range(3):
+                flick(c, seg((cx - 20 * s + 18 * j * s, gy - gf * 0.76), (cx - 18 * s + 18 * j * s, gy - gf * 0.48)), w=0.8, a=0.4)
+            wash(c, cl, LINEN if k % 2 else OCHRE, 0.45)
+    elif kind == 'stable':
+        for k in range(3):
+            xx = x + w * (0.25 + 0.25 * k)
+            flick(c, ell(xx, gy - gf * 0.5, 9 * s, 9 * s, 0, 12), w=2.0)
+        mg = rect(x + w * 0.12, gy - 110 * s, x + w * 0.88, gy - 70 * s)
+        c.occ(mg)
+        pen(c, closed(mg), 2.2)
+        wash(c, mg, WOOD, 0.45)
+        for k in range(8):
+            flick(c, seg((x + w * (0.15 + 0.09 * k), gy - 108 * s), (x + w * (0.17 + 0.09 * k), gy - 130 * s)), w=1.0, a=0.6)
+        out['mule'] = (x + w * 0.5, gy)
+        out['rings'] = [(x + w * (0.25 + 0.25 * k), gy - gf * 0.5) for k in range(3)]
+    elif kind == 'shop':
+        for row_ in range(2):
+            yy = gy - gf * (0.45 + 0.3 * row_)
+            ln(c, seg((x + w * 0.08, yy), (x + w * 0.6, yy)), w=2.0)
+            for k in range(5):
+                jar(c, x + w * (0.12 + 0.1 * k), yy, r=14 * s, h=34 * s, col=TERRA if (k + row_) % 2 else BRONZE, wa=0.45)
+        sb = strongbox(c, x + w * 0.78, gy, s * 0.8)
+        out['strongbox'] = (x + w * 0.78, gy)
+        out['keeper'] = (x + w * 0.62, gy)
+        # a barred door leaf at the front (folding shutter boards)
+        for k in range(4):
+            xx = x + w * (0.02 + 0.03 * k)
+            ln(c, seg((xx, gy), (xx, gy - gf * 0.85)), w=2.2)
+        wash(c, rect(x + w * 0.0, gy - gf * 0.85, x + w * 0.11, gy), WOOD, 0.45)
+    elif kind == 'house':
+        # a closed house front (not cut away): door, a high window, the wall for notices
+        hf = R.L(4)
+        wall_block(hf, x, top + 12 * s, x1, gy, col=PLASTER, wa=0.5)
+        d = door(hf, x + w * 0.3, gy, w2=50 * s, h=200 * s)
+        window(hf, x + w * 0.75, gy - gf - 70 * s, w2=20 * s, h=40 * s, lit=lit, shutter=True)
+        window(hf, x + w * 0.3, gy - gf - 70 * s, w2=20 * s, h=40 * s, lit=lit, shutter=True)
+        out.update(door=d['sill'], notice=(x + w * 0.72, gy - gf * 0.55), upper_window=(x + w * 0.75, gy - gf - 70 * s))
+        for k in range(3):     # ghosts of painted notices
+            yy = gy - gf * (0.75 - 0.13 * k)
+            wash(hf, rect(x + w * 0.52, yy - 22 * s, x + w * 0.95, yy), RUST, 0.12, k=2)
+            for j in range(5):
+                flick(hf, seg((x + w * (0.54 + 0.08 * j), yy - 4 * s), (x + w * (0.54 + 0.08 * j) + 22 * s, yy - 4 * s)),
+                      w=3.0 * s, a=0.25)
+    if lit and kind in ('bar', 'bakery', 'shop', 'stable', 'fuller'):
+        lamps = lamps if lamps is not None else []
+        lamps.append((x + w * 0.45, gy - gf + 60 * s, 160 * s))
+    return out
+
+
+STREET = ['fountain', 'bakery', 'bar', 'house', 'fuller', 'temple', 'stable', 'shop']
+
+
+def set_street(sk, variant='wide', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon',
+               ash=0.0, pale=False, seed=31, ink_from=0.0, units=None, mountain=True, trench=False, s=None):
+    """S3 a Pompeii street in cross-section: shopfronts in a row cut open like a doll's house (bakery with mills and
+    oven, bar with its counter, a house front for notices, fuller's vats, the temple under scaffold, the stable, a
+    shop), raised pavement, the roadway with stepping stones in front.
+      'wide'      the whole street, small and busy (s=0.46); the mountain over the roofs at the right
+      'bakery' | 'bar' | 'fuller' | 'temple' | 'stable' | 'shop' | 'house'   that unit close (s=1), neighbours cut
+      'stones'    the roadway close: three raised blocks, cart ruts, kerbs (shot 027); anchors stones, cart_y
+      'trench'    a trench open along the kerb, a lead pipe, tools on the spoil heap (041)
+      'doorstep'  a threshold stone, door jambs, close (012): anchors step (the hand's-width of ash settles here)
+      'upper'     the upper storey of the house front, a shutter, the pumice surface below (149, 150)
+      'roofline'  the tiled roof edge seen from the street (078), anchors eave (pebbles bounce here)
+      'cup'       the bar counter close: a cup on the marble, a hanging lamp above (050): anchors cup, lamp
+    Anchors: units [dict per unit: x0, x1, cx and contents: mills, oven, donkey, baker, counter, ladle, lean, vats,
+    workers, mule, rings, strongbox, keeper, door, notice], gy (pavement), road_y, ground (on the deposit), glows,
+    summit (wide), stones. ash in metres (ppm = 135 * s)."""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080))
+    rng = np.random.default_rng(seed)
+    lamps = []
+    tod_l = LIGHT[tod]
+    if variant in ('wide',) + tuple(STREET):
+        if variant == 'wide':
+            s = s or 0.46
+            gy = 760
+            kinds = units or STREET
+            span = UW * s * len(kinds)
+            xs = x0 + (width - span) / 2 + np.arange(len(kinds)) * UW * s
+        else:
+            s = s or 1.0
+            gy = 860
+            i = STREET.index(variant)
+            kinds = [STREET[(i - 1) % len(STREET)], variant, STREET[(i + 1) % len(STREET)]]
+            xs = x0 + width / 2 - UW * s * 1.5 + np.arange(3) * UW * s
+        ppm = 135.0 * s
+        sky_light(sk, R, x0, X1, 0, gy - (GF + UF) * s, tod, an)
+        if mountain and variant == 'wide':
+            mx = x0 + width * 0.8
+            cone = cone_profile(mx, gy - (GF + UF) * s + 20, 330, 150, seed=seed)
+            m = R.L(1)
+            body = np.vstack([cone, [(cone[-1][0], gy), (cone[0][0], gy)]])
+            m.occ(body)
+            pen(m, cone, 2.4, 0.8)
+            wash(m, body, VINE if tod == 'noon' else OLIVE, 0.32)
+            wash(m, flank_shade(cone, gy - (GF + UF) * s + 20), OLIVE, 0.18, k=1)
+            an['summit'] = (float(cone[len(cone) // 2][0]), float(cone[len(cone) // 2][1]))
+        us = []
+        for k, (kind, xx) in enumerate(zip(kinds, xs)):
+            us.append(_unit(sk, R, kind, float(xx), gy, s, tod, ash, seed=seed + k, lamps=lamps))
+        # pavement, kerb, roadway
+        pv = R.L(7)
+        kerb = 28 * s
+        road = rect(x0 - 30, gy + kerb, X1 + 30, 1100)
+        pave = rect(x0 - 30, gy, X1 + 30, gy + kerb)
+        pv.occ(pave)
+        pv.occ(road)
+        pen(pv, seg((x0 - 30, gy), (X1 + 30, gy)), 2.6)
+        pen(pv, seg((x0 - 30, gy + kerb), (X1 + 30, gy + kerb)), 2.4)
+        for x in np.arange(x0, X1, 70 * s + 20):
+            flick(pv, seg((x, gy + 2), (x, gy + kerb - 2)), w=1.0, a=0.5)
+        wash(pv, pave, STONE, 0.42)
+        wash(pv, road, STONE, 0.3)
+        # basalt paving blocks of the road, ruts
+        for k in range(3):
+            yy = gy + kerb + (1080 - gy - kerb) * (k + 1) / 3.5
+            flick(pv, wave(x0 - 30, X1 + 30, yy, 2, 90), w=1.0, a=0.4)
+        for x in np.arange(x0 + rng.uniform(0, 60), X1, 110 * s + 30):
+            flick(pv, seg((x, gy + kerb + 6), (x + rng.uniform(-20, 20), 1080)), w=0.8, a=0.25)
+        an['stones'] = stepping_stones(pv, xs[min(2, len(xs) - 1)] if variant == 'wide' else x0 + width * 0.72,
+                                       gy + kerb + 70 * s + 30, n=3, w=60 * s + 20, gap=80 * s + 26)
+        if trench:
+            tr = rect(x0 + width * 0.1, gy + kerb, x0 + width * 0.45, gy + kerb + 40 * s)
+            wash(pv, tr, DARK, 0.6, k=2)
+            ln(pv, closed(tr), w=1.8)
+        an['road_y'] = gy + kerb + 60 * s
+        an['gy'] = gy
+        an['ppm'] = ppm
+        an['units'] = us
+        # the deposit
+        dp = R.L(8)
+        if ash > 0:
+            surf = deposit(dp, x0, X1, gy + kerb * 0.5, ash, ppm, seed=seed, fill_to=1100)
+            for u_ in us:
+                if 'x0' in u_ and ash > 0.08:
+                    pumice_heap(dp, u_['x0'] - 10 * s, u_['x1'] + 10 * s, gy - (GF + UF) * s - 34 * s,
+                                min(40 * s, ash * 26 * s), seed=seed + 3)
+            an['ground'] = surf
+        else:
+            an['ground'] = lambda x, gy=gy: float(gy + 6)
+    elif variant == 'stones':
+        gy = 600
+        s = 1.0
+        sky_light(sk, R, x0, X1, 0, 200, tod, an)
+        bk = R.L(2)
+        wall_block(bk, x0 - 30, 150, X1 + 30, gy, col=PLASTER, wa=0.42)
+        for k in range(3):
+            door(bk, x0 + width * (0.2 + 0.3 * k), gy, w2=60, h=260, open_=(k == 1))
+        pv = R.L(5)
+        kerb = 40
+        pave = rect(x0 - 30, gy, X1 + 30, gy + kerb)
+        road = rect(x0 - 30, gy + kerb, X1 + 30, 1100)
+        pv.occ(pave)
+        pv.occ(road)
+        pen(pv, seg((x0 - 30, gy), (X1 + 30, gy)), 2.6)
+        pen(pv, seg((x0 - 30, gy + kerb), (X1 + 30, gy + kerb)), 2.6)
+        wash(pv, pave, STONE, 0.42)
+        wash(pv, road, STONE, 0.32)
+        # polygonal basalt blocks
+        for _ in range(60):
+            cx, cy = rng.uniform(x0, X1), rng.uniform(gy + kerb + 30, 1080)
+            r = rng.uniform(30, 60) * (0.6 + (cy - gy) / 600)
+            P = np.array([(cx + r * math.cos(a_), cy + r * 0.5 * math.sin(a_)) for a_ in np.linspace(0, 2 * math.pi, 7)[:-1] + rng.uniform(0, 1)])
+            flick(pv, closed(P), w=0.9, a=0.35)
+        # ruts toward the camera
+        for xx in (x0 + width * 0.66, x0 + width * 0.66 + 220):
+            ln(pv, seg((xx, gy + kerb), (xx + 60, 1100)), w=2.0, a=0.6)
+        an['stones'] = stepping_stones(pv, x0 + width * 0.4, 860, n=3, w=150, gap=200)
+        an.update(gy=gy, cart_y=1000, ppm=135.0, ground=lambda x: 870.0)
+        if ash > 0:
+            an['ground'] = deposit(R.L(8), x0, X1, gy + kerb, ash, 135.0, seed=seed)
+    elif variant == 'trench':
+        gy = 640
+        sky_light(sk, R, x0, X1, 0, 200, tod, an)
+        bk = R.L(2)
+        wall_block(bk, x0 - 30, 160, X1 + 30, gy, col=PLASTER, wa=0.42, courses=True, cracks=1)
+        door(bk, x0 + width * 0.8, gy, w2=60, h=260)
+        pv = R.L(5)
+        pave = rect(x0 - 30, gy, X1 + 30, 1100)
+        pv.occ(pave)
+        pen(pv, seg((x0 - 30, gy), (X1 + 30, gy)), 2.6)
+        wash(pv, pave, STONE, 0.38)
+        tr = np.array([(x0 - 30, 740), (X1 + 30, 740), (X1 + 30, 820), (x0 - 30, 820)])
+        pv.occ(tr)
+        pen(pv, seg((x0 - 30, 740), (X1 + 30, 740)), 2.4)
+        pen(pv, seg((x0 - 30, 820), (X1 + 30, 820)), 2.4)
+        wash(pv, tr, DARK, 0.55)
+        wash(pv, tr, UMBERW, 0.3, k=1)
+        # a lead pipe lying beside it, tools on a spoil heap
+        pipe = strip(seg((x0 + width * 0.12, 900), (x0 + width * 0.6, 912)), 18)
+        pv.occ(pipe)
+        pen(pv, closed(pipe), 2.2)
+        wash(pv, pipe, IRON, 0.55)
+        heap = pumice_heap(pv, x0 + width * 0.66, x0 + width * 0.95, 960, 90, seed=seed, col=UMBERW)
+        ln(pv, seg((x0 + width * 0.74, 900), (x0 + width * 0.84, 780)), w=3.0)       # a pick handle
+        ln(pv, poly((x0 + width * 0.82, 770), (x0 + width * 0.86, 790), (x0 + width * 0.9, 770)), w=3.2)
+        ln(pv, seg((x0 + width * 0.7, 940), (x0 + width * 0.62, 830)), w=2.6)        # a shovel
+        sh = np.array([(x0 + width * 0.6, 800), (x0 + width * 0.64, 800), (x0 + width * 0.635, 840), (x0 + width * 0.605, 840)])
+        pv.occ(sh)
+        ln(pv, closed(sh), w=1.8)
+        wash(pv, sh, IRON, 0.5)
+        an.update(gy=gy, trench=(x0 + width * 0.4, 780), pipe=(x0 + width * 0.36, 906), ppm=135.0,
+                  ground=lambda x: 1000.0)
+    elif variant == 'doorstep':
+        gy = 760
+        sky_light(sk, R, x0, X1, 0, 100, tod, an)
+        bk = R.L(2)
+        wall_block(bk, x0 - 30, -40, X1 + 30, gy, col=PLASTER, wa=0.45)
+        d = door(bk, x0 + width * 0.5, gy, w2=260, h=900, open_=True)
+        st = R.L(5)
+        sill = np.array([(x0 + width * 0.5 - 340, gy), (x0 + width * 0.5 + 340, gy), (x0 + width * 0.5 + 380, gy + 90),
+                         (x0 + width * 0.5 - 380, gy + 90)])
+        st.occ(sill)
+        pen(st, closed(sill), 3.0)
+        ln(st, seg((x0 + width * 0.5 - 300, gy + 30), (x0 + width * 0.5 + 300, gy + 30)), w=1.6, a=0.6)   # the slot
+        for xx in (x0 + width * 0.5 - 240, x0 + width * 0.5 + 240):
+            st.inkfill(ellpoly(xx, gy + 30, 12, 6, 12), a=0.7)
+        wash(st, sill, STONE, 0.55)
+        pv = rect(x0 - 30, gy + 90, X1 + 30, 1100)
+        st.occ(pv)
+        pen(st, seg((x0 - 30, gy + 90), (X1 + 30, gy + 90)), 2.4)
+        wash(st, pv, STONE, 0.38)
+        an.update(step=(x0 + width * 0.5, gy + 40), ppm=420.0, gy=gy + 90, ground=lambda x: gy + 90.0)
+        if ash > 0:
+            an['ground'] = deposit(R.L(8), x0, X1, gy + 92, ash, 420.0, seed=seed)
+    elif variant == 'upper':
+        gy = 1180
+        sky_light(sk, R, x0, X1, 0, 120, tod, an)
+        hf = R.L(3)
+        wall_block(hf, x0 - 30, 140, X1 + 30, gy, col=PLASTER, wa=0.45)
+        tiles(hf, x0 - 30, X1 + 30, 140, h=50)
+        wdw = window(hf, x0 + width * 0.45, 560, w2=90, h=180, lit=tod_l['lamp'], shutter=True, dark=0.7)
+        # one shutter leaf swung open
+        leaf = np.array([(x0 + width * 0.45 + 90, 380), (x0 + width * 0.45 + 200, 400), (x0 + width * 0.45 + 200, 580),
+                         (x0 + width * 0.45 + 90, 560)])
+        hf.occ(leaf)
+        pen(hf, closed(leaf), 2.2)
+        wash(hf, leaf, WOOD, 0.5)
+        balc = rect(x0 - 30, 600, X1 + 30, 640)
+        hf.occ(balc)
+        pen(hf, closed(balc), 2.4)
+        wash(hf, balc, WOOD, 0.45)
+        an.update(window=(x0 + width * 0.45, 560), sill=(x0 + width * 0.45, 560), ppm=180.0)
+        if ash > 0:
+            an['ground'] = deposit(R.L(8), x0, X1, gy, ash, 180.0, seed=seed)
+        else:
+            an['ground'] = lambda x: 1060.0
+    elif variant == 'roofline':
+        sky_light(sk, R, x0, X1, 0, 700, tod, an)
+        hf = R.L(3)
+        wall_block(hf, x0 - 30, 560, X1 + 30, 1120, col=PLASTER, wa=0.45)
+        for k in range(4):
+            window(hf, x0 + width * (0.14 + 0.24 * k), 800, w2=26, h=52, shutter=True)
+        # the eave: tile ends (antefixes) and roof slope above
+        rf = R.L(5)
+        slope_ = np.array([(x0 - 30, 560), (X1 + 30, 560), (X1 + 30, 380), (x0 - 30, 380)])
+        rf.occ(slope_)
+        pen(rf, seg((x0 - 30, 560), (X1 + 30, 560)), 3.0)
+        pen(rf, seg((x0 - 30, 380), (X1 + 30, 380)), 2.2)
+        for x in np.arange(x0, X1 + 30, 48):
+            ln(rf, seg((x, 560), (x + 30, 380)), w=1.6, a=0.7)
+            P = smooth((x - 12, 560), (x - 14, 540), (x, 530), (x + 14, 540), (x + 12, 560))
+            rf.occ(np.vstack([P, [(x - 12, 560)]]))
+            ln(rf, P, w=1.6)
+            wash(rf, np.vstack([P, [(x - 12, 560)]]), TERRA, 0.55)
+        wash(rf, slope_, TERRA, 0.4)
+        an.update(eave=[(x0 - 30, 552), (X1 + 30, 552)], roof=slope_, ppm=135.0)
+        if ash > 0:
+            pumice_heap(R.L(6), x0 - 30, X1 + 30, 382, min(160, ash * 120), seed=seed)
+    elif variant == 'cup':
+        sky_light(sk, R, x0, X1, 0, 100, tod, an)
+        bk = R.L(1)
+        wall_block(bk, x0 - 30, -30, X1 + 30, 760, col=PLASTER, wa=0.4)
+        for k in range(5):
+            amphora(bk, x0 + 160 + k * 120, 740, h=170, lean=0.2, wa=0.3)
+        c = R.L(4)
+        top = np.array([(x0 - 30, 760), (X1 + 30, 760), (X1 + 30, 1100), (x0 - 30, 1100)])
+        c.occ(top)
+        pen(c, seg((x0 - 30, 760), (X1 + 30, 760)), 3.2)
+        wash(c, top, CREAMW, 0.55)
+        for _ in range(10):
+            cx, cy = rng.uniform(x0, X1), rng.uniform(800, 1060)
+            flick(c, smooth((cx, cy), (cx + 60, cy + 10), (cx + 120, cy - 6)), w=0.9, a=0.3)
+        jm = ellpoly(x0 + width * 0.24, 900, 190, 54, 30)
+        c.occ(jm)
+        pen(c, closed(jm), 2.6)
+        wash(c, jm, DARK, 0.6)
+        # the cup: a two-handled drinking cup
+        cx, cy = x0 + width * 0.62, 880
+        cup = smooth((cx - 90, cy - 120), (cx - 80, cy - 40), (cx - 30, cy), (cx + 30, cy), (cx + 80, cy - 40), (cx + 90, cy - 120))
+        c.occ(np.vstack([cup, [(cx - 90, cy - 120)]]))
+        pen(c, cup, 2.8)
+        rim = ellpoly(cx, cy - 120, 90, 20, 30)
+        c.occ(rim)
+        pen(c, closed(rim), 2.2)
+        wash(c, rim, WINE, 0.6)
+        foot = rect(cx - 36, cy, cx + 36, cy + 20)
+        c.occ(foot)
+        ln(c, closed(foot), w=2.0)
+        for sg in (-1, 1):
+            ln(c, arc(cx + sg * 104, cy - 86, 26, 22, 90 - sg * 90 - 90, 90 - sg * 90 + 90, 12), w=2.2)
+        wash(c, np.vstack([cup, [(cx - 90, cy - 120)]]), BRONZE, 0.5)
+        lx, ly = x0 + width * 0.38, 330
+        ln(c, seg((lx, -40), (lx, ly - 40)), w=1.6)
+        lp = lamp_oil(c, lx - 40, ly, 2.4, lit=tod_l['lamp'])
+        an.update(cup=(cx, cy - 120), cup_r=(90, 20), lamp=(lx, ly - 40), lamp_hang=(lx, -40), ppm=400.0,
+                  ground=lambda x: 760.0)
+    else:
+        raise ValueError(variant)
+    for (x, y, r) in lamps:
+        an['glows'].append((x, y, r)) if 'glows' in an else an.setdefault('glows', []).append((x, y, r))
+    if tod_l['lamp']:
+        gl = R.L(9)
+        for (x, y, r) in an.get('glows', []):
+            lamp_glow(gl, x, y, r)
+    ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
