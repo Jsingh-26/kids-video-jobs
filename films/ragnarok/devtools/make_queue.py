@@ -40,7 +40,7 @@ def built(name, key):
     return rec['files'][key]
 h = built(NAME, 'out/film.mp4')
 open(os.path.join(up, NAME + '.yml'), 'w').write(f"""# Myths in Ink, film 2: Ragnarok. {src}
-# Slot Sun 20 Dec 2026, 7:30 PM IST (his "Ragnarok 20, Pompeii 26"; Persephone Short 3 holds 9:30 PM that night).
+# Slot Sun 27 Dec 2026, 9:30 PM IST (Dec 17: Myths in Ink already had a film this week, so Ragnarok goes next week).
 channel_id: {CH}
 title: {q('Ragnarok: The Whole Story of the Norse End of the World')}
 description: |
@@ -49,7 +49,7 @@ tags: [{', '.join(tags)}]
 category_id: "27"
 language: en
 privacy: private
-publish_at: "2026-12-20T19:30:00+05:30"    # Sun 20 Dec 2026, 7:30 PM IST
+publish_at: "2026-12-27T21:30:00+05:30"    # Sun 27 Dec 2026, 9:30 PM IST
 made_for_kids: false
 {pl_lines}
 thumbnail: uploads/{NAME}.jpg
@@ -66,8 +66,8 @@ expect:
 """)
 shorts = json.load(open(os.devnull)) if False else json.loads(show('shorts.json'))
 sd = show('shorts-descriptions.txt').split('== ')[1:]
-slots = [('2026-12-21T21:30:00+05:30', 'Mon 21 Dec 2026'), ('2026-12-23T21:30:00+05:30', 'Wed 23 Dec 2026'),
-         ('2026-12-25T21:30:00+05:30', 'Fri 25 Dec 2026')]
+slots = [('2026-12-28T21:30:00+05:30', 'Mon 28 Dec 2026'), ('2026-12-30T21:30:00+05:30', 'Wed 30 Dec 2026'),
+         ('2027-01-01T21:30:00+05:30', 'Fri 1 Jan 2027')]
 for k, (S, blk) in enumerate(zip(shorts, sd), 1):
     lines = blk.strip().split('\n')
     title = lines[1].replace('Title: ', '').strip()
