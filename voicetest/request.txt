@@ -1,1 +1,1 @@
-kie run 1
+kie-only run 2

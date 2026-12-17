@@ -18,6 +18,7 @@ jobs:
       - name: Kokoro
         continue-on-error: true
         run: |
+          grep -q kie-only voicetest/request.txt && exit 0
           sudo apt-get update -q && sudo apt-get install -y -q espeak-ng
           pip install -q kokoro soundfile
           mkdir -p out && python voicetest/kok.py
@@ -29,7 +30,7 @@ jobs:
           mkdir -p out && python voicetest/kie.py
       - name: Encrypt and hand back
         run: |
-          mkdir -p back && rm -f back/*
+          mkdir -p back
           for f in out/*; do
             k=$(openssl rand -hex 32); iv=$(openssl rand -hex 16)
             openssl enc -aes-256-cbc -K $k -iv $iv -in "$f" -out "back/$(basename "$f").enc"

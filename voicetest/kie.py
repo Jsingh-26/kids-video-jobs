@@ -1,12 +1,14 @@
 # One Gemini 2.5 Pro TTS call on kie.ai for the 10-second line (voice Charon, same style as the free recordings).
 # Never prints the key. Logs credits before and after. Stops if the text is longer than the test line.
 import os, json, time, urllib.request
-KEY = os.environ['KIE_API_KEY']; B = 'https://api.kie.ai'
+raw = os.environ.get('KIE_API_KEY', ''); KEY = raw.strip()
+if KEY.lower().startswith('bearer '): KEY = KEY[7:].strip()
+B = 'https://api.kie.ai'
 def call(path, body=None):
     r = urllib.request.Request(B + path, data=json.dumps(body).encode() if body else None,
         headers={'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'}, method='POST' if body else 'GET')
     return json.load(urllib.request.urlopen(r, timeout=60))
-log = {}
+log = {'key_set': bool(KEY), 'key_len': len(KEY), 'raw_had_spaces': raw != raw.strip()}
 def credits():
     try: return call('/api/v1/chat/credit')
     except Exception as e: return {'error': str(e)}
