@@ -176,7 +176,7 @@ P_SIDE = {
     'ladle': dict(lean=24, head=14, na=(46, 20), fa=(20, 50), nl=(4, 0), fl=(-6, 0)),
     'lean': dict(lean=8, head=0, na=(40, 60), fa=(30, 66), nl=(10, 0), fl=(-14, 0)),
     'raise_cup': dict(lean=-4, head=-10, na=(130, 30), fa=(-6, 10), nl=(2, 0), fl=(-3, 0)),
-    'steer': dict(lean=-8, head=0, na=(40, 20), fa=(52, 18), nl=(16, 0), fl=(-16, 0)),
+    'steer': dict(lean=-6, head=0, na=(22, 34), fa=(30, 38), nl=(10, 0), fl=(-10, 0)),   # hands low on the tiller, elbows soft (Gemini Dec 17)
     'knock': dict(lean=6, head=0, na=(70, 40), fa=(-6, 10), nl=(4, 0), fl=(-6, 0)),
     'arms_spread': dict(lean=-4, head=-4, na=(100, 10), fa=(-100, -10), nl=(14, 2), fl=(-16, 8)),
     'raise_hands': dict(lean=0, head=-8, na=(150, 24), fa=(140, 24), nl=(2, 0), fl=(-3, 0)),

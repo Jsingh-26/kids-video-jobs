@@ -1,2 +1,2 @@
-full build 3 (surge wisp fix in chapter 5) 2026-12-17T08:24:54Z
+full build 4 (fix round 1: helmsman arms 4301, Short label higher, Short ends on "next.") 2026-12-17T10:41:52Z
 chunks: 20

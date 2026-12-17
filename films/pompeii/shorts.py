@@ -55,7 +55,7 @@ def font(name, size, bold=False):
 SHORTS = [
     # script 7, Short 1: p1, p2, p4 and the first sentence of p5 (about 109 words), from the cold open
     dict(name='short1', hook=['THE ONLY EYEWITNESS', 'TO POMPEII WAS 17.'], sub=None,
-         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(4) - 0.2, T.sent_end(5, 1) + 0.6)], last_part=5,
+         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(4) - 0.2, T.sent_end(5, 1) + 0.3)], last_part=5,   # +0.3: the next sentence ("This is...") starts 0.44 s after "next." (Gemini Dec 17)
          title='The only eyewitness to Pompeii was 17',
          # shot 001 opens on the parapet still inking: the Short's first seconds hold the finished picture (the mother
          # pointing, the thin stroke rising) under the hook, then dissolve to the live drawing
