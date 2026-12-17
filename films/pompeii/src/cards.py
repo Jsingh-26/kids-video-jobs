@@ -3649,7 +3649,7 @@ def lw_map(sk, view='bay', t0=0.0, dur=4.0, labels=True, night=False, frame=True
         else:
             _dot(sk, x, y, r=6)
             offs = {'bay': {'misenum': (0, -40), 'herculaneum': (-60, 44), 'pompeii': (110, -10), 'stabiae': (120, 34)},
-                    'campania': {'naples': (60, -40), 'cumae': (-110, -6), 'puteoli': (-30, 44), 'ostia': (80, -24),
+                    'campania': {'naples': (60, -40), 'cumae': (-110, -6), 'puteoli': (-30, 44), 'ostia': (110, 30),
                                  'pompeii': (90, 30)}}
             dx, dy = offs.get(view, {}).get(k, (0, -40))
             _mlabel(sk, k.upper(), x + dx, y + dy, size=LBL_MIN)
