@@ -69,6 +69,7 @@ import cards
 import sets
 import cast
 import fx
+from ch3 import c3_inside, c3_clip_panel
 from ch0 import ch0_static, ch0_shift, ch0_alpha, ch0_hud, ch0_hud_dyn, ch0_Fig
 from pal import ASH, OCHRE, UMBERW, LINEN, PUMICE_W, DARK, TERRA, SURGE, STONE, BRONZE, IRON, WOOD
 
@@ -87,6 +88,12 @@ def c5_keys(keys, clamp=True):
     if not clamp:
         return lambda u: env(u, keys)
     return lambda u: c5_clamp(*env(u, keys))
+
+
+def c5_panel(m):
+    """a map's panel with room for its title, for c3_inside"""
+    x0, y0, x1, y1 = m['panel']
+    return (x0 - 8, y0 - 40, x1 + 8, y1 + 8)
 
 
 def c5_strip(hour, deposit=0.9, night=False):
@@ -195,8 +202,9 @@ def d6101_three(TM):
         t_lava = S.t(TM.w(61, 'not lava'))
         t_ash = S.t(TM.w(61, 'not falling'))
         cards.diagram_three(S.sk, t0=-0.5, dur=max(2.5, t_ash + 1.0), struck=(0, 1))
-        S.cam = c5_keys([(0.0, (1.18, 820, 560)), (t_lava, (1.18, 840, 560)), (t_ash + 0.3, (1.15, 1040, 560)),
-                         (S.dur, (1.2, 1130, 560))])
+        # all three panels stay on screen (the card band never crosses the frame); a slow drift toward SURGE
+        S.cam = cards.safe_cam(c5_keys([(0.0, (1.0, 940, 545)), (t_ash + 0.3, (1.03, 980, 545)), (S.dur, (1.06, 1010, 545))]),
+                               [cards.BAND_BOX], area=cards.FRAME_IN)
     return draw
 
 
@@ -317,8 +325,8 @@ def d6301_map(TM):
         hx, hy = pts['herculaneum']
         vx, vy = pts['vesuvius']
         cap = c5_cap('HERCULANEUM, about 1 am', t_h + 0.2, x=120, y=985)
-        S.cam = cards.safe_cam(c5_keys([(0.0, (1.15, vx - 60, vy + 40)), (t_w, (1.25, (vx + hx) / 2, (vy + hy) / 2 + 30)),
-                                        (S.dur, (1.5, hx + 20, hy + 20))]), [], area=cards.SAFE)
+        S.cam = c3_inside(c5_keys([(0.0, (1.15, vx - 60, vy + 40)), (t_w, (1.25, (vx + hx) / 2, (vy + hy) / 2 + 30)),
+                                   (S.dur, (1.5, hx + 20, hy + 20))]), c5_panel(m))
         hud = hudd(S.cam, cap)
         S.dyn = lambda u: (cards.map_tongue(m, k=ss((u - t_w + 0.3) / 2.2), to='herculaneum', width=46)
                            + ring['pulse'](u, t_h + 0.4) + hud(u))
@@ -392,9 +400,9 @@ def d6303_sea(TM):
                 out += fx.lamp_items(u, x, y, r=70, k=0.85, seed=i, L=58)
             return out
         t_boats = S.t(TM.w(63, 'for boats'))
-        cap = c5_note('no ships came', t_boats + 0.4, 1500, 900, size=48)
+        cap = c5_note('no ships came', t_boats + 0.5, 1180, 720, size=50)
         strip = c5_strip(25.4, night=True)
-        S.cam = c5_keys([(0.0, (1.0, -560, 560)), (t_boats, (1.0, 900, 560)), (S.dur, (1.0, 1300, 560))], clamp=False)
+        S.cam = c5_keys([(0.0, (1.0, -560, 560)), (t_boats - 0.6, (1.0, 0, 560)), (t_boats + 0.6, (1.0, 1180, 560)), (S.dur, (1.0, 1400, 560))], clamp=False)
         hud = hudd(S.cam, strip, cap)
         S.dyn = lambda u: dyn(u) + hud(u)
         S.night = B['night']
@@ -793,11 +801,11 @@ def d6803_map(TM):
         def tongues(u):
             out = cards.map_tongue(m, k=1.0, to='herculaneum', width=46, L=60)
             k = ss((u - t_eight + 0.5) / 3.0)
-            out += cards.map_fan(m, k=0.15 + 0.85 * k, bearing=165, spread=70, length=560, L=61, dark=0.4)
+            out += c3_clip_panel(cards.map_fan(m, k=0.15 + 0.85 * k, bearing=165, spread=70, length=560, L=61, dark=0.4), m['panel'])
             return clip(out)
         c1 = c5_cap('about 8 am: the largest', t_eight, x=120, y=985)
-        S.cam = cards.safe_cam(c5_keys([(0.0, (1.5, px, py - 40)), (t_fur, (1.25, px - 20, py + 40)),
-                                        (S.dur, (1.1, px - 60, py + 60))]), [], area=cards.SAFE)
+        S.cam = c3_inside(c5_keys([(0.0, (1.5, px, py - 40)), (t_fur, (1.25, px - 20, py + 40)),
+                                        (S.dur, (1.1, px - 60, py + 60))]), c5_panel(m))
         hud = hudd(S.cam, c1)
         S.dyn = lambda u: tongues(u) + hud(u)
     return draw
@@ -917,9 +925,8 @@ def d7003_coast(TM):
         ox, oy = pts['ostia']
         t_n = S.t(TM.w(70, 'Naples'))
         t_o = S.t(TM.w(70, 'Ostia'))
-        S.cam = cards.safe_cam(c5_keys([(0.0, (1.3, px - 80, py - 40)), (t_n, (1.25, px - 160, py - 80)),
-                                        (t_o, (1.0, (px + ox) / 2, (py + oy) / 2)), (S.dur, (0.98, 960, 540))]), [],
-                               area=cards.SAFE)
+        S.cam = c3_inside(c5_keys([(0.0, (1.3, px - 80, py - 40)), (t_n, (1.25, px - 160, py - 80)),
+                                        (t_o, (1.0, (px + ox) / 2, (py + oy) / 2)), (S.dur, (0.98, 960, 540))]), c5_panel(m))
     return draw
 
 
@@ -1013,7 +1020,7 @@ def d7202_south(TM):
             k = 0.5 + 0.5 * ss(u / max(1.5, S.dur - 0.3))
             return cards.map_tongue(m, k=k, frm='pompeii', to='stabiae', width=110, L=61, beyond=0.1)
         c1 = c5_cap('toward STABIAE', t_st, x=120, y=985)
-        S.cam = cards.safe_cam(c5_keys([(0.0, (1.5, px, py)), (S.dur, (1.6, sx, sy - 10))]), [], area=cards.SAFE)
+        S.cam = c3_inside(c5_keys([(0.0, (1.5, px, py + 30)), (S.dur, (1.6, sx, sy + 10))]), c5_panel(m))
         hud = hudd(S.cam, c1)
         S.dyn = lambda u: tongue(u) + ring['pulse'](u, t_st + 0.3) + hud(u)
     return draw
@@ -1083,7 +1090,7 @@ def d7302_sail(TM):
             if ka < 0.5:
                 out += ad.items(sx + 250 - 150 * ka * 2, sy + 4, pose='walk' if ka < 0.45 else 'stand', phase=u * 0.6)
             else:
-                out += ad.items(sx + 40, sy - 6, pose='recline')
+                out += ad.items(sx + 40, sy + 2, pose='sit_ground')
             return out
         strip = c5_strip(32.1, deposit=0.95)
         S.cam = c5_keys([(0.0, (1.3, sx + 80, sy - 220)), (t_lies, (1.45, sx + 40, sy - 150)), (S.dur, (1.6, sx + 20, sy - 120))])
@@ -1102,8 +1109,8 @@ def d7303_cup(TM):
         t_tw = S.t(TM.w(73, 'twice'))
         t_cold = S.t(TM.w(73, 'cold water'))
         hand = ch0_static(lambda s_: (s_.on(80), cast.big_hand(s_, 0, 0, s=0.55, pose='hold', dressing='young', tool='cup',
-                                                               ang=-0.15)))
-        ad = ch0_Fig('admiral', 'side', s=0.6, f=-1, mode='sil', L=74, pillow=True)
+                                                               ang=0.15, f=-1)))   # offered from the right, toward him
+        ad = ch0_Fig('admiral', 'side', s=0.6, f=1, mode='sil', L=74, pillow=True)   # turned toward the cup
 
         def offer(u):
             out = []
@@ -1115,7 +1122,7 @@ def d7303_cup(TM):
         seal = c5_seal('seen', t_tw)
         S.cam = c5_keys([(0.0, (2.1, sx + 120, sy - 70)), (S.dur, (2.2, sx + 140, sy - 66))])
         hud = hudd(S.cam, seal)
-        S.dyn = lambda u: ad.items(sx + 40, sy - 6, pose='recline') + offer(u) + hud(u)
+        S.dyn = lambda u: ad.items(sx + 40, sy + 2, pose='sit_ground') + offer(u) + hud(u)
         S.night = A['night']
     return draw
 
@@ -1138,7 +1145,7 @@ def d7401_fumes(TM):
             k = ss(u / max(1.5, S.dur * 0.6))
             out = fx.beach_fire_items(u, 1300, 2000, sy + 40, k=k, L=60)
             out += _haze(u, k * 0.8, 420, col=(196, 182, 128), a=0.4, L=82)
-            out += ad.items(sx + 40, sy - 6, pose='recline')
+            out += ad.items(sx + 40, sy + 2, pose='sit_ground')
             for i, (F, x) in enumerate(others):
                 if u < t_run:
                     out += F.items(x, sy + 10, pose='stand')
@@ -1200,7 +1207,7 @@ def d7403_after(TM):
         outline = _dotted(cast.figure_items(F, sx + 20, sy - 8, 0.55, -1, 'line', 70), dash=8, gap=9, w=1.6, a=0.45, L=70)
         n1 = c5_note('found two days later', t_found, 960, 200, size=50)
         n2 = c5_note('\u2018more asleep than dead\u2019 (our paraphrase)', t_asl, 960, 980, size=46)
-        S.cam = c5_keys([(0.0, (1.3, sx, 300)), (t_found, (1.45, sx + 20, sy - 120)), (S.dur, (1.55, sx + 20, sy - 90))])
+        S.cam = c5_keys([(0.0, (1.3, sx, 470)), (t_found, (1.45, sx + 20, sy - 120)), (S.dur, (1.55, sx + 20, sy - 90))])
         hud = hudd(S.cam, n1, n2)
         S.dyn = lambda u: waves(u) + ch0_alpha(outline, _rise(u, t_found - 0.4, 1.0)) + hud(u)
         S.night = 0.0
