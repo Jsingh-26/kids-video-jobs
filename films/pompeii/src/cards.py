@@ -3151,3 +3151,878 @@ def desk(sk, variant='wide', t0=0.0, dur=6.0, seed=1, glow_shape='shaft'):
     return A
 
 
+
+
+# ######################################################################################################################
+# LOST WORLDS, FILM 1 (POMPEII): the series' card furniture and cards (plan 5a, 5d, section 6)
+# ######################################################################################################################
+# In this film the accent ink (sk.red / accent_rule) draws EMBER ORANGE (#D9642B): on cards ONLY the one thin rule under
+# a reference / title and the clock strip's marker. Card furniture is the PLAIN DOUBLE RULE broken at the lower left
+# by a small sundial notch (lw_frame), NOT the runestone band. Every function here inks from t0 and is fully drawn by
+# t0 + dur, inside the 5% title-safe area at the still frame (use card_cam / safe_cam for moves).
+#
+#   lw_frame(sk, rect=CARD_RECT, t0, dur=1.2)            the double rule + sundial notch; -> {'inner': rect}
+#   sundial(sk, x, y, r, hour=None, t0, dur, half=True)  a half-round sundial face with 12 hour lines and a gnomon
+#                                                         shadow; -> {'shadow': f(hour) -> items}
+#   title_card(sk, t0, dur=3.6)                           POMPEII / The Last Day, Hour by Hour / told by ... with the
+#                                                         column over the bay and the two seals (shot TITLE)
+#   hour_card(sk, numeral, t0, dur=3.6, hour_from=None)   chapter hour cards I-VII (HOURS); dyn shadow swing
+#   roman_day_card(sk, t0, dur, hour=7)                  the half-circle dial with twelve hours (058)
+#   seal(sk, kind, x=1690, y=900, r=96, t0, ang)          'seen' | 'ground' | 'later': an ink seal stamped (stamp in
+#                                                         0.2 s) - eye / three layers / quill in a double ring + word
+#   clock_strip(sk, mode='top'|'full', t0, dur, hour=13.0, upto=None, lanes=('terrace', 'doorstep'), deposit=0.0,
+#               both=False, split=0.0)   the two-clock strip; hours are clock hours from 13 (1 pm) to 32 (8 am next
+#               day); returns dyn marker(u, hour) -> items, x(hour) -> world x
+#   lw_map(sk, view='bay'|'campania'|'med', t0, dur, labels=True, night=False, ...)  the inked maps; returns proj P
+#               (lon, lat) -> (x, y), pts {name: (x, y)} and helpers below
+#   map_wind / map_fan / map_ships / map_track / map_tongue (dyn) / map_ring / map_clocks / map_scale   the bay overlays
+#   quote_lw(sk, key, t0, dur)                            the three Melmoth lines (Q1 p25, Q2 p43, Q3 p57) EXACTLY
+#   words_card(sk, t0, dur)                                MONS / IGNIS / CINIS / ringed blank (049)
+#   blank_ring(sk, x, y, r, t0, txt='not known')          the ringed patch of bare paper
+#   count_card(sk, t0, dur, pale=4, dark=0, tally=None)    ten standing outlines shaded by layer; or a tally in fives
+#   calendar_card(sk, t0, dur, rings=(...))               the months strip with ringed days, solid or dotted
+#   diagram_three(sk, t0, dur, struck=(0, 1))             lava / ashfall / surge panels (169)
+#   speed_bars(sk, t0, dur, k=1.0)                         walker / horse / surge bars (172)
+#   end_card_lw(sk, t0, dur, rect=END_RECT)               Lost Worlds / Next: ... / Subscribe for more
+#   opening_title_lw(sk, t0, x=96, y=950)                 the small lower-left title of shot 005
+LW_TITLE = ('POMPEII', 'The Last Day, Hour by Hour', 'told by one eyewitness, and by the ash')
+HOURS = {'I': ('THE DAY BEFORE', 'morning', 9.0), 'II': ('THE SEVENTH HOUR', 'about 1 pm', 13.0),
+         'III': ('THE ADMIRAL SAILS TOWARD IT', 'about 3 pm to midnight', 15.0),
+         'IV': ('THE NIGHT OF STONES', 'evening to about 1 am', 21.0), 'V': ('DAWN', 'about 1 am to 8 am', 25.0),
+         'VI': ('THE BOY ON THE ROAD', 'the same night and morning, at Misenum', 30.5),
+         'VII': ('WHICH DAY WAS IT?', 'no hour: a calendar', None)}
+QUOTES_LW = {
+    'Q1': (['\u2018it shot up to a great height in the form of a trunk,',
+            'which extended itself at the top into a sort of branches\u2019'], 'Pliny, Letters 6.16, tr. W. Melmoth (1746)'),
+    'Q2': (['\u2018Fortune befriends the brave;', 'carry me to Pomponianus.\u2019'], 'Pliny, Letters 6.16, tr. W. Melmoth (1746)'),
+    'Q3': (['\u2018having pillows tied upon their heads', 'with napkins\u2019'], 'Pliny, Letters 6.16, tr. W. Melmoth (1746)'),
+}
+LW_END = ('Lost Worlds', 'Next: The Bronze Age Collapse: Who Were the Sea Peoples?', 'Subscribe for more')
+
+
+def lw_frame(sk, rect=CARD_RECT, t0=None, dur=1.2, gap=12, w=2.2, a=1.0, notch=True):
+    """the plain double rule round a card, broken at the lower left by a small sundial notch"""
+    T0 = _t(sk, t0)
+    x0, y0, x1, y1 = rect
+    x0 += 30; y0 += 30; x1 -= 30; y1 -= 30
+    nx, nr = x0 + 110, 34          # the notch: a gap in the bottom rules with a little half dial standing in it
+    for k, ww in ((0, w), (1, w * 0.6)):
+        d = gap * k
+        P = np.array([(nx + nr + 8, y1 - d), (x1 - d, y1 - d), (x1 - d, y0 + d), (x0 + d, y0 + d), (x0 + d, y1 - d),
+                      (nx - nr - 8, y1 - d)])
+        P = np.vstack([seg(P[i], P[i + 1]) if i == 0 else seg(P[i], P[i + 1])[1:] for i in range(len(P) - 1)])
+        sk.items.append(('s', sk.wobble(P, 0.3), ww, a, sk.layer, T0 + 0.1 * k, dur * 0.8))
+    if notch:
+        sk.at(T0 + dur * 0.6)
+        sk.add(arc(nx, y1 - gap / 2, nr, nr, 180, 360, 16), w=1.8, a=a, wob=0.15, dur=0.2)
+        sk.add(seg((nx - nr - 6, y1 - gap / 2), (nx + nr + 6, y1 - gap / 2)), w=1.8, a=a, wob=0.1, dur=0.1)
+        for ang in np.linspace(195, 345, 6):
+            c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            sk.add(seg((nx + c * nr * 0.45, y1 - gap / 2 + s_ * nr * 0.45), (nx + c * nr * 0.9, y1 - gap / 2 + s_ * nr * 0.9)),
+                   w=1.0, a=a * 0.8, dur=0.03, wob=0.05)
+        sk.add(seg((nx, y1 - gap / 2), (nx - nr * 0.2, y1 - gap / 2 - nr * 0.85)), w=1.6, a=a, dur=0.05, wob=0.05)
+    sk.t = T0 + dur
+    return dict(inner=(x0 + gap + 20, y0 + gap + 20, x1 - gap - 20, y1 - gap - 20), notch=(nx, y1))
+
+
+def sundial(sk, x, y, r=220, hour=None, t0=None, dur=1.2, half=True, labels=False, L=None):
+    """a sundial face: a half disc (the bowl seen from the front) with twelve hour lines; the shadow of the gnomon
+    lies along the given Roman hour (1..12, 6.5 = noon) when hour is not None. Returns {'shadow': f(hour, a) -> items,
+    'angle': f(hour)}"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    face = np.vstack([arc(x, y, r, r, 180, 360, 40), [(x + r, y), (x - r, y)]])
+    sk.occ(face)
+    sk.add(arc(x, y, r, r, 180, 360, 40), w=3.0, wob=0.3)
+    sk.add(seg((x - r - 20, y), (x + r + 20, y)), w=2.6, wob=0.2)
+    sk.add(arc(x, y, r * 0.86, r * 0.86, 180, 360, 40), w=1.2, a=0.8, wob=0.2)
+    ang = lambda h: 180 + (h - 0.0) * 180.0 / 12.0
+    for h in range(13):
+        A = math.radians(ang(h))
+        sk.add(seg((x + math.cos(A) * r * 0.18, y + math.sin(A) * r * 0.18), (x + math.cos(A) * r * 0.86, y + math.sin(A) * r * 0.86)),
+               w=1.4, a=0.85, dur=0.04, wob=0.1)
+    sk.wash(face, STONE, 0.4)
+    sk.add(seg((x, y), (x, y + 30)), w=3.0, dur=0.1)
+    if labels:
+        for h, txt in ((1, 'I'), (4, 'IV'), (7, 'VII'), (10, 'X'), (12, 'XII')):
+            A = math.radians(ang(h - 0.5))
+            _text(sk, txt, x + math.cos(A) * r * 1.13, y + math.sin(A) * r * 1.13, size=36)
+
+    def shadow(h, a=1.0, L_=None):
+        A = math.radians(ang(h - 0.5))
+        P = np.array([(x, y), (x + math.cos(A) * r * 0.82, y + math.sin(A) * r * 0.82)])
+        Q = np.array([(x - 6, y), P[1] + (math.sin(A) * 8, -math.cos(A) * 8), P[1], (x + 6, y)])
+        Lq = sk.layer + 0.6 if L_ is None else L_
+        return [('w', Q, DARK, 0.6 * a, Lq), ('s', P, 3.2, 0.95 * a, Lq)]
+    if hour is not None:
+        sk.items += [it + (T0 + dur * 0.8, 0.3) for it in shadow(hour)]
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(shadow=shadow, centre=(x, y), r=r)
+
+
+def _seal_emblem(sk, kind, x, y, r, a):
+    if kind == 'seen':      # an eye
+        sk.add(np.vstack([arc(x, y + r * 0.45, r * 0.62, r * 0.55, 215, 325, 14)]), w=2.6, a=a, dur=0.04, wob=0.2)
+        sk.add(np.vstack([arc(x, y - r * 0.45, r * 0.62, r * 0.55, 35, 145, 14)]), w=2.6, a=a, dur=0.04, wob=0.2)
+        sk.inkfill(ellpoly(x, y, r * 0.17, r * 0.17, 14), a=a, dur=0.05)
+        sk.add(ell(x, y, r * 0.24, r * 0.24, 0, 8), w=1.6, a=a, dur=0.04, wob=0.1)
+    elif kind == 'ground':  # three stacked layers
+        for k in range(3):
+            yy = y - r * 0.3 + k * r * 0.3
+            sk.add(seg((x - r * 0.5, yy), (x + r * 0.5, yy)), w=2.4, a=a, dur=0.03, wob=0.2)
+        sk.add(seg((x - r * 0.5, y + r * 0.15), (x + r * 0.5, y + r * 0.15)), w=1.0, a=a * 0.7, dur=0.03)
+        for k in range(5):
+            sk.inkfill(ellpoly(x - r * 0.4 + k * r * 0.2, y + r * 0.05, r * 0.04, r * 0.04, 6), a=a, dur=0.03)
+    else:                   # a quill
+        P = smooth((x - r * 0.45, y + r * 0.45), (x, y), (x + r * 0.42, y - r * 0.5))
+        sk.add(P, w=2.4, a=a, dur=0.05, wob=0.1)
+        vane = np.vstack([smooth((x - r * 0.1, y + r * 0.1), (x + r * 0.05, y - r * 0.32), (x + r * 0.42, y - r * 0.5)),
+                          smooth((x + r * 0.42, y - r * 0.5), (x + r * 0.28, y - r * 0.1), (x - r * 0.1, y + r * 0.1))])
+        sk.add(vane, w=1.8, a=a, dur=0.05, wob=0.1)
+
+
+SEAL_WORDS = {'seen': 'SEEN', 'ground': 'GROUND', 'later': 'WRITTEN LATER'}
+
+
+def seal(sk, kind='seen', x=1690, y=880, r=96, t0=None, ang=-0.08, a=0.9, word=True, note=None):
+    """an evidence seal stamped lower right (never read aloud): a double ring, the emblem, the word in small capitals
+    under it inside the ring (WRITTEN LATER outside, under the seal). Appears in 0.2 s like a stamp."""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    L = sk.layer
+    sk.occ(ellpoly(x, y, r + 8, r + 8, 30), dur=0.05)
+    sk.wash(ellpoly(x, y, r, r, 30), (196, 184, 160), 0.25, dur=0.1)
+    sk.add(ell(x, y, r, r, 0, 4), w=3.6, a=a, dur=0.08, wob=0.6)
+    sk.add(ell(x, y, r * 0.86, r * 0.86, 0, 4), w=1.6, a=a, dur=0.06, wob=0.4)
+    _seal_emblem(sk, kind, x, y, r * 0.7, a)
+    i_rot = len(sk.items)
+    if word:
+        w_ = SEAL_WORDS[kind]
+        label(sk, w_, x, y + r + 34, size=36, a=1.0, min_size=34)
+    if note:
+        _text(sk, note, x, y + r + 86, size=38, font='serif_i', anchor='mm')
+    if ang:
+        for k in range(i0, i_rot):
+            it = sk.items[k]
+            if it[0] in ('s', 'k', 'w', 'f'):
+                sk.items[k] = (it[0], rot(it[1], (x, y), ang)) + it[2:]
+    _fit(sk, i0, T0, 0.22, stretch=False)
+    return dict(centre=(x, y), r=r)
+
+
+def title_card(sk, t0=0.0, dur=3.6, seed=5, u_col=2.0):
+    """the 4-second title card: the column over the bay, small mountain beneath, the two seals side by side under the
+    lettering (POMPEII / The Last Day, Hour by Hour / told by one eyewitness, and by the ash)"""
+    import fx
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    fr = lw_frame(sk, CARD_RECT, T0, dur * 0.3)
+    # the picture: on the left, a small far shore with the column
+    sk.at(T0 + LEAD)
+    mx, my = 560, 760
+    from sets import cone_profile
+    cone = cone_profile(mx, my, 170, 64, seed=seed)
+    sk.add(seg((190, my), (930, my)), w=2.0, wob=0.2, dur=0.3)
+    sk.add(cone, w=2.4, wob=0.2, dur=0.3)
+    sk.wash(np.vstack([cone, [(cone[-1][0], my), (cone[0][0], my)]]), OLIVE, 0.35)
+    for k in range(5):
+        sk.add(seg((210 + k * 37, my + 26 + k * 18), (900 - k * 41, my + 26 + k * 18)), w=1.0, a=0.4, dur=0.05)
+    L = sk.layer
+    its = fx.column_items(u_col, cone[len(cone) // 2], h=560, k=1.0, wind=1, spread=0.3, glow=0.7, seed=4, L=L + 1, scale=0.55)
+    for it in its:
+        sk.items.append(it + (T0 + dur * 0.3, dur * 0.25))
+    # the lettering on the right
+    cx = 1340
+    sk.at(T0 + LEAD + 0.2)
+    _text(sk, LW_TITLE[0], cx, 380, size=150, font='serif_b', track=150 * 0.12, dur=0.8)
+    accent_rule(sk, cx, 486, w=140, dur=0.3)
+    _text(sk, LW_TITLE[1], cx, 560, size=68, font='serif_i', dur=0.6)
+    _text(sk, LW_TITLE[2], cx, 640, size=44, font='serif_i', a=0.95)
+    seal(sk, 'seen', cx - 120, 790, r=72, t0=T0 + dur * 0.62, ang=-0.06)
+    seal(sk, 'ground', cx + 120, 790, r=72, t0=T0 + dur * 0.7, ang=0.05)
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(inner=fr['inner'], summit=tuple(cone[len(cone) // 2]))
+
+
+def hour_card(sk, numeral, t0=0.0, dur=3.6, hour_from=None, rect=CARD_RECT):
+    """a chapter HOUR card: a sundial face is inked, its shadow swings to the hour (dyn 'shadow'(u)), the numeral, the
+    ember rule, the title in spaced capitals and the hour beneath. VII has a calendar leaf instead of the sundial.
+    Returns {'dyn': {'shadow': f(u) -> items}, 'hour': Roman hour or None}"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    title, sub, clock = HOURS[numeral]
+    lw_frame(sk, rect, T0, dur * 0.3)
+    cx = 960
+    an = dict(dyn={})
+    sk.at(T0 + LEAD)
+    if clock is not None:
+        roman = ((clock - 6.0) % 12.0) if clock < 30 else ((clock - 30.0) % 12.0)
+        roman = max(0.5, min(12.0, roman if roman > 0 else 12.0))
+        sd = sundial(sk, cx, 420, r=190, t0=T0 + LEAD, dur=0.9)
+        h0 = roman - 2.5 if hour_from is None else hour_from
+
+        def shadow(u, sd=sd, h0=h0, h1=roman):
+            k = min(1.0, max(0.0, (u - 0.9) / 1.4))
+            k = k * k * (3 - 2 * k)
+            return sd['shadow'](h0 + (h1 - h0) * k, L_=sk.layer + 0.6)
+        an['dyn']['shadow'] = shadow
+        an['hour'] = roman
+    else:
+        leaf = _rect(cx - 150, 220, cx + 150, 440)
+        sk.occ(leaf)
+        sk.add(_close(leaf), w=2.4, wob=0.2, dur=0.3)
+        sk.wash(leaf, CREAMW, 0.6)
+        sk.add(seg((cx - 150, 280), (cx + 150, 280)), w=1.6, dur=0.1)
+        for k in range(4):
+            for j in range(7):
+                sk.add(ell(cx - 120 + j * 40, 316 + k * 34, 6, 6, 0, 8), w=1.0, a=0.6, dur=0.02, wob=0.05)
+        sk.add(ell(cx - 40, 350, 15, 15, 0, 10), w=2.0, dur=0.1)
+        an['hour'] = None
+    sk.at(T0 + LEAD + 0.6)
+    _text(sk, numeral + '.', cx, 650, size=66, track=10, dur=0.3)
+    accent_rule(sk, cx, 700, w=110, dur=0.3)
+    size = fit_size(title, 70, 1480, 'serif', 0.16)
+    _text(sk, title, cx, 780, size=size, track=size * 0.16, dur=0.8)
+    _text(sk, sub, cx, 870, size=48, font='serif_i')
+    _fit(sk, i0, T0, dur, stretch=False)
+    return an
+
+
+def roman_day_card(sk, t0=0.0, dur=4.0, hour=7, rect=CARD_RECT):
+    """the half-circle sundial with twelve hours, labelled; the shadow crosses noon and rests in the seventh space
+    (058). dyn shadow(u). Text: 'hora septima = about 1 pm'"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lw_frame(sk, rect, T0, dur * 0.25)
+    sd = sundial(sk, 960, 640, r=330, t0=T0 + LEAD, dur=1.2, labels=True)
+    sk.at(T0 + dur * 0.5)
+    _text(sk, 'hora septima = about 1 pm', 960, 820, size=60, font='serif_i')
+    accent_rule(sk, 960, 880, w=110, dur=0.3)
+    _fit(sk, i0, T0, dur, stretch=False)
+
+    def shadow(u):
+        k = min(1.0, max(0.0, (u - 1.2) / 1.8))
+        return sd['shadow'](5.0 + (hour - 5.0) * k * k * (3 - 2 * k))
+    return dict(dyn={'shadow': shadow})
+
+
+# ---------------------------------------------------------------- the two-clock strip
+STRIP_H0, STRIP_H1 = 13.0, 32.0        # clock hours: 1 pm .. 8 am next day
+
+
+def _clock_label(h):
+    hh = int(round(h)) % 24
+    if hh == 0:
+        return 'midnight'
+    if hh == 12:
+        return 'noon'
+    return '%d %s' % (hh if hh <= 12 else hh - 12, 'am' if hh < 12 else 'pm')
+
+
+def _roman_label(h):
+    """the Roman hour of clock hour h (day hours from about 6 am, night hours from about 6 pm; 'n' marks night)"""
+    hh = int(round(h)) % 24
+    nums = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+    if 7 <= hh <= 18:
+        return nums[hh - 7]
+    k = (hh - 19) % 24
+    return nums[k] if k < 12 else ''
+
+
+def _lane_icon(sk, kind, x, y, s=1.0, deposit=0.0):
+    """tiny drawings at the left end of each lane: 'terrace' (a parapet, a small figure, the far cloud), 'villa' (a
+    villa on a bluff), 'doorstep' (a doorway whose sill fills with grey as deposit 0..1 rises)"""
+    if kind == 'terrace':
+        sk.add(seg((x - 34 * s, y + 12 * s), (x + 34 * s, y + 12 * s)), w=1.8, dur=0.05, wob=0.1)
+        sk.add(seg((x - 34 * s, y + 4 * s), (x + 34 * s, y + 4 * s)), w=1.2, dur=0.05, wob=0.1)
+        sk.inkfill(_rect(x - 18 * s, y - 14 * s, x - 10 * s, y + 4 * s), a=0.9, dur=0.05)
+        sk.inkfill(ellpoly(x - 14 * s, y - 18 * s, 4 * s, 4 * s, 8), a=0.9, dur=0.05)
+        sk.add(smooth((x + 14 * s, y - 2 * s), (x + 16 * s, y - 16 * s), (x + 10 * s, y - 26 * s), (x + 26 * s, y - 28 * s)),
+               w=1.6, dur=0.05, wob=0.1)
+    elif kind == 'villa':
+        sk.add(smooth((x - 34 * s, y + 12 * s), (x - 10 * s, y), (x + 34 * s, y - 2 * s)), w=1.6, dur=0.05, wob=0.1)
+        sk.add(_close(_rect(x - 6 * s, y - 18 * s, x + 22 * s, y - 2 * s)), w=1.4, dur=0.05, wob=0.05)
+        sk.add(poly((x - 8 * s, y - 18 * s), (x + 8 * s, y - 26 * s), (x + 24 * s, y - 18 * s)), w=1.4, dur=0.05, wob=0.05)
+    else:
+        sk.add(_close(_rect(x - 14 * s, y - 24 * s, x + 14 * s, y + 12 * s)), w=1.6, dur=0.05, wob=0.05)
+        sk.add(seg((x - 30 * s, y + 12 * s), (x + 30 * s, y + 12 * s)), w=1.8, dur=0.05, wob=0.1)
+        if deposit > 0:
+            hgt = 36 * s * min(1.0, deposit)
+            sk.wash(_rect(x - 30 * s, y + 12 * s - hgt, x + 30 * s, y + 12 * s), (166, 162, 157), 0.8)
+            sk.add(seg((x - 30 * s, y + 12 * s - hgt), (x + 30 * s, y + 12 * s - hgt)), w=1.2, dur=0.05, wob=0.1)
+
+
+def clock_strip(sk, mode='top', t0=None, dur=1.2, hour=13.0, upto=None, lanes=('terrace', 'doorstep'), deposit=0.0,
+                both=False, split=0.0, labels=True, rect=None, night=False):
+    """THE TWO-CLOCK STRIP. mode 'top': a narrow ruled strip along the top edge (p21-p92), lanes labelled SEEN
+    (upper) and GROUND (lower), a tick per hour, the inked part = time gone, blank paper = time left, one ember
+    marker. mode 'full': the strip fills the frame (p3, p34, p49, p80): each notch with the Roman hour above and the
+    modern time below ('all times about'). hour: the marker's clock hour (13 = about 1 pm ... 32 = about 8 am).
+    upto: inked as far as this hour (default = hour). lanes: the small drawings at the left of each lane ('terrace' |
+    'villa' for SEEN, 'doorstep' for GROUND; deposit 0..1 fills its sill). both=True: one marker lights both lanes
+    (p80). split 0..1: the lanes drawn apart (p34). night=True: a paper tab under the strip so it reads on umber.
+    Returns {'x': f(hour) -> world x, 'dyn': {'marker': f(u, hour) -> items, 'ink': f(hour) -> items}, 'lanes': y's}"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    if rect is None:
+        rect = (110, 26, 1810, 146) if mode == 'top' else (130, 260, 1790, 820)
+    x0, y0, x1, y1 = rect
+    lab_w = 270 if mode == 'top' else 360
+    hx0, hx1 = x0 + lab_w, x1 - 20
+    X = lambda h: hx0 + (hx1 - hx0) * (h - STRIP_H0) / (STRIP_H1 - STRIP_H0)
+    gap = (y1 - y0) * (0.08 + 0.25 * split)
+    if mode == 'top':
+        lanes_y = [(y0 + 8, (y0 + y1) / 2 - gap / 2), ((y0 + y1) / 2 + gap / 2, y1 - 8)]
+    else:
+        lanes_y = [(y0 + 90, (y0 + y1) / 2 - gap / 2), ((y0 + y1) / 2 + gap / 2, y1 - 90)]
+    if night or mode == 'top':
+        sk.occ(_rect(x0 - 12, y0 - 10, x1 + 12, y1 + 10), dur=0.2)
+        if night:
+            sk.glow(_rect(x0 - 12, y0 - 10, x1 + 12, y1 + 10), a=0.9, dur=0.3)
+    up = hour if upto is None else upto
+    for k, (ya, yb) in enumerate(lanes_y):
+        sk.add(_close(_rect(hx0, ya, hx1, yb)), w=1.8 if mode == 'top' else 2.4, wob=0.15, dur=dur * 0.25)
+        sk.add(_close(_rect(x0, ya, hx0, yb)), w=1.2, a=0.8, wob=0.1, dur=0.1)
+        # hour ticks
+        for h in np.arange(STRIP_H0, STRIP_H1 + 0.01, 1.0):
+            xx = X(h)
+            L_ = (yb - ya) * (0.35 if mode == 'top' else 0.22)
+            sk.add(seg((xx, yb), (xx, yb - L_)), w=1.2, a=0.85, dur=0.02, wob=0.05)
+        # time gone: a wash behind the marker
+        if up > STRIP_H0:
+            sk.wash(_rect(hx0, ya, X(up), yb), (180, 166, 146), 0.45, delay=0.2)
+        word = 'SEEN' if k == 0 else 'GROUND'
+        _text(sk, word, x0 + lab_w * 0.64, (ya + yb) / 2, size=34 if mode == 'top' else 42, track=3, anchor='mm', a=1.0)
+        icon = lanes[k] if k < len(lanes) else None
+        if icon:
+            _lane_icon(sk, icon, x0 + lab_w * 0.14, (ya + yb) / 2, s=(0.75 if mode == 'top' else 1.2),
+                       deposit=deposit if k == 1 else 0.0)
+    if mode == 'full' and labels:
+        for h in np.arange(STRIP_H0, STRIP_H1 + 0.01, 1.0):
+            xx = X(h)
+            r_ = _roman_label(h)
+            if r_ and int(h) % 2 == 1:
+                _text(sk, r_, xx, lanes_y[0][0] - 40, size=36, a=1.0)
+            if int(h) % 3 == 1:
+                _text(sk, _clock_label(h), xx, lanes_y[1][1] + 46, size=36, font='serif_i')
+        _text(sk, 'all times about', x0 + lab_w * 0.5, lanes_y[1][1] + 46, size=36, font='serif_i')
+        xa_, xb_ = X(19.0), X(30.0)
+        sk.add(seg((xa_, lanes_y[0][0] - 74), (xb_, lanes_y[0][0] - 74)), w=1.2, a=0.7, dur=0.1)
+        _text(sk, 'night hours', (xa_ + xb_) / 2, lanes_y[0][0] - 100, size=36, font='serif_i')
+    L = sk.layer
+
+    def marker(u, h, Lm=None):
+        Lm = L + 0.8 if Lm is None else Lm
+        xx = X(h)
+        items = []
+        lanes_on = (0, 1) if both else (0, 1)
+        for k in lanes_on:
+            ya, yb = lanes_y[k]
+            pulse = 0.85 + 0.15 * math.sin(u * 4)
+            items.append(('r', np.array([(xx, ya - 4), (xx, yb + 4)]), 3.6 if mode == 'top' else 5.0, pulse, Lm))
+        ya, yb = lanes_y[0][0], lanes_y[1][1]
+        tri = np.array([(xx - 12, ya - 22), (xx + 12, ya - 22), (xx, ya - 4)]) if mode == 'full' else \
+            np.array([(xx - 9, y1 + 2), (xx + 9, y1 + 2), (xx, y1 - 10)])
+        items.append(('q', tri, 1.0, Lm))
+        if both:
+            items.append(('r', np.array([(xx - 30, (lanes_y[0][1] + lanes_y[1][0]) / 2), (xx + 30, (lanes_y[0][1] + lanes_y[1][0]) / 2)]), 3.0, 1.0, Lm))
+        return items
+
+    def ink(h, Lm=None):
+        Lm = L + 0.2 if Lm is None else Lm
+        return [('w', _rect(hx0, ya, X(h), yb), (180, 166, 146), 0.45, Lm) for (ya, yb) in lanes_y]
+    sk.items += [it + (T0 + dur * 0.7, 0.2) for it in marker(0.0, hour)]
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(x=X, dyn={'marker': marker, 'ink': ink}, lanes=lanes_y, rect=rect)
+
+
+# ---------------------------------------------------------------- maps
+import geo_lw as GEOLW
+
+
+class LWProj:
+    """equirectangular projection (cos of the mid latitude) fitted inside a box"""
+
+    def __init__(self, lon0, lon1, lat0, lat1, box=(130, 120, 1790, 960)):
+        self.lon0, self.lat1 = lon0, lat1
+        self.cl = math.cos(math.radians((lat0 + lat1) / 2))
+        wd, hd = (lon1 - lon0) * self.cl, lat1 - lat0
+        bx0, by0, bx1, by1 = box
+        self.k = min((bx1 - bx0) / wd, (by1 - by0) / hd)
+        pw, ph = wd * self.k, hd * self.k
+        self.x0 = (bx0 + bx1) / 2 - pw / 2
+        self.y0 = (by0 + by1) / 2 - ph / 2
+        self.panel = (self.x0, self.y0, self.x0 + pw, self.y0 + ph)
+
+    def __call__(self, lon, lat):
+        return (self.x0 + (lon - self.lon0) * self.cl * self.k, self.y0 + (self.lat1 - lat) * self.k)
+
+    def P(self, pts):
+        return np.array([self(a, b) for a, b in pts], float)
+
+    def km(self, km):
+        return km / 111.2 * self.k
+LW_PLACES = {'misenum': (14.085, 40.783), 'herculaneum': (14.348, 40.806), 'vesuvius': (14.426, 40.821),
+             'pompeii': (14.485, 40.749), 'stabiae': (14.487, 40.704), 'naples': (14.25, 40.84), 'cumae': (14.054, 40.848),
+             'puteoli': (14.12, 40.823), 'ostia': (12.29, 41.755), 'sarnus_mouth': (14.468, 40.727), 'rome': (12.5, 41.9),
+             'rectina': (14.39, 40.79)}
+LW_VIEWS = {
+    'bay': dict(box=(13.95, 40.55, 14.68, 40.93), data='BAY', title='BAY OF NAPLES'),
+    'campania': dict(box=(12.1, 40.5, 14.9, 41.95), data='CAMP', title='THE COAST TO OSTIA'),
+    'med': dict(box=(-6.0, 30.0, 37.5, 46.0), data='MED', title='THE MEDITERRANEAN'),
+}
+
+
+def lw_map(sk, view='bay', t0=0.0, dur=4.0, labels=True, night=False, frame=True, box=MAP_BOX, seed=3, sea=True,
+           land_wash=0.18, title=True, cartouche_pos='tl', green=False):
+    """an inked map (Natural Earth coastlines, geo_lw): the coast inked first (from the north for 'bay'), sea in thin
+    horizontal strokes, land a faint wash. view 'bay' | 'campania' | 'med'. labels: True (the view's own) | False |
+    tuple of place keys. Returns {'P': (lon, lat) -> (x, y), 'pts': {key: (x, y)}, 'panel', 'proj'}"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    rng = np.random.default_rng(seed)
+    V = LW_VIEWS[view]
+    lon0, lat0, lon1, lat1 = V['box']
+    pr = LWProj(lon0, lon1, lat0, lat1, box)
+    panel = pr.panel
+    px0, py0, px1, py1 = panel
+    if frame:
+        lw_frame(sk, CARD_RECT, T0, dur * 0.2)
+    sk.at(T0 + 0.05)
+    sk.add(_close(_rect(px0, py0, px1, py1)), w=1.8, a=0.95, wob=0.2, dur=dur * 0.12)
+    LAND = getattr(GEOLW, V['data'])
+    BOX = getattr(GEOLW, V['data'] + '_BOX')
+    rings = [pr.P(R) for R in LAND]
+    tc = T0 + min(dur * 0.12, 0.3)
+    totlen = 1.0
+    pieces = []
+    for R, Q in zip(LAND, rings):
+        Rr = np.vstack([np.asarray(R), np.asarray(R)[:1]])
+        C = np.vstack([Q, Q[:1]])
+        art = np.zeros(len(C) - 1, bool)
+        for ax, v in ((0, BOX[0]), (0, BOX[2]), (1, BOX[1]), (1, BOX[3])):
+            on = np.abs(Rr[:, ax] - v) < 1e-6
+            art |= on[:-1] & on[1:]
+        runs, a_ = [], 0
+        for j in np.where(art)[0]:
+            if j + 1 - a_ >= 2:
+                runs.append(C[a_:j + 1])
+            a_ = j + 1
+        if len(C) - a_ >= 2:
+            runs.append(C[a_:])
+        span = max(np.ptp(Q[:, 0]), np.ptp(Q[:, 1]))
+        for Rn in runs:
+            for S in _clip_line_rect(Rn, panel):
+                pieces.append((S, 2.6 if span > 160 else (2.0 if span > 40 else 1.4)))
+    # ink from the north (top) down
+    pieces.sort(key=lambda p: p[0][:, 1].min())
+    totlen = sum(ink2.plen(Q) for Q, _ in pieces) or 1
+    t = tc
+    for Q, ww in pieces:
+        d = dur * 0.36 * ink2.plen(Q) / totlen
+        sk.items.append(('s', sk.wobble(Q, 0.35), ww, 0.95, sk.layer, t, max(0.03, d)))
+        t += d * 0.9
+    for Q in rings:
+        C = _clip_poly_rect(Q, panel)
+        if C is not None and land_wash > 0:
+            sk.items.append(('w', C, tuple(OCHRE) if not green else (128, 150, 96), land_wash, sk.layer, T0 + dur * 0.45, dur * 0.25))
+    if sea:
+        lines = _sea_lines(rings, panel, rng, sp=9.0)
+        for Q in lines:
+            f = (Q[0][1] - py0) / max(1, py1 - py0)
+            sk.items.append(('s', sk.wobble(Q, 0.25), 0.9, 0.32, sk.layer, T0 + dur * 0.45 + dur * 0.25 * f, 0.12))
+    if night:
+        sk.items.append(('w', _rect(px0, py0, px1, py1), (74, 56, 43), 0.55, sk.layer, T0 + dur * 0.3, dur * 0.3))
+    pts = {k: pr(*v) for k, v in LW_PLACES.items() if lon0 <= v[0] <= lon1 and lat0 <= v[1] <= lat1}
+    sk.at(T0 + dur * 0.75)
+    _MAPCTX['safe'] = (1.0, 960, 540)
+    _MAPCTX['boxes'] = []
+    default = {'bay': ('misenum', 'herculaneum', 'vesuvius', 'pompeii', 'stabiae'),
+               'campania': ('naples', 'cumae', 'puteoli', 'ostia', 'pompeii'), 'med': ()}[view]
+    keys = default if labels is True else (labels or ())
+    for k in keys:
+        if k not in pts:
+            continue
+        x, y = pts[k]
+        if k == 'vesuvius':
+            _mlabel(sk, 'VESUVIUS', x + 10, y - 60, size=LBL_MIN)
+        else:
+            _dot(sk, x, y, r=6)
+            offs = {'bay': {'misenum': (0, -40), 'herculaneum': (-60, 44), 'pompeii': (110, -10), 'stabiae': (120, 34)},
+                    'campania': {'naples': (60, -40), 'cumae': (-110, -6), 'puteoli': (-30, 44), 'ostia': (80, -24),
+                                 'pompeii': (90, 30)}}
+            dx, dy = offs.get(view, {}).get(k, (0, -40))
+            _mlabel(sk, k.upper(), x + dx, y + dy, size=LBL_MIN)
+    if title:
+        tt = V['title']
+        cw_ = tw(tt, LBL_MIN, 'serif', LBL_MIN * 0.16)
+        bx0, by0 = (px0 + 8, py0 + 8) if cartouche_pos == 'tl' else (px1 - 60 - cw_ - 8, py1 - 100)
+        sk.occ(_rect(bx0, by0, bx0 + 52 + cw_, by0 + 84), dur=0.2)
+        label(sk, tt, bx0 + 22, by0 + 36, size=LBL_MIN, anchor='lm')
+        accent_rule(sk, bx0 + 58, by0 + 66, w=70, dur=0.25, lw=2.6)
+    _MAPCTX['safe'], _MAPCTX['boxes'] = None, None
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(P=pr, proj=pr, pts=pts, panel=panel, view=view)
+
+
+def map_wind(sk, m, t0=None, frm='vesuvius', bearing=125, length=330, txt='wind'):
+    """a broad arrow from a place toward a bearing (degrees clockwise from north; 125 = south-east)"""
+    _t(sk, t0)
+    x, y = m['pts'][frm]
+    b = math.radians(bearing)
+    d = np.array([math.sin(b), -math.cos(b)])
+    n_ = np.array([-d[1], d[0]])
+    a_ = np.array([x, y]) + d * 40
+    e = a_ + d * length
+    body = np.array([a_ + n_ * 14, e - d * 40 + n_ * 14, e - d * 40 + n_ * 34, e, e - d * 40 - n_ * 34, e - d * 40 - n_ * 14,
+                     a_ - n_ * 14])
+    sk.occ(body)
+    sk.add(_close(body), w=2.2, wob=0.2, dur=0.5)
+    sk.wash(body, (200, 190, 170), 0.5)
+    if txt:
+        mid = a_ + d * length * 0.45 - n_ * 60
+        _mlabel(sk, txt, mid[0], mid[1], size=LBL_MIN, caps=False)
+    return dict(start=tuple(a_), end=tuple(e))
+
+
+def map_fan(m, k=1.0, frm='vesuvius', bearing=125, spread=34, length=520, L=60, dark=0.0):
+    """dyn: the grey ash fan spreading down the wind (k 0..1); dark 0..1 thickens it"""
+    x, y = m['pts'][frm]
+    b0, b1 = math.radians(bearing - spread / 2), math.radians(bearing + spread / 2)
+    Lk = length * k
+    arcp = [(x + math.sin(b) * Lk, y - math.cos(b) * Lk) for b in np.linspace(b0, b1, 14)]
+    P = np.vstack([[(x, y)], arcp])
+    P = smooth(*np.vstack([P, P[:1]]))
+    return [('w', P, (140, 136, 130), 0.4 + 0.3 * dark, L), ('w', smooth(*np.vstack([[(x, y)], arcp[3:11], [(x, y)]])),
+                                                          (120, 116, 110), 0.25 + 0.3 * dark, L + 0.01)]
+
+
+def map_tongue(m, k=1.0, frm='vesuvius', to='herculaneum', width=40, L=61, beyond=0.0):
+    """dyn: a grey surge tongue running from the summit toward a place (k 0..1; beyond > 0 runs past it)"""
+    a_ = np.array(m['pts'][frm])
+    b = np.array(m['pts'][to]) if isinstance(to, str) else np.array(to)
+    e = a_ + (b - a_) * k * (1 + beyond)
+    d = e - a_
+    Ld = np.hypot(*d) + 1e-9
+    n_ = np.array([-d[1], d[0]]) / Ld
+    w_ = width * (0.4 + 0.6 * k)
+    P = smooth(a_ + n_ * 8, a_ + d * 0.5 + n_ * w_ * 0.8, e + n_ * w_ * 0.5, e + d / Ld * w_ * 0.6, e - n_ * w_ * 0.5,
+               a_ + d * 0.5 - n_ * w_ * 0.8, a_ - n_ * 8)
+    return [('w', P, (118, 106, 94), 0.75, L), ('s', P, 1.8, 0.85, L + 0.01)]
+
+
+def map_ships(sk, m, pts, t0=None, s=0.42, f=1):
+    """small ship marks at points [(x, y)] (the fleet ticked in the harbour, the four ships leaving Misenum)"""
+    import fx
+    _t(sk, t0)
+    for (x, y) in pts:
+        fx.ship_glyph(sk, x, y, s=s, f=f, kind='galley', sail=False, wash=True)
+
+
+def map_track(sk, m, pts, t0=None, dur=1.0, red=False, w=3.0):
+    """a dotted course (ship tracks, escape tracks) along [(x, y)] or place keys"""
+    _t(sk, t0)
+    P = np.array([m['pts'][p] if isinstance(p, str) else p for p in pts], float)
+    _dotted(sk, smooth(*P) if len(P) > 2 else P, red=red, dash=10, gap=9, w=w, dur=dur)
+
+
+def map_ring(sk, m, key, t0=None, r=26, pulse=False):
+    """a ring round a place (each ring pulses once: dyn 'pulse' in the returned dict)"""
+    _t(sk, t0)
+    x, y = m['pts'][key]
+    sk.add(ell(x, y, r, r, 200, 16), w=2.2, wob=0.3, dur=0.3)
+    return dict(pulse=lambda u, u0: [('s', ell(x, y, r * (1 + 0.6 * min(1, max(0, u - u0))), r * (1 + 0.6 * min(1, max(0, u - u0))), 0, 8),
+                                      1.6, max(0.0, 1 - (u - u0)), 70)] if u >= u0 else [])
+
+
+def map_clocks(sk, m, keys=('misenum', 'herculaneum', 'pompeii', 'stabiae'), t0=None, r=30):
+    """four small empty clock faces beside the names (021)"""
+    _t(sk, t0)
+    out = {}
+    for k in keys:
+        x, y = m['pts'][k]
+        cx, cy = x + 70, y + 60
+        sk.occ(ellpoly(cx, cy, r + 4, r + 4, 20))
+        sk.add(ell(cx, cy, r, r, 0, 10), w=2.0, wob=0.15, dur=0.2)
+        for h in range(12):
+            a_ = math.radians(h * 30)
+            sk.add(seg((cx + math.sin(a_) * r * 0.75, cy - math.cos(a_) * r * 0.75), (cx + math.sin(a_) * r * 0.9, cy - math.cos(a_) * r * 0.9)),
+                   w=1.0, dur=0.01, wob=0.02)
+        out[k] = (cx, cy)
+    return out
+
+
+def map_scale(sk, m, a, b, txt, t0=None, dashed_=True):
+    """a ruled line of sight or scale tick between two points (place keys or (x, y)), lettered at the middle"""
+    _t(sk, t0)
+    A = np.array(m['pts'][a] if isinstance(a, str) else a, float)
+    B = np.array(m['pts'][b] if isinstance(b, str) else b, float)
+    if dashed_:
+        _dotted(sk, np.vstack([A, B]), red=False, dash=12, gap=9, w=2.4, dur=0.8)
+    else:
+        sk.add(np.vstack([A, B]), w=2.0, wob=0.1, dur=0.5)
+    mid = (A + B) / 2
+    n_ = np.array([-(B - A)[1], (B - A)[0]]) / (np.hypot(*(B - A)) + 1e-9)
+    _mlabel(sk, txt, mid[0] + n_[0] * 44, mid[1] + n_[1] * 44, size=LBL_MIN, caps=False)
+
+
+# ---------------------------------------------------------------- word, blank, count, calendar, diagrams
+def quote_lw(sk, key, t0=0.0, dur=4.0, latin=None, rect=CARD_RECT, x=None, size=66):
+    """one of the three Melmoth lines, lettered line by line, the reference and translator lower right like a
+    footnote, the ember rule under it. key 'Q1' | 'Q2' | 'Q3'. latin: a small line above (Q2: FORTES FORTVNA IVVAT,
+    check before render). x: the text's centre (default the card centre; 1300 leaves the left for a picture)."""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lines, ref = QUOTES_LW[key]
+    lw_frame(sk, rect, T0, dur * 0.25)
+    cx = 960 if x is None else x
+    maxw = (rect[2] - rect[0] - 260) if x is None else 2 * min(cx - rect[0] - 90, rect[2] - cx - 90)
+    sz = min(size, min(fit_size(l, size, maxw, 'serif_i') for l in lines))
+    sz = max(sz, Q_MIN if maxw > 1200 else 56)
+    n = len(lines)
+    y0 = 520 - (n - 1) * sz * 0.65
+    sk.at(T0 + LEAD)
+    if latin:
+        _text(sk, latin, cx, y0 - sz * 1.6, size=42, track=6, a=0.95)
+    for k, l in enumerate(lines):
+        _text(sk, l, cx, y0 + k * sz * 1.3, size=sz, font='serif_i', dur=max(0.6, 0.04 * len(l)))
+    yr = y0 + n * sz * 1.3 + 120
+    _text(sk, ref, rect[2] - 150, min(yr, 900), size=REF_SIZE - 4, font='serif_i', anchor='rm')
+    accent_rule(sk, rect[2] - 150 - 60, min(yr, 900) + 40, w=110, dur=0.3)
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(lines_y=[y0 + k * sz * 1.3 for k in range(n)], size=sz)
+
+
+def blank_ring(sk, x, y, r=110, t0=None, txt='not known', dur=0.8):
+    """the ringed patch of bare paper: what the sources do not tell"""
+    T0 = _t(sk, t0)
+    sk.occ(ellpoly(x, y, r, r * 0.8, 30), dur=0.3)
+    sk.wash(ellpoly(x, y, r, r * 0.8, 30), HIC, 0.8, dur=0.4)
+    sk.add(ell(x, y, r, r * 0.8, 200, 12), w=2.2, wob=0.6, dur=0.4)
+    if txt:
+        sk.at(T0 + dur * 0.6)
+        _text(sk, txt, x, y + r + 50, size=44, font='serif_i')
+    sk.t = T0 + dur
+    return dict(centre=(x, y))
+
+
+def words_card(sk, t0=0.0, dur=4.0, rect=CARD_RECT):
+    """MONS / IGNIS / CINIS and a fourth space left as a ringed blank (049); glosses under each"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lw_frame(sk, rect, T0, dur * 0.25)
+    xs = (420, 780, 1140, 1500)
+    sk.at(T0 + LEAD)
+    for x, w_, g in zip(xs, ('MONS', 'IGNIS', 'CINIS'), ('mountain', 'fire', 'ash')):
+        _text(sk, w_, x, 470, size=96, track=10, dur=0.5)
+        _text(sk, g, x, 570, size=48, font='serif_i')
+    blank_ring(sk, xs[3], 480, r=110, txt=None)
+    _text(sk, "no word for \u2018volcano\u2019", 960, 820, size=56, font='serif_i')
+    accent_rule(sk, 960, 880, w=110, dur=0.3)
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(blank=(xs[3], 480))
+
+
+def count_card(sk, t0=0.0, dur=3.0, pale=4, dark=0, tally=None, caption=None, rect=CARD_RECT):
+    """ten small standing outlines in a row: the first `pale` shaded pumice-grey, the next `dark` surge-grey (053,
+    067); or tally=N: a tally in strokes of five that stops at N strokes (069). caption: the lettered line"""
+    import cast
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lw_frame(sk, rect, T0, dur * 0.25)
+    sk.at(T0 + LEAD)
+    if tally is None:
+        for k in range(10):
+            F = cast.figure('townsman' if k % 3 else 'townswoman', 'stand_still' if k % 3 else 'stand', view='side')
+            mode, col = 'line', None
+            if k < pale:
+                mode, col = 'grey', (209, 206, 201)
+            elif k < pale + dark:
+                mode, col = 'grey', (118, 106, 94)
+            cast.put(sk, F, 300 + k * 147, 700, s=0.95, mode=mode, col=col, dur=0.15)
+    else:
+        x = 360
+        for k in range(tally):
+            if k % 5 == 4:
+                sk.add(seg((x - 4 * 36 - 10, 600), (x - 10, 440)), w=4.0, dur=0.06, wob=0.4)
+                x += 60
+            else:
+                sk.add(seg((x, 620), (x + 6, 430)), w=4.0, dur=0.06, wob=0.4)
+                x += 36
+    if caption:
+        _text(sk, caption, 960, 850, size=fit_size(caption, 54, 1500, 'serif_i'), font='serif_i')
+        accent_rule(sk, 960, 910, w=110, dur=0.3)
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict()
+
+
+CAL_MONTHS = ('JUL', 'AUG', 'SEP', 'OCT', 'NOV')
+
+
+def calendar_card(sk, t0=0.0, dur=3.0, rings=(('AUG', 24, 'solid'),), balance=False, caption=None, year=None,
+                  rect=CARD_RECT, two_years=False):
+    """a ruled strip of months (July to November) with day ticks; rings: (month, day, 'solid'|'dotted'); two_years
+    draws a second, fainter strip for the year before (the '78?' ring). balance=True hangs a level balance between
+    the rings (267). Returns {'day_x': f(month, day) -> x}"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lw_frame(sk, rect, T0, dur * 0.25)
+    sk.at(T0 + LEAD)
+    x0, x1, y = 220, 1700, 540
+    mw = (x1 - x0) / len(CAL_MONTHS)
+    days = {'JUL': 31, 'AUG': 31, 'SEP': 30, 'OCT': 31, 'NOV': 30}
+
+    def day_x(m, d, yy=y):
+        i = CAL_MONTHS.index(m)
+        return x0 + mw * i + mw * (d - 0.5) / days[m]
+    strips = [(y, 1.0, year)] + ([(y + 230, 0.6, None)] if two_years else [])
+    for yy, a_, yr in strips:
+        sk.add(_close(_rect(x0, yy - 40, x1, yy + 40)), w=2.2 * a_, a=a_, wob=0.2, dur=0.4)
+        for i, m in enumerate(CAL_MONTHS):
+            xx = x0 + mw * i
+            sk.add(seg((xx, yy - 40), (xx, yy + 40)), w=1.8 * a_, a=a_, dur=0.05)
+            _text(sk, m, xx + mw / 2, yy - 80, size=40, track=6, a=a_)
+            for d in range(1, days[m] + 1):
+                L_ = 16 if d % 10 == 0 else 8
+                sk.add(seg((x0 + mw * i + mw * (d - 0.5) / days[m], yy + 40), (x0 + mw * i + mw * (d - 0.5) / days[m], yy + 40 - L_)),
+                       w=1.0 * a_, a=a_ * 0.8, dur=0.01, wob=0.02)
+    if year:
+        _text(sk, year, x0 - 30, y, size=40, font='serif_i', anchor='rm')
+    for (m, d, style) in rings:
+        yy = y + (230 if (style.endswith('_prev')) else 0)
+        st = style.replace('_prev', '')
+        xx = day_x(m, d)
+        if st == 'solid':
+            sk.add(ell(xx, yy, 34, 52, 200, 14), w=3.0, wob=0.4, dur=0.3)
+        else:
+            P = ell(xx, yy, 34, 52, 0, 0)
+            for k in range(0, len(P) - 2, 3):
+                sk.add(P[k:k + 2], w=3.0, dur=0.03, wob=0.05)
+    if balance and len(rings) >= 2:
+        xa, xb = day_x(*rings[0][:2]), day_x(*rings[1][:2])
+        cx = (xa + xb) / 2
+        sk.add(seg((cx, 820), (cx, 700)), w=3.0, dur=0.2)
+        sk.add(seg((xa, 700), (xb, 700)), w=3.0, dur=0.3)
+        for xx in (xa, xb):
+            sk.add(seg((xx, 700), (xx, 740)), w=1.4, dur=0.1)
+            sk.add(arc(xx, 740, 50, 18, 0, 180, 12), w=2.0, dur=0.1)
+    if caption:
+        _text(sk, caption, 960, 920, size=52, font='serif_i')
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(day_x=day_x)
+
+
+def diagram_three(sk, t0=0.0, dur=4.0, struck=(0, 1), rect=CARD_RECT, big=None):
+    """three panels side by side (169): a tongue of lava creeping (plain ink, no colour) / ash falling straight down /
+    a low cloud running along the ground; the panels in `struck` are struck through. Labels: not lava / not ashfall /
+    SURGE. big=2 draws only the third panel, enlarged (170)."""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lw_frame(sk, rect, T0, dur * 0.2)
+    sk.at(T0 + LEAD)
+    panels = [(120, 300, 680, 760), (680, 300, 1240, 760), (1240, 300, 1800, 760)] if big is None else [(260, 220, 1660, 820)]
+    kinds = (0, 1, 2) if big is None else (2,)
+    labs = ('not lava', 'not ashfall', 'SURGE')
+    for (x0, y0, x1, y1), k in zip(panels, kinds):
+        gy = y1 - 60
+        sk.add(seg((x0 + 30, gy), (x1 - 30, gy)), w=2.2, dur=0.2)
+        cx = (x0 + x1) / 2
+        if k == 0:
+            P = smooth((x0 + 60, gy), (x0 + 80, gy - 60), (cx, gy - 70), (cx + 70, gy - 40), (cx + 110, gy))
+            sk.add(P, w=2.4, dur=0.3)
+            for j in range(4):
+                sk.add(arc(x0 + 110 + j * 50, gy - 30, 16, 10, 180, 360, 8), w=1.2, a=0.7, dur=0.05)
+        elif k == 1:
+            for j in range(26):
+                xx = x0 + 60 + (j * 37) % (x1 - x0 - 120)
+                yy = y0 + 40 + (j * 53) % (gy - y0 - 80)
+                sk.add(seg((xx, yy), (xx, yy + 18)), w=1.4, a=0.8, dur=0.02)
+                sk.inkfill(ellpoly(xx, yy + 22, 3, 3, 6), a=0.8, dur=0.02)
+            sk.wash(_rect(x0 + 40, gy - 14, x1 - 40, gy), (166, 162, 157), 0.7)
+        else:
+            sc = (x1 - x0) / 560
+            base = [(x0 + 40, gy), (x0 + 120 * sc, gy - 60 * sc), (x0 + 260 * sc, gy - 110 * sc), (x0 + 400 * sc, gy - 150 * sc),
+                    (x0 + 470 * sc, gy - 120 * sc), (x0 + 500 * sc, gy - 40 * sc), (x0 + 520 * sc, gy)]
+            P = smooth(*base)
+            sk.occ(np.vstack([P, [(x0 + 40, gy)]]))
+            sk.add(P, w=2.6, dur=0.3)
+            sk.wash(np.vstack([P, [(x0 + 40, gy)]]), (118, 106, 94), 0.7)
+            for j in range(4):
+                sk.add(arc(x0 + (420 - j * 70) * sc, gy - (90 - j * 10) * sc, 30 * sc, 24 * sc, 200, 420, 12), w=1.4, a=0.8, dur=0.05)
+            sk.add(seg((x0 + 520 * sc + 10, gy - 40 * sc), (x0 + 520 * sc + 80, gy - 40 * sc)), w=2.4, dur=0.1)
+            sk.add(poly((x0 + 520 * sc + 64, gy - 52 * sc), (x0 + 520 * sc + 84, gy - 40 * sc), (x0 + 520 * sc + 64, gy - 28 * sc)), w=2.4, dur=0.1)
+        if big is None:
+            _text(sk, labs[k], cx, y1 + 50, size=48 if k < 2 else 56, font='serif_i' if k < 2 else 'serif', track=0 if k < 2 else 8)
+            if k in struck:
+                sk.add(seg((x0 + 50, y0 + 30), (x1 - 50, gy - 20)), w=3.6, dur=0.3, wob=0.4)
+        else:
+            _text(sk, 'hot gas and ash, too heavy to rise', 960, 900, size=54, font='serif_i')
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(panels=panels)
+
+
+def speed_bars(sk, t0=0.0, dur=4.0, rect=CARD_RECT):
+    """walker / horse / surge as three bars (172): static frame and labels; dyn bars(u, k) grows them at different
+    rates (the surge far longest). Returns {'dyn': {'bars': f(u) -> items}}"""
+    import cast
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    lw_frame(sk, rect, T0, dur * 0.2)
+    sk.at(T0 + LEAD)
+    ys = (380, 560, 740)
+    labs = ('walker', 'horse', 'surge')
+    for y, l in zip(ys, labs):
+        _text(sk, l, 330, y, size=48, font='serif_i', anchor='rm')
+        sk.add(seg((380, y + 40), (1760, y + 40)), w=1.2, a=0.6, dur=0.1)
+    cast.put(sk, cast.figure('townsman', 'walk', phase=0.2), 300, ys[0] - 60, s=0.0001, mode='line', dur=0.01)
+    _fit(sk, i0, T0, dur, stretch=False)
+    rates = (0.07, 0.22, 1.0)
+
+    def bars(u, L=60):
+        out = []
+        for y, r in zip(ys, rates):
+            xe = 380 + min(1360, 1360 * r * min(1.0, u / 3.0))
+            B = _rect(380, y - 24, xe, y + 24)
+            out += [('w', B, (118, 106, 94) if r == 1.0 else (176, 164, 144), 0.75, L), ('s', _close(B), 1.8, 0.9, L)]
+        return out
+    return dict(dyn={'bars': bars})
+
+
+def end_card_lw(sk, t0=0.0, dur=3.0, rect=END_RECT, lift=0.0, layer=90):
+    """the end card panel on the right over the last picture: 'Lost Worlds', the next film's title, 'Subscribe for
+    more' in smaller ink capitals, inside the plain double rule with one ember rule. The lower right stays clear for
+    YouTube's end-screen elements. Returns {'panel', 'clear'}"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    L0 = sk.layer
+    sk.on(layer)
+    x0, y0, x1, y1 = rect
+    sk.occ(_rect(x0, y0, x1, y1), dur=0.3)
+    if lift > 0:
+        sk.glow(_rect(x0 + 20, y0 + 20, x1 - 20, y1 - 20), a=lift, dur=0.6)
+    lw_frame(sk, (x0 - 30, y0 - 30, x1 + 30, y1 + 30), T0, dur * 0.4, gap=10, notch=False)
+    cx = (x0 + x1) / 2
+    sk.at(T0 + LEAD)
+    _text(sk, LW_END[0], cx, y0 + 110, size=86, dur=0.8)
+    accent_rule(sk, cx, y0 + 170, w=100, dur=0.3)
+    nxt = 'Next: The Bronze Age Collapse:'
+    _text(sk, nxt, cx, y0 + 240, size=fit_size(nxt, 46, x1 - x0 - 80, 'serif_i'), font='serif_i')
+    _text(sk, 'Who Were the Sea Peoples?', cx, y0 + 296, size=fit_size('Who Were the Sea Peoples?', 46, x1 - x0 - 80, 'serif_i'),
+          font='serif_i')
+    sk.at(T0 + min(dur * 0.5, 1.4))
+    label(sk, LW_END[2], cx, y1 - 60, size=40)
+    sk.on(L0)
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(panel=rect, clear=(1090, 600, 1840, 1030))
+
+
+def opening_title_lw(sk, t0=0.0, x=110, y=930, dur=2.0, lift=0.0):
+    """the small lower-left title at about 0:30 (shot 005): 'Pompeii / the last day, hour by hour'"""
+    T0 = _t(sk, t0)
+    i0 = len(sk.items)
+    if lift > 0:
+        sk.glow(_rect(x - 40, y - 60, x + 640, y + 90), a=lift, dur=0.8)
+    _text(sk, 'Pompeii', x, y, size=60, font='serif_i', anchor='lm', dur=0.8)
+    _text(sk, 'the last day, hour by hour', x + 2, y + 58, size=44, font='serif_i', anchor='lm', a=0.95)
+    _fit(sk, i0, T0, dur, stretch=False)
+    return dict(x=x, y=y)
