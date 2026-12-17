@@ -127,27 +127,32 @@ def ch0_hud(fn, seed=3, layer=300):
     return myth.soften_fades(sk.items)
 
 
+def ch0_scr(items, cam):
+    """dynamic items laid out in SCREEN coordinates -> world items for the camera (zoom, cx, cy)"""
+    z, cx, cy = cam
+    out = []
+    for it in items:
+        if it[0] == 't':
+            p = dict(it[1])
+            p['x'] = cx + (p['x'] - 960) / z
+            p['y'] = cy + (p['y'] - 540) / z
+            p['size'] = p['size'] / z
+            p['track'] = p.get('track', 0) / z
+            out.append(('t', p) + tuple(it[2:]))
+            continue
+        P = (np.asarray(it[1], float) - (960.0, 540.0)) / z + (cx, cy)
+        if it[0] in ('s', 'r', 'p'):
+            out.append((it[0], P, it[2] / z) + tuple(it[3:]))
+        else:
+            out.append((it[0], P) + tuple(it[2:]))
+    return out
+
+
 def ch0_hud_dyn(items, cam):
     """u -> the screen-space items at shot time u, carried into the world for the camera at u, so they stay put on
     the screen while the camera moves under them"""
     def dyn(u):
-        z, cx, cy = cam(u) if callable(cam) else cam
-        out = []
-        for it in at_time(items, u):
-            if it[0] == 't':
-                p = dict(it[1])
-                p['x'] = cx + (p['x'] - 960) / z
-                p['y'] = cy + (p['y'] - 540) / z
-                p['size'] = p['size'] / z
-                p['track'] = p.get('track', 0) / z
-                out.append(('t', p) + tuple(it[2:]))
-                continue
-            P = (np.asarray(it[1], float) - (960.0, 540.0)) / z + (cx, cy)
-            if it[0] in ('s', 'r', 'p'):
-                out.append((it[0], P, it[2] / z) + tuple(it[3:]))
-            else:
-                out.append((it[0], P) + tuple(it[2:]))
-        return out
+        return ch0_scr(at_time(items, u), cam(u) if callable(cam) else cam)
     return dyn
 
 
