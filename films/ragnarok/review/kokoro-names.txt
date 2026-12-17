@@ -24,7 +24,7 @@ Garm             ðˌA spˈQk ɒv ɡˈɑːm əɡˈɛn.
 Gods             ðˌA spˈQk ɒv ɡˈɒdz əɡˈɛn.
 Good             ðˌA spˈQk ɒv ɡˈʊd əɡˈɛn.
 Gosforth         ðˌA spˈQk ɒv ɡˈɒsfɔːθ əɡˈɛn.
-Hauksbok         ðˌA spˈQk ɒv hˈɔːksbɒk əɡˈɛn.
+Hauksbok         ðˌA spˈQk ɒv hˈɔːksbɒk əɡˈɛn.    FIX -> ðˌA spˈQk ɒv hˈWksbQk əɡˈɛn.
 He               ðˌA spˈQk ɒv hˌiː əɡˈɛn.
 Heimdall         ðˌA spˈQk ɒv hˈImdɔːl əɡˈɛn.
 Hel              ðˌA spˈQk ɒv hˈɛl əɡˈɛn.
@@ -34,7 +34,7 @@ Hod              ðˌA spˈQk ɒv hˈɒd əɡˈɛn.
 How              ðˌA spˈQk ɒv hˌW əɡˈɛn.
 Howksboke        ðˌA spˈQk ɒv hˈWksbQk əɡˈɛn.
 Hrim             ðˌA spˈQk ɒv ˈAʧɹˈɪm əɡˈɛn.
-Hrym             ðˌA spˈQk ɒv ˈAʧɹˈɪm əɡˈɛn.
+Hrym             ðˌA spˈQk ɒv ˈAʧɹˈɪm əɡˈɛn.    FIX -> ðˌA spˈQk ɒv hɹˈɪm əɡˈɛn.
 Iceland          ðˌA spˈQk ɒv ˈIslənd əɡˈɛn.
 Icelanders       ðˌA spˈQk ɒv ˈIsləndəz əɡˈɛn.
 Igdrasil         ðˌA spˈQk ɒv ˈɪɡdɹasᵊl əɡˈɛn.
@@ -44,15 +44,15 @@ It               ðˌA spˈQk ɒv ˌɪt əɡˈɛn.
 Lay              ðˌA spˈQk ɒv lˈA əɡˈɛn.
 Leef             ðˌA spˈQk ɒv lˈiːf əɡˈɛn.
 Leefthrahsir     ðˌA spˈQk ɒv lˈiːfθɹɑːsˌiə əɡˈɛn.
-Lif              ðˌA spˈQk ɒv lˈɪf əɡˈɛn.
+Lif              ðˌA spˈQk ɒv lˈɪf əɡˈɛn.    FIX -> ðˌA spˈQk ɒv lˈiːf əɡˈɛn.
 Life             ðˌA spˈQk ɒv lˈIf əɡˈɛn.
-Lifthrasir       ðˌA spˈQk ɒv lˈɪfθɹəsˌiə əɡˈɛn.
+Lifthrasir       ðˌA spˈQk ɒv lˈɪfθɹəsˌiə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv lˈiːfθɹɑːsˌiə əɡˈɛn.
 Loki             ðˌA spˈQk ɒv lˈQki əɡˈɛn.
 Man              ðˌA spˈQk ɒv mˈan əɡˈɛn.
 Meanwhile        ðˌA spˈQk ɒv mˈiːnwIl əɡˈɛn.
 Meemir           ðˌA spˈQk ɒv mˈiːmiə əɡˈɛn.
 Midgard          ðˌA spˈQk ɒv mˈɪdɡɑːd əɡˈɛn.
-Mimir            ðˌA spˈQk ɒv mˈɪmɪə əɡˈɛn.
+Mimir            ðˌA spˈQk ɒv mˈɪmɪə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv mˈiːmiə əɡˈɛn.
 Most             ðˌA spˈQk ɒv mˈQst əɡˈɛn.
 Muspell          ðˌA spˈQk ɒv mˈʌspɛl əɡˈɛn.
 Naglfar          ðˌA spˈQk ɒv nˈaɡlfɑː əɡˈɛn.
@@ -71,13 +71,13 @@ People           ðˌA spˈQk ɒv pˈiːpᵊl əɡˈɛn.
 Poetic           ðˌA spˈQk ɒv pQˈɛtɪk əɡˈɛn.
 Prophecy         ðˌA spˈQk ɒv pɹˈɒfɪsi əɡˈɛn.
 Ragnarok         ðˌA spˈQk ɒv ɹˈaɡnəɹˌɒk əɡˈɛn.
-Regius           ðˌA spˈQk ɒv ɹɪʤˈɪəs əɡˈɛn.
+Regius           ðˌA spˈQk ɒv ɹɪʤˈɪəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɹˈiːʤiəs əɡˈɛn.
 Saxo             ðˌA spˈQk ɒv sˈaksQ əɡˈɛn.
 Seeress          ðˌA spˈQk ɒv sˈiəɹəs əɡˈɛn.
 Serpent          ðˌA spˈQk ɒv sˈɜːpᵊnt əɡˈɛn.
 She              ðˌA spˈQk ɒv ʃˌiː əɡˈɛn.
 Siggin           ðˌA spˈQk ɒv sˈɪɡɪn əɡˈɛn.
-Sigyn            ðˌA spˈQk ɒv sˈɪʤɪn əɡˈɛn.
+Sigyn            ðˌA spˈQk ɒv sˈɪʤɪn əɡˈɛn.    FIX -> ðˌA spˈQk ɒv sˈɪɡɪn əɡˈɛn.
 Slaypnir         ðˌA spˈQk ɒv slˈApniə əɡˈɛn.
 Sleipnir         ðˌA spˈQk ɒv slˈApniə əɡˈɛn.
 Snorri           ðˌA spˈQk ɒv snˈɒɹi əɡˈɛn.
@@ -99,14 +99,14 @@ Thokk            ðˌA spˈQk ɒv θˈɒk əɡˈɛn.
 Thor             ðˌA spˈQk ɒv θˈɔː əɡˈɛn.
 Tyr              ðˌA spˈQk ɒv tˈɪə əɡˈɛn.
 Vafthroodnir     ðˌA spˈQk ɒv vˈafθɹuːdnˌiə əɡˈɛn.
-Vafthrudnir      ðˌA spˈQk ɒv vˈafθɹədnˌiə əɡˈɛn.
+Vafthrudnir      ðˌA spˈQk ɒv vˈafθɹədnˌiə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv vˈafθɹuːdnˌiə əɡˈɛn.
 Vahli            ðˌA spˈQk ɒv vˈɑːli əɡˈɛn.
 Valhalla         ðˌA spˈQk ɒv valhˈalə əɡˈɛn.
 Vali             ðˌA spˈQk ɒv vˈɑːli əɡˈɛn.
 Veedar           ðˌA spˈQk ɒv vˈiːdɑː əɡˈɛn.
-Vidar            ðˌA spˈQk ɒv vˈɪdɑː əɡˈɛn.
+Vidar            ðˌA spˈQk ɒv vˈɪdɑː əɡˈɛn.    FIX -> ðˌA spˈQk ɒv vˈiːdɑː əɡˈɛn.
 Vigrid           ðˌA spˈQk ɒv vˈɪɡɹɪd əɡˈɛn.
-Voluspa          ðˌA spˈQk ɒv vˈɒlʌspə əɡˈɛn.
+Voluspa          ðˌA spˈQk ɒv vˈɒlʌspə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv vˈɒluːspɑː əɡˈɛn.
 Voluspah         ðˌA spˈQk ɒv vˈɒlʌspə əɡˈɛn.
 What             ðˌA spˈQk ɒv wˌɒt əɡˈɛn.
 Whether          ðˌA spˈQk ɒv wˈɛðə əɡˈɛn.
