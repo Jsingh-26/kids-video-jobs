@@ -6206,7 +6206,8 @@ def loki(pose='stand', dress='plain', stride=0.0, lift=(0.0, 0.0), expr=None, t=
         if p == 'stand':
             sp.update(arm_n=_A((34, -120), 'relaxed', wrist=0.3), arm_f=_A((10, -118)))
         elif p == 'speak':
-            sp.update(arm_n=_A((70, -150), 'open', wrist=-0.3), arm_f=_A((10, -118)), expr='speak')
+            # full build 2 (Gemini): the forearm level with a hanging upper arm read as a square elbow; reach lower and further
+            sp.update(arm_n=_A((92, -128), 'open', wrist=-0.2), arm_f=_A((10, -118)), expr='speak')
         else:
             raise ValueError('loki old_woman pose: ' + pose)
         if expr:
@@ -6650,7 +6651,8 @@ def crowd(role='god', pose='stand', variant=0, stride=0.0, lift=(0.0, 0.0), mode
     elif p == 'carry':
         sp.update(arm_n=_A((44, -128), 'grip'), arm_f=_A((36, -130), 'grip'), bow=0.06)
     elif p == 'axe':
-        sp.update(stride=0.5, lean=0.04, arm_n=_A((66, -150), 'grip'), arm_f=_A((50, -140), 'grip'), expr='stern',
+        # full build 2 (Gemini): the arms read square at the elbow; hands lower and further out, the elbows open
+        sp.update(stride=0.5, lean=0.04, arm_n=_A((92, -126), 'grip'), arm_f=_A((76, -118), 'grip'), expr='stern',
                   hold_n=lambda F, g, a, s_: _axe(F, g, -1.0, lo=7))
     elif p == 'buckle':
         sp.update(arm_n=_A((30, -208), 'grip', aim=(26, -224)), arm_f=_A((24, -212), 'grip', aim=(20, -226)), tilt=-0.1)

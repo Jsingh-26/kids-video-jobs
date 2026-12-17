@@ -1,102 +1,101 @@
-"""make the Myths in Ink upload files for film 1 from a passed film-persephone run.
-usage: python3 make_queue.py RUN_ID HANDBACK_DIR REPO_DIR"""
-import hashlib, json, os, sys, shutil, subprocess
-run_id, hb, repo = int(sys.argv[1]), sys.argv[2], sys.argv[3]
-CH = 'UCmFg7Fl_y1umOrv4Q94gjEA'
+"""Make the Glow Films upload files for Myths in Ink film 2 (Ragnarok) from a passed film-ragnarok run.
+Reads the run's hand-back on branch review/ragnarok-stills (SHA256SUMS, description, tags, captions, thumbnail,
+shorts.json, shorts-descriptions.txt; no video), so nothing has to be downloaded.
+usage: python3 make_queue.py RUN_ID REPO_DIR PLAYLIST_NAME_OR_ID"""
+import json, os, subprocess, sys
+run_id, repo, pl = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+CH = 'UCgCAOt1sETMx0ygwXScsYKw'           # Glow Films (never UCmFg7Fl_y1umOrv4Q94gjEA, now Glow Toons)
 NAME = 'myths-ragnarok'
-def sha(p):
-    h = hashlib.sha256()
-    with open(p, 'rb') as f:
-        for b in iter(lambda: f.read(1 << 20), b''):
-            h.update(b)
-    return h.hexdigest()
-def dur(p):
-    return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
-                                capture_output=True, text=True).stdout)
+REF = 'origin/review/ragnarok-stills'
+def show(p, binary=False):
+    r = subprocess.run(['git', '-C', repo, 'show', f'{REF}:{p}'], capture_output=True, check=True)
+    return r.stdout if binary else r.stdout.decode()
+src_line = show('SOURCE').strip()
+assert src_line.startswith(f'run {run_id} '), f'hand-back is from {src_line}, not run {run_id}'
+sums = {l.split()[1]: l.split()[0] for l in show('SHA256SUMS').splitlines() if l.strip()}
+plan = subprocess.run(['gh', 'run', 'view', str(run_id), '--repo', 'Jsingh-26/kids-video-jobs', '--log'],
+                      capture_output=True, text=True).stdout
+frames = int(plan.split('"frames": ')[1].split(',')[0])
+FILM_S = frames / 24.0
+created = subprocess.run(['gh', 'api', f'repos/Jsingh-26/kids-video-jobs/actions/runs/{run_id}', '--jq', '.created_at'],
+                         capture_output=True, text=True).stdout.strip().replace('T', ' ').replace('Z', ' UTC')
 def q(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 def block(text):
     return '\n'.join('  ' + l if l else '' for l in text.rstrip('\n').split('\n'))
-created = subprocess.run(['gh', 'api', f'repos/Jsingh-26/kids-video-jobs/actions/runs/{run_id}', '--jq', '.created_at'],
-                         capture_output=True, text=True).stdout.strip().replace('T', ' ').replace('Z', ' UTC')
+pl_lines = (f'playlist_id: "{pl}"\nplaylist_name: ""' if pl.startswith('PL') else f'playlist_id: ""\nplaylist_name: {q(pl)}')
 up = os.path.join(repo, 'uploads'); os.makedirs(up, exist_ok=True)
-film = os.path.join(hb, 'film.mp4')
-shutil.copyfile(os.path.join(hb, 'thumbnail.jpg'), os.path.join(up, NAME + '.jpg'))
-shutil.copyfile(os.path.join(hb, 'captions.en.srt'), os.path.join(up, NAME + '.en.srt'))
+open(os.path.join(up, NAME + '.jpg'), 'wb').write(show('thumbnail.jpg', True))
+open(os.path.join(up, NAME + '.en.srt'), 'w').write(show('captions.en.srt'))
 assert os.path.getsize(os.path.join(up, NAME + '.jpg')) < 2_000_000
-desc = open(os.path.join(hb, 'description.txt')).read().strip()
-tags = [t.strip() for t in open(os.path.join(hb, 'tags.txt')).read().split(',') if t.strip()]
-src = f'Built and checked by "Build + Gemini review: persephone" run {run_id} (films/ragnarok on branch claude/project-thread-tftl92); Gemini passed every chapter and all three Shorts.'
-def built(name, key, path):
-    rec = {'video': name, 'run_id': run_id, 'artifact': 'persephone-for-review', 'built_at': created,
-           'source': 'Build + Gemini review: persephone (Gemini passed every chapter and Short)',
-           'film': key, 'files': {key: sha(path)}}
+desc = show('description.txt').strip()
+tags = [t.strip() for t in show('tags.txt').split(',') if t.strip()]
+src = (f'Built and checked by "Build + Gemini review: ragnarok" run {run_id} (films/ragnarok on branch '
+       f'claude/project-thread-cdt8e4); deterministic checks pass and Gemini passed every chapter and all three Shorts.')
+def built(name, key):
+    rec = {'video': name, 'run_id': run_id, 'artifact': 'ragnarok-for-review', 'built_at': created,
+           'source': 'Build + Gemini review: ragnarok (checks passed; Gemini passed every chapter and Short)',
+           'film': key, 'files': {key: sums[os.path.basename(key)]}}
     json.dump(rec, open(os.path.join(up, name + '.built.json'), 'w'), indent=1)
     return rec['files'][key]
-h = built(NAME, 'out/film.mp4', film)
-y = f"""# Myths in Ink, film 1: Persephone and Hades. {src}
-# Queued Dec 15, 2026 (Jaspreet: "Skip my watch step. We can directly go for upload"). Slot Sat 19 Dec 2026, 9:30 PM IST.
+h = built(NAME, 'out/film.mp4')
+open(os.path.join(up, NAME + '.yml'), 'w').write(f"""# Myths in Ink, film 2: Ragnarok. {src}
+# Slot Sun 20 Dec 2026, 7:30 PM IST (his "Ragnarok 20, Pompeii 26"; Persephone Short 3 holds 9:30 PM that night).
 channel_id: {CH}
-title: {q('Persephone and Hades: The Oldest Version of the Myth')}
+title: {q('Ragnarok: The Whole Story of the Norse End of the World')}
 description: |
 {block(desc)}
 tags: [{', '.join(tags)}]
 category_id: "27"
 language: en
 privacy: private
-publish_at: "2026-12-19T21:30:00+05:30"    # Sat 19 Dec 2026, 9:30 PM IST (11 AM US Eastern)
+publish_at: "2026-12-20T19:30:00+05:30"    # Sun 20 Dec 2026, 7:30 PM IST
 made_for_kids: false
-playlist_id: ""
-playlist_name: ""
+{pl_lines}
 thumbnail: uploads/{NAME}.jpg
 captions:
   - {{file: uploads/{NAME}.en.srt, language: en, name: English}}
 video:
   build_once: uploads/{NAME}.built.json   # no rebuild; the Upload downloads the reviewed build
 expect:
-  duration_s: {dur(film):.1f}
+  duration_s: {FILM_S:.1f}
   tolerance_s: 1
   min_height: 1080
   has_audio: true
   sha256: {h}
-"""
-open(os.path.join(up, NAME + '.yml'), 'w').write(y)
-shorts = json.load(open(os.path.join(hb, 'shorts.json')))
-sd = open(os.path.join(hb, 'shorts-descriptions.txt')).read().split('== ')[1:]
-slots = [('2026-12-20T21:30:00+05:30', 'Sun 20 Dec 2026'), ('2026-12-22T21:30:00+05:30', 'Tue 22 Dec 2026'),
-         ('2026-12-24T21:30:00+05:30', 'Thu 24 Dec 2026')]
-names = [NAME]
+""")
+shorts = json.load(open(os.devnull)) if False else json.loads(show('shorts.json'))
+sd = show('shorts-descriptions.txt').split('== ')[1:]
+slots = [('2026-12-21T21:30:00+05:30', 'Mon 21 Dec 2026'), ('2026-12-23T21:30:00+05:30', 'Wed 23 Dec 2026'),
+         ('2026-12-25T21:30:00+05:30', 'Fri 25 Dec 2026')]
 for k, (S, blk) in enumerate(zip(shorts, sd), 1):
     lines = blk.strip().split('\n')
     title = lines[1].replace('Title: ', '').strip()
     body = '\n'.join(lines[2:]).strip()
     nm = f'{NAME}-short{k}'
-    p = os.path.join(hb, f'short{k}.mp4')
-    hk = built(nm, f'out/short{k}.mp4', p)
+    hk = built(nm, f'out/short{k}.mp4')
     at, day = slots[k - 1]
-    open(os.path.join(up, nm + '.yml'), 'w').write(f"""# Myths in Ink, Short {k} from film 1 (Persephone and Hades). {src}
-# Slot {day}, 9:30 PM IST. Captions are in the picture.
+    open(os.path.join(up, nm + '.yml'), 'w').write(f"""# Myths in Ink, Short {k} from film 2 (Ragnarok). {src}
+# Slot {day}, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
 channel_id: {CH}
 title: {q(title + ' #shorts')}
 description: |
 {block(body)}
-tags: [persephone, greek mythology, myths in ink, shorts]
+tags: [ragnarok, norse mythology, myths in ink, shorts]
 category_id: "27"
 language: en
 privacy: private
 publish_at: "{at}"    # {day}, 9:30 PM IST
 made_for_kids: false
-playlist_id: ""
-playlist_name: ""
+{pl_lines}
 captions: []
 video:
   build_once: uploads/{nm}.built.json
 expect:
-  duration_s: {dur(p):.1f}
+  duration_s: {S['seconds']:.1f}
   tolerance_s: 1
   min_height: 1920
   has_audio: true
   sha256: {hk}
 """)
-    names.append(nm)
-print('\n'.join(names))
+print('wrote', NAME, 'and 3 Shorts')

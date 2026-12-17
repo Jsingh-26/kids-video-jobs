@@ -615,7 +615,7 @@ def shots(TM):
         t_q = S.t(ch5_w(TM, 54, 'has Odin question', 'Odin question'))
         t_g = S.t(ch5_w(TM, 54, 'a giant'))
         ov = Sketch(11)
-        ch5_caption(ov, 'Vafthrudnismal, ‘the Lay of Vafthrudnir’', S.t(ch5_w(TM, 54, 'the Lay of')) - 0.1,
+        ch5_caption(ov, 'Vaf thrudnismal, ‘the Lay of Vaf thrudnir’', S.t(ch5_w(TM, 54, 'the Lay of')) - 0.1,
                     x=130, y=990)
         wh, gh, fl_ = an['wanderer_head'], an['giant_head'], an['floor_y']
         S.cam = ch5_cam([(0.0, (1.0, 960, 520)), (max(1.2, t_q - 0.4), (1.0, 960, 520)),
