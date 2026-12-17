@@ -976,7 +976,7 @@ def d8202_voices(TM):
         strip = c6_strip(32.0, night=True)
         labs = [c6_note(VOICES[j][3], tt + 0.1, VOICES[j][1], VOICES[j][2] + 70, size=46, halo=False, glow=0.85)
                 for j, tt in enumerate((t_w, t_c, t_m))]
-        S.cam = c6_keys([(0.0, (1.3, 480, 560)), (t_c, (1.3, 780, 680)), (t_m, (1.2, 1150, 600)), (S.dur, (1.05, 1000, 600))])
+        S.cam = c6_keys([(0.0, (1.18, 640, 640)), (t_m, (1.12, 900, 620)), (S.dur, (1.05, 980, 600))])
         hud = c6_hud(S.cam, strip, a=0.5)
         hud_l = c6_hud(S.cam, *labs)
         S.dyn = lambda u: ash(u) + _voices_items(u, t_on) + hud(u) + hud_l(u)
@@ -1385,7 +1385,7 @@ def d8602_letters(TM):
         lab = c6_note('Letters 6.16 and 6.20', 0.6, 960, 230, size=54)
         seal = ch0_hud(lambda s_: cards.seal(s_, 'seen', x=1500, y=760, r=110, t0=t_tr - 0.5, ang=-0.08,
                                              note='and remembered'), seed=7)
-        S.cam = c6_keys([(0.0, (1.15, lx + 80, ly)), (t_tr - 0.8, (1.12, rx - 80, ly)), (S.dur, (1.0, 960, 540))])
+        S.cam = c6_keys([(0.0, (1.1, 900, 600)), (S.dur, (1.02, 960, 550))])
         hud = c6_hud(S.cam, lab, seal)
         S.dyn = hud
         S.night = 0.0
