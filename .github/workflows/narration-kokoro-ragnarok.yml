@@ -26,8 +26,9 @@ jobs:
           pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy
           req="$(tail -1 films/ragnarok/review/kokoro-request.txt)"
           cd films/ragnarok/voice
+          python kokoro_voice.py names ../review/kokoro-names.txt
           case "$req" in
-            *names*) python kokoro_voice.py names ../review/kokoro-names.txt ;;
+            *names*) : ;;
             *parts:*) python kokoro_voice.py parts "$(echo ${req#*parts:} | tr -d ' ')" ;;
           esac
       - name: Check and join

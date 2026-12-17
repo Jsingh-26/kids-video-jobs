@@ -6,7 +6,11 @@ PLAIN = {'Slaypnir': 'Sleipnir', 'Voluspah': 'Voluspa', 'Thock': 'Thokk', 'Siggi
          'Nagulfar': 'Naglfar', 'Hrim': 'Hrym', 'Meemir': 'Mimir', 'Igdrasil': 'Yggdrasil', 'Frayr': 'Freyr',
          'Veedar': 'Vidar', 'Vahli': 'Vali', 'Vafthroodnir': 'Vafthrudnir', 'Leef': 'Lif',
          'Leefthrahsir': 'Lifthrasir', 'Howksboke': 'Hauksbok'}
-FIX = {}      # plain name -> IPA (British misaki phoneme set), applied to the name and its possessive
+# plain name -> phonemes in misaki's British set (A=ei, I=ai, Q=ou, W=au), from the Dec 17 names check;
+# only names George got wrong. Sleipnir, Balder (British BAWL-duh), Fenrir, Tyr, Odin, Loki, Heimdall are already right.
+FIX = {'Hrym': 'hɹˈɪm', 'Lifthrasir': 'lˈiːfθɹɑːsˌiə', 'Lif': 'lˈiːf', 'Mimir': 'mˈiːmiə', 'Regius': 'ɹˈiːʤiəs',
+       'Sigyn': 'sˈɪɡɪn', 'Vafthrudnir': 'vˈafθɹuːdnˌiə', 'Vidar': 'vˈiːdɑː', 'Voluspa': 'vˈɒluːspɑː',
+       'Hauksbok': 'hˈWksbQk'}
 
 
 def n_parts():
