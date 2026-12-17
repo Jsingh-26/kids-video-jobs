@@ -123,7 +123,7 @@ def build_sheets(only=None):
         out = []
         for i, (pose, dr, tool) in enumerate([('write', 'young', 'stylus'), ('write', 'old', 'pen'), ('open', 'plain', 'pumice'),
                                               ('write', 'cuff19', 'pen'), ('pour', 'young', 'jug'), ('point', 'modern', None)]):
-            x, y = 170 + (i % 3) * 600, 300 + (i // 3) * 460
+            x, y = 400 + (i % 3) * 600, 300 + (i // 3) * 460
             C.big_hand(sk, x, y, s=1.05, pose=pose, dressing=dr, tool=tool, layer=10 + i)
             sk.on(90)
             sk.text('%s / %s / %s' % (pose, dr, tool), x + 160, y + 190, size=30, a=0.8)

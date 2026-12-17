@@ -97,6 +97,51 @@ def _round(g, d):
         return g
 
 
+def _limb(pts, radii, bulges=None, res=10):
+    """a tapered limb: the joints pts with radii, plus a muscle bulge part-way along each segment (bulges[i] = (t,
+    radius) or None), so arms and legs swell and narrow like limbs instead of reading as straight sticks"""
+    if bulges:
+        P, R = [np.asarray(pts[0], float)], [radii[0]]
+        for i in range(len(pts) - 1):
+            a, b = np.asarray(pts[i], float), np.asarray(pts[i + 1], float)
+            bg = bulges[i] if i < len(bulges) else None
+            if bg is not None:
+                P.append(a + (b - a) * bg[0])
+                R.append(bg[1])
+            P.append(b)
+            R.append(radii[i + 1])
+        pts, radii = P, R
+    return _capsule_chain(pts, radii, res)
+
+
+def _wavy_hem(g, hem_y, sc, amp=0.006, waves=3.5, phase=0.0):
+    """cut a garment's lower edge into a soft wave (cloth hangs in folds, it is not ruled straight)"""
+    from shapely.geometry import Polygon
+    try:
+        x0, y0, x1, y1 = g.bounds
+    except Exception:
+        return g
+    if x1 - x0 < 1:
+        return g
+    xs = np.linspace(x0 - 4, x1 + 4, 48)
+    ys = hem_y + amp * sc * 0.35 + amp * sc * np.sin((xs - x0) / (x1 - x0) * math.pi * 2 * waves + phase)
+    cutp = Polygon([(x0 - 4, y0 - 50)] + [(x1 + 4, y0 - 50)] + list(zip(xs[::-1], ys[::-1])))
+    try:
+        out = g.intersection(cutp)
+        return out if out.area > g.area * 0.6 else g
+    except Exception:
+        return g
+
+
+def _curve(a, b, bend, n=8):
+    """a gently bowed line from a to b (bend: sideways bow as a share of the length)"""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    nrm = np.array([-d[1], d[0]])
+    t = np.linspace(0, 1, n)[:, None]
+    return a + d * t + nrm * bend * 4 * t * (1 - t)
+
+
 class Fig:
     def __init__(self):
         self.parts = []        # (role, geometry, wash colour or None, z) role: body|far|near|garment|head|hair|prop
@@ -280,15 +325,30 @@ def _side(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who)
             ank = np.array([knee[0] + 0.02 * sc, -0.035 * sc])
         toe = ank + np.array([0.075 * sc, 0.025 * sc]) if not (lie or recline) else ank + np.array([0.02 * sc, -0.06 * sc])
         return [hip, knee, ank, toe]
-    rl = np.array([0.058, 0.042, 0.028, 0.02]) * sc * build ** 0.5
-    near_leg = _capsule_chain(leg(*P['nl']), rl)
-    far_leg = _capsule_chain(leg(*P['fl']), rl * 0.97)
+    rl = np.array([0.058, 0.04, 0.025, 0.019]) * sc * build ** 0.5
+    lb = [(0.45, 0.052 * sc * build ** 0.5), (0.3, 0.043 * sc * build ** 0.5), None]     # thigh, calf
+
+    def leg_g(pts, k):
+        g = _limb(pts, rl * k, lb and [(t, r * k) for t, r in lb[:2]] + [None])
+        ank, toe = np.asarray(pts[2]), np.asarray(pts[3])
+        if not (lie or recline):            # the heel behind the ankle: a foot, not a peg
+            heel = ank + np.array([-0.016 * sc, 0.016 * sc])
+            g = g.union(_capsule_chain([heel, ank + (toe - ank) * 0.5, toe], [0.02 * sc * k, 0.021 * sc * k, 0.016 * sc * k], 8))
+        return g
+    near_leg = leg_g(leg(*P['nl']), 1.0)
+    far_leg = leg_g(leg(*P['fl']), 0.97)
     # torso
     tw = 0.075 * sc * build * (0.85 if child else 1.0)
     from shapely.geometry import Polygon
     perp = np.array([math.cos(math.radians(lean)), math.sin(math.radians(lean))])
-    torso = _hull([hip + perp * tw * 0.95, hip - perp * tw * 0.9, sh + perp * tw * 1.05, sh - perp * tw * 0.95,
-                   neck + perp * 0.02 * sc, neck - perp * 0.02 * sc]).buffer(tw * 0.25)
+    _up = np.array([math.sin(math.radians(lean)), -math.cos(math.radians(lean))])
+    _ch = hip + _up * torso_L * 0.62
+    _wa = hip + _up * torso_L * 0.3
+    torso = _hull([hip + perp * tw * 0.98, hip - perp * tw * 0.95, _wa + perp * tw * 0.88, _wa - perp * tw * 0.82,
+                   _ch + perp * tw * 1.08, _ch - perp * tw * 0.92, sh + perp * tw * 0.82 - _up * 0.012 * sc,
+                   sh - perp * tw * 0.86 - _up * 0.01 * sc, sh + perp * tw * 0.3 + _up * 0.008 * sc,
+                   sh - perp * tw * 0.35 + _up * 0.008 * sc,
+                   neck + perp * 0.02 * sc, neck - perp * 0.02 * sc]).buffer(tw * 0.16)
     head_g = Point(*hc).buffer(hr, 18)
     # arms
     L_ua, L_fa = (0.18 if not child else 0.15) * sc, (0.155 if not child else 0.13) * sc
@@ -299,13 +359,14 @@ def _side(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who)
         wr = el + _dir(a0 + bend) * L_fa
         hd = wr + _dir(a0 + bend * 1.1) * 0.065 * sc
         return [shoulder, el, wr, hd]
-    ra = np.array([0.036, 0.029, 0.021, 0.018]) * sc * build ** 0.6
+    ra = np.array([0.037, 0.024, 0.016, 0.013]) * sc * build ** 0.6
+    ab = [(0.4, 0.032 * sc * build ** 0.6), (0.3, 0.025 * sc * build ** 0.6), (0.45, 0.02 * sc * build ** 0.6)]
     sh_n = sh + np.array([0.012 * sc, 0.01 * sc])
     sh_f = sh + np.array([-0.012 * sc, 0.0])
     near_pts = arm(*P['na'], sh_n)
     far_pts = arm(*P['fa'], sh_f)
-    near_arm = _capsule_chain(near_pts, ra)
-    far_arm = _capsule_chain(far_pts, ra * 0.95)
+    near_arm = _limb(near_pts, ra, ab)
+    far_arm = _limb(far_pts, ra * 0.95, [(t, r * 0.95) for t, r in ab])
     # garment
     ky_n = leg(*P['nl'])
     ky_f = leg(*P['fl'])
@@ -330,6 +391,32 @@ def _side(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who)
     if dress == 'cloak':
         gpts += [sh - perp * tw * 1.9, hip - perp * tw * 2.0, np.array([hip[0] - tw * 2.2, hem_y if not (seated or P.get('drape')) else hip[1] + 0.05 * sc])]
     garment = _round(_hull(gpts), 0.03 * sc) if dress != 'modern' else torso.buffer(0.01 * sc)
+    up = np.array([math.sin(math.radians(lean)), -math.cos(math.radians(lean))])
+    wb = hip + up * 0.04 * sc                    # the belt
+    shaped = dress != 'modern' and not (seated or kneel or lie or recline or P.get('drape'))
+    if shaped:
+        # cloth that hangs: a bloused body over the belt, then a skirt that flares to a soft, uneven hem
+        ch = hip + up * torso_L * 0.6
+        dn = -up
+        bod = _hull([sh + perp * tw * 1.12 + dn * 0.03 * sc, sh - perp * tw * 1.02 + dn * 0.025 * sc,
+                     sh + perp * tw * 0.55 + dn * 0.004 * sc, sh - perp * tw * 0.6 + dn * 0.002 * sc,
+                     sh + perp * 0.03 * sc - dn * 0.006 * sc, sh - perp * 0.028 * sc - dn * 0.008 * sc,
+                     ch + perp * tw * 1.22, ch - perp * tw * 1.1, wb + perp * tw * 0.94, wb - perp * tw * 0.9])
+        skirt = _hull([wb + perp * tw * 0.96, wb - perp * tw * 0.92, hip + perp * tw * 1.22, hip - perp * tw * 1.16] + gpts[4:])
+        garment = _round(bod.union(skirt), 0.008 * sc)
+        garment = _wavy_hem(garment, hem_y, sc, amp=0.007 if dress in ('long', 'toga', 'cloak') else 0.005,
+                            waves=2.5, phase=hash(who) % 7)
+        # sleeves: the near one over the arm (its own part, drawn over it), the far one part of the garment
+        frac = {'tunic': 0.5, 'long': 0.92, 'toga': 0.62, 'cloak': 0.95}.get(dress, 0.5)
+        for pts, k_ in ((far_pts, 0.95), (near_pts, 1.0)):
+            a0, e0 = np.asarray(pts[0]), np.asarray(pts[1])
+            end = a0 + (e0 - a0) * frac
+            sl = _capsule_chain([a0, a0 + (e0 - a0) * 0.2, end], [ra[0] * 1.02 * k_, ra[0] * 1.16 * k_,
+                                                                 ra[0] * (1.1 if frac < 0.7 else 0.92) * k_], 10)
+            if k_ < 1:
+                garment = garment.union(sl)
+            else:
+                F.parts.append(('sleeve', sl, None, 5.5))
     if dress == 'modern':
         garment = garment.union(near_leg.buffer(0.004 * sc)).union(far_leg.buffer(0.004 * sc))
     F.parts += [('far', far_leg, None, 0), ('far', far_arm, None, 1), ('body', torso, None, 2), ('garment', garment, None, 3),
@@ -339,16 +426,37 @@ def _side(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who)
     if not veil:
         F.parts.append(('hair', hair_g, hair, 4.2))
     if veil:
-        vp = [hc + np.array([hr * 0.2, -hr * 1.1]), hc + np.array([-hr * 1.3, -hr * 0.7]), sh - perp * tw * 1.4,
-              sh + np.array([-0.01 * sc, 0.1 * sc]), hc + np.array([hr * 0.5, -hr * 0.6])]
-        F.parts.append(('veil', _round(_hull(vp).buffer(hr * 0.12), hr * 0.4), None, 4.5))
+        # a hood: over the crown and the back of the head, falling to the shoulders, open at the face
+        vp = [hc + np.array([hr * 0.55, -hr * 1.0]), hc + np.array([-hr * 0.2, -hr * 1.22]), hc + np.array([-hr * 1.25, -hr * 0.4]),
+              sh - perp * tw * 1.2 + np.array([0, 0.07 * sc]), sh + perp * tw * 0.3 + np.array([0, 0.045 * sc]),
+              hc + np.array([hr * 0.45, hr * 1.0])]
+        hood = _round(_hull(vp).buffer(hr * 0.1), hr * 0.35)
+        face = Point(*(hc + np.array([hr * 0.62, hr * 0.12]))).buffer(hr * 0.62, 14)
+        F.parts.append(('veil', hood.difference(face), None, 4.5))
     if pillow:
         pc = hc + np.array([0, -hr * 1.05])
         F.parts.append(('prop', Point(*pc).buffer(1, 8).buffer(hr * 1.1).intersection(
             _hull([pc + (-hr * 1.5, -hr * 0.5), pc + (hr * 1.5, -hr * 0.5), pc + (hr * 1.4, hr * 0.5), pc + (-hr * 1.4, hr * 0.5)])),
             LINEN, 6))
         F.lines.append((np.array([pc + (-hr * 0.9, hr * 0.4), hc + (hr * 0.4, hr * 0.9)]), 1.6, 0.9))
-    if dress in ('tunic', 'long', 'toga', 'cloak'):
+    if shaped and dress in ('tunic', 'long', 'toga', 'cloak'):
+        F.lines.append((_curve(wb - perp * tw * 0.98, wb + perp * tw * 1.02, 0.06), 1.5, 0.8))        # belt
+        # the blousing over the belt: two short soft curves
+        for k in (-0.35, 0.35):
+            a_ = wb + perp * tw * k + up * 0.012 * sc
+            F.lines.append((_curve(a_ + up * 0.05 * sc - perp * tw * 0.12, a_, 0.18 * (1 if k > 0 else -1), 6), 0.9, 0.35))
+        # skirt folds: from the belt toward the hem, following the legs' swing, of uneven lengths
+        hem_c = np.mean([p for p in gpts[4:8]], axis=0) if len(gpts) >= 8 else hip + np.array([0, -hem_y])
+        n_f = 4 if dress in ('long', 'toga', 'cloak') else 3
+        for i in range(n_f):
+            k = -0.7 + 1.4 * i / max(1, n_f - 1)
+            top = wb + perp * tw * k * 0.9 + np.array([0, 0.025 * sc])
+            bx = hem_c[0] + k * 0.06 * sc * (1.2 if dress != 'tunic' else 0.9)
+            ln_ = (0.92 if i % 2 == 0 else 0.7)
+            bot = np.array([top[0] + (bx - top[0]) * ln_, top[1] + (hem_y - 0.012 * sc - top[1]) * ln_])
+            F.lines.append((_curve(top, bot, 0.05 * (1 if k < 0 else -1)), 1.0, 0.42 if i % 2 == 0 else 0.3))
+        F.lines.append((_curve(neck - perp * 0.02 * sc + np.array([0, 0.012 * sc]), neck + perp * 0.024 * sc, 0.2, 6), 1.0, 0.5))
+    elif dress in ('tunic', 'long', 'toga', 'cloak'):
         wy = hip + np.array([0, -0.02 * sc])
         F.lines.append((np.array([wy - perp * tw * 1.1, wy + perp * tw * 1.2]), 1.4, 0.75))     # belt
         for k in (-0.5, 0.0, 0.5):
@@ -392,7 +500,9 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
             knee = hp + np.array([side * sp * 0.003 * sc, L_th - lift * 0.5])
             ank = knee + np.array([side * sp * 0.002 * sc, L_sh - lift])
         foot = ank + np.array([0, 0.02 * sc])
-        legs.append(_capsule_chain([hp, knee, ank, foot], np.array([0.056, 0.04, 0.028, 0.026]) * sc * build ** 0.5))
+        bl = sc * build ** 0.5
+        legs.append(_limb([hp, knee, ank, foot], np.array([0.056, 0.037, 0.024, 0.026]) * bl,
+                          [(0.4, 0.05 * bl), (0.3, 0.041 * bl), None]))
     torso = _hull([(-hw * 1.15, hip_y + 0.02 * sc), (hw * 1.15, hip_y + 0.02 * sc), (-sw, sh_y + 0.015 * sc), (sw, sh_y + 0.015 * sc),
                    (-0.035 * sc, neck[1]), (0.035 * sc, neck[1])]).buffer(0.018 * sc)
     head_g = Point(*hc).buffer(hr, 18)
@@ -401,6 +511,7 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
     arms = []
     L_ua, L_fa = (0.18 if not child else 0.15) * sc, (0.155 if not child else 0.13) * sc
     hands = {}
+    sleeve_ax = []
     for side, (ua, bend) in ((1, P['ra']), (-1, P['la'])):
         bend = _safe_bend(ua, bend)
         s0 = np.array([side * sw * 0.92, sh_y + 0.02 * sc])
@@ -412,7 +523,10 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
             d2 = d2 * 0.6
         wr = el + d2 * L_fa
         hd = wr + d2 * 0.06 * sc
-        arms.append(_capsule_chain([s0, el, wr, hd], np.array([0.036, 0.03, 0.022, 0.02]) * sc * build ** 0.6))
+        ba = sc * build ** 0.6
+        arms.append(_limb([s0, el, wr, hd], np.array([0.038, 0.025, 0.017, 0.014]) * ba,
+                          [(0.4, 0.033 * ba), (0.3, 0.026 * ba), (0.45, 0.021 * ba)]))
+        sleeve_ax.append((s0, el))
         hands['r' if side == 1 else 'l'] = hd
     hem_y = -hem * sc if not seated else hip_y + 0.12 * sc
     hwid = (0.1 if dress in ('long', 'toga') else 0.085) * sc * build ** 0.7
@@ -426,7 +540,23 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
         k_ = 1.08 if dress == 'cloak' else 0.9
         gp = [(-sw * k_, sh_y + 0.02 * sc), (sw * k_, sh_y + 0.02 * sc), (-0.04 * sc, sh_y - 0.01 * sc), (0.04 * sc, sh_y - 0.01 * sc),
               (-hwid, hem_y), (hwid, hem_y), (-hw * 1.3, hip_y), (hw * 1.3, hip_y)]
-        garment = _round(_hull(gp), 0.04 * sc) if dress == 'cloak' else _round(_hull(gp), 0.02 * sc)
+        if dress == 'cloak' or seated:
+            garment = _round(_hull(gp), 0.04 * sc) if dress == 'cloak' else _round(_hull(gp), 0.02 * sc)
+            if not seated:
+                garment = _wavy_hem(garment, hem_y, sc, amp=0.008, waves=3.0, phase=1.0)
+        else:
+            # a body bloused over the belt, a skirt flaring from it to a soft uneven hem (not a box)
+            wb_y = hip_y - 0.035 * sc
+            ch_y = sh_y + 0.55 * (hip_y - sh_y)
+            bw = max(hw * 1.15, sw * 0.66)
+            bod = _hull([(-sw * 1.1, sh_y + 0.03 * sc), (sw * 1.1, sh_y + 0.03 * sc), (-sw * 0.8, sh_y - 0.004 * sc),
+                         (sw * 0.8, sh_y - 0.004 * sc), (-0.05 * sc, sh_y - 0.016 * sc), (0.05 * sc, sh_y - 0.016 * sc),
+                         (-sw * 1.02, ch_y), (sw * 1.02, ch_y), (-bw, wb_y), (bw, wb_y)])
+            skirt = _hull([(-bw * 1.02, wb_y), (bw * 1.02, wb_y), (-max(bw * 1.08, hw * 1.36), hip_y + 0.02 * sc),
+                           (max(bw * 1.08, hw * 1.36), hip_y + 0.02 * sc), (-hwid, hem_y), (hwid, hem_y)])
+            garment = _round(bod.union(skirt), 0.008 * sc)
+            garment = _wavy_hem(garment, hem_y, sc, amp=0.006 if dress == 'tunic' else 0.008, waves=3.0,
+                                phase=hash(who) % 5)
     if seated:
         legs = []
     F.parts += [('far', g, None, 0) for g in legs] + [('body', torso, None, 2), ('garment', garment, None, 3)]
@@ -436,8 +566,9 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
     if not veil:
         F.parts.append(('hair', head_g.buffer(-hr * 0.04), hair, 4.2))
     if veil:
-        vg = head_g.buffer(hr * 0.14).union(_hull([hc + (-hr * 0.9, 0), hc + (hr * 0.9, 0), (-sw * 1.15, sh_y + 0.14 * sc),
-                                                    (sw * 1.15, sh_y + 0.14 * sc)]))
+        vg = head_g.buffer(hr * 0.14).union(_hull([hc + (-hr * 0.9, 0), hc + (hr * 0.9, 0), (-sw * 1.12, sh_y + 0.07 * sc),
+                                                    (sw * 1.12, sh_y + 0.07 * sc), (-sw * 0.6, sh_y + 0.17 * sc),
+                                                    (sw * 0.6, sh_y + 0.17 * sc), (0, sh_y + 0.22 * sc)]))
         F.parts.append(('veil', _round(vg, hr * 0.5), None, 4.5))
     if pillow:
         pc = hc + np.array([0, -hr * 0.95])
@@ -445,11 +576,41 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
                                        pc + (-hr * 1.35, hr * 0.5)]).buffer(hr * 0.2), LINEN, 6))
         F.lines.append((np.array([pc + (-hr * 1.2, hr * 0.3), hc + (-hr * 0.9, hr * 0.6)]), 1.6, 0.9))
         F.lines.append((np.array([pc + (hr * 1.2, hr * 0.3), hc + (hr * 0.9, hr * 0.6)]), 1.6, 0.9))
-    if dress in ('tunic', 'long', 'toga', 'cloak') and not seated:
-        F.lines.append((np.array([(-hw * 1.2, hip_y), (hw * 1.2, hip_y)]), 1.3, 0.7))
-        for k in (-0.6, 0.0, 0.6):
-            F.lines.append((np.array([(k * hw, hip_y + 0.03 * sc), (k * hwid * 0.9, hem_y - 0.02 * sc)]), 1.0, 0.45))
-    F.lines.append((np.array([(0, sh_y + 0.05 * sc), (0, hip_y - 0.04 * sc)]), 0.9, 0.35))      # the spine fold
+    # sleeves over the upper arms (cloth, drawn over the arm), cut to the dress
+    if dress != 'modern':
+        frac = {'tunic': 0.5, 'long': 0.9, 'toga': 0.62, 'cloak': 0.92}.get(dress, 0.5)
+        ba = sc * build ** 0.6
+        for (s0, el) in sleeve_ax:
+            s0, el = np.asarray(s0), np.asarray(el)
+            end = s0 + (el - s0) * frac
+            r0 = 0.047 * ba if dress == 'cloak' else 0.043 * ba
+            F.parts.append(('sleeve', _capsule_chain([s0, s0 + (el - s0) * 0.2, end],
+                                                     [0.039 * ba, r0, r0 * (0.95 if frac < 0.7 else 0.82)], 10), None, 5.5))
+    if dress in ('tunic', 'long', 'toga') and not seated:
+        wb_y = hip_y - 0.035 * sc
+        bw = max(hw * 1.15, sw * 0.66)
+        F.lines.append((_curve((-bw, wb_y), (bw, wb_y), -0.03), 1.4, 0.75))           # the belt
+        # folds hanging from the belt, bowed and of uneven length; the blousing pulled toward the belt
+        ks = (-0.85, -0.42, 0.05, 0.5, 0.88)
+        for i, k in enumerate(ks):
+            top = np.array([k * bw * 0.9, wb_y + 0.03 * sc])
+            bot = np.array([k * hwid * 0.92 + (6 if i % 2 else -6), hem_y - 0.015 * sc])
+            ln_ = 1.0 if i % 2 == 0 else 0.72
+            F.lines.append((_curve(top, top + (bot - top) * ln_, 0.04 * (1 if k > 0 else -1)), 1.0, 0.45 if i % 2 == 0 else 0.32))
+        for side in (1, -1):
+            F.lines.append((_curve((side * sw * 0.55, sh_y + 0.07 * sc), (side * bw * 0.35, wb_y - 0.025 * sc), 0.08 * side, 8),
+                            0.9, 0.3))
+        F.lines.append((_curve((-0.04 * sc, sh_y - 0.008 * sc), (0.04 * sc, sh_y - 0.008 * sc), 0.15, 8), 1.0, 0.55))
+    elif dress == 'cloak' and not seated:
+        # a heavy cloak: folds fall from the shoulders, the collar rolls at the neck
+        for i, k in enumerate((-0.8, -0.45, -0.1, 0.3, 0.7)):
+            top = np.array([k * sw * 0.8, sh_y + (0.05 + 0.04 * (i % 2)) * sc])
+            bot = np.array([k * hwid * 0.95, hem_y - 0.02 * sc])
+            F.lines.append((_curve(top, top + (bot - top) * (1.0 if i % 2 == 0 else 0.8), 0.03 * (1 if k > 0 else -1)), 1.0,
+                            0.42 if i % 2 == 0 else 0.3))
+        F.lines.append((_curve((-0.07 * sc, sh_y + 0.005 * sc), (0.07 * sc, sh_y + 0.005 * sc), 0.2, 10), 1.3, 0.6))
+    else:
+        F.lines.append((np.array([(0, sh_y + 0.05 * sc), (0, hip_y - 0.04 * sc)]), 0.9, 0.35))      # the spine fold
     F.anchors.update(head=tuple(hc), hand_n=tuple(hands['r']), hand_f=tuple(hands['l']), hip=(0.0, hip_y),
                      shoulder=(0.0, sh_y), feet=(0.0, 0.0), top=(0.0, float(hc[1] - hr)))
     _held(F, held, hands['r'], None, sc, hr)
@@ -521,7 +682,7 @@ def figure_items(F, x, y, s=1.0, f=1, mode='wash', L=50, a=1.0, col=None):
     outs = [_tf(P, x, y, s, f) for P in _coords(U)]
     items = []
     lw = max(1.2, 2.4 * s ** 0.5)
-    if mode in ('wash', 'grey', 'cast'):
+    if mode in ('wash', 'grey', 'cast') or (mode == 'sil' and not F.animal):
         for P in outs:
             items.append(('f', P, 1.0, L))
     if mode == 'wash':
@@ -529,10 +690,13 @@ def figure_items(F, x, y, s=1.0, f=1, mode='wash', L=50, a=1.0, col=None):
         if not F.animal:
             from shapely.ops import unary_union as _uu
             cover = _uu([g for (r, g, c, z) in F.parts if r in ('garment', 'veil')])
+            sleeves = _uu([g for (r, g, c, z) in F.parts if r == 'sleeve'])
             for role, g, wc, z in sorted(F.parts, key=lambda p: p[3]):
                 gg = g
                 if role in ('near', 'far', 'body', 'head') and z < 5:
                     gg = g.difference(cover)
+                elif role == 'near' and not sleeves.is_empty:
+                    gg = g.difference(sleeves)
                 for P in _coords(gg):
                     Q = _tf(P, x, y, s, f)
                     if role == 'garment':
@@ -545,13 +709,27 @@ def figure_items(F, x, y, s=1.0, f=1, mode='wash', L=50, a=1.0, col=None):
                         items.append(('w', Q, wc, 0.7, L + 0.15 + (0.05 if role == 'prop' else 0)))
             for P in _coords(cover):
                 items.append(('s', _tf(P, x, y, s, f), lw * 0.55, 0.7 * a, L + 0.3))
+            if not sleeves.is_empty:
+                for P in _coords(sleeves.difference(cover)):
+                    items.append(('w', _tf(P, x, y, s, f), cloth, 0.72, L + 0.1))
+                cut_ = cover.buffer(-1.5) if F.view == 'back' else None
+                for P in _coords(sleeves):
+                    Q = _tf(P, x, y, s, f)
+                    if cut_ is None:
+                        items.append(('s', Q, lw * 0.6, 0.75 * a, L + 0.32))
+                    else:
+                        from shapely.geometry import LineString as _LS
+                        ln = _LS(P).difference(cut_)
+                        for gl in (list(ln.geoms) if hasattr(ln, 'geoms') else [ln]):
+                            if gl.length > 2:
+                                items.append(('s', _tf(np.asarray(gl.coords), x, y, s, f), lw * 0.6, 0.75 * a, L + 0.32))
             # the near arm and the far leg read through a darker tone and a contour line where they cross the body
             for role, g, wc, z in F.parts:
                 if role == 'far':
-                    for P in _coords(g):
+                    for P in _coords(g.difference(cover)):
                         items.append(('w', _tf(P, x, y, s, f), UMBERW, 0.18, L + 0.12))
                 if role == 'near' and z >= 5:
-                    for P in _coords(g):
+                    for P in _coords(g.difference(sleeves) if not sleeves.is_empty else g):
                         items.append(('s', _tf(P, x, y, s, f), lw * 0.6, 0.6 * a, L + 0.3))
                 if role in ('prop', 'veil'):
                     for P in _coords(g):
@@ -563,9 +741,34 @@ def figure_items(F, x, y, s=1.0, f=1, mode='wash', L=50, a=1.0, col=None):
             items.append(('s', P, lw, a, L + 0.4))
         for (Q, w, al) in F.lines:
             items.append(('s', _tf(Q, x, y, s, f), max(0.8, w * s ** 0.5), al * a, L + 0.35))
-    elif mode == 'sil':
+    elif mode == 'sil' and F.animal:
         for P in outs:
             items.append(('k', P, 0.9 * a, L))
+            items.append(('s', P, lw * 0.8, a, L))
+    elif mode == 'sil':
+        # a silhouette that still reads as a person: the cloth a shade lighter (with a hint of its colour), skin, hair
+        # and the near arm darker over it, the belt and folds as dark lines inside, the edge inked
+        from shapely.ops import unary_union as _uu
+        cover = _uu([g for (r, g, c, z) in F.parts if r in ('garment', 'veil', 'sleeve')])
+        sleeves = _uu([g for (r, g, c, z) in F.parts if r == 'sleeve'])
+        for P in outs:
+            items.append(('k', P, 0.76 * a, L))
+        for P in _coords(cover):
+            items.append(('w', _tf(P, x, y, s, f), F.cloth, 0.55, L))
+        for P in _coords(U.difference(cover)):
+            items.append(('k', _tf(P, x, y, s, f), 0.93 * a, L))
+        for role, g, wc, z in F.parts:
+            if role == 'near' and z >= 5:
+                for P in _coords(g.difference(sleeves) if not sleeves.is_empty else g):
+                    Q = _tf(P, x, y, s, f)
+                    items.append(('k', Q, 0.92 * a, L))
+                    items.append(('s', Q, lw * 0.5, 0.97 * a, L))
+            elif role in ('hair', 'head', 'prop'):
+                for P in _coords(g.difference(cover) if role != 'prop' else g):
+                    items.append(('k', _tf(P, x, y, s, f), 0.95 * a, L))
+        for (Q, w, al) in F.lines:
+            items.append(('s', _tf(Q, x, y, s, f), max(0.8, w * s ** 0.5) * 0.9, (0.8 + 0.2 * al) * a, L))
+        for P in outs:
             items.append(('s', P, lw * 0.8, a, L))
     elif mode == 'grey':
         for P in outs:
@@ -779,54 +982,140 @@ def mule_circle_items(u, centre, rx=150, ry=40, s=0.8, period=8.0, mode='sil', L
 # ======================================================================= hands (F4)
 def big_hand(sk, x, y, s=1.0, pose='write', dressing='young', ang=0.0, f=1, tool=None, layer=None, mode='wash', a=1.0,
              dur=0.6):
-    """a big hand seen from the side, the wrist at (x, y) reaching toward +x*f (ang radians tilts it). Five tapered
-    fingers built like the figures' limbs, a sleeve (dressing: 'young' a plain linen sleeve; 'old' a heavier, darker
-    sleeve and knuckled fingers; 'cuff19' a nineteenth-century cuff; 'modern' a modern cuff; 'plain' bare forearm).
-    tool: 'stylus' | 'pen' | 'brush' | 'nail' | 'charcoal' (held for writing), 'jug' (pouring), 'cup', 'pumice'
-    (a holey stone on the open palm), 'sandals'. Returns anchors: tip (the writing point), grip, palm."""
-    from shapely.geometry import Point, LineString
+    """a big hand seen from the thumb side, the wrist at (x, y) reaching toward +x*f (ang radians tilts it). Drawn
+    like an ink study: a palm that widens from the wrist to the knuckles, four tapered fingers fanned a little and
+    jointed in three, the nearest ones overlapping the ones behind with their own contour, knuckle creases and
+    fingernails, a thumb with its own outline over the palm, the far fingers in a little shadow; the sleeve over the
+    wrist with its opening, folds and hem (dressing: 'young' a loose linen sleeve; 'old' a heavier, darker sleeve and
+    knuckled, lined fingers; 'cuff19' a dark coat sleeve with a white shirt cuff; 'modern' a modern cuff; 'plain' a
+    bare forearm with a rolled linen sleeve). tool: 'stylus' | 'pen' | 'brush' | 'nail' | 'charcoal' (held for
+    writing: it passes under the index finger and the thumb), 'jug' (pouring), 'cup', 'pumice' (a holey stone on the
+    hand), 'sandals'. Returns anchors: tip (the writing point), grip, palm."""
+    from shapely.geometry import Point, LineString, Polygon
     from shapely.ops import unary_union
     sc = 140.0
+    _sm = lambda *p: smooth(*p, n=10)
     old = dressing == 'old'
-    parts = []
-    palm_c = np.array([0.55, -0.05])
-    palm = _hull([(0.2, -0.22), (0.78, -0.3), (0.92, -0.05), (0.78, 0.18), (0.25, 0.14)]).buffer(0.06)
-    parts.append(palm)
-    # finger specs: base point, angles (deg, from +x), lengths
-    curl = {'write': (40, 60), 'hold': (60, 80), 'open': (0, 5), 'point': (70, 90), 'cup': (20, 30), 'pour': (60, 80),
-            'tie': (30, 40), 'pinch': (35, 55), 'fist': (90, 110)}[pose]
-    bases = [(0.9, -0.24), (0.96, -0.1), (0.95, 0.04), (0.88, 0.16)]
-    lens = [0.42, 0.46, 0.43, 0.34]
-    for i, ((bx, by), L) in enumerate(zip(bases, lens)):
+    L = sk.layer if layer is None else layer
+    t0 = sk.t
+    lw = 2.2 * s ** 0.5
+
+    # ---------------------------------------------------------------- the hand (local units, wrist at 0, 0)
+    palm = Polygon(_sm((0.02, -0.17), (0.42, -0.215), (0.86, -0.255), (0.99, -0.17), (1.01, -0.03), (0.98, 0.1),
+                          (0.9, 0.2), (0.66, 0.225), (0.36, 0.205), (0.08, 0.16), (-0.02, 0.0), (0.02, -0.17))).buffer(0)
+    bases = [(0.9, -0.19), (0.965, -0.07), (0.96, 0.055), (0.89, 0.165)]
+    lens = [0.44, 0.48, 0.45, 0.35]
+    rads = [0.077, 0.08, 0.075, 0.064]
+    fan = [-8, -2, 4, 10]
+    curl = {'write': (40, 60), 'hold': (62, 82), 'open': (2, 6), 'point': (72, 92), 'cup': (22, 32), 'pour': (60, 80),
+            'tie': (30, 40), 'pinch': (35, 55), 'fist': (92, 112)}[pose]
+    chains = []
+    for i, ((bx, by), Lf, fa) in enumerate(zip(bases, lens, fan)):
         c1, c2 = curl
         if pose == 'point' and i == 0:
             c1, c2 = (0, 4)
-        a1 = math.radians(-6 + i * 6 + c1 * 0.6)
-        p1 = np.array([bx, by]) + np.array([math.cos(a1), math.sin(a1)]) * L * 0.45
+        a1 = math.radians(fa + c1 * 0.6)
+        p0 = np.array([bx, by])
+        p1 = p0 + np.array([math.cos(a1), math.sin(a1)]) * Lf * 0.45
         a2 = a1 + math.radians(c2 * 0.7)
-        p2 = p1 + np.array([math.cos(a2), math.sin(a2)]) * L * 0.32
+        p2 = p1 + np.array([math.cos(a2), math.sin(a2)]) * Lf * 0.31
         a3 = a2 + math.radians(c2 * 0.5)
-        p3 = p2 + np.array([math.cos(a3), math.sin(a3)]) * L * 0.23
-        r = 0.068 * (1.12 if old else 1.0)
-        parts.append(_capsule_chain([(bx, by), p1, p2, p3], [r, r * 0.92, r * 0.85, r * 0.75], res=8))
-    # thumb
-    tb = np.array([0.42, -0.24])
-    ta = math.radians(-60 + (curl[0] * 0.5))
-    t1 = tb + np.array([math.cos(ta), math.sin(ta)]) * 0.25
-    t2 = t1 + np.array([math.cos(ta + 0.5), math.sin(ta + 0.5)]) * 0.2
-    parts.append(_capsule_chain([tb, t1, t2], [0.085, 0.075, 0.062], res=8))
-    wrist = _capsule_chain([(-0.3, -0.04), (0.25, -0.04)], [0.17, 0.15])
-    parts.append(wrist)
-    hand_u = unary_union(parts).buffer(0.01)
-    sleeve = None
-    if dressing != 'plain':
-        sw = {'young': 0.22, 'old': 0.27, 'cuff19': 0.2, 'modern': 0.19}[dressing]
-        sleeve = _hull([(-1.4, -sw - 0.04), (-0.18, -sw), (-0.18, sw), (-1.4, sw + 0.06)]).buffer(0.03)
+        p3 = p2 + np.array([math.cos(a3), math.sin(a3)]) * Lf * 0.24
+        chains.append([p0, p1, p2, p3])
+    if pose in ('write', 'pinch') and tool in ('stylus', 'pen', 'brush', 'nail', 'charcoal', None):
+        # the writing grip: the index presses the shaft from above, the middle finger supports it from below
+        chains[0] = [np.array(bases[0]), np.array([1.1, -0.165]), np.array([1.175, -0.035]), np.array([1.075, 0.075])]
+        chains[1] = [np.array(bases[1]), np.array([1.15, 0.0]), np.array([1.2, 0.13]), np.array([1.1, 0.21])]
+    fingers = []
+    for i, ch in enumerate(chains):
+        r = rads[i] * (1.1 if old else 1.0)
+        fingers.append(_capsule_chain(ch, [r, r * 0.93, r * 0.86, r * 0.74], res=10))
+    th_tip = {'write': ((0.62, -0.12), (0.9, 0.005)), 'pinch': ((0.62, -0.12), (0.9, 0.005)),
+              'hold': ((0.62, -0.23), (0.9, -0.15)), 'fist': ((0.62, -0.23), (0.88, -0.14)),
+              'pour': ((0.62, -0.23), (0.9, -0.16)), 'tie': ((0.64, -0.24), (0.9, -0.2)),
+              'open': ((0.6, -0.27), (0.88, -0.31)), 'cup': ((0.58, -0.31), (0.83, -0.41)),
+              'point': ((0.62, -0.17), (0.88, -0.09))}[pose]
+    th = [np.array([0.3, -0.07]), np.array(th_tip[0]) + (0.02, 0.03), np.array(th_tip[1])]
+    thumb = _capsule_chain([th[0], th[0] + (th[1] - th[0]) * 0.5, th[1], th[2]], [0.13, 0.11, 0.088, 0.066], res=10)
+    fore = _capsule_chain([(-1.6, 0.0), (-0.8, -0.01), (-0.25, -0.02), (0.08, -0.02)], [0.25, 0.22, 0.178, 0.16], res=10)
+    hand_u = unary_union([palm, thumb] + fingers).buffer(0.006)
+    skin_u = unary_union([hand_u, fore])
+
     T = lambda P: rot(np.column_stack([x + f * np.asarray(P)[:, 0] * sc * s, y + np.asarray(P)[:, 1] * sc * s]), (x, y), ang)
-    L = sk.layer if layer is None else layer
-    t0 = sk.t
     items = []
-    lw = 2.2 * s ** 0.5
+
+    def ring(g, kind, *rest, area=1e-4):
+        for P in _coords(g, area):
+            items.append((kind, T(P)) + rest)
+
+    def lines(g, w, al, Ly, tt, dd):
+        if g is None or g.is_empty:
+            return
+        gs = list(g.geoms) if hasattr(g, 'geoms') else [g]
+        for q in gs:
+            if q.geom_type == 'LineString' and q.length > 0.012:
+                items.append(('s', T(np.asarray(q.coords)), w, al, Ly, tt, dd))
+            elif q.geom_type in ('MultiLineString', 'GeometryCollection'):
+                lines(q, w, al, Ly, tt, dd)
+
+    # occluder, skin, shade
+    ring(skin_u, 'f', 1.0, L, t0, 0.0)
+    if mode == 'wash':
+        ring(skin_u, 'w', SKIN, 0.52 if not old else 0.6, L + 0.1, t0 + dur * 0.5, dur * 0.4)
+        back = unary_union(fingers[2:]).difference(unary_union(fingers[:2] + [thumb]))
+        ring(back, 'w', UMBERW, 0.2, L + 0.12, t0 + dur * 0.55, dur * 0.35)
+        under = hand_u.intersection(Polygon([(-0.1, 0.1), (1.6, 0.13), (1.6, 0.6), (-0.1, 0.6)]))
+        ring(under, 'w', UMBERW, 0.13, L + 0.13, t0 + dur * 0.55, dur * 0.35)
+        ring(Point(0.6, -0.12).buffer(0.2, 12).intersection(palm), 'w', HIC, 0.25, L + 0.14, t0 + dur * 0.6, dur * 0.3)
+    ring(skin_u, 's', lw, a, L + 0.4, t0 + dur * 0.1, dur * 0.4)
+    # the nearer fingers' contours where they lie over the ones behind; the thumb's contour over the palm
+    core = palm.buffer(-0.035)
+    for j in range(3):
+        behind = unary_union(fingers[j + 1:]).buffer(0.004)
+        lines(fingers[j].boundary.intersection(behind).difference(core), lw * 0.62, 0.75 * a, L + 0.38, t0 + dur * 0.3, dur * 0.3)
+    beyond = Polygon([(th[1][0] - 0.1, -2), (3, -2), (3, 2), (th[1][0] - 0.1, 2)])     # the thumb shows past its first joint
+    lines(thumb.boundary.intersection(unary_union([palm] + fingers).buffer(-0.004)).intersection(beyond), lw * 0.75,
+          0.85 * a, L + 0.38, t0 + dur * 0.3, dur * 0.3)
+    # the soft crease of the thumb's root on the palm
+    items.append(('s', T(_curve(th[0] + (0.05, 0.1), th[1] + (-0.08, 0.08), 0.12, 8)), lw * 0.4, 0.3 * a, L + 0.39,
+                  t0 + dur * 0.45, 0.15))
+    # knuckle creases and nails
+    for i, ch in enumerate(chains + [th]):
+        isth = i == 4
+        r = (rads[i] if not isth else 0.075) * (1.1 if old else 1.0)
+        al_ = (0.42 if i < 2 or isth else 0.28) * a
+        joints = ch[1:3] if not isth else ch[1:2]
+        for k_, j in enumerate(joints):
+            prev, nxt = np.asarray(ch[k_], float), np.asarray(j, float)
+            d = nxt - prev
+            d = d / (np.hypot(*d) + 1e-9)
+            n_ = np.array([d[1], -d[0]])
+            c = nxt + n_ * r * 0.15
+            P = np.array([c - n_ * r * 0.6 - d * 0.012, c - d * 0.02, c + n_ * r * 0.6 - d * 0.012])
+            items.append(('s', T(P), lw * 0.42, al_, L + 0.39, t0 + dur * 0.45, 0.12))
+        a_, b_ = np.asarray(ch[-2], float), np.asarray(ch[-1], float)
+        d = b_ - a_
+        Ld = np.hypot(*d) + 1e-9
+        d = d / Ld
+        n_ = np.array([d[1], -d[0]])          # the back of the finger (the side away from the curl)
+        if i < 2 or isth or pose in ('open', 'cup', 'point'):
+            c = b_ - d * r * 0.25 + n_ * r * 0.42
+            nl, nw = r * 1.0, r * 0.38
+            NP = np.array([c + d * nl * math.cos(q) * 0.5 + n_ * nw * math.sin(q) for q in np.linspace(0, 2 * math.pi, 14)])
+            if mode == 'wash':
+                items.append(('w', T(NP), HIC, 0.35, L + 0.15, t0 + dur * 0.6, 0.2))
+            items.append(('s', T(np.vstack([NP, NP[:1]])), lw * 0.4, 0.5 * a, L + 0.39, t0 + dur * 0.5, 0.15))
+    if old:
+        for k in range(4):
+            bx, by = bases[k]
+            items.append(('s', T(arc(bx - 0.02, by, 0.045, 0.035, 200, 330, 7)), lw * 0.45, 0.55 * a, L + 0.39, t0 + dur * 0.4, 0.1))
+        for k in range(3):       # the tendons on the back of an old hand
+            P = _curve((0.16, -0.13 + 0.03 * k), (0.84, -0.2 + 0.11 * k), 0.03, 8)
+            items.append(('s', T(P), lw * 0.35, 0.22 * a, L + 0.37, t0 + dur * 0.45, 0.2))
+    # the wrist crease where the hand meets the forearm
+    items.append(('s', T(_curve((0.02, 0.08), (0.12, 0.17), -0.1, 6)), lw * 0.4, 0.35 * a, L + 0.39, t0 + dur * 0.5, 0.1))
+
+    # ---------------------------------------------------------------- the tool
     tip = grip = None
     toolg = None
     tcol = None
@@ -835,7 +1124,8 @@ def big_hand(sk, x, y, s=1.0, pose='write', dressing='young', ang=0.0, f=1, tool
         tip = g0 + np.array([0.5, 0.62])
         top = g0 - np.array([0.42, 0.6])
         wdt = {'stylus': 0.035, 'pen': 0.03, 'brush': 0.045, 'nail': 0.03, 'charcoal': 0.05}[tool]
-        toolg = LineString([top, tip]).buffer(wdt)
+        toolg = LineString([top, tip - (tip - top) * 0.04]).buffer(wdt).union(
+            LineString([tip - (tip - top) * 0.1, tip]).buffer(wdt * 0.45))
         tcol = {'stylus': BRONZE, 'pen': WOOD, 'brush': WOOD, 'nail': IRON, 'charcoal': (60, 52, 46)}[tool]
         if tool == 'brush':
             toolg = toolg.union(_hull([tip - (0.06, 0.08), tip + (0.05, 0.02), tip + (0.02, 0.12)]).buffer(0.02))
@@ -852,50 +1142,92 @@ def big_hand(sk, x, y, s=1.0, pose='write', dressing='young', ang=0.0, f=1, tool
         tip = c
     elif tool == 'pumice':
         c = np.array([0.62, -0.42])
-        toolg = Point(*c).buffer(0.26, 10)
+        toolg = Polygon(_sm(*[(c[0] + 0.26 * math.cos(q) * (1 + 0.08 * math.sin(3 * q)),
+                                  c[1] + 0.22 * math.sin(q) * (1 + 0.1 * math.cos(2 * q))) for q in np.linspace(0, 2 * math.pi, 13)])).buffer(0)
         tcol = (220, 216, 208)
         tip = c
     elif tool == 'sandals':
         toolg = _hull([(0.4, 0.2), (1.3, 0.14), (1.3, 0.32), (0.4, 0.36)]).buffer(0.04)
         tcol = (120, 90, 60)
-    occ_shape = unary_union([hand_u] + ([sleeve] if sleeve is not None else []))
-    for P in _coords(occ_shape, 1e-4):
-        items.append(('f', T(P), 1.0, L, t0, 0.0))
     if toolg is not None:
+        Lt = L + 0.5
         for P in _coords(toolg, 1e-4):
             Q = T(P)
-            items += [('f', Q, 1.0, L + 0.5, t0, 0.0), ('w', Q, tcol, 0.6, L + 0.55, t0 + dur * 0.5, dur * 0.4),
-                      ('s', Q, lw * 0.8, a, L + 0.6, t0 + dur * 0.3, dur * 0.3)]
+            items += [('f', Q, 1.0, Lt, t0, 0.0), ('w', Q, tcol, 0.62, Lt + 0.05, t0 + dur * 0.5, dur * 0.4),
+                      ('s', Q, lw * 0.8, a, Lt + 0.1, t0 + dur * 0.3, dur * 0.3)]
         if tool == 'pumice':
-            for k in range(7):
-                q = np.array([0.62, -0.42]) + np.array([math.cos(k * 1.3), math.sin(k * 1.9)]) * 0.15
-                items.append(('s', T(ellpoly(q[0], q[1], 0.03, 0.025, 8)), 1.0, a, L + 0.6, t0 + dur * 0.5, 0.1))
-    hcol = SKIN if mode == 'wash' else None
-    for P in _coords(hand_u, 1e-4):
-        Q = T(P)
+            rng = np.random.default_rng(5)
+            for k in range(9):
+                q = np.array([0.62, -0.42]) + np.array([math.cos(k * 1.3), math.sin(k * 1.9)]) * rng.uniform(0.05, 0.17)
+                rr = rng.uniform(0.018, 0.035)
+                items.append(('k', T(ellpoly(q[0], q[1], rr, rr * 0.8, 8)), 0.55 * a, Lt + 0.1, t0 + dur * 0.5, 0.1))
+            items.append(('w', T(np.asarray(toolg.exterior.coords)[::1] + (0.0, 0.0)), UMBERW, 0.12, Lt + 0.06, t0 + dur * 0.6, 0.2))
+        if tool in ('stylus', 'pen', 'brush', 'nail', 'charcoal'):
+            # the thumb and the index finger close over the shaft
+            near = unary_union([thumb, fingers[0]]) if pose in ('write', 'pinch') else thumb
+            R = toolg.buffer(0.14)
+            over = near.intersection(R)
+            Lo = L + 0.62
+            ring(over, 'f', 1.0, Lo, t0, 0.0)
+            if mode == 'wash':
+                ring(over, 'w', SKIN, 0.52 if not old else 0.6, Lo + 0.02, t0 + dur * 0.55, dur * 0.35)
+            lines(near.boundary.intersection(R.buffer(0.004)), lw * 0.85, a, Lo + 0.05, t0 + dur * 0.5, dur * 0.25)
+            if pose in ('write', 'pinch'):
+                lines(fingers[0].boundary.intersection(thumb).intersection(R), lw * 0.6, 0.7 * a, Lo + 0.05, t0 + dur * 0.5, 0.2)
+
+    # ---------------------------------------------------------------- the sleeve
+    Ls = L + 0.7
+    scol = {'young': LINEN, 'old': (120, 100, 84), 'cuff19': (60, 56, 54), 'modern': (110, 116, 124), 'plain': LINEN}[dressing]
+    if dressing == 'plain':
+        # a bare forearm; a linen sleeve rolled up to the elbow
+        roll = Polygon(_sm((-1.95, -0.31), (-0.95, -0.31), (-0.82, -0.27), (-0.79, 0.0), (-0.82, 0.27), (-0.95, 0.31),
+                              (-1.95, 0.33), (-1.95, -0.31))).buffer(0)
+        ring(roll, 'f', 1.0, Ls, t0, 0.0)
         if mode == 'wash':
-            items.append(('w', Q, SKIN, 0.5 if not old else 0.58, L + 0.1, t0 + dur * 0.5, dur * 0.4))
-        items.append(('s', Q, lw, a, L + 0.4, t0 + dur * 0.1, dur * 0.4))
-    for g in parts[1:6]:
-        for P in _coords(g, 1e-4):
-            items.append(('s', T(P), lw * 0.45, 0.45 * a, L + 0.35, t0 + dur * 0.3, dur * 0.3))
-    if old:
-        for k in range(4):
-            bx, by = bases[k]
-            items.append(('s', T(arc(bx + 0.05, by, 0.04, 0.03, 200, 340, 6)), 1.0, 0.6, L + 0.4, t0 + dur * 0.4, 0.1))
-    if sleeve is not None:
-        for P in _coords(sleeve, 1e-4):
-            Q = T(P)
-            scol = {'young': LINEN, 'old': (120, 100, 84), 'cuff19': (60, 56, 54), 'modern': (110, 116, 124)}[dressing]
-            items += [('w', Q, scol, 0.55, L + 0.2, t0 + dur * 0.5, dur * 0.4), ('s', Q, lw, a, L + 0.45, t0, dur * 0.3)]
+            ring(roll, 'w', scol, 0.55, Ls + 0.05, t0 + dur * 0.5, dur * 0.4)
+        ring(roll, 's', lw, a, Ls + 0.1, t0, dur * 0.3)
+        for k in range(2):        # the rolls
+            xx = -0.9 - 0.11 * k
+            items.append(('s', T(_curve((xx, -0.28), (xx + 0.015, 0.29), -0.06, 8)), lw * 0.6, 0.6 * a, Ls + 0.1, t0, 0.2))
+        items.append(('s', T(_curve((-1.35, -0.22), (-1.15, 0.2), 0.06, 8)), lw * 0.45, 0.35 * a, Ls + 0.1, t0, 0.2))
+        # the forearm's long muscle line
+        items.append(('s', T(_curve((-0.7, -0.08), (-0.15, -0.06), -0.04, 8)), lw * 0.4, 0.25 * a, L + 0.39, t0 + dur * 0.4, 0.2))
+    else:
+        sw = {'young': 0.25, 'old': 0.29, 'cuff19': 0.235, 'modern': 0.225}[dressing]
+        xe = -0.16 if dressing != 'cuff19' else -0.3
         if dressing == 'cuff19':
-            items.append(('s', T(np.array([(-0.22, -0.22), (-0.22, 0.22)])), lw, a, L + 0.5, t0, 0.2))
-            items.append(('w', T(_hull([(-0.36, -0.24), (-0.2, -0.24), (-0.2, 0.24), (-0.36, 0.24)]).exterior.coords), CREAMW, 0.7,
-                          L + 0.25, t0 + dur * 0.5, 0.2))
-        for k in range(3):
-            items.append(('s', T(np.array([(-1.2 + 0.3 * k, -0.18), (-1.0 + 0.3 * k, 0.16)])), 1.0, 0.4, L + 0.45, t0, 0.2))
+            # the white shirt cuff shows past the coat sleeve
+            cuff = Polygon(_sm((-0.42, -0.2), (-0.12, -0.2), (-0.08, 0.0), (-0.12, 0.2), (-0.42, 0.21), (-0.42, -0.2))).buffer(0)
+            ring(cuff, 'f', 1.0, Ls - 0.05, t0, 0.0)
+            if mode == 'wash':
+                ring(cuff, 'w', CREAMW, 0.75, Ls - 0.03, t0 + dur * 0.5, 0.2)
+            ring(cuff, 's', lw * 0.85, a, Ls - 0.02, t0, 0.2)
+            items.append(('k', T(ellpoly(-0.2, -0.05, 0.03, 0.03, 10)), 0.8 * a, Ls - 0.02, t0 + dur * 0.5, 0.1))
+        bell = 1.1 if dressing in ('young', 'old') else 1.0
+        sl = Polygon(_sm((-1.95, -sw * 0.96), (-0.9, -sw * 1.0), (xe - 0.03, -sw * bell), (xe + 0.04, -sw * 0.6),
+                            (xe + 0.06, 0.0), (xe + 0.04, sw * 0.62), (xe - 0.03, sw * bell * 1.02), (-0.8, sw * 1.07),
+                            (-1.95, sw * 1.0), (-1.95, -sw * 0.96))).buffer(0)
+        ring(sl, 'f', 1.0, Ls, t0, 0.0)
+        if mode == 'wash':
+            ring(sl, 'w', scol, 0.58, Ls + 0.05, t0 + dur * 0.5, dur * 0.4)
+            # the fold shadow along the sleeve's underside
+            ring(sl.intersection(Polygon([(-2.1, sw * 0.35), (0, sw * 0.4), (0, 1), (-2.1, 1)])), 'w', UMBERW, 0.16,
+                 Ls + 0.06, t0 + dur * 0.55, dur * 0.3)
+        ring(sl, 's', lw, a, Ls + 0.1, t0, dur * 0.3)
+        # the opening: a dark crescent of the sleeve's inside round the wrist
+        if dressing in ('young', 'old'):
+            # a hem band just behind the opening
+            items.append(('s', T(_curve((xe - 0.12, -sw * 0.98), (xe - 0.1, sw * 1.0), -0.07, 10)), lw * 0.55, 0.5 * a, Ls + 0.1,
+                          t0, 0.2))
+        # folds: soft diagonals bunched toward the wrist
+        for k in range(4):
+            xa_ = -0.32 - 0.26 * k
+            P = _curve((xa_, -sw * 0.88), (xa_ - 0.22, sw * (0.55 + 0.15 * (k % 2))), 0.09 * (1 if k % 2 else -1), 8)
+            items.append(('s', T(P), lw * 0.5, (0.42 if k < 2 else 0.3) * a, Ls + 0.1, t0 + dur * 0.2, 0.2))
+        if dressing == 'modern':
+            items.append(('k', T(ellpoly(xe - 0.1, sw * 0.6, 0.028, 0.028, 10)), 0.8 * a, Ls + 0.1, t0 + dur * 0.5, 0.1))
     sk.items += items
     sk.t = t0 + dur * 0.9
     an = dict(tip=tuple(T(np.array([tip]))[0]) if tip is not None else None, grip=tuple(T(np.array([grip]))[0]) if grip is not None else None,
-              palm=tuple(T(np.array([palm_c]))[0]))
+              palm=tuple(T(np.array([(0.55, -0.05)]))[0]))
     return an
