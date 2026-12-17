@@ -1,0 +1,90 @@
+name: Narration (Kokoro George) - Myths in Ink (Ragnarok)
+run-name: "Kokoro narration: ragnarok (${{ github.sha }})"
+# Dec 17: he picked the free Kokoro voice George for Myths in Ink and asked to switch Ragnarok too.
+# films/ragnarok/review/kokoro-request.txt, last line: "names" (phoneme check, writes review/kokoro-names.txt)
+# or "parts: A-B" (voices parts A..B into audio/ragnarok/, replacing the Gemini parts, then checks and joins).
+on:
+  push:
+    branches: [claude/project-thread-cdt8e4]
+    paths: [films/ragnarok/review/kokoro-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: narration-ragnarok
+  cancel-in-progress: false
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Kokoro
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+          pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy
+          req="$(tail -1 films/ragnarok/review/kokoro-request.txt)"
+          cd films/ragnarok/voice
+          case "$req" in
+            names*) python kokoro_voice.py names ../review/kokoro-names.txt ;;
+            parts:*) python kokoro_voice.py parts "$(echo ${req#parts:} | tr -d ' ')" ;;
+          esac
+      - name: Check and join
+        if: always() && startsWith(hashFiles('audio/ragnarok/p1.wav'), '')
+        run: |
+          pip install -q numpy
+          python3 - <<'PY'
+          import glob, re, wave, os
+          import numpy as np
+          n = len(glob.glob('scripts/myths-ragnarok-p*.txt'))
+          have = sorted(int(re.search(r'/p(\d+)\.wav$', f).group(1)) for f in glob.glob('audio/ragnarok/p*.wav'))
+          print('parts in:', have, 'of', n)
+          rep = []
+          for i in have:
+              w = wave.open(f'audio/ragnarok/p{i}.wav'); r = w.getframerate()
+              a = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float)
+              hop = int(0.05 * r); e = np.array([np.sqrt((a[k:k+hop]**2).mean())/32768 for k in range(0, len(a), hop)])
+              loud = np.where(e > 0.01)[0]; end = (loud[-1] + 1) * 0.05 if len(loud) else 0
+              words = len(open(f'scripts/myths-ragnarok-p{i}.txt').read().split())
+              # longest silence inside the speech
+              run = mx = 0
+              for v in e[: loud[-1] if len(loud) else 0]:
+                  run = run + 1 if v < 0.01 else 0; mx = max(mx, run)
+              flag = 'CHECK' if (end < words / 3.2 or mx * 0.05 > 2.5) else ''
+              rep.append(f'p{i} dur {len(a)/r:.2f} speech_end {end:.2f} words {words} longest_gap {mx*0.05:.2f} {flag}')
+          open('audio/ragnarok/check.txt', 'w').write('\n'.join(rep) + '\n'); print('\n'.join(rep))
+          k = 0
+          while k + 1 in have: k += 1
+          name = 'audio/myths-ragnarok.wav' if k == n else 'audio/myths-ragnarok-partial.wav'
+          if k == 0: raise SystemExit(0)
+          if k == n and os.path.exists('audio/myths-ragnarok-partial.wav'): os.remove('audio/myths-ragnarok-partial.wav')
+          out = wave.open(name, 'wb'); offs = []
+          t = 0.0
+          for j in range(1, k + 1):
+              w = wave.open(f'audio/ragnarok/p{j}.wav'); p = w.getparams(); a = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, p.nchannels)
+              r = p.framerate; hop = int(0.05 * r)
+              e = np.array([np.sqrt((a[q:q+hop].astype(float)**2).mean())/32768 for q in range(0, len(a), hop)])
+              keep, run = np.ones(len(e), bool), 0
+              for q in range(len(e)):
+                  run = run + 1 if e[q] < 0.01 else 0
+                  if run > 28: keep[q] = False
+              a = np.concatenate([a[q*hop:(q+1)*hop] for q in range(len(e)) if keep[q]])
+              if j == 1: out.setparams(p)
+              offs.append((j, round(t, 3), round(len(a)/r, 3)))
+              out.writeframes(a.tobytes()); t += len(a)/r
+              if j < k:
+                  out.writeframes(b'\0' * p.sampwidth * p.nchannels * int(0.45 * r)); t += 0.45
+          out.close()
+          import json; json.dump(offs, open('audio/ragnarok/offsets.json', 'w'))
+          print('joined p1..p%d into %s, %.1f s' % (k, name, t))
+          PY
+          echo kokoro-0.9.4 bm_george speed0.9 > audio/ragnarok/model.txt
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/ films/ragnarok/review/kokoro-names.txt 2>/dev/null || git add audio/
+          git commit -m "Kokoro narration: myths-ragnarok" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
