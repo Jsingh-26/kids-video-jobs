@@ -445,8 +445,13 @@ def d027_stones(TM):
 
 
 # =================================================================== p11-p12: the walls talk
-VATIA = ['VATIAM AED OVF', 'SERIBIBI VNIVERSI ROGANT']          # CIL IV 581 (from 'M CERRINIVM VATIAM AED OVF ...')
-COUPLET = ['ADMIROR TE PARIES NON CECIDISSE', 'QVI TOT SCRIPTORVM TAEDIA SVSTINEAS']     # CIL IV 1904
+# CIL IV 581, checked 17 Dec 2026 (EDCS/Clauss-Slaby and Fiorelli, via pompeiiinpictures VII.2.44): the full notice is
+# M CERRINIVM / VATIAM AED OVF SERIBIBI / VNIVERSI ROGANT / SCR FLORVS CVM FRVCTO; the wall shows its middle lines
+VATIA = ['VATIAM AED OVF', 'SERIBIBI VNIVERSI ROGANT']
+# CIL IV 1904 (Basilica), checked 17 Dec 2026: 'admiror, paries, te non cecidisse ruinis, / qui tot scriptorum taedia
+# sustineas' (sententiaeantiquae CIL IV 1904; LMU Munich site handout, which keeps the wall's PARIENS, CEDIDISSE). The
+# earlier line had the order 'te paries' and lacked RVINIS. Spelling normalised here.
+COUPLET = ['ADMIROR PARIES TE NON CECIDISSE RVINIS', 'QVI TOT SCRIPTORVM TAEDIA SVSTINEAS']
 
 
 def _notice_items(A, t0, dur, size=84):
