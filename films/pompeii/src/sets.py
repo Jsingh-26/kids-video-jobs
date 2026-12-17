@@ -800,7 +800,7 @@ def fruit_bowl(sk, x, y, s=1.0, a=0.95):
     body = np.vstack([bowl, [(x + 150 * s, y - 60 * s), (x - 150 * s, y - 60 * s)]])
     sk.occ(body)
     pen(sk, bowl, 2.8, a)
-    ln(sk, ell(x, y - 60 * s, 150 * s, 14 * s, 180, 360, 24), w=1.6, a=a * 0.8)
+    ln(sk, arc(x, y - 60 * s, 150 * s, 14 * s, 180, 360, 24), w=1.6, a=a * 0.8)
     ln(sk, seg((x - 40 * s, y + 2), (x + 40 * s, y + 2)), w=2.2, a=a)
     wash(sk, body, BRONZE, 0.45)
     return dict(fruits=fruits, centre=(x, y - 70 * s))
@@ -2300,5 +2300,638 @@ def set_street(sk, variant='wide', t0=0.0, pre=False, x0=0, width=1920, layer=0,
         gl = R.L(9)
         for (x, y, r) in an.get('glows', []):
             lamp_glow(gl, x, y, r)
+    ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
+
+
+# =================================================================== S4 the wall
+def painted_notice(sk, lines, x, y, size=96, a=0.85, rust=True, dur=None, gap=1.12):
+    """tall painted capitals on plaster (an election notice): DARK INK with a thin rust wash under each line (never
+    the accent). lines: list of strings (check the Latin before render); returns the line boxes"""
+    from ink2 import text_box
+    boxes = []
+    for k, txt in enumerate(lines):
+        yy = y + k * size * gap
+        b = text_box(dict(txt=txt, x=x, y=yy, size=size, font='serif_b', anchor='mm', track=size * 0.06))
+        if rust:
+            wash(sk, rect(b[0] - 10, b[1] - 8, b[2] + 10, b[3] + 10), RUST, 0.22)
+        sk.text(txt, x, yy, size=size, font='serif_b', anchor='mm', a=a, dur=dur, track=size * 0.06)
+        boxes.append(b)
+    return boxes
+
+
+def set_wall(sk, variant='notice', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon',
+             ash=0.0, pale=False, seed=41, ink_from=0.0, old_notices=True):
+    """S4 the wall: whitened plaster with painted notices and scratched writing (11, 12, 90, 91).
+      'notice'    a whitened panel ready for a notice; older notices half whitewashed over show through (029); anchors
+                  panel (x0, y0, x1, y1) for painted_notice(), brush (where the painter's hand starts), bar_door (the
+                  bar's door below at right for the cup-raisers)
+      'graffiti'  plaster close, dozens of scratchings: tallies, names as scratched strokes, sums, a little ship;
+                  anchors space (x0, y0, x1, y1) left for the couplet, nail (where the nail point starts)
+      'charcoal'  bare grey plaster of a house under repair (2018): anchors lines (where the charcoal lines go)
+      'test'      the modern test wall: a clean plaster panel framed by modern brick, a small label tag and a ruled
+                  frame (2023); anchors lines, tag"""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080), night=LIGHT[tod]['night'])
+    rng = np.random.default_rng(seed)
+    w0 = R.L(1)
+    if variant in ('notice', 'graffiti'):
+        wall_block(w0, x0 - 40, -40, X1 + 40, 1120, col=PLASTER, wa=0.5, courses=True)
+        # plaster fall at the edges shows the rubble core
+        for (cx, cy) in ((x0 + 120, 120), (X1 - 200, 980)):
+            P = wobbly(ellpoly(cx, cy, 160, 90, 20), 12, rng)
+            ln(w0, closed(P), w=1.4, a=0.7)
+            wash(w0, P, STONE, 0.5, k=2)
+            for _ in range(14):
+                q = ellpoly(cx + rng.uniform(-120, 120), cy + rng.uniform(-60, 60), rng.uniform(10, 22), rng.uniform(7, 12), 8)
+                flick(w0, closed(q), w=1.0, a=0.6)
+    if variant == 'notice':
+        pnl = (x0 + width * 0.12, 250, x0 + width * 0.88, 760)
+        if old_notices:
+            for k, (yy, sz) in enumerate(((320, 120), (480, 90), (630, 110))):
+                xx = x0 + width * 0.5 + rng.uniform(-60, 60)
+                txt = ''.join(rng.choice(list('ACDEILMNOPRSTV')) for _ in range(int(rng.integers(7, 11))))
+                w0.text(txt, xx, yy, size=sz, font='serif_b', anchor='mm', a=0.09, track=sz * 0.08, dur=0.2)
+                wash(w0, rect(x0 + width * 0.1, yy - sz * 0.6, x0 + width * 0.9, yy + sz * 0.6), RUST, 0.08, k=3)
+            # the fresh whitewash over them: a pale highlight wash with ragged brush edges
+            P = wobbly(rect(*pnl), 14, rng)
+            w0.wash(P, HIC, 0.55, dur=1.0, delay=0.4)
+            ln(w0, closed(P), w=0.8, a=0.25)
+        d = R.L(3)
+        door(d, X1 - 220, 1100, w2=110, h=330, open_=True)
+        an.update(panel=pnl, brush=(pnl[0] + 30, pnl[1] + 60), bar_door=(X1 - 220, 1100), ground=lambda x: 1080.0)
+    elif variant == 'graffiti':
+        sp = (x0 + width * 0.18, 380, x0 + width * 0.82, 700)
+        w1 = R.L(2)
+        for _ in range(70):
+            x, y = rng.uniform(x0 + 40, X1 - 40), rng.uniform(60, 1020)
+            if sp[0] - 20 < x < sp[2] + 20 and sp[1] - 30 < y < sp[3] + 30:
+                continue
+            kind = rng.random()
+            if kind < 0.35:      # tallies
+                for j in range(int(rng.integers(3, 7))):
+                    flick(w1, seg((x + j * 9, y), (x + j * 9 + 2, y + 34)), w=1.0, a=0.6)
+                if rng.random() < 0.6:
+                    flick(w1, seg((x - 4, y + 26), (x + 44, y + 8)), w=1.0, a=0.6)
+            elif kind < 0.75:    # a 'name': thin capitals as strokes
+                xx = x
+                for j in range(int(rng.integers(4, 9))):
+                    hgt = rng.uniform(22, 34)
+                    flick(w1, seg((xx, y + hgt), (xx + rng.uniform(-4, 8), y)), w=1.0, a=0.6)
+                    if rng.random() < 0.5:
+                        flick(w1, seg((xx, y + hgt * 0.5), (xx + 12, y + hgt * 0.5)), w=0.9, a=0.55)
+                    xx += rng.uniform(12, 18)
+            elif kind < 0.9:     # sums: numerals as I, V, X strokes
+                xx = x
+                for j in range(int(rng.integers(3, 6))):
+                    if rng.random() < 0.5:
+                        flick(w1, seg((xx, y), (xx, y + 26)), w=1.0, a=0.6)
+                        xx += 8
+                    else:
+                        flick(w1, seg((xx, y), (xx + 14, y + 26)), w=1.0, a=0.6)
+                        flick(w1, seg((xx + 14, y), (xx, y + 26)), w=1.0, a=0.6)
+                        xx += 20
+            else:                # a little ship
+                hull = smooth((x, y + 30), (x + 20, y + 44), (x + 80, y + 44), (x + 100, y + 26))
+                flick(w1, hull, w=1.1, a=0.65)
+                flick(w1, seg((x + 50, y + 40), (x + 50, y - 20)), w=1.0, a=0.65)
+                flick(w1, poly((x + 50, y - 16), (x + 84, y + 4), (x + 50, y + 14)), w=1.0, a=0.6)
+                for j in range(4):
+                    flick(w1, seg((x + 30 + j * 14, y + 44), (x + 24 + j * 14, y + 60)), w=0.9, a=0.55)
+        an.update(space=sp, nail=(sp[0] + 20, sp[1] + 40), ground=lambda x: 1080.0)
+    elif variant == 'charcoal':
+        sky_light(sk, R, x0, X1, 0, 200, 'modern', an)
+        wall_block(w0, x0 - 40, -40, X1 + 40, 1120, col=STONE, wa=0.32, courses=False)
+        for _ in range(30):
+            cx, cy = rng.uniform(x0, X1), rng.uniform(0, 1080)
+            flick(w0, wave(cx, cx + rng.uniform(60, 200), cy, 1.5, 40), w=0.8, a=0.25)
+        # a broken top edge where the wall is still being uncovered (earth above)
+        e = R.L(2)
+        top = np.stack([np.linspace(x0 - 40, X1 + 40, 30), 120 + 30 * np.sin(np.linspace(0, 7, 30)) + rng.normal(0, 8, 30)], 1)
+        body = np.vstack([top, [(X1 + 40, -40), (x0 - 40, -40)]])
+        e.occ(body)
+        pen(e, top, 2.4)
+        wash(e, body, UMBERW, 0.45)
+        an.update(lines=[(x0 + width * 0.28, 470, x0 + width * 0.7), (x0 + width * 0.3, 560, x0 + width * 0.58)],
+                  ground=lambda x: 1080.0)
+    elif variant == 'test':
+        sky_light(sk, R, x0, X1, 0, 200, 'modern', an)
+        for yy in np.arange(-20, 1100, 60):
+            off = 0 if int(yy / 60) % 2 else 60
+            for xx in np.arange(x0 - 80 + off, X1 + 80, 120):
+                flick(w0, closed(rect(xx, yy, xx + 116, yy + 56)), w=0.9, a=0.35)
+        wash(w0, rect(x0 - 40, -40, X1 + 40, 1120), BRICK, 0.35)
+        pnl = rect(x0 + width * 0.18, 220, x0 + width * 0.82, 860)
+        w1 = R.L(2)
+        w1.occ(pnl)
+        pen(w1, closed(pnl), 2.6)
+        wash(w1, pnl, PLASTER, 0.55)
+        tag = rect(x0 + width * 0.7, 780, x0 + width * 0.8, 830)
+        w1.occ(tag)
+        ln(w1, closed(tag), w=1.4)
+        wash(w1, tag, CREAMW, 0.5)
+        an.update(lines=[(x0 + width * 0.3, 470, x0 + width * 0.7)], tag=(x0 + width * 0.75, 805), panel=pnl,
+                  ground=lambda x: 1080.0)
+    else:
+        raise ValueError(variant)
+    return R.finish(an)
+
+
+# =================================================================== S6 the cutaway house
+def room(sk, R, x0, X1, y0, floor, col=PLASTER, a=0.9, dado=True, panels=True, niche=None, seed=0):
+    """an interior back wall in the Pompeian manner: a dark dado, painted panels framed by thin lines, a floor"""
+    rng = np.random.default_rng(seed)
+    w = R.L(1)
+    B = rect(x0 - 30, y0, X1 + 30, floor)
+    w.occ(B)
+    wash(w, B, col, 0.5)
+    if dado:
+        d = rect(x0 - 30, floor - (floor - y0) * 0.22, X1 + 30, floor)
+        wash(w, d, WINE, 0.35, k=1)
+        ln(w, seg((x0 - 30, d[0][1]), (X1 + 30, d[0][1])), w=1.4, a=0.7)
+    if panels:
+        n = max(2, int((X1 - x0) / 420))
+        for k in range(n):
+            px0 = x0 + (X1 - x0) * k / n + 40
+            px1 = x0 + (X1 - x0) * (k + 1) / n - 40
+            P = rect(px0, y0 + (floor - y0) * 0.12, px1, floor - (floor - y0) * 0.3)
+            ln(w, closed(P), w=1.3, a=0.6)
+            wash(w, P, OCHRE if k % 2 else RUST, 0.18, k=2)
+    if niche is not None:
+        nx, ny = niche
+        P = np.vstack([[(nx - 50, ny)], arc(nx, ny - 80, 50, 50, 180, 360, 14), [(nx + 50, ny)]])
+        pen(w, P, 2.0)
+        wash(w, closed(P), UMBERW, 0.5, k=3)
+    f = R.L(2)
+    Fl = rect(x0 - 30, floor, X1 + 30, 1100)
+    f.occ(Fl)
+    pen(f, seg((x0 - 30, floor), (X1 + 30, floor)), 2.6)
+    for k in range(3):
+        yy = floor + (1100 - floor) * (k + 1) ** 1.5 / 3 ** 1.5
+        flick(f, seg((x0 - 30, yy), (X1 + 30, yy)), w=0.9, a=0.35)
+    wash(f, Fl, STONE, 0.32)
+    for _ in range(40):     # cocciopesto flecks
+        flick(f, ell(rng.uniform(x0, X1), rng.uniform(floor + 10, 1080), 2, 1.5, 0, 6), w=0.8, a=0.35)
+    return B
+
+
+def set_house(sk, variant='section', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon',
+              ash=0.0, pale=False, seed=61, ink_from=0.0, roof_fall=0.0, surge_fill=0.0, crack=0.0):
+    """S6 the cutaway house: atrium with its roof opening, tiled roofs, an upper floor, the street door, kitchen corner,
+    back rooms; fills with pumice against a depth gauge.
+      'section'   the whole house cut in half (doll's-house view): street door at left, atrium with compluvium and
+                  impluvium, upper floor over the front rooms, back bedroom; anchors door, atrium, rooms {name: (x, floor)},
+                  roof (polyline), gauge (x), ppm. roof_fall 0..1 brings the front roof down (shots 143-145, no figures).
+                  surge_fill 0..1 fills the rooms with a grey wash to the ceiling (174)
+      'ext'       the house front from the street with a depth gauge ruled beside the wall (080, 112); anchors gauge
+                  ticks, door, walker (where a walker silhouette stands for scale)
+      'roof'      the roof seen from the street: gutter filling (081); 'beam' a roof beam from inside, crack 0..1 (113,
+                  143)
+      'door'      the street door from inside, drift against it (082); anchors door, push (a hand point)
+      'atrium'    the atrium interior, lamp-lit, the roof opening above (083, 154); anchors family [(x, floor)], lamp
+      'threshold' the open door from inside: the street in falling stone outside, the lamp inside (084, 147);
+                  anchors sill (the figure stands exactly on it), lamp, outside (box of the street view for fx)
+      'kitchen'   the corner with the fruit bowl (052, 257); 'brazier' (053, 258, with a cloak on a peg);
+      'strongbox' an open empty chest (088); 'bedroom' a bed and a stool (151); 'service' a back room with a closed
+                  outer door (153); 'layers' a clean section of the deposits on the pavement (189): anchors layers
+                  [(name, y0, y1)], found [(x, y)] (where people were found: above the pumice)
+    ash in metres (ppm 135 at the 'section' scale)."""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080))
+    rng = np.random.default_rng(seed)
+    lit = LIGHT[tod]['lamp']
+    an['night'] = LIGHT[tod]['night']
+    lamps = []
+    if variant == 'section':
+        gy, ppm = 900, 135.0
+        sky_light(sk, R, x0, X1, 0, 300, tod, an)
+        xa, xb = x0 + width * 0.12, x0 + width * 0.92
+        xf, xbk = xa + 330, xb - 360          # front block | atrium | back block
+        Hf, Ha, Hb = 470, 330, 380
+        b = R.L(2)
+        # interiors: plaster back walls, darker toward the back rooms
+        for (u0, u1, hh, aa) in ((xa, xf, Hf, 0.4), (xf, xbk, Ha, 0.32), (xbk, xb, Hb, 0.46)):
+            P = rect(u0, gy - hh, u1, gy)
+            b.occ(P)
+            wash(b, P, PLASTER, aa)
+            wash(b, rect(u0, gy - 80, u1, gy), WINE, 0.28, k=1)
+            ln(b, seg((u0, gy - 80), (u1, gy - 80)), w=1.0, a=0.5)
+        # painted panels in the atrium
+        for k in range(3):
+            px = xf + 60 + k * (xbk - xf - 120) / 3
+            ln(b, closed(rect(px + 10, gy - Ha + 60, px + (xbk - xf - 120) / 3 - 10, gy - 110)), w=1.1, a=0.5)
+        # the cut walls: solid section strips (hatched), floors and the upper floor
+        w_ = R.L(3)
+        walls = [(xa, Hf + 10), (xf, Hf + 10), (xbk, Hb + 10), (xb, Hb + 10)]
+        for (x, hh) in walls:
+            P = rect(x - 14, gy - hh, x + 14, gy)
+            w_.occ(P)
+            pen(w_, closed(P), 2.4)
+            wash(w_, P, STONE, 0.6)
+            hatch(w_, P, ang=45, sp=9, w=0.9, a=0.55, total=0.15)
+        up = rect(xa, gy - 250, xf, gy - 234)
+        w_.occ(up)
+        pen(w_, closed(up), 2.4)
+        wash(w_, up, WOOD, 0.6)
+        up2 = rect(xbk, gy - 230, xb, gy - 214)
+        w_.occ(up2)
+        pen(w_, closed(up2), 2.2)
+        wash(w_, up2, WOOD, 0.6)
+        # openings: the street door in the front wall, an inner doorway, a back window
+        d = door(R.L(4), xa, gy, w2=26, h=190, open_=True, leaves=False)
+        door(R.L(4), xbk, gy, w2=22, h=170, open_=True, leaves=False)
+        window(R.L(4), xa + 170, gy - 340, w2=22, h=44, lit=lit, shutter=True)
+        # roofs: a pitched roof over the front block, the atrium roofs sloping in to the opening, a back roof
+        rf = R.L(5)
+        yfr = gy - Hf - 10
+        k_ = min(1.0, roof_fall)
+        front_roof = np.array([(xa - 40, yfr + 6), (xa + 165, yfr - 90), (xf + 40, yfr + 6)])
+        if k_ > 0:
+            front_roof = np.array([(xa - 40, yfr + 6 + 190 * k_), (xa + 165, yfr - 90 + 330 * k_), (xf + 40, yfr + 6 + 230 * k_)])
+        mid = (xf + xbk) / 2
+        atr_l = np.array([(xf, gy - Ha - 50), (mid - 90, gy - Ha + 10)])
+        atr_r = np.array([(mid + 90, gy - Ha + 10), (xbk, gy - Ha - 50)])
+        back_roof = np.array([(xbk - 40, gy - Hb - 4), (xb - 180, gy - Hb - 100), (xb + 40, gy - Hb - 4)])
+        for P in (front_roof, back_roof):
+            body = np.vstack([P, [P[0]]])
+            rf.occ(body)
+            pen(rf, P, 3.2)
+            pen(rf, seg(P[0], P[2]), 2.0)
+            for j in range(1, 5):
+                f = j / 5
+                flick(rf, seg(P[0] + (P[1] - P[0]) * f, P[2] + (P[1] - P[2]) * f), w=1.0, a=0.5)
+            wash(rf, body, TERRA, 0.5)
+        for P in (atr_l, atr_r):
+            T = strip(P, 26)
+            rf.occ(T)
+            pen(rf, closed(T), 2.4)
+            wash(rf, T, TERRA, 0.5)
+        # the impluvium under the opening, a lamp, a table
+        im = rect(mid - 110, gy - 14, mid + 110, gy)
+        rf.occ(im)
+        ln(rf, closed(im), w=2.0)
+        wash(rf, im, SEA, 0.55)
+        lamp_stand(R.L(6), xf + 90, gy, h=200, lit=lit)
+        table(R.L(6), xbk + 180, gy, w=160, h=90, round_=True)
+        rooms = {'front': (xa + 165, gy), 'upper': (xa + 165, gy - 250), 'atrium': (mid - 200, gy), 'back': (xb - 180, gy)}
+        an.update(door=(xa, gy), rooms=rooms, atrium=(mid, gy), opening=(mid, gy - Ha + 10), roof=front_roof, gauge=xa - 90,
+                  ppm=ppm, lamp=(xf + 90, gy - 216), gy=gy, blocks=dict(front=(xa, xf), atrium=(xf, xbk), back=(xbk, xb)))
+        if lit:
+            lamps.append((xf + 108, gy - 216, 170))
+        g = R.L(7)
+        gr = rect(x0 - 30, gy, X1 + 30, 1100)
+        g.occ(gr)
+        pen(g, seg((x0 - 30, gy), (X1 + 30, gy)), 2.8)
+        hatch(g, gr, ang=20, sp=24, w=0.9, a=0.25, total=0.3)
+        wash(g, gr, STONE, 0.35)
+        if roof_fall > 0.6:
+            pumice_heap(R.L(6), xa + 20, xf - 20, gy - 2, 120, seed=seed)
+            for j in range(9):
+                bx = xa + 30 + rng.uniform(0, 260)
+                flick(R.L(6), seg((bx, gy - 60 - rng.uniform(0, 40)), (bx + rng.uniform(30, 90), gy - 40 - rng.uniform(0, 40))), w=3.0, a=0.9)
+        if surge_fill > 0:
+            yy = gy - Hf * min(1.0, surge_fill)
+            for (u0, u1, hh) in ((xa, xf, Hf), (xf, xbk, Ha + 40), (xbk, xb, Hb)):
+                wash(R.L(6), rect(u0 + 14, max(yy, gy - hh), u1 - 14, gy), SURGE, 0.75, k=5)
+        if ash > 0:
+            an['ground'] = deposit(R.L(8), x0, X1, gy, ash, ppm, seed=seed)
+            if ash > 0.1 and roof_fall < 0.6:
+                pumice_heap(R.L(8), xa - 30, xf + 30, yfr - 20, min(120, ash * 70), seed=seed + 2)
+        else:
+            an['ground'] = lambda x: float(gy)
+        ruler_gauge(R.L(8), xa - 90, gy, ppm, metres=3.0, side=-1)
+    elif variant == 'ext':
+        gy, ppm = 880, 180.0
+        sky_light(sk, R, x0, X1, 0, 200, tod, an)
+        h_ = R.L(2)
+        wall_block(h_, x0 + width * 0.3, 120, X1 + 40, gy, col=PLASTER, wa=0.45)
+        tiles(h_, x0 + width * 0.3, X1 + 40, 120, h=44)
+        d = door(h_, x0 + width * 0.62, gy, w2=70, h=330)
+        window(h_, x0 + width * 0.84, 380, w2=30, h=60, lit=lit, shutter=True)
+        pv = R.L(4)
+        P = rect(x0 - 30, gy, X1 + 30, 1100)
+        pv.occ(P)
+        pen(pv, seg((x0 - 30, gy), (X1 + 30, gy)), 2.6)
+        wash(pv, P, STONE, 0.35)
+        if ash > 0:
+            an['ground'] = deposit(R.L(6), x0, X1, gy, ash, ppm, seed=seed, fill_to=1100)
+        else:
+            an['ground'] = lambda x: float(gy + 30)
+        g = ruler_gauge(R.L(7), x0 + width * 0.26, gy, ppm, metres=3.0, step=0.5, side=-1)
+        an.update(gauge=g, door=d['sill'], walker=(x0 + width * 0.14, gy + 30), ppm=ppm, gy=gy)
+    elif variant in ('roof', 'beam'):
+        if variant == 'roof':
+            sky_light(sk, R, x0, X1, 0, 600, tod, an)
+            v = set_street.__wrapped__ if hasattr(set_street, '__wrapped__') else None
+            hf = R.L(3)
+            wall_block(hf, x0 - 30, 600, X1 + 30, 1120, col=PLASTER, wa=0.45)
+            rf = R.L(5)
+            sl = np.array([(x0 - 30, 600), (X1 + 30, 600), (X1 + 30, 300), (x0 - 30, 300)])
+            rf.occ(sl)
+            for x in np.arange(x0 - 20, X1 + 40, 60):
+                ln(rf, seg((x, 600), (x + 50, 300)), w=2.0, a=0.75)
+            pen(rf, seg((x0 - 30, 300), (X1 + 30, 300)), 2.4)
+            wash(rf, sl, TERRA, 0.45)
+            gut = rect(x0 - 30, 600, X1 + 30, 640)
+            rf.occ(gut)
+            pen(rf, closed(gut), 2.6)
+            wash(rf, gut, STONE, 0.5)
+            spout = rect(x0 + width * 0.6, 620, x0 + width * 0.6 + 120, 650)
+            rf.occ(spout)
+            ln(rf, closed(spout), w=2.0)
+            wash(rf, spout, TERRA, 0.5)
+            an.update(gutter=(x0 - 30, 600, X1 + 30, 640), spout=(x0 + width * 0.6 + 120, 650), ppm=150.0)
+            if ash > 0:
+                pumice_heap(R.L(6), x0 - 30, X1 + 30, 602, min(300, ash * 160), seed=seed)
+                if ash > 0.15:
+                    pumice_heap(R.L(6), x0 + width * 0.6 + 60, x0 + width * 0.6 + 260, 1100, 120, seed=seed + 1)
+        else:
+            sky_light(sk, R, x0, X1, 0, 100, tod, an)
+            b = R.L(1)
+            wash(b, rect(x0 - 30, -30, X1 + 30, 1110), UMBERW, 0.35)
+            # rafters and tile undersides
+            for x in np.arange(x0, X1 + 60, 140):
+                P = strip(seg((x, -30), (x - 80, 1110)), 30)
+                b.occ(P)
+                pen(b, closed(P), 1.8, 0.8)
+                wash(b, P, WOOD, 0.4)
+            bm = R.L(3)
+            sag = 40 * crack
+            top = smooth((x0 - 40, 470), (x0 + width / 2, 480 + sag), (X1 + 40, 470))
+            bot = smooth((x0 - 40, 600), (x0 + width / 2, 610 + sag), (X1 + 40, 600))
+            body = np.vstack([top, bot[::-1]])
+            bm.occ(body)
+            pen(bm, top, 3.2)
+            pen(bm, bot, 3.2)
+            for _ in range(12):
+                xx = rng.uniform(x0, X1)
+                flick(bm, wave(xx, xx + rng.uniform(100, 300), rng.uniform(500, 580), 2, 60), w=1.0, a=0.5)
+            wash(bm, body, WOOD, 0.55)
+            if crack > 0:
+                cx = x0 + width * 0.52
+                P = [(cx - 300 * crack, 540)]
+                for j in range(9):
+                    P.append((P[-1][0] + 600 * crack / 9, 540 + rng.uniform(-10, 10) + sag * math.sin(math.pi * j / 8)))
+                ln(bm, np.array(P), w=1.6 + 2.0 * crack, a=0.95)
+            an.update(beam=(x0 + width / 2, 540), ppm=150.0)
+    elif variant in ('door', 'threshold', 'atrium', 'kitchen', 'brazier', 'strongbox', 'bedroom', 'service'):
+        floor = 860
+        sky_light(sk, R, x0, X1, 0, 200, tod, an)
+        room(sk, R, x0, X1, -30, floor, seed=seed,
+             niche=(x0 + width * 0.82, 560) if variant in ('kitchen', 'brazier') else None)
+        c = R.L(5)
+        an['ground'] = lambda x: float(floor + 40)
+        if variant in ('door', 'threshold'):
+            dx = x0 + width * (0.5 if variant == 'threshold' else 0.42)
+            w2, h = (220, 640) if variant == 'threshold' else (170, 600)
+            op = rect(dx - w2, floor - h, dx + w2, floor)
+            if variant == 'door':
+                c.occ(op)
+            pen(c, closed(op), 3.2)
+            if variant == 'threshold':
+                # outside: the street in falling stone (grey sky, the house opposite)
+                o = R.L(4)
+                o.occ(op)
+                wash(o, op, ASH, 0.45)
+                wall_block(o, dx - w2, floor - h * 0.6, dx + w2, floor, col=PLASTER, wa=0.35)
+                door(o, dx + 40, floor, w2=50, h=170)
+                if ash > 0:
+                    deposit(o, dx - w2, dx + w2, floor, ash, 135.0, seed=seed)
+                sill = rect(dx - w2 - 30, floor - 6, dx + w2 + 30, floor + 26)
+                c.occ(sill)
+                pen(c, closed(sill), 2.4)
+                wash(c, sill, STONE, 0.55)
+                an.update(sill=(dx, floor + 2), outside=(dx - w2, floor - h, dx + w2, floor))
+            else:
+                # the closed door leaves, a drift of pumice heaped against them inside the crack
+                ln(c, seg((dx, floor - h), (dx, floor)), w=2.0)
+                wash(c, op, WOOD, 0.5)
+                for xx in (dx - w2 / 2, dx + w2 / 2):
+                    for yy in np.linspace(floor - h + 60, floor - 40, 6):
+                        c.inkfill(ellpoly(xx, yy, 4, 4, 8), a=0.7, dur=0.05)
+                bar_ = rect(dx - w2 - 20, floor - h * 0.5, dx + w2 + 20, floor - h * 0.5 + 24)
+                c.occ(bar_)
+                ln(c, closed(bar_), w=2.0)
+                wash(c, bar_, WOOD, 0.55)
+                if ash > 0:
+                    pumice_heap(R.L(6), dx - w2 - 10, dx + w2 + 60, floor + 2, min(90, ash * 160), seed=seed)
+                an.update(door=(dx, floor), push=(dx + w2 * 0.4, floor - h * 0.5))
+            if lit:
+                lx = x0 + width * (0.16 if variant == 'threshold' else 0.82)
+                lamp_stand(c, lx, floor + 30, h=330, lit=True)
+                lamps.append((lx - 4 + 22, floor + 30 - 330 - 16, 220))
+                an['lamp'] = (lx, floor - 300)
+        elif variant == 'atrium':
+            # the roof opening above (light), impluvium, lamp
+            op = np.array([(x0 + width * 0.3, -30), (x0 + width * 0.7, -30), (x0 + width * 0.64, 140), (x0 + width * 0.36, 140)])
+            c.occ(op)
+            pen(c, closed(op), 2.6)
+            wash(c, op, ASH if ash > 0 or tod != 'noon' else SKYW, 0.5)
+            rfo = np.array([(x0 - 30, -30), (x0 + width * 0.3, -30), (x0 + width * 0.36, 140), (x0 - 30, 200)])
+            rfp = np.array([(X1 + 30, -30), (x0 + width * 0.7, -30), (x0 + width * 0.64, 140), (X1 + 30, 200)])
+            for P in (rfo, rfp):
+                c.occ(P)
+                pen(c, closed(P), 2.2)
+                wash(c, P, WOOD, 0.5)
+            im = np.array([(x0 + width * 0.36, floor + 20), (x0 + width * 0.64, floor + 20), (x0 + width * 0.68, floor + 80),
+                           (x0 + width * 0.32, floor + 80)])
+            c.occ(im)
+            pen(c, closed(im), 2.4)
+            wash(c, im, SEA, 0.5)
+            lamp_stand(c, x0 + width * 0.18, floor + 40, h=360, lit=lit)
+            if lit:
+                lamps.append((x0 + width * 0.18 + 18, floor + 40 - 376, 240))
+            bench(c, x0 + width * 0.82, floor + 40, w=300, h=90)
+            an.update(family=[(x0 + width * 0.25, floor + 60), (x0 + width * 0.8, floor + 60)], lamp=(x0 + width * 0.18, floor - 320),
+                      opening=(x0 + width * 0.5, 140))
+            if ash > 0:
+                pumice_heap(R.L(6), x0 + width * 0.34, x0 + width * 0.66, floor + 70, min(140, ash * 90), seed=seed)
+        elif variant == 'kitchen':
+            table(c, x0 + width * 0.45, floor + 40, w=700, h=280)
+            fb = fruit_bowl(R.L(6), x0 + width * 0.45, floor + 40 - 282, s=1.25)
+            for k in range(3):
+                jar(c, x0 + width * (0.1 + 0.07 * k), floor + 40, r=36, h=70, wa=0.45)
+            an.update(bowl=fb['centre'], fruits=fb['fruits'])
+        elif variant == 'brazier':
+            brazier(c, x0 + width * 0.42, floor + 40, s=2.6, lit=False)
+            # a heavy woollen cloak hung on a peg (an empty garment)
+            px, py = x0 + width * 0.78, 220
+            ln(c, seg((px - 20, py), (px + 30, py + 10)), w=4.0)
+            ck = smooth((px, py), (px - 110, py + 120), (px - 140, py + 420), (px - 60, py + 470), (px + 60, py + 460),
+                        (px + 120, py + 400), (px + 90, py + 120), (px, py))
+            c.occ(ck)
+            pen(c, ck, 2.8)
+            for j in range(4):
+                flick(c, smooth((px - 60 + j * 40, py + 120), (px - 70 + j * 44, py + 300), (px - 60 + j * 40, py + 450)), w=1.2, a=0.55)
+            wash(c, ck, UMBERW, 0.5)
+            an.update(brazier=(x0 + width * 0.42, floor - 160), cloak=(px, py + 250))
+        elif variant == 'strongbox':
+            strongbox(c, x0 + width * 0.5, floor + 60, s=2.6, open_=True)
+            an.update(chest=(x0 + width * 0.5, floor - 230))
+        elif variant == 'bedroom':
+            bed(c, x0 + width * 0.48, floor + 60, w=820, s=2.0)
+            stl = rect(x0 + width * 0.8, floor - 30, x0 + width * 0.9, floor - 10)
+            c.occ(stl)
+            ln(c, closed(stl), w=2.0)
+            for xx in (x0 + width * 0.81, x0 + width * 0.89):
+                ln(c, seg((xx, floor - 10), (xx, floor + 60)), w=2.4)
+            wash(c, stl, WOOD, 0.45)
+            lamp_oil(c, x0 + width * 0.1, floor - 60, 2.0, lit=lit)
+            if lit:
+                lamps.append((x0 + width * 0.1 + 50, floor - 92, 200))
+            an.update(bed=(x0 + width * 0.48, floor + 60 - 140), seat=(x0 + width * 0.85, floor + 60))
+        elif variant == 'service':
+            d = door(c, x0 + width * 0.7, floor + 30, w2=110, h=460, open_=False)
+            for k in range(3):
+                amphora(c, x0 + width * (0.12 + 0.06 * k), floor + 40, h=200, lean=0.15 * (k - 1))
+            ln(c, seg((x0 + width * 0.3, floor - 300), (x0 + width * 0.5, floor - 300)), w=2.4)
+            lamp_oil(c, x0 + width * 0.4, floor - 302, 1.6, lit=lit)
+            if lit:
+                lamps.append((x0 + width * 0.4 + 40, floor - 330, 180))
+            an.update(door=(x0 + width * 0.7, floor + 30), listen=(x0 + width * 0.62, floor + 60))
+    elif variant == 'layers':
+        an['night'] = 0.0
+        gy = 900
+        ppm = 220.0
+        b = R.L(2)
+        pv = rect(x0 - 30, gy, X1 + 30, 1100)
+        b.occ(pv)
+        pen(b, seg((x0 - 30, gy), (X1 + 30, gy)), 3.0)
+        for x in np.arange(x0, X1, 160):
+            flick(b, seg((x, gy), (x, gy + 50)), w=1.2, a=0.6)
+        wash(b, pv, STONE, 0.45)
+        layers_ = [('white pumice', 0.0, 1.4), ('grey pumice', 1.4, 2.6)]
+        surf = deposit(b, x0, X1, gy, 3.5, ppm * 0.95, seed=seed, section=True, stones=True)
+        # thin dark surge bands on top (drawn as clean ruled bands)
+        for j in range(4):
+            yb = gy - (2.75 + j * 0.2) * ppm * 0.95
+            P = rect(x0 - 30, yb - 8, X1 + 30, yb + 8)
+            wash(R.L(3), P, SURGE, 0.65, k=j)
+            ln(R.L(3), seg((x0 - 30, yb - 8), (X1 + 30, yb - 8)), w=1.4, a=0.8)
+        layers_.append(('surge layers', 2.6, 3.5))
+        an.update(layers=[(n_, gy - m0 * ppm * 0.95, gy - m1 * ppm * 0.95) for n_, m0, m1 in layers_],
+                  found=[(x0 + width * f, gy - 2.7 * ppm * 0.95) for f in (0.3, 0.55, 0.78)], gy=gy, ppm=ppm * 0.95)
+    else:
+        raise ValueError(variant)
+    an['glows'] = [(x, y, r) for (x, y, r) in lamps]
+    if lit and lamps:
+        gl = R.L(9)
+        for (x, y, r) in lamps:
+            lamp_glow(gl, x, y, r)
+    return R.finish(an)
+
+
+# =================================================================== S7 the Nuceria gate and the road of tombs
+def set_gate(sk, variant='gate', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon',
+             ash=0.0, pale=False, seed=71, ink_from=0.0):
+    """S7 the Nuceria gate and the road of tombs.
+      'gate'   the arch of the gate seen from inside the town: the vault, the town wall each side, the road running out
+               through it (089, 162, 184); anchors arch (x, y floor), through [(x, y)] (a path out through the arch,
+               figures get smaller), beyond (the view through the arch)
+      'tombs'  the road outside the walls lined with tomb fronts, the road running left-right (090, 135, 191);
+               width 2600-3200 for a track; anchors road_y, lane [(x, y)] path for walkers (left to right, away from
+               the town at left)"""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(bounds=(x0, X1, 0, 1080), ppm=135.0)
+    rng = np.random.default_rng(seed)
+    if variant == 'gate':
+        sky_light(sk, R, x0, X1, 0, 640, tod, an)
+        cx = x0 + width * 0.5
+        floor = 900
+        # beyond the arch: fields and the road dwindling
+        bg = R.L(1)
+        ridge(bg, [(x0, 620), (cx - 200, 600), (cx + 300, 615), (X1, 600)], col=OLIVE, wa=0.25, base=900, shade=0.2)
+        road_far = np.array([(cx - 30, 640), (cx + 30, 640), (cx + 240, floor), (cx - 240, floor)])
+        bg.occ(road_far)
+        ln(bg, seg((cx - 30, 640), (cx - 240, floor)), w=1.6)
+        ln(bg, seg((cx + 30, 640), (cx + 240, floor)), w=1.6)
+        wash(bg, road_far, STONE, 0.2)
+        for f_ in (0.35, 0.65):
+            flick(bg, seg((cx - 30 + 60 * f_, 640), (cx - 240 + 480 * f_, floor)), w=1.0, a=0.5)
+        for k in range(4):
+            tomb_front(bg, cx - 120 - k * 80, 650 + k * 20, w=50 + k * 10, h=70 + k * 14, seed=k)
+        # the gate mass with its vault (occludes everything but the opening)
+        gm = R.L(4)
+        w2, h = 230, 600
+        spring = floor - h + w2
+        mass = np.vstack([[(x0 - 40, floor), (x0 - 40, 60), (X1 + 40, 60), (X1 + 40, floor)], [(cx + w2, floor)],
+                          arc(cx, spring, w2, w2, 360, 180, 30), [(cx - w2, floor)]])
+        gm.occ(mass)
+        pen(gm, np.vstack([[(cx - w2, floor)], arc(cx, spring, w2, w2, 180, 360, 30), [(cx + w2, floor)]]), 3.2)
+        for ang in np.linspace(182, 358, 13):
+            c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            flick(gm, seg((cx + c * w2, spring + s_ * w2), (cx + c * (w2 + 60), spring + s_ * (w2 + 60))), w=1.6, a=0.85)
+        ln(gm, arc(cx, spring, w2 + 60, w2 + 60, 180, 360, 30), w=2.2)
+        # wall blocks (large ashlar)
+        for yy in np.arange(100, floor, 80):
+            off = 0 if int(yy / 80) % 2 else 60
+            for xx in np.arange(x0 - 40 + off, X1 + 40, 150):
+                inside = abs(xx + 75 - cx) < w2 + 70 and yy > spring - w2 - 70
+                if not inside:
+                    flick(gm, closed(rect(xx, yy, xx + 146, yy + 76)), w=1.0, a=0.45)
+        wash(gm, mass, STONE, 0.5)
+        wash(gm, np.vstack([[(cx + w2, floor)], arc(cx, spring, w2, w2, 360, 300, 10), [(cx + w2 + 60, spring - 40), (cx + w2 + 60, floor)]]),
+             UMBERW, 0.3, k=1)
+        # the wall top: battlements against the sky
+        for xx in np.arange(x0 - 40, X1 + 40, 120):
+            P = rect(xx, 0, xx + 70, 60)
+            gm.occ(P)
+            pen(gm, closed(P), 2.2)
+            wash(gm, P, STONE, 0.5)
+        fl = R.L(5)
+        P = rect(x0 - 40, floor, X1 + 40, 1100)
+        fl.occ(P)
+        pen(fl, seg((x0 - 40, floor), (X1 + 40, floor)), 2.6)
+        for k in range(2):
+            ln(fl, seg((cx - 120 + 240 * k, floor), (cx - 300 + 600 * k, 1100)), w=1.6, a=0.6)
+        wash(fl, P, STONE, 0.38)
+        through = [(cx - 380, 1050), (cx - 60, 940), (cx, 860), (cx + 10, 720), (cx + 4, 660)]
+        an.update(arch=(cx, floor), through=through, beyond=(cx - w2, spring - w2, cx + w2, floor))
+        if ash > 0:
+            an['ground'] = deposit(R.L(7), x0, X1, floor + 40, ash, 135.0, seed=seed, fill_to=1100)
+        else:
+            an['ground'] = lambda x: float(floor + 60)
+    elif variant == 'tombs':
+        road_y = 860
+        sky_light(sk, R, x0, X1, 0, 560, tod, an)
+        bg = R.L(1)
+        ridge(bg, [(x0 - 40, 540), (x0 + width * 0.3, 520), (x0 + width * 0.7, 560), (X1 + 40, 530)], col=OLIVE, wa=0.24,
+              base=800, shade=0.2)
+        for x in np.arange(x0 + 100, X1, 380):
+            cypress(R.L(2), x + rng.uniform(-60, 60), 720, h=rng.uniform(180, 260))
+        # the town wall at the far left
+        tw = R.L(3)
+        wall_block(tw, x0 - 40, 380, x0 + 180, road_y, col=STONE, wa=0.45)
+        for xx in np.arange(x0 - 40, x0 + 180, 70):
+            P = rect(xx, 340, xx + 40, 380)
+            tw.occ(P)
+            ln(tw, closed(P), w=1.8)
+            wash(tw, P, STONE, 0.45)
+        kinds = ['altar', 'exedra', 'aedicula', 'altar', 'aedicula', 'exedra', 'altar']
+        x = x0 + 320
+        k = 0
+        while x < X1 - 80:
+            tomb_front(R.L(4), x, road_y - 60, w=rng.uniform(170, 230), h=rng.uniform(300, 380), kind=kinds[k % len(kinds)], seed=k)
+            x += rng.uniform(260, 360)
+            k += 1
+        rd = R.L(5)
+        P = np.array([(x0 - 40, road_y - 60), (X1 + 40, road_y - 60), (X1 + 40, 1100), (x0 - 40, 1100)])
+        rd.occ(P)
+        pen(rd, seg((x0 - 40, road_y - 60), (X1 + 40, road_y - 60)), 2.2)
+        ln(rd, seg((x0 - 40, road_y + 120), (X1 + 40, road_y + 120)), w=1.8, a=0.7)
+        for k in range(2):
+            flick(rd, wave(x0 - 40, X1 + 40, road_y + 20 + 50 * k, 2, 120), w=1.0, a=0.35)
+        wash(rd, P, STONE, 0.35)
+        lane = [(x0 + 120, road_y + 40), (X1 - 60, road_y + 40)]
+        an.update(road_y=road_y, lane=lane)
+        if ash > 0:
+            an['ground'] = deposit(R.L(7), x0, X1, road_y + 60, ash, 135.0, seed=seed, fill_to=1100)
+        else:
+            an['ground'] = lambda x: float(road_y + 40)
+    else:
+        raise ValueError(variant)
     ground_light(sk, R, x0, X1, 0, 1080, tod)
     return R.finish(an)
