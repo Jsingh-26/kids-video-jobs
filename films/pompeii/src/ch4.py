@@ -54,7 +54,7 @@ import sets
 import cast
 import fx
 from pal import ASH, PUMICE_W, PUMICE_G, DARK, OCHRE, WOOD, LINEN, SURGE, STONE, PLASTER, TERRA
-from ch3 import (c3_keys, c3_static, c3_shift, c3_rot, c3_alpha, c3_layer, c3_hud, c3_hud_dyn, c3_cat, c3_Fig,
+from ch3 import (c3_inside, c3_clip_panel, c3_keys, c3_static, c3_shift, c3_rot, c3_alpha, c3_layer, c3_hud, c3_hud_dyn, c3_cat, c3_Fig,
                  c3_Column, c3_strip, c3_seal, c3_caption, c3_note, c3_wash_all, c3_deposit, _cut)
 
 VILLA = ('villa', 'doorstep')
@@ -159,7 +159,7 @@ def d5103_chamber(TM):
             P = np.array([(cx - 16, cy + 24), (cx + 16, cy + 24), (vx + 10, top), (vx - 10, top)])
             return [('w', P, DARK, 0.55 * a, 21)]
         seal = c3_seal('ground', 0.3)
-        lab = c3_note('denser rock, from deeper down', t_deep - 0.4, 700, 985, size=50)
+        lab = c3_note('denser rock, from deeper down', t_deep - 0.4, 1300, 160, size=50)
         S.cam = c3_keys([(0.0, (1.35, cx, cy - 120)), (S.dur, (1.2, vx, (vy + cy) / 2 - 80))])
         hud = c3_hud_dyn(c3_cat(seal, lab), S.cam)
         S.dyn = lambda u: jt(u) + deep(u) + hud(u)
@@ -175,7 +175,7 @@ def d5104_scale(TM):
         vx, vy = A['vent']
         bx = A['bar_x']
         t_hi = S.t(TM.w(51, 'higher than ever'))
-        h = lambda u: 24.0 + 8.0 * ss((u - 0.1) / max(1.5, S.dur - 0.6))
+        h = lambda u: 24.0 + 7.0 * ss((u - 0.1) / max(1.5, S.dur - 0.6))
 
         def column(u):
             top = km(h(u))
@@ -528,8 +528,12 @@ def d5501_bedroom(TM):
         old = c3_Fig('old', 'side', s=0.95, f=1, mode='sil', L=60)
         carer = c3_Fig('townswoman', 'side', s=0.95, f=-1, mode='sil', L=61)
 
+        _o = old.items(bx - 40, by + 2, pose='recline')
+        _oy = max(float(np.asarray(it[1], float)[:, 1].max()) for it in _o if it[0] != 't')
+        old_items = c3_shift(_o, dx=-190, dy=by + 44 - _oy)   # resting on the mattress, head at the pillow
+
         def people(u):
-            return old.items(bx - 40, by + 2, pose='recline') + carer.items(bx + 360, by + 140, pose='seated')
+            return old_items + carer.items(bx + 360, by + 140, pose='seated')
         la = c3_note('the old, the sick', t_old, 560, 985, size=50)
         lb = c3_note('and those who stayed with them', t_those, 1340, 985, size=50)
         strip = _strip(23.5, 1.25)
@@ -664,8 +668,11 @@ def d5601_midnight(TM):
         sk.at(max(0.4, t_st))
         lx_ = X(18.5)
         cards._text(sk, 'SEEN, at Stabiae, after midnight', lx_, ya0 - 150, size=52, font='serif_i')
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.05, 900, 540)), (S.dur, (1.18, 780, 560))]),
-                               [cards.text_box_world('SEEN, at Stabiae, after midnight', lx_, ya0 - 150, 52, 'serif_i', pad=10)])
+        _r = st['rect']
+        _cy = (ya0 - 190 + yb1 + 90) / 2          # the title, both lanes and the hour labels, centred
+        S.cam = cards.safe_cam(c3_keys([(0.0, (1.02, 950, _cy)), (S.dur, (1.12, 930, _cy + 10))]),
+                               [cards.text_box_world('SEEN, at Stabiae, after midnight', lx_, ya0 - 150, 52, 'serif_i', pad=10),
+                                (_r[0] - 20, ya0 - 120, _r[2] + 20, yb1 + 70)])
         S.dyn = lambda u: strip(u) + pulse(u)
     return draw
 
@@ -812,8 +819,8 @@ def d5703_quote(TM):
         t_tied = S.t(TM.w(57, 'tied upon'))
         t_nap = S.t(TM.w(57, 'with napkins'))
         t_end = S.t(TM.pe(57))
-        X = 1250
-        sz = min(cards.fit_size(l, 70, 1000, 'serif_i') for l in lines)
+        X = 1385
+        sz = min(cards.fit_size(l, 66, 790, 'serif_i') for l in lines)
         sk.on(40)
         sk.at(0.1)
         cards._text(sk, lines[0], X, 470, size=sz, font='serif_i', dur=max(0.8, t_nap - 0.4))
@@ -822,23 +829,24 @@ def d5703_quote(TM):
         sk.at(max(1.0, t_nap + 0.5))
         cards._text(sk, ref, rect[2] - 150, 840, size=cards.REF_SIZE - 4, font='serif_i', anchor='rm')
         cards.accent_rule(sk, rect[2] - 210, 880, w=110, dur=0.3)
+        PX = 540
         # the picture: a pillow with a linen strip, two hands pulling the knot
         sk.on(30)
         sk.at(-0.4)
-        _pillow(sk, 470, 520, s=1.15)
-        hl = c3_static(lambda s_: (s_.on(36), cast.big_hand(s_, 0, 0, s=0.9, pose='tie', dressing='plain', ang=0.5)))
-        hr = c3_static(lambda s_: (s_.on(36), cast.big_hand(s_, 0, 0, s=0.9, pose='tie', dressing='plain', ang=-0.5, f=-1)))
+        _pillow(sk, PX, 540, s=1.0)
+        hl = c3_static(lambda s_: (s_.on(36), cast.big_hand(s_, 0, 0, s=0.8, pose='tie', dressing='plain', ang=0.5)))
+        hr = c3_static(lambda s_: (s_.on(36), cast.big_hand(s_, 0, 0, s=0.8, pose='tie', dressing='plain', ang=-0.5, f=-1)))
 
         def hands(u):
             pull = 16 * abs(math.sin(u * 3.0)) * (1 - ss((u - t_tied - 1.5) / 0.6))
-            out = c3_shift(hl, 470 - 175 - 77 - pull, 560)
-            out += c3_shift(hr, 470 + 175 + 77 + pull, 560)
-            ky = 600
-            knot = [('s', smooth((470 - 175 - pull, 552), (470 - 60, 590), (470, ky)), 2.4, 0.9, 35),
-                    ('s', smooth((470 + 175 + pull, 552), (470 + 60, 590), (470, ky)), 2.4, 0.9, 35),
-                    ('s', ell(470, ky, 12, 9, 0, 8), 2.2, 0.9, 35),
-                    ('s', smooth((470, ky + 6), (452, ky + 40), (440, ky + 70)), 2.0, 0.85, 35),
-                    ('s', smooth((470, ky + 6), (490, ky + 42), (505, ky + 72)), 2.0, 0.85, 35)]
+            out = c3_shift(hl, PX - 152 - 68 - pull, 575)
+            out += c3_shift(hr, PX + 152 + 68 + pull, 575)
+            ky = 610
+            knot = [('s', smooth((PX - 152 - pull, 568), (PX - 52, 598), (PX, ky)), 2.4, 0.9, 35),
+                    ('s', smooth((PX + 152 + pull, 568), (PX + 52, 598), (PX, ky)), 2.4, 0.9, 35),
+                    ('s', ell(PX, ky, 12, 9, 0, 8), 2.2, 0.9, 35),
+                    ('s', smooth((PX, ky + 6), (PX - 18, ky + 40), (PX - 30, ky + 70)), 2.0, 0.85, 35),
+                    ('s', smooth((PX, ky + 6), (PX + 20, ky + 42), (PX + 35, ky + 72)), 2.0, 0.85, 35)]
             return knot + out
         S.cam = cards.card_cam(S.dur, z1=1.04)
         S.dyn = hands
@@ -866,8 +874,9 @@ def d5801_two_lamps(TM):
                         ('w', ellpoly(x, y, 9, 9, 12), OCHRE, 0.95 * k, 71)]
             return out
         lab = c3_note('the same choice, the same hour', t_hr + 0.3, 960, 985, size=52)
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.5, sx, sy - 10)), (t_hr + 0.4, (1.55, (sx + px) / 2, (sy + py) / 2)),
-                                        (S.dur, (1.6, px - 20, py + 10))]), [], area=cards.SAFE)
+        S.cam = c3_inside(c3_keys([(0.0, (1.5, sx, sy - 10)), (t_hr + 0.4, (1.55, (sx + px) / 2, (sy + py) / 2)),
+                                   (S.dur, (1.6, px - 20, py + 10))]),
+                          (m['panel'][0] - 8, m['panel'][1] - 40, m['panel'][2] + 8, m['panel'][3] + 8))
         hud = c3_hud_dyn(lab, S.cam)
         S.dyn = lambda u: lamps(u) + hud(u)
         S.night = 0.35
@@ -947,7 +956,7 @@ def d5901_holds(TM):
                     out.append(('s', poly((x - 18, y + 22), (x, y), (x + 18, y + 22)), 5.0, 0.9 * math.sin(math.pi * f), 22))
             return out + _tower(u, vx, vy, 0.0)
         seal = c3_seal('ground', 0.5)
-        lab = c3_note('the blast holds it up', t_hold, 760, 985, size=50)
+        lab = c3_note('the blast holds it up', t_hold, 480, 985, size=50)
         S.cam = c3_keys([(0.0, (1.3, cx, cy - 160)), (S.dur, (1.35, vx, vy - 60))])
         hud = c3_hud_dyn(c3_cat(seal, lab), S.cam)
         S.dyn = lambda u: arrows(u) + hud(u)
@@ -993,7 +1002,7 @@ def d5902_falters(TM):
                     out.append(('s', seg((x, y + 50), (x, y)), w, a, 22))
                     out.append(('s', poly((x - 14, y + 18), (x, y), (x + 14, y + 18)), w, a, 22))
             return out + _tower(u, vx, vy, ff)
-        lab = c3_note('a little after midnight', 0.4, 960, 985, size=52)
+        lab = c3_note('a little after midnight', 0.4, 1440, 985, size=52)
         S.cam = c3_keys([(0.0, (1.35, vx, vy - 60)), (S.dur, (1.3, vx, vy - 20))])
         hud = c3_hud_dyn(lab, S.cam)
         S.dyn = lambda u: items(u) + hud(u)
@@ -1047,15 +1056,16 @@ def d6002_tongue(TM):
         t_not = S.t(TM.w(60, 'not Pompeii'))
 
         def items(u):
-            out = cards.map_fan(m, k=1.0, bearing=125, spread=34, length=520, L=45, dark=0.5)
+            out = list(fan_c)
             kk = ss((u - 0.3) / max(1.5, t_not - 0.3))
             out += cards.map_tongue(m, k=kk, to='herculaneum', width=70, L=61)
             return out
+        fan_c = c3_clip_panel(cards.map_fan(m, k=1.0, bearing=125, spread=34, length=520, L=45, dark=0.5), m['panel'])
         ring = cards.map_ring(sk, m, 'herculaneum', t0=t_not, r=30)
         la = c3_note('about 1 am', t_one, 380, 985, size=52)
         lb = c3_note('toward HERCULANEUM', t_not - 0.4, 980, 985, size=52)
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.45, vx, vy + 30)), (S.dur, (1.85, (vx + hx) / 2 - 20, (vy + hy) / 2 + 30))]), [],
-                               area=cards.SAFE)
+        S.cam = c3_inside(c3_keys([(0.0, (1.45, vx, vy + 30)), (S.dur, (1.75, (vx + hx) / 2 - 20, (vy + hy) / 2 + 140))]),
+                          (m['panel'][0] - 8, m['panel'][1] - 40, m['panel'][2] + 8, m['panel'][3] + 8))
         hud = c3_hud_dyn(c3_cat(la, lb), S.cam)
         S.dyn = lambda u: items(u) + ring['pulse'](u, t_not) + hud(u)
         S.night = 0.35
