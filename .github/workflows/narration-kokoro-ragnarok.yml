@@ -27,8 +27,8 @@ jobs:
           req="$(tail -1 films/ragnarok/review/kokoro-request.txt)"
           cd films/ragnarok/voice
           case "$req" in
-            names*) python kokoro_voice.py names ../review/kokoro-names.txt ;;
-            parts:*) python kokoro_voice.py parts "$(echo ${req#parts:} | tr -d ' ')" ;;
+            *names*) python kokoro_voice.py names ../review/kokoro-names.txt ;;
+            *parts:*) python kokoro_voice.py parts "$(echo ${req#*parts:} | tr -d ' ')" ;;
           esac
       - name: Check and join
         if: always() && startsWith(hashFiles('audio/ragnarok/p1.wav'), '')
