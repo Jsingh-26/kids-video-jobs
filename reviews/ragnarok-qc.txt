@@ -1,14 +1,14 @@
-[PASS] loudness film: -14.7 LUFS, true peak -1.2 dBTP (want -14 +/-1, <= -1.0)
-[PASS] loudness short1: -16.1 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] loudness film: -14.0 LUFS, true peak -1.5 dBTP (want -14 +/-1, <= -1.0)
+[PASS] loudness short1: -16.0 LUFS, true peak -2.4 dBTP (want -16 +/-1)
 [PASS] loudness short2: -16.0 LUFS, true peak -2.4 dBTP (want -16 +/-1)
-[PASS] loudness short3: -15.8 LUFS, true peak -3.1 dBTP (want -16 +/-1)
+[PASS] loudness short3: -15.9 LUFS, true peak -2.5 dBTP (want -16 +/-1)
 [PASS] black frames: none
-[FAIL] frozen picture: still for 3 s or more at 14:54.88-14:58.17, 25:19.04-25:22.54
-[FAIL] pops: 2 jumps away from a cut: 15:44.62, 20:16.08
-[NOTE] hard cuts: 160 cuts; 58 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[PASS] frozen picture: only the end card holds
+[PASS] pops: none outside planned cuts
+[NOTE] hard cuts: 158 cuts; 59 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
 [NOTE] cut sheets: 27 sheets written (two frames per cut)
-[FAIL] mix vs script: parts 1-14: 2.0% of words differ; 1 stretches of 3+ words: insert: script "" / heard "the chieftain snorri sturluson" (details in transcript.txt)
-[NOTE] mix vs script: parts 15-79 have no voice yet, not checked
-[PASS] captions: 47 captions, all clean
+[NOTE] mix vs script: 2 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: replace: script "giantess" / heard "giant and tests" | delete: script "stand up and blow the horn that has waited for this morning" / heard ""
+[FAIL] mix vs script: parts 1-79: 2.3% of words differ; 4 stretches of 3+ words: delete: script "the seeress's prophecy in old norse voluspah" / heard "" | replace: script "axetime swordtime" / heard "axe time sword time" | replace: script "windtime wolftime ere" / heard "wind time wolf time air" | replace: script "onehanded teer" / heard "one handed tear" (details in transcript.txt)
+[PASS] captions: 272 captions, all clean
 [PASS] voice gaps: every part ends 0.4 s or more before the next
 [NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)

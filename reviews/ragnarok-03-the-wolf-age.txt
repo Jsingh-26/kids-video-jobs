@@ -1,0 +1,7 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+NOTES:
+1. 2:06 – On the "Who Steers the Ship" comparison card, an incomplete steering oar blade begins drawing on the right side with no shaft or text before abruptly cutting away at 2:07. Either remove the stray unfinished drawing element on the right or finish the entry (e.g., Loki / the Seeress) before cutting to the ship.
+
+VERDICT: FIX
