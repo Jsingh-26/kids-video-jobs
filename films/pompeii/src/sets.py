@@ -3993,7 +3993,7 @@ def set_after(sk, variant='hollow', t0=0.0, pre=False, x0=0, width=1920, layer=0
         if variant in ('hollow', 'cast'):
             a_ = R.L(2)
             block = rect(x0 - 30, 160, X1 + 30, 1100) if variant == 'hollow' else rect(cx - 640, 260, cx + 640, 900)
-            Hs = hollow_shape(cx, 620)
+            Hs = hollow_shape(cx, 620 if variant == 'hollow' else 830)
             if variant == 'hollow' or cut < 1.0:
                 bl = block if variant == 'hollow' else rect(cx - 640, 260 + 640 * cut, cx + 640, 900)
                 a_.occ(bl)
