@@ -1284,7 +1284,7 @@ def shots(TM):
         Shot(TM.sent_end(63, 1), d6302_sheds(TM), name='6302 the boat sheds: more than 300 found', seed=632),
         Shot(W_(63, 'waiting, perhaps'), d6303_sea(TM), name='6303 boats that never came', seed=633),
         Shot(TM.ps(64) - 0.3, d6401_blinds(TM), name='6401 grey closes each arch', seed=641),
-        Shot(W_(64, 'under as much'), d6402_section(TM), name='6402 buried under up to 20 m', seed=642),
+        Shot(W_(64, 'and the town was buried'), d6402_section(TM), name='6402 buried under up to 20 m', seed=642),
         Shot(TM.sent_end(64, 1), d6403_journals(TM), name='6403 an instant, or slower: still argued', seed=643),
         Shot(TM.ps(65) - 0.3, d6501_plan(TM), name='6501 plan: a surge dies at the north wall', seed=651),
         Shot(TM.sent_end(65, 1), d6502_gate(TM), name='6502 an hour to understand', seed=652),
