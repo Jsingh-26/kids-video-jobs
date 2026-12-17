@@ -6653,7 +6653,7 @@ def crowd(role='god', pose='stand', variant=0, stride=0.0, lift=(0.0, 0.0), mode
     elif p == 'axe':
         # full build 2 (Gemini): the arms read square at the elbow; hands lower and further out, the elbows open
         sp.update(stride=0.5, lean=0.04, arm_n=_A((92, -126), 'grip'), arm_f=_A((76, -118), 'grip'), expr='stern',
-                  hold_n=lambda F, g, a, s_: _axe(F, g, -1.0, lo=7))
+                  hold_n=lambda F, g, a, s_: _axe(F, g, -0.5, lo=7))   # full build 3: the haft leans forward with the arms, not square to them
     elif p == 'buckle':
         sp.update(arm_n=_A((30, -208), 'grip', aim=(26, -224)), arm_f=_A((24, -212), 'grip', aim=(20, -226)), tilt=-0.1)
     elif p == 'cinch':
