@@ -1,0 +1,40 @@
+# Myths in Ink voice test (Dec 17): Kokoro voices + one kie.ai Gemini Pro call for a 10-second line.
+# Results go back encrypted (RSA public key in voicetest/pub.pem); no plain audio is ever committed.
+name: voice-test
+on:
+  push:
+    branches: [claude/project-thread-1pcwpv]
+    paths: [voicetest/request.txt]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Kokoro
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q espeak-ng
+          pip install -q kokoro soundfile
+          mkdir -p out && python voicetest/kok.py
+      - name: kie.ai Gemini Pro (one line)
+        continue-on-error: true
+        env:
+          KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+        run: |
+          mkdir -p out && python voicetest/kie.py
+      - name: Encrypt and hand back
+        run: |
+          mkdir -p back && rm -f back/*
+          for f in out/*; do
+            k=$(openssl rand -hex 32); iv=$(openssl rand -hex 16)
+            openssl enc -aes-256-cbc -K $k -iv $iv -in "$f" -out "back/$(basename "$f").enc"
+            printf '%s %s' $k $iv | openssl pkeyutl -encrypt -pubin -inkey voicetest/pub.pem -pkeyopt rsa_padding_mode:oaep -out "back/$(basename "$f").key"
+          done
+          ls -la back
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add back && git commit -qm "voice test results (encrypted)" && git push
