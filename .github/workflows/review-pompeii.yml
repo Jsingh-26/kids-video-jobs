@@ -1,0 +1,62 @@
+name: Gemini review only - Lost Worlds (Pompeii)
+run-name: "Review only: pompeii (${{ github.sha }})"
+# Runs when films/pompeii/review/review-request.txt changes on this branch. Takes a build's files from that build run's
+# artifact pompeii-for-review (request line "run: RUN_ID"; no video is kept in this public repo), cuts the clips named in the request (lines "clip: NAME START END PART0 PART1", film seconds)
+# and the Shorts named ("short: N"), has Gemini watch them with the film's prompts, and commits the answers to reviews/.
+on:
+  push:
+    branches: [claude/project-thread-uyc0x9]
+    paths: [films/pompeii/review/review-request.txt]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: review-pompeii
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which build
+        id: run
+        run: |
+          echo "id=$(grep -o '^run: *[0-9]*' films/pompeii/review/review-request.txt | tail -1 | grep -o '[0-9]*')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pompeii-for-review
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: art
+      - name: Files of that build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          mkdir -p hb && cp -r art/*/. hb/ 2>/dev/null || cp -r art/. hb/
+          ls hb | head -30
+      - name: Gemini watches
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          set +e
+          mkdir -p reviews clips
+          req=films/pompeii/review/review-request.txt
+          grep '^clip:' $req | while read _ name a b p0 p1; do
+            ffmpeg -v error -y -ss $a -i hb/film.mp4 -t $(python3 -c "print($b-$a)") -vf scale=1280:720 -c:v libx264 -preset fast -crf 26 -c:a aac -b:a 128k clips/$name.mp4
+            { echo "Script for this part of the film (parts $p0-$p1), as read:"; echo; for p in $(seq $p0 $p1); do cat scripts/lw-pompeii-p$p.txt; echo; done; } > clips/$name.txt
+            FORCE=true python3 tools/review_video.py clips/$name.mp4 films/pompeii/review/film-prompt.txt reviews/pompeii-$name.txt clips/$name.txt
+            echo "$name rc=$?"; cat reviews/pompeii-$name.txt
+          done
+          grep '^short:' $req | while read _ k; do
+            FORCE=true python3 tools/review_video.py hb/short$k.mp4 films/pompeii/review/short-prompt.txt reviews/pompeii-short$k.txt
+            echo "short$k rc=$?"; cat reviews/pompeii-short$k.txt
+          done
+          exit 0
+      - name: Commit the reviews
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/pompeii-* || true
+          git commit -m "Review only: pompeii (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 7)); done
