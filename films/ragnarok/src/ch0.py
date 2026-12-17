@@ -612,7 +612,7 @@ def ch0_caption(sk, x, y, name, sub, t, size=46, layer=80):
     sk.at(t)
     sk.text(name, x, y, size=size, font='serif', dur=0.5)
     sk.at(t + 0.35)
-    sk.text(sub, x, y + size * 1.05, size=int(size * 0.82), font='serif_i', a=0.9, dur=0.5)
+    sk.text(sub, x, y + size * 1.15, size=int(size * 0.82), font='serif_i', a=0.9, dur=0.5)
     sk.on(L)
 
 

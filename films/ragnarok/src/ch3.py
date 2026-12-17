@@ -1099,6 +1099,12 @@ def shots(TM):
             return 0 if x < 960 else 1
         fn.times = {0: t1 - 0.1, 1: t2 - 0.1}
         ch3_retime(sk, i0, fn)
+        # full build 1 (Kokoro voice, Gemini): the right helm was still drawing at the cut; ink each helm in ~1.3 s
+        for key, tk in ((0, t1 - 0.1), (1, t2 - 0.4)):
+            idx = [j for j in range(i0, len(sk.items)) if (sk.items[j][0] == 't'
+                   or (np.ptp(np.asarray(sk.items[j][1], float)[:, 0]) <= 1300
+                       and np.ptp(np.asarray(sk.items[j][1], float)[:, 1]) <= 500)) and fn(*_centre(sk.items[j])) == key]
+            ch3_retime_span(sk, idx, tk, 1.6)
         # fix round 1: the card stays whole in the frame (it was pushed off-frame); a small lean toward each helm
         S.cam = lambda u: env(u, [(0, (1.0, 960, 540)), (t1, (1.02, 940, 545)), (t2 - 0.3, (1.02, 945, 545)),
                                   (t2 + 1.0, (1.025, 980, 545)), (S.dur, (1.03, 975, 545))])
