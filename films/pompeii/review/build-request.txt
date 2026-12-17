@@ -1,2 +1,2 @@
-full build 1 (all chapters, real voice) 2026-12-17T06:55:35Z
+full build 1b (all chapters, real voice; rerun after pause lifted) 2026-12-17T07:03:48Z
 chunks: 20
