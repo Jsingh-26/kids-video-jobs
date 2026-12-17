@@ -1,8 +1,12 @@
-"""Myths in Ink: the film framework (timing, shots, camera, frames). Film 1: Persephone and Hades.
+"""Lost Worlds (Glow Films): the film framework (timing, shots, camera, frames). Film 1: Pompeii, the Last Day.
+(Forked from Myths in Ink film 2, Ragnarok.)
 
 Timeline
   Narration time n: seconds in audio/lw-pompeii.wav (the joined voice parts).
-  Film time t: n plus silent gaps the film inserts (chapter cards, the end card): t = v(n).
+  Film time t: n plus silent gaps the film inserts (the title card, the hour cards, the end card): t = v(n).
+  TM.title_start()    film time where the 4 s title card starts (after the cold open, before hour card I)
+  TM.card_start(k)    film time where the HOUR card before part k (a chapter's first part, a key of CHAPTERS) starts
+  TM.card_end(k)      film time where that hour card ends and the chapter's own pictures begin
   TM.ps(k)            film time where voice part k starts (first word)
   TM.pe(k)            film time where part k's last word ends
   TM.w(k, phrase)     film time of the first word of `phrase` inside part k (k=None: search the whole script)
@@ -72,8 +76,10 @@ def drift(z0, c0, z1, c1, dur):
 
 # ------------------------------------------------------------------ timing
 PARTS_DIR = os.path.join(ROOT, 'scripts')
-CHAPTERS = {6: "I", 17: "II", 29: "III", 41: "IV", 51: "V", 60: "VI"}   # first part of each chapter (film 2: Pompeii)
-CARD_GAP = 4.5          # film seconds of chapter card inserted before a chapter's first part
+CHAPTERS = {6: "I", 22: "II", 36: "III", 51: "IV", 61: "V", 76: "VI", 87: "VII"}   # first part of each chapter (Pompeii)
+HANDOFF = 95            # first part of the hand-off to film 2 (a YouTube chapter, no card)
+CARD_GAP = 4.0          # film seconds of HOUR card inserted before a chapter's first part (script 5d: 4 s)
+EXTRA_GAP = {6: 4.0}    # more silent film before a chapter's hour card: the 4 s TITLE card after the cold open
 END_CARD = 8.0
 LEAD = 1.2              # film seconds before the first word
 
@@ -128,7 +134,7 @@ class Timing:
             if j == 0:
                 return first - 0.2
             return min(first - 0.2, (self.W[j - 1][2] + first) / 2)
-        self.gaps = [(gap_at(k), CARD_GAP) for k in sorted(CHAPTERS)]
+        self.gaps = [(gap_at(k), CARD_GAP + EXTRA_GAP.get(k, 0.0)) for k in sorted(CHAPTERS)]
         self.narr_end = self.W[-1][2]
         self.DUR = self.v(self.narr_end) + 1.0 + END_CARD
 
@@ -136,10 +142,18 @@ class Timing:
         """narration time -> film time"""
         return n + LEAD + sum(g for (at, g) in self.gaps if n > at)
 
-    def card_start(self, k):
-        """film time where the chapter card before part k (a chapter's first part) starts: the narration pauses for it"""
+    def gap_start(self, k):
+        """film time where the silence before part k (a chapter's first part) starts: the narration pauses for it"""
         at = dict(zip(sorted(CHAPTERS), [a for a, g in self.gaps]))[k]
         return self.v(at - 1e-6)
+
+    def title_start(self):
+        """film time where the title card starts (the gap before chapter I opens with it)"""
+        return self.gap_start(min(CHAPTERS))
+
+    def card_start(self, k):
+        """film time where the hour card before part k (a chapter's first part) starts"""
+        return self.gap_start(k) + EXTRA_GAP.get(k, 0.0)
 
     def card_end(self, k):
         """film time where that chapter card ends and the chapter's own pictures begin (0.2 s before its first word)"""
@@ -325,13 +339,10 @@ def frame_at(t):
     return s.frame(t - s.start)
 
 
-# ------------------------------------------------------------------ caption spellings (film 2)
-# The voice is fed respellings so it says Norse names sensibly (plan 4a); captions and on-screen text use the plain
-# English forms (plan parts_plain.py: same words, same order). shown() maps one script word to its caption form.
-SHOWN = {'Slaypnir': 'Sleipnir', 'Voluspah': 'Voluspa', 'Thock': 'Thokk', 'Siggin': 'Sigyn', "Teer's": "Tyr's",
-         'Teer': 'Tyr', 'Nagulfar': 'Naglfar', 'Hrim': 'Hrym', 'Meemir': 'Mimir', 'Igdrasil': 'Yggdrasil',
-         'Frayr': 'Freyr', 'Veedar': 'Vidar', 'Vahli': 'Vali', 'Vafthroodnir': 'Vafthrudnir', 'Leef': 'Lif',
-         'Leefthrahsir': 'Lifthrasir', 'Howksboke': 'Hauksbok'}
+# ------------------------------------------------------------------ caption spellings
+# Pompeii: scripts/lw-pompeii-pN.txt are already the plain caption spellings (the Kokoro markup lives only in
+# films/pompeii/voice), so nothing is respelt. shown() maps one script word to its caption form.
+SHOWN = {}
 
 
 def shown(w):
