@@ -1,6 +1,7 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.8-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 02:05 – On the quotation card ("There comes on high..."), there is an orphaned capital letter "H" floating near the left border. Remove this stray letter.
 
-VERDICT: PASS
+VERDICT: FIX
