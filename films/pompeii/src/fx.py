@@ -5,11 +5,16 @@ effect behind figures).
 
 THE COLUMN
   column_items(u, base, h=820, k=1.0, wind=1, spread=1.0, dark=0.5, glow=0.8, collapse=0.0, night=0.0, lightning=0.0,
-               seed=1, L=FX, scale=1.0, sag=0.0)
-      the eruption column from its vent `base`: k 0..1 grows the trunk (0..0.72) then spreads the crown ('pine')
-      downwind (wind=+1 right, -1 left); lobes drift upward with u; dark 0..1 blotches; glow: ember-orange at the
-      base (the accent); sag 0..1 the tower's edge losing its line (165); collapse 0..1 one flank peels away and a heavy
-      grey wash slides down the outside of the trunk (166); lightning 0..1 pale flashes in it at night (138).
+               seed=1, L=FX, scale=1.0, sag=0.0, ink=1.0, fallout=0.5, flank=0.32)
+      the eruption column from its vent `base`, drawn as one billowing ink-and-wash mass: k 0..1 grows the trunk
+      (0..0.72, a cauliflower head climbing) then the crown: an overshooting dome over the trunk and a flat umbrella
+      that spreads downwind (wind=+1 right, -1 left) and droops and dissolves into wash at its far end. Billows climb
+      the trunk and drift out along the crown continuously (nothing pops between frames); soft shading (shadow side,
+      lobe crescents, a lifted rim toward the light) and a broken outline; darker and denser near the vent. glow: a
+      soft ember underglow and a flickering fountain of short accent strokes at the vent (the accent; no hard shape).
+      fallout 0..1: grey streaks raining out under the downwind crown. sag 0..1 the tower's edge losing its line
+      (165); collapse 0..1 a flank fails: a skirt of billows slides down outside the trunk and runs out down the
+      mountain's sides (slope `flank`, dy/dx) (166); lightning 0..1 pale flashes in it at night (138).
   column_grow(u, t0, t1) -> k   an eased growth key for column_items
   section_jet(u, path, k=1.0, dark=0.0, thin=0.0, L=FX)   the grey jet driven up the pipe on set_section (068, 141, 164)
 FALLING THINGS
@@ -20,9 +25,13 @@ FALLING THINGS
       the dark, PALE ink)
   stone_curtain(u, box, seed=4, L=FX)       the curtain of falling stones in front of the column (163)
 THE SURGE
-  surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.85)   the pyroclastic surge: a ground-hugging
-      rolling front advancing along `path` (a ground polyline) to fraction k; a heavy grey-umber body behind it, curling
-      rolls at the head (NOT lava: no fire colour). h is the head's height in px.
+  surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.95, body_h=0.75, persp=0.0, spread=0.0)
+      the pyroclastic surge: a fast, ground-hugging, turbulent cloud advancing along `path` (a ground polyline) to
+      fraction k. A dense dark base flat on the ground; a billowing body that is tallest at the forward-leaning head
+      (billows rolling forward over its top) and lower behind, where shed billows loft as pale ash; dust and grit
+      kicked up ahead of the nose, speed streaks along the base. NOT lava: no fire colour. h is the head's height in
+      px. persp: grows as it comes down the frame toward the camera; spread: fans out sideways with a lobed front (a
+      slope seen head-on: then its foot is a soft line across the ground).
   surge_blind(u, box, k, L=FX)   grey closing an opening from the top, like a blind coming down (178)
 DARK AND LIGHT
   darkness_items(u, k=1.0, seed=6, L=FX)    the Darkness: pale ash stipple drifting in a near-black frame (set the
@@ -100,7 +109,7 @@ def _lines(g):
 
 def _billow_shading(lobes, U, light=(-0.62, -0.78), L=FX, scale=1.0, night=0.0, ink=1.0, body=ASH, body_a=0.55,
                     shade=0.34, lift=0.30, detail=0.34, n_detail=40, outline_w=2.1, rng=None, outline=True,
-                    occ=0.92, fade_fn=None):
+                    occ=0.92, fade_fn=None, cres_min=3.0):
     """the ink-and-wash treatment shared by the column and the surge: U = the shapely union of the lobes.
     - an occluder and a body wash over the whole silhouette
     - the shadow side: each lobe's crescent away from the light (lobe minus itself pushed toward the light), and a
@@ -130,7 +139,7 @@ def _billow_shading(lobes, U, light=(-0.62, -0.78), L=FX, scale=1.0, night=0.0, 
     # 2. per-lobe crescents (cauliflower volume), only where the lobe is inside the mass
     cres = []
     for (x, y, r) in lobes:
-        if r < 3:
+        if r < cres_min:
             continue
         c = Point(x, y).buffer(r, 10)
         c2 = Point(x + lx * r * 0.42, y + ly * r * 0.42).buffer(r * 0.92, 10)
@@ -151,7 +160,7 @@ def _billow_shading(lobes, U, light=(-0.62, -0.78), L=FX, scale=1.0, night=0.0, 
         idx = rng.permutation(len(lobes))[:n_detail]
         for i in idx:
             x, y, r = lobes[i]
-            if r < 6:
+            if r < max(6, cres_min):
                 continue
             a0 = math.degrees(math.atan2(ly, lx)) - 55 + rng.uniform(-15, 15)
             A = arc(x, y, r, r, a0, a0 + rng.uniform(70, 110), 12)
@@ -303,7 +312,7 @@ def _column_lobes(u, base, h, k, wind, spread, seed, scale, sag, collapse, flank
             seg_l = [math.hypot(P1[0] - P0[0], P1[1] - P0[1]), math.hypot(P2[0] - P1[0], P2[1] - P1[1])]
             tot = sum(seg_l)
             front = c * tot
-            m = 26
+            m = 40
             for j in range(m):
                 s_ = front * j / (m - 1)
                 if s_ <= seg_l[0]:
@@ -315,15 +324,16 @@ def _column_lobes(u, base, h, k, wind, spread, seed, scale, sag, collapse, flank
                     x = P1[0] + (P2[0] - P1[0]) * q
                     y = P1[1] + (P2[1] - P1[1]) * q
                 rj = np.random.default_rng(seed * 31 + j + (side > 0) * 99)
-                grow = 0.55 + 0.45 * (s_ / max(1.0, tot))
-                head = _ss((j / (m - 1) - 0.55) / 0.45)        # the running front is the tallest part
-                r = (48 + 26 * rj.random() + 8 * math.sin(u * 1.5 + j)) * scale * grow * (0.55 + 0.55 * amt) * (0.6 + 0.4 * c)
-                r *= 1 + 0.35 * head
-                lobes.append((x + side * r * 0.2, y - r * 0.65, r))
-                lobes.append((x - side * r * 0.35, y - r * (1.25 + 0.3 * rj.random()), r * rj.uniform(0.6, 0.85)))
-                lobes.append((x + side * r * 0.5, y - r * (1.9 + 0.4 * rj.random()), r * rj.uniform(0.45, 0.65) * (0.6 + 0.6 * head)))
+                fr = s_ / max(1.0, front)                         # 0 at the source .. 1 at the running front
+                head = _ss((fr - 0.7) / 0.3)
+                r = (30 + 14 * rj.random() + 5 * math.sin(u * 1.6 + j)) * scale * (0.6 + 0.45 * amt) * (0.75 + 0.25 * c)
+                hh = r * (1.6 + 1.4 * head) * (1.25 if s_ <= seg_l[0] else 1.0)   # height of the billowing mass here
+                lobes.append((x, y - r * 0.6, r))
+                for row in range(1, 3):
+                    yy = y - r * 0.6 - hh * row / 3
+                    lobes.append((x - side * r * (0.2 + 0.25 * rj.random()) * row, yy, r * rj.uniform(0.7, 0.95)))
                 if s_ <= seg_l[0]:     # the curtain is wide where it falls past the trunk
-                    lobes.append((x - side * r * 0.9, y - r * 0.2, r * 0.9))
+                    lobes.append((x - side * r * 1.1, y - r * 0.3, r * 1.1))
     return lobes, tail, top
 
 
@@ -503,61 +513,227 @@ def stone_curtain(u, box, seed=4, L=FX):
 
 
 # =================================================================== the surge
-def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.85, body_h=0.75, persp=0.0, spread=0.0):
-    """the rolling front along a ground path to fraction k. persp > 0: the front grows as it comes down the frame
-    (toward the camera): h is multiplied by 1 + persp * (y - y_start) / 1000"""
+def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.95, body_h=0.75, persp=0.0, spread=0.0):
+    """the pyroclastic surge: a fast, ground-hugging, turbulent cloud advancing along a ground path to fraction k.
+    A dense dark basal layer hugs the ground; above it a billowing body that is tallest at the head (a rolling nose
+    whose billows turn forward over the top) and lower behind, where billows shed off the head drift back and loft
+    as pale ash. Dust is kicked up ahead of the nose; speed streaks run along the base. Never fire colours.
+    persp > 0: it grows as it comes down the frame (toward the camera): sizes x 1 + persp * (y - y_start) / 1000.
+    spread > 0: it fans out sideways as it comes (a slope, a gully), with a lobed front."""
     if k <= 0.001:
         return []
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
     P = np.asarray(path, float)
     d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
     Lf = d[-1] * min(1.0, k)
-    n = 48
-    ts = np.linspace(0, Lf, n)
-    G = np.stack([np.interp(ts, d, P[:, 0]), np.interp(ts, d, P[:, 1])], 1)
-    rng = np.random.default_rng(seed)
-    circles = []
-    for i, (x, y) in enumerate(G):
-        f = i / (n - 1)
-        hh = h * (body_h + (1 - body_h) * f ** 3) * (0.85 + 0.15 * math.sin(i * 1.7 + u * 2)) * (1 + persp * (y - G[0][1]) / 1000)
-        r = hh * 0.55
-        circles.append((x, y - r * 0.8, r))
-        circles.append((x + rng.normal(0, 6), y - hh * 0.95, r * 0.6))
-        if spread > 0:      # a fan widening as it comes down toward the camera (a slope, a gully)
-            for sg in (-1, 1):
-                for j in (1, 2):
-                    circles.append((x + sg * j * spread * hh * 0.55 * (0.4 + f), y - r * 0.6, r * (1 - 0.2 * j)))
-    # the head: rolling curls
-    hx, hy = G[-1]
-    h = h * (1 + persp * (hy - G[0][1]) / 1000)
-    dirv = G[-1] - G[-2] if len(G) > 1 else np.array([1.0, 0])
-    dirv = dirv / (np.hypot(*dirv) + 1e-9)
-    for j in range(5):
-        a = u * 3 + j * 1.3
-        rr = h * (0.35 + 0.1 * j / 4)
-        cx = hx - dirv[0] * h * 0.25 * j + dirv[0] * h * 0.25
-        cy = hy - rr * (0.9 + 0.3 * j)
-        circles.append((cx, cy, rr))
-    outs = _union_outline(circles)
+    prog = min(1.0, k)               # how far it has come: the fan widens as it runs
+    y_start = P[0][1]
+
+    def at(sb):                      # point and unit direction of travel at distance sb behind the front
+        s = min(Lf, max(0.0, Lf - sb))
+        x = np.interp(s, d, P[:, 0]); y = np.interp(s, d, P[:, 1])
+        s2 = min(d[-1], s + 6.0); s1 = max(0.0, s2 - 12.0)
+        dx = np.interp(s2, d, P[:, 0]) - np.interp(s1, d, P[:, 0])
+        dy = np.interp(s2, d, P[:, 1]) - np.interp(s1, d, P[:, 1])
+        n_ = math.hypot(dx, dy) + 1e-9
+        return x, y, dx / n_, dy / n_
+
+    def hs(y):
+        return max(0.3, 1 + persp * (y - y_start) / 1000)
+
+    lobes, wisps, base_ell, streaks, curls, feet = [], [], [], [], [], []
+    hx, hy, tx, ty = at(0.0)
+    fwd_x = 1.0 if tx >= 0 else -1.0          # which way 'forward' reads on screen (for the roll)
+    step = 0.26 * h
+    rate = 0.55                                # billows shed back off the head, in steps per second
+    m0 = int(math.floor(-u * rate)) - 1
+    m1 = int(math.ceil(Lf / step - u * rate)) + 1
+    for m in range(m0, m1 + 1):
+        sb = (m + u * rate) * step
+        if sb < 0.0 or sb > Lf:
+            continue
+        rj = np.random.default_rng((seed * 7919 + m * 104729) % (2 ** 32))
+        x, y, ux, uy = at(sb)
+        nx_, ny_ = _lat(ux, uy)
+        sc = hs(y)
+        hh = h * sc
+        fr_src = 1 - sb / max(1.0, Lf)              # 1 at the front, 0 at the source
+        # height of the cloud here: a low nose, the tall head, a lower body behind
+        if sb < 0.3 * h:
+            H_ = hh * (0.45 + 0.55 * _ss(sb / (0.3 * h)))
+        elif sb < 1.0 * h:
+            H_ = hh
+        else:
+            H_ = hh * (0.85 * body_h + (1 - 0.85 * body_h) * math.exp(-(sb - h) / (0.8 * h))) * (0.88 + 0.12 * math.sin(m * 1.3))
+        taper = _ss((Lf - sb) / (1.4 * h) + 0.08)    # thins out back at the source
+        H_ *= 0.45 + 0.55 * taper
+        hw = spread * hh * (0.45 + 2.0 * (fr_src * prog) ** 1.5) if spread > 0 else 0.0
+        nl = 1 + 2 * int(math.ceil(hw / (0.55 * hh))) if hw > 0 else 1
+        for li in range(nl):
+            off = 0.0 if nl == 1 else (-1 + 2 * li / (nl - 1)) * hw
+            lag = 0.0 if hw <= 0 else 0.3 * hh * (off / hw) ** 2 + 0.12 * hh * math.sin(li * 2.3 + m)
+            if sb + lag > Lf:
+                continue
+            if hw > 0:
+                off += rj.normal(0, 0.12 * hh)
+            xx, yy = x - ux * lag + nx_ * off, y - uy * lag + ny_ * off
+            Hl = H_ * (1 - 0.25 * (abs(off) / hw) ** 2 if hw > 0 else 1) * rj.uniform(0.85, 1.1)
+            r0 = 0.30 * Hl
+            lean = 0.16 * Hl * fwd_x * (1 if abs(tx) > 0.5 else 0)       # the top runs ahead of the base: it rushes
+            lobes.append((xx + rj.normal(0, 0.04 * hh), yy - r0 * 0.85, r0 * rj.uniform(0.95, 1.2)))
+            kt = _ss((taper - 0.2) / 0.3)          # thin at the source: only the low layer
+            lobes.append((xx + 0.5 * lean + rj.normal(0, 0.08 * hh), yy - Hl * 0.5, 0.29 * Hl * rj.uniform(0.85, 1.15) * kt))
+            rt = 0.24 * Hl * rj.uniform(0.7, 1.15) * kt
+            xt, yt = xx + lean + rj.normal(0, 0.10 * hh), yy - Hl * rj.uniform(0.72, 0.86)
+            lobes.append((xt, yt, rt))
+            for q in range(3):          # cauliflower: small billows on the big ones
+                a = math.radians(rj.uniform(200, 340))
+                lobes.append((xt + math.cos(a) * rt * 0.85, yt + math.sin(a) * rt * 0.85, rt * rj.uniform(0.3, 0.48) * kt))
+            base_ell.append((xx, yy, max(step, 0.4 * hh) * 0.75, 0.24 * Hl))
+            feet.append((xx, yy))
+            # lofting ash: pale billows rising off the back of the body, older ones higher and fainter
+            if sb > 1.3 * h and li % 2 == 0 and rj.random() < 0.7:
+                age = min(1.0, (sb - 1.3 * h) / (5.0 * h))
+                wisps.append((xx + rj.normal(0, 0.1 * hh), yy - Hl * (0.85 + 0.9 * age), 0.32 * Hl * (1 + 0.8 * age),
+                              (1 - age) * taper))
+            if rj.random() < 0.6:
+                streaks.append((xx, yy - 0.06 * Hl - rj.uniform(0, 0.18) * Hl, ux, uy, hh * rj.uniform(0.3, 0.8), fr_src))
+    # the head: billows turning forward over the top of the nose
+    hsx = hs(hy)
+    hh = h * hsx
+    heads = [(0.0, 1.0)]
+    if spread > 0:
+        hw = spread * hh * (0.45 + 2.0 * prog ** 1.5)
+        nl = 1 + 2 * int(math.ceil(hw / (0.55 * hh)))
+        heads = [((-1 + 2 * li / (nl - 1)) * hw, 1 - 0.25 * ((-1 + 2 * li / (nl - 1)) ** 2)) for li in range(nl)]
+    for hi, (off, kh) in enumerate(heads):
+        lag = 0.0 if spread <= 0 else 0.3 * hh * (off / max(1e-6, spread * hh * (0.45 + 2.0 * prog ** 1.5))) ** 2 + 0.12 * hh * math.sin(hi * 2.3)
+        if lag > Lf:
+            continue
+        x0, y0, ux, uy = at(lag + 0.5 * h)
+        nx_, ny_ = _lat(ux, uy)
+        x0 += nx_ * off; y0 += ny_ * off
+        cxh, cyh = x0 + (0.14 * hh * kh * fwd_x if abs(tx) > 0.5 else 0.0), y0 - 0.66 * hh * kh
+        R = 0.34 * hh * kh
+        nh = 6
+        for j in range(nh):
+            ph = (u * 0.45 + j / nh + 0.13 * hi) % 1.0
+            th = math.radians(180 - 210 * ph)          # back -> over the top -> down the front
+            ex = math.cos(th) * fwd_x * (1.0 if abs(tx) > 0.5 else 0.35)     # head-on: the billows boil up and over toward us
+            ey = -math.sin(th)
+            rr = 0.28 * hh * kh * (0.35 + 0.65 * math.sin(math.pi * ph) ** 0.6)
+            lx_, ly_ = cxh + R * ex, cyh + R * ey * 0.9
+            lobes.append((lx_, ly_, rr))
+            for q in range(2):
+                a = th + (q - 0.5) * 0.9
+                lobes.append((lx_ + math.cos(a) * fwd_x * rr * 0.8, ly_ - math.sin(a) * rr * 0.8, rr * 0.42))
+            if rolls and 0.15 < ph < 0.75:
+                a0 = math.degrees(math.atan2(-1, 0.6 * fwd_x))
+                curls.append((lx_, ly_, rr * 0.7, a0 - 60 * fwd_x, a0 + 80 * fwd_x))
+        lobes.append((cxh, cyh, 0.40 * hh * kh))
+        lobes.append(((cxh + x0) / 2, y0 - 0.32 * hh * kh, 0.36 * hh * kh))
+        # the nose, low and pushing forward
+        nx, ny, _, _ = at(lag + 0.12 * h)
+        nx += nx_ * off; ny += ny_ * off
+        lobes.append((nx, ny - 0.17 * hh * kh, 0.2 * hh * kh))
+    if not lobes:
+        return []
+    hsx = hs(hy)
+    U = unary_union([Point(x, y).buffer(r, 12) for (x, y, r) in lobes if r > 0.8])
+    flat = abs(tx) > 0.6
+    if flat:            # sit it on the ground: nothing below the path (a soft flat base, not a row of round bottoms)
+        from shapely.geometry import Polygon
+        gx = np.linspace(min(P[:, 0]) - 2 * h, max(P[:, 0]) + 2 * h, 40)
+        o = np.argsort(P[:, 0])
+        gy = np.interp(gx, P[o, 0], P[o, 1]) + 0.04 * h
+        below = Polygon(np.vstack([np.stack([gx, gy], 1), [(gx[-1], gy.max() + 4 * h), (gx[0], gy.max() + 4 * h)]]))
+        U = U.difference(below)
+
+        def ground_fade(x, y):
+            g = np.interp(x, P[o, 0], P[o, 1])
+            return _ss((g - y) / (0.12 * h) - 0.3)
+    else:               # head-on: the front's foot is a soft line across the ground, not a row of hanging balls
+        from shapely.geometry import Polygon
+        F = np.array(feet + [(hx, hy)])
+        xs_ = np.linspace(F[:, 0].min() - h, F[:, 0].max() + h, 48)
+        bw = max(20.0, (xs_[1] - xs_[0]) * 1.5)
+        ys_ = np.array([F[np.abs(F[:, 0] - x) < bw, 1].max() if np.any(np.abs(F[:, 0] - x) < bw) else F[:, 1].max()
+                        for x in xs_])
+        ys_ = np.convolve(np.pad(ys_, 3, mode='edge'), np.ones(7) / 7, mode='valid') + 0.05 * h * hsx
+        U = U.difference(Polygon(np.vstack([np.stack([xs_, ys_], 1), [(xs_[-1], ys_.max() + 1e4), (xs_[0], ys_.max() + 1e4)]])))
+
+        def ground_fade(x, y):
+            return _ss((np.interp(x, xs_, ys_) - y) / (0.1 * h * hsx) - 0.3)
     items = []
-    for Q in outs:
-        items.append(('f', Q, occ, L))
-        items.append(('w', Q, SURGE, 0.8, L))
-        items.append(('s', Q, 2.2, 0.85, L + 0.2))
-    # dark near the ground, curls at the head
-    for i in range(0, n, 3):
-        x, y = G[i]
-        items.append(('w', ellpoly(x, y - h * 0.12, h * 0.5, h * 0.16, 14), DARK, 0.3 * dark, L + 0.1))
-    if rolls:
-        for j in range(5):
-            a = u * 4 + j * 1.3
-            rr = h * (0.22 + 0.04 * j)
-            cx = hx - dirv[0] * h * 0.2 * j
-            cy = hy - h * (0.35 + 0.18 * j)
-            items.append(('s', arc(cx, cy, rr, rr * 0.8, math.degrees(a), math.degrees(a) + 220, 16), 1.6, 0.7, L + 0.2))
-        for i in range(0, n - 4, 5):
-            x, y = G[i]
-            items.append(('s', arc(x, y - h * 0.4, h * 0.25, h * 0.15, 180 + 30 * math.sin(u + i), 320, 10), 1.2, 0.45, L + 0.2))
+    # dust kicked up ahead of the nose, and the low veil it trails (behind the body)
+    rd = np.random.default_rng(seed + 17)
+    for (off, kh) in heads:
+        dx_, dy_, ux, uy = at(-0.3 * h)
+        nx_, ny_ = _lat(ux, uy)
+        dx_ += nx_ * off; dy_ += ny_ * off
+        items.append(('w', ellpoly(dx_, dy_ - 0.06 * hh, 0.55 * hh * kh, 0.12 * hh * kh, 18), ASH, 0.28, L - 0.05))
+        items.append(('w', ellpoly(dx_ - ux * 0.2 * hh, dy_ - 0.1 * hh, 0.4 * hh * kh, 0.2 * hh * kh, 18), PUMICE_G, 0.18, L - 0.04))
+    # lofting ash: pale, outline-free, partly hidden behind the body
+    for j, (x, y, r, a) in enumerate(wisps):
+        if a > 0.04:
+            rw = np.random.default_rng(seed + 900 + j)
+            for q in range(3):
+                items.append(('w', ellpoly(x + rw.normal(0, r * 0.5), y + rw.normal(0, r * 0.3), r * rw.uniform(0.8, 1.4),
+                                           r * rw.uniform(0.5, 0.8), 14), ASH, 0.16 * a, L - 0.06 + 0.005 * q))
+    items += _billow_shading(lobes, U, L=L, scale=max(0.6, h / 260.0), night=0.3, ink=1.0, body=SURGE, body_a=0.78,
+                             shade=0.30 + 0.15 * dark, lift=0.30, detail=0.30, n_detail=36, outline_w=2.0,
+                             rng=np.random.default_rng(seed + 3), occ=occ, fade_fn=ground_fade, cres_min=0.17 * h)
+    # the dense dark base hugging the ground: stacked bands clipped to the cloud (head-on: the lower rim of the mass)
+    if not flat:
+        from shapely import affinity
+        for jj, (dy, ka) in enumerate(((0.45, 0.18), (0.25, 0.24), (0.12, 0.3))):
+            B = U.difference(affinity.translate(U, 0, -dy * h * max(1.0, hsx)))
+            for Q in _geo_polys(B, 15):
+                items.append(('w', Q, DARK, ka * (0.6 + 0.6 * dark), L + 0.15 + 0.01 * jj))
+        base_ell = []
+    for jj, (ky, ka) in enumerate(((1.5, 0.16), (1.0, 0.22), (0.55, 0.32))):
+        if not base_ell:
+            break
+        B = unary_union([Point(x, y).buffer(1, 8) if False else
+                         _ellipse_shape(x, y - ry * ky * 0.6, rx, ry * ky * 1.6) for (x, y, rx, ry) in base_ell])
+        for Q in _geo_polys(B.intersection(U), 15):
+            items.append(('w', Q, DARK, ka * (0.6 + 0.6 * dark), L + 0.15 + 0.01 * jj))
+    # speed streaks along the base, rushing back from the front
+    for j, (x, y, ux, uy, ln_, fr) in enumerate(streaks[::2]):
+        o = ((u * 2.2 + j * 0.37) % 1.0) * 0.5 * ln_
+        A = seg((x - ux * o, y - uy * o), (x - ux * (o + ln_), y - uy * (o + ln_)), 5)
+        items.append(('s', A, 1.5, 0.42 * (0.4 + 0.6 * fr), L + 0.21))
+    # the roll: curling strokes over the head
+    inner = U.buffer(-3)
+    from shapely.geometry import LineString
+    for (x, y, r, a0, a1) in curls:
+        A = arc(x, y, r, r * 0.85, min(a0, a1), max(a0, a1), 14)
+        for Q in _lines(LineString(A).intersection(inner)):
+            items.append(('s', Q, 1.7, 0.55, L + 0.22))
+    # flung grit ahead of the nose
+    for j in range(7):
+        ph = (u * 1.1 + j / 7) % 1.0
+        x, y, ux, uy = at(-(0.05 + 0.5 * ph) * h)
+        yy = y - hh * (0.05 + 0.3 * math.sin(math.pi * ph) * rd.uniform(0.4, 1.0))
+        rr = (2.0 + 2.5 * rd.random()) * max(0.7, hsx)
+        if spread > 0:
+            x += rd.uniform(-1, 1) * spread * hh * 2
+        items.append(('k', ellpoly(x, yy, rr, rr * 0.8, 6), 0.55 * (1 - ph), L + 0.23))
     return items
+
+
+def _lat(ux, uy):
+    """the sideways direction for a front travelling along (ux, uy): along the ground for a level path; straight
+    across the frame for a path that runs down the frame toward the camera"""
+    if abs(uy) > abs(ux):
+        return (1.0 if uy > 0 else -1.0), 0.0
+    return -uy, ux
+
+
+def _ellipse_shape(x, y, rx, ry):
+    from shapely.geometry import Polygon
+    return Polygon(ellpoly(x, y, max(1.0, rx), max(1.0, ry), 16))
 
 
 def surge_blind(u, box, k, L=FX):

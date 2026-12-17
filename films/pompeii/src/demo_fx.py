@@ -21,10 +21,10 @@ def col_build(sk, tod='noon'):
 
 def main():
     # 1. the column grows (trunk, then the pine), drifts, then sags and collapses at night
-    ents = frames(col_build, lambda an, u: fx.column_items(u, an['summit'], h=760, k=fx.column_grow(u, 0, 8), glow=0.8),
+    ents = frames(col_build, lambda an, u: fx.column_items(u, an['summit'], h=600, k=fx.column_grow(u, 0, 8), glow=0.8),
                   (1.5, 3.0, 5.0, 6.5, 8.0, 10.0), 'column_items(k=column_grow(u, 0, 8))')
     ents += frames(lambda sk: col_build(sk, 'night'),
-                   lambda an, u: fx.column_items(u, an['summit'], h=760, k=1.0, night=0.66, lightning=1.0, sag=min(1, u / 3),
+                   lambda an, u: fx.column_items(u, an['summit'], h=600, k=1.0, night=0.66, lightning=1.0, sag=min(1, u / 3),
                                                  collapse=max(0.0, (u - 2) / 3), seed=3), (0.5, 2.0, 3.5, 5.0, 6.5, 8.0),
                    'night: sag, collapse, lightning')
     sheet(ents, 'fx_column.jpg', cols=3)
