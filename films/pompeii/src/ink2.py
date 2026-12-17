@@ -1,6 +1,6 @@
-"""Ink engine for Lost Worlds / Myths in Ink (16:9). Lost Worlds film 1 (Pompeii): accent ink = ember orange #D9642B.
-Ink engine for Myths in Ink (16:9): warm brown-black reed-pen line on cream paper, earth washes, one red ink
-(pomegranate red) and a night mode (umber over the paper, lifted locally by GLOW washes: torchlight).
+"""Ink engine for Lost Worlds (16:9). Lost Worlds film 1 (Pompeii): accent ink = ember orange #D9642B.
+Warm brown-black reed-pen line on cream paper, earth washes, one accent ink (ember orange here; the API calls it red)
+and a night mode (umber over the paper, lifted locally by GLOW washes: torchlight).
 Forked from the Wisdom Tales engine (marker-on-white).
 
 Items, each on a layer (higher layers sit in front):

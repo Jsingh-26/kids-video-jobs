@@ -1,5 +1,5 @@
 """Lost Worlds (Glow Films): the film framework (timing, shots, camera, frames). Film 1: Pompeii, the Last Day.
-(Forked from Myths in Ink film 2, Ragnarok.)
+(The same framework as the channel's mythology films, with Lost Worlds timing: a title card and hour cards.)
 
 Timeline
   Narration time n: seconds in audio/lw-pompeii.wav (the joined voice parts).

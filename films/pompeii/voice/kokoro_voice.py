@@ -1,4 +1,4 @@
-"""Kokoro-82M narration for Pompeii (Dec 17: he picked Kokoro George for Myths in Ink).
+"""Kokoro-82M narration for Pompeii (Dec 17: the owner picked the free Kokoro voice George and asked for Pompeii to use it too).
 Setup from the voice test: kokoro 0.9.4 (misaki 0.9.4), hexgrad/Kokoro-82M, lang_code 'b', voice bm_george,
 speed 0.9, 24 kHz mono; ffmpeg loudnorm I=-16 TP=-1.5 LRA=11 on each part.
   python3 kokoro_voice.py names OUT.txt     phonemes for every capitalised word (plain and respelt), in context

@@ -1,6 +1,6 @@
 name: Narration (Kokoro George) - Lost Worlds (Pompeii)
 run-name: "Kokoro narration: pompeii (${{ github.sha }})"
-# Dec 17: he picked the free Kokoro voice George for Myths in Ink and asked to switch Pompeii too.
+# Dec 17: the owner picked the free Kokoro voice George and asked for Pompeii to use it too.
 # films/pompeii/review/kokoro-request.txt, last line: "names" (phoneme check, writes review/kokoro-names.txt)
 # or "parts: A-B" (voices parts A..B into audio/pompeii/, replacing the Gemini parts, then checks and joins).
 on:

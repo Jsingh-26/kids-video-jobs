@@ -1,8 +1,9 @@
-"""Deterministic checks on a finished Myths in Ink build, before any reviewer sees it (Craft Studio's video gates).
+"""Deterministic checks on a finished Lost Worlds build (film 1, Pompeii), before any reviewer sees it (Craft Studio's
+video gates).
 
     python3 films/pompeii/qc.py OUT_DIR
 
-OUT_DIR holds film.mp4, captions.en.srt, short1-3.mp4 and shorts.json (finish.py + shorts.py). Writes OUT_DIR/qc/:
+OUT_DIR holds film.mp4, captions.en.srt, short1.mp4 and shorts.json (finish.py + shorts.py; this film has one Short). Writes OUT_DIR/qc/:
 report.txt (PASS / FAIL / NOTE per gate), cuts_NN.jpg (frames 0.5 s before and after every cut, six cuts a sheet) and
 transcript.txt. Never exits non-zero: the report is the result.
 
@@ -61,6 +62,10 @@ for k in (1, 2, 3):
     if os.path.exists(p):
         i, tp = loud(p)
         say(f'loudness short{k}', abs(i + 16) <= 1.0 and tp <= -1.0, f'{i:.1f} LUFS, true peak {tp:.1f} dBTP (want -16 +/-1)')
+        sd = float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p).stdout)
+        wh = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of',
+                 'csv=p=0', p).stdout.strip()
+        say(f'length short{k}', sd < 60.0 and wh == '1080,1920', f'{sd:.1f} s, {wh} (want under 60 s, 1080x1920 vertical)')
 
 # ------------------------------------------------------------------ black and frozen stretches
 dur = float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', FILM).stdout)

@@ -1,6 +1,6 @@
 """Lost Worlds, film 1 (Pompeii): the drawn locations (plan 5c, S1-S15 and the one-off settings).
 
-Calling convention (the Myths in Ink sets convention, kept so chapter builders work the same way):
+Calling convention (the house sets convention, kept so chapter builders work the same way):
 
     set_xxx(sk, variant, t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='noon', ash=0.0,
             pale=False, seed=..., **kw)

@@ -1,11 +1,13 @@
-"""The three vertical Shorts of Myths in Ink film 2 (Pompeii), cut from the finished film (no new drawing).
-Film 2: a Short can join several stretches of the film (segs), as plan section 7 asks.
+"""The vertical Short of Lost Worlds film 1 (Pompeii), cut from the finished film (no new drawing). ONE Short goes out
+with this film (script section 7, Short 1: "The only eyewitness to Pompeii was 17"); it is posted on YouTube and as an
+Instagram Reel, so nothing on it is YouTube-only. A Short can join several stretches of the film (segs).
 
   python3 shorts.py FILM_OUT_DIR      (the folder finish.py wrote: film.mp4, voice_stem.wav, music_stem.wav)
-Writes short1.mp4, short2.mp4, short3.mp4 (1080x1920, under 60 s) and shorts.json (ranges and layout facts).
+Writes short1.mp4 (1080x1920, under 60 s) and shorts.json (ranges and layout facts).
 Layout on the 1080x1920 frame: hook text in the top band (y 250-400), the film's picture in the middle (a centre crop for
 drawn scenes, the whole width for cards and maps), the spoken words as large captions under the picture (y 1380-1490),
-all inside the phone's safe area (12% top, 22% bottom); a 3 s end card.
+all inside the phone's safe area (12% top, 22% bottom); an end card of up to 3 s (shortened so the Short stays under
+60 s).
 """
 import json, os, subprocess, sys
 import numpy as np
@@ -23,7 +25,7 @@ FPS = 24
 W, H = 1080, 1920
 PAPER = (241, 230, 208)
 INK = (43, 29, 20)
-RED = (47, 107, 79)      # film 2 accent: mistletoe green
+RED = (217, 100, 43)     # Lost Worlds film 1 accent: ember orange (the rule under the hook and on the end card)
 FD = os.path.join(HERE, 'fonts')
 
 
@@ -51,46 +53,38 @@ def font(name, size, bold=False):
 
 
 SHORTS = [
-    dict(name='short1', hook=['THE GODS', 'WERE TOLD'], sub=None,
-         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(75) - 0.2, T.pe(75) + 0.6)], last_part=75,
-         title='Odin knew exactly how he would die',
-         # the opening of shot 001 is the gate still inking in on dark paper: hold the finished cover (with a slow
-         # push) through "Odin, chief of the Norse gods" and dissolve to the live drawing once the set is up (fix 2)
-         cover=3.9, dissolve=0.7, push=0.05),
-    dict(name='short2', hook=['THE WOLF', 'AND THE SUN'], sub=None,
-         segs=[(T.ps(31) - 0.3, T.pe(32) + 0.5), (T.ps(66) - 0.2, T.pe(66) + 0.6)], last_part=66,
-         title='The wolf that swallows the sun'),
-    dict(name='short3', hook=['TWO PEOPLE', 'SURVIVE RAGNAROK'], sub=None,
-         segs=[(T.ps(50) - 0.3, T.pe(50) + 0.5), (T.ps(64) - 0.2, T.pe(65) + 0.6)], last_part=65,
-         title='Two people survive Pompeii'),
+    # script 7, Short 1: p1, p2, p4 and the first sentence of p5 (about 109 words), from the cold open
+    dict(name='short1', hook=['THE ONLY EYEWITNESS', 'TO POMPEII WAS 17.'], sub=None,
+         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(4) - 0.2, T.sent_end(5, 1) + 0.6)], last_part=5,
+         title='The only eyewitness to Pompeii was 17',
+         # shot 001 opens on the parapet still inking: the Short's first seconds hold the finished picture (the mother
+         # pointing, the thin stroke rising) under the hook, then dissolve to the live drawing
+         cover=2.4, dissolve=0.6, push=0.05),
 ]
-END = 3.0
+END = 3.0            # the end card's length when there is room; shortened (never under 1.5 s) to keep a Short under 60 s
+MAX_SHORT = 59.4
 COVER = 1.2          # seconds the finished first picture shows before the live drawing
-WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'calendar', 'tree', 'ticks', 'lines',
-              'book', 'desk', 'frieze', 'title', 'leaf', 'table', 'roundel')
+WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'calendar', 'strip', 'title', 'diagram')
 
 
-# shots whose drawing spreads across the whole frame (roundels in a row, a procession), and every shot with a quote
-# line, a table or labels near the frame's edges: show them whole (fix 2: 065 table, 066/103/614 quote lines)
-WIDE_SHOTS = ('039 ', '601 ', '602 ', '605 ', '606 ', '065 ', '066 ', '103 ', '610 ', '614 ')
+# shots whose drawing spreads across the whole frame: show them whole
+WIDE_SHOTS = ()
 
-# Crop table (fix 2), by shot number: (cw, cx). The tall window shows a cw x 1080 piece of the 1920x1080 frame centred
+# Crop table, by shot number: (cw, cx). The tall window shows a cw x 1080 piece of the 1920x1080 frame centred
 # on film x = cx. cw 933 fills the 1080x1250 window; a wider cw (a 'mid' crop) is scaled to 1080 wide and so is shorter,
 # for a pair of subjects that 933 px cannot hold. cx may be a list of (fraction of the shot, cx) keys: the window then
 # follows the subject with an eased pan (fractions, not seconds, so the keys survive the real-voice retiming).
-# Subject spans were read off film frames (films/pompeii/devtools/short_preview.py --raw).
+# Subject spans read off film frames (films/pompeii/devtools/short_preview.py --raw), with the column reframed for
+# height (script 7: it suits vertical).
 CROP = {
-    '001': (1300, [(0.0, 900), (0.45, 820), (1.0, 720)]),  # gate, the rider coming in; horse 77-500, Odin 480-615, Seeress 1150-1270
-    '002': (1200, [(0.0, 800), (0.25, 860), (0.55, 950), (0.85, 1180), (1.0, 1230)]),   # Odin and the Seeress, camera pans
-    '703': (1400, 950),             # Odin rides (horse 115-940), the label line 650-1595, the wolf comes in at the right
-    '062': (933, 1040),             # maiden and sun 1110-1470; the wolf runs in from the left
-    '063': (1500, [(0.0, 1170), (0.48, 1170), (0.68, 750), (1.0, 750)]),   # jaws on the sun, then the moon (180-300)
-    '064': (933, 1000),             # the houses under the stars
-    '613': (1150, 780),             # wolf 250-595, the sun pair 825-1150, the daughter-sun 1040-1290
-    '102': (933, 1060),             # Surt 790-1115 and his sword swung down to 1460
-    '609': (1050, 1060),            # Lif and Lifthrasir 840-1100, their name labels 660-1460
-    '611': (933, 1000),             # leaf, dew drop 1012-1080, fingertips to 1290
-    '612': (1480, [(0.0, 900), (0.4, 900), (0.6, 1170), (1.0, 1170)]),     # the pair (564-920), then the many to 1905
+    '001': (1100, [(0.0, 1000), (0.6, 1060), (1.0, 1120)]),   # the mother at the parapet, the far mountain
+    '002': (1100, [(0.0, 1000), (1.0, 1120)]),                # the admiral joins her; the stroke rises
+    '003': (933, 960),                                        # the column climbing (tall, centred on it)
+    '004': (1200, [(0.0, 900), (1.0, 1060)]),                 # the crown spreads; the pine beside it
+    '005': (1000, 900),                                       # the boy apart with his scroll
+    '009': (1100, [(0.0, 980), (1.0, 820)]),                  # the admiral down the steps
+    '010': (1000, 960),                                       # the boy back at his table
+    '011': (1200, [(0.0, 760), (1.0, 1160)]),                 # the writing line becomes the shore
 }
 TALL_W = 933
 
@@ -266,11 +260,11 @@ def end_card():
     fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
     end = Image.new('RGB', (W, H), PAPER)
     de = ImageDraw.Draw(end)
-    centered(de, 700, 'Full film:', fend1, INK)
-    centered(de, 770, 'Pompeii,', fend1, INK)
-    centered(de, 830, 'the whole story', fend1, INK)
+    centered(de, 690, 'Full film:', fend1, INK)
+    centered(de, 760, 'Pompeii,', fend1, INK)
+    centered(de, 820, 'the last day, hour by hour', fend1, INK)
     de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
-    centered(de, 975, 'Myths in Ink', fend2, INK)
+    centered(de, 975, 'Lost Worlds', fend2, INK)
     centered(de, 1085, 'Subscribe for more', fend1, INK)
     return end
 
@@ -279,6 +273,7 @@ def make(S):
     segs = S['segs']
     t0, t1 = segs[0][0], segs[-1][1]
     dur = sum(b - a for a, b in segs)
+    END = max(1.5, min(globals()['END'], MAX_SHORT - dur))     # the end card gives way first, so the Short stays < 60 s
     P = plan(S)
     tmp = os.path.join(D, S['name'] + '.raw.mp4')
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
@@ -337,7 +332,8 @@ def make(S):
     open(os.path.join(D, S['name'] + '.txt'), 'w').write('Narration of this Short, as read:\n\n' + ' '.join(w[0] for a, b in segs for w in words_between(a, b)) + '\n')
     voiced = T.k_real >= S['last_part']
     return dict(name=S['name'], title=S['title'], voiced=voiced, film_from=round(t0, 2), film_to=round(t1, 2),
-                seconds=round(dur + END, 2), hook=S['hook'], layout=facts)
+                seconds=round(dur + END, 2), under_60=dur + END < 60.0, end_card_s=round(END, 2), hook=S['hook'],
+                layout=facts)
 
 
 if __name__ == '__main__':

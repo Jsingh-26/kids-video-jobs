@@ -1,8 +1,8 @@
-"""Draw Myths in Ink film 1 (Persephone and Hades), 1920x1080, 24 fps, picture only.
+"""Draw Lost Worlds film 1 (Pompeii: The Last Day, Hour by Hour), 1920x1080, 24 fps, picture only.
 
   python3 render.py plan N            -> JSON list of N chunks [{"i", "f0", "f1"}] split at shot starts, balanced by frames
   python3 render.py chunk F0 F1 OUT   -> draws frames F0..F1-1 to OUT (near-lossless H.264), using every CPU
-  python3 render.py info              -> duration, frames, chapter card times (JSON)
+  python3 render.py info              -> duration, frames, title and hour card times (JSON)
 Run from films/pompeii/. The voice timings in src/narration.words.json decide every cut (see src/myth.py).
 """
 import json, math, os, subprocess, sys, time
@@ -42,7 +42,8 @@ def main():
     cmd = sys.argv[1]
     if cmd == 'info':
         print(json.dumps({'dur': T.DUR, 'frames': N, 'real_voice': T.real, 'k_real': T.k_real,
-                          'cards': {v: T.card_start(k) for k, v in myth.CHAPTERS.items()}}))
+                          'title': T.title_start(), 'cards': {v: T.card_start(k) for k, v in myth.CHAPTERS.items()},
+                          'handoff': T.ps(myth.HANDOFF)}))
     elif cmd == 'plan':
         n = int(sys.argv[2])
         starts = sorted(set(int(round(s.start * FPS)) for s in myth.film()))

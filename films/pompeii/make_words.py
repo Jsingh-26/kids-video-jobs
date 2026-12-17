@@ -1,4 +1,4 @@
-"""src/narration.words.json for Myths in Ink film 1: the script's own words (scripts/lw-pompeii-pN.txt, in order),
+"""src/narration.words.json for Lost Worlds film 1 (Pompeii): the script's own words (scripts/lw-pompeii-pN.txt, in order),
 each timed from Whisper's word timestamps (src/narration.whisper.json, on the joined voice). While parts are still
 missing, Whisper ran on the partial join of p1..pk, and only those parts' words are written.
 Run from films/pompeii/: python3 make_words.py"""

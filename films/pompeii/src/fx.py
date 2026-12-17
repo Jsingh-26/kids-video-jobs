@@ -68,6 +68,119 @@ def column_grow(u, t0, t1):
     return _ss((u - t0) / max(1e-6, t1 - t0))
 
 
+# =================================================================== shared: soft shading of a billowing union of lobes
+def _geo_polys(g, min_area=30.0):
+    """shapely geometry -> list of exterior rings (numpy), largest first"""
+    if g is None or g.is_empty:
+        return []
+    gs = list(g.geoms) if hasattr(g, 'geoms') else [g]
+    out = []
+    for p in gs:
+        if getattr(p, 'geom_type', '') == 'Polygon' and p.area > min_area:
+            out.append((p.area, np.asarray(p.exterior.coords, float)))
+        elif hasattr(p, 'geoms'):
+            out += [(q.area, np.asarray(q.exterior.coords, float)) for q in p.geoms
+                    if getattr(q, 'geom_type', '') == 'Polygon' and q.area > min_area]
+    out.sort(key=lambda t: -t[0])
+    return [P for _, P in out]
+
+
+def _lines(g):
+    if g is None or g.is_empty:
+        return []
+    gs = list(g.geoms) if hasattr(g, 'geoms') else [g]
+    out = []
+    for q in gs:
+        if q.geom_type == 'LineString' and q.length > 4:
+            out.append(np.asarray(q.coords, float))
+        elif hasattr(q, 'geoms'):
+            out += _lines(q)
+    return out
+
+
+def _billow_shading(lobes, U, light=(-0.62, -0.78), L=FX, scale=1.0, night=0.0, ink=1.0, body=ASH, body_a=0.55,
+                    shade=0.34, lift=0.30, detail=0.34, n_detail=40, outline_w=2.1, rng=None, outline=True,
+                    occ=0.92, fade_fn=None):
+    """the ink-and-wash treatment shared by the column and the surge: U = the shapely union of the lobes.
+    - an occluder and a body wash over the whole silhouette
+    - the shadow side: each lobe's crescent away from the light (lobe minus itself pushed toward the light), and a
+      broad rim of the whole mass away from the light -> two stacked umber washes (soft: washes are painted at 1/4)
+    - a lifted rim toward the light (HIC) so the billows read as round
+    - short broken inner contour strokes along the lit top of lobes that lie INSIDE the mass (the cauliflower), clipped
+      to the mass, never whole circles
+    - a broken outline whose weight and tone vary along it; fade_fn(x, y) -> 0..1 thins it (a tail dissolving)"""
+    from shapely import affinity
+    from shapely.geometry import Point
+    items = []
+    rng = rng or np.random.default_rng(0)
+    lx, ly = light
+    outs = _geo_polys(U)
+    if not outs:
+        return items
+    for P in outs:
+        items.append(('f', P, occ, L))
+        items.append(('w', P, body, body_a, L))
+    rs = np.array([r for (_, _, r) in lobes]) if lobes else np.array([10.0])
+    rmed = float(np.median(rs))
+    # 1. broad shadow rim: the mass minus itself pushed toward the light
+    d = rmed * 0.55
+    rim = U.difference(affinity.translate(U, lx * d, ly * d))
+    for P in _geo_polys(rim, 20):
+        items.append(('w', P, DARK, shade * (0.85 + 0.3 * night), L + 0.10))
+    # 2. per-lobe crescents (cauliflower volume), only where the lobe is inside the mass
+    cres = []
+    for (x, y, r) in lobes:
+        if r < 3:
+            continue
+        c = Point(x, y).buffer(r, 10)
+        c2 = Point(x + lx * r * 0.42, y + ly * r * 0.42).buffer(r * 0.92, 10)
+        cres.append(c.difference(c2))
+    if cres:
+        from shapely.ops import unary_union
+        CR = unary_union(cres).intersection(U)
+        for P in _geo_polys(CR, 12):
+            items.append(('w', P, UMBERW, shade * 0.55, L + 0.11))
+    # 3. lifted rim toward the light
+    if lift > 0:
+        lit = U.difference(affinity.translate(U, -lx * d * 0.6, -ly * d * 0.6))
+        for P in _geo_polys(lit, 20):
+            items.append(('w', P, HIC, lift * (1 - 0.8 * night), L + 0.12))
+    # 4. inner contour strokes on lobe tops (inside the mass only)
+    if detail > 0 and lobes:
+        inner = U.buffer(-max(2.0, rmed * 0.12))
+        idx = rng.permutation(len(lobes))[:n_detail]
+        for i in idx:
+            x, y, r = lobes[i]
+            if r < 6:
+                continue
+            a0 = math.degrees(math.atan2(ly, lx)) - 55 + rng.uniform(-15, 15)
+            A = arc(x, y, r, r, a0, a0 + rng.uniform(70, 110), 12)
+            from shapely.geometry import LineString
+            for Q in _lines(LineString(A).intersection(inner)):
+                items.append(('s', Q, 1.15 * max(0.6, scale) ** 0.5, detail * ink * rng.uniform(0.7, 1.0), L + 0.2))
+    # 5. broken outline
+    if outline:
+        for P in outs:
+            n = len(P)
+            step = max(6, n // 18)
+            for i0 in range(0, n - 1, step):
+                Q = P[i0:min(n, i0 + step + 1)]
+                if len(Q) < 2:
+                    continue
+                f = 1.0 if fade_fn is None else float(fade_fn(*Q[len(Q) // 2]))
+                if f < 0.06:
+                    continue
+                a = (0.62 + 0.3 * rng.random()) * ink * f
+                items.append(('s', Q, outline_w * max(0.6, scale) ** 0.5 * (0.75 + 0.45 * rng.random()), a, L + 0.2))
+    return items
+
+
+def _lobes_union(lobes, n=12):
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    return unary_union([Point(x, y).buffer(r, n) for (x, y, r) in lobes if r > 0.8])
+
+
 # =================================================================== the column
 def _union_outline(circles, n=14):
     """outline polygons of a union of circles (x, y, r): shapely when present, else a convex-ish envelope"""
@@ -91,101 +204,215 @@ def _union_outline(circles, n=14):
         return [np.array(out)]
 
 
-def _column_circles(u, base, h, k, wind, spread, seed, scale, sag, collapse):
+def _col_width(f, scale):
+    return (24 + 140 * f ** 1.15) * scale
+
+
+def _column_lobes(u, base, h, k, wind, spread, seed, scale, sag, collapse, flank):
+    """the lobes (x, y, r) of the column at time u. Everything that moves is a continuous function of u (lobes rise
+    up the trunk and drift out along the crown on looping phases, swelling in and shrinking out inside the mass),
+    so nothing pops between frames."""
     rng = np.random.default_rng(seed)
     bx, by = base
-    out = []
     trunk_k = min(1.0, k / 0.72)
-    top = by - h * 0.78 * trunk_k
-    w0 = 26 * scale
-    n = 46
+    H = h * 0.78
+
+    def cx(f):
+        return bx + wind * (f ** 2.2) * 70 * scale
+
+    def cy(f):
+        return by - H * f
+
+    lobes, tail = [], []
+    # trunk core: a column of overlapping discs, breathing slowly
+    n = 30
     for i in range(n):
-        f = i / (n - 1)
-        if f > trunk_k:
-            break
-        y = by - h * 0.78 * f
-        lean = wind * (f ** 2.2) * 60 * scale
-        w = w0 + 120 * scale * f ** 1.1
-        ph = rng.uniform(0, 6.28)
-        drift = (u * 0.22 + rng.uniform(0, 1)) % 1.0
-        for side in (-1, 1):
-            r = w * (0.55 + 0.25 * math.sin(u * 0.9 + ph + side)) * (1 + 0.15 * sag * f)
-            x = bx + lean + side * w * (0.55 + 0.3 * sag * f) + rng.normal(0, 4 * scale)
-            out.append((x, y - drift * 20 * scale, r))
-        out.append((bx + lean, y, w * 0.9))
-    if k > 0.72:      # the crown: a flat umbrella pushed downwind
+        f = trunk_k * i / (n - 1)
+        w = _col_width(f, scale) * (1 + 0.12 * sag * f)
+        lobes.append((cx(f), cy(f), w * (0.80 + 0.05 * math.sin(u * 0.8 + i * 1.9))))
+    # edge billows climbing the trunk on looping phases
+    N = 11
+    for side in (-1, 1):
+        for j in range(N):
+            rj = np.random.default_rng(seed * 131 + j * 7 + (side > 0))
+            p = (u * 0.055 * rj.uniform(0.8, 1.2) + j / N + 0.5 * (side > 0) / N) % 1.0
+            f = p
+            if f > trunk_k:
+                continue
+            w = _col_width(f, scale) * (1 + 0.15 * sag * f)
+            env = math.sin(math.pi * p) ** 0.7 * _ss((trunk_k - f) / 0.1 + 0.05)
+            r = w * rj.uniform(0.40, 0.58) * env
+            x = cx(f) + side * w * (0.55 + 0.30 * sag * f) * rj.uniform(0.85, 1.05)
+            lobes.append((x, cy(f) + rj.normal(0, 4 * scale), r))
+    # the rising head while the trunk is still climbing (a cauliflower cap)
+    if k < 0.78:
+        f = trunk_k
+        w = _col_width(f, scale)
+        g = 1 - _ss((k - 0.66) / 0.12)
+        for j in range(6):
+            a = math.radians(200 + 140 * j / 5) + 0.25 * math.sin(u * 0.9 + j)
+            rr = w * (0.55 + 0.12 * math.sin(u * 1.3 + j * 2.1)) * g
+            lobes.append((cx(f) + math.cos(a) * w * 0.55, cy(f) + math.sin(a) * w * 0.45, rr))
+        lobes.append((cx(f), cy(f), w * 0.95 * g + 1))
+    top = cy(trunk_k)
+    # the crown: a dome over the trunk and a flat umbrella pushed downwind; lobes drift outward on looping phases
+    if k > 0.72:
         c = _ss((k - 0.72) / 0.28)
-        cx = bx + wind * 60 * scale
-        cy = top - 30 * scale
-        ext_r = (300 + 900 * c * spread) * scale
-        ext_l = (180 + 260 * c * spread) * scale
-        th = (70 + 70 * c) * scale
-        m = 34
-        for i in range(m):
-            f = i / (m - 1)
-            dx = -ext_l + (ext_l + ext_r) * f
-            x = cx + wind * dx
-            thick = th * (1 - 0.55 * abs(f - 0.25) ** 1.4)
-            sagd = (dx / max(1, ext_r)) ** 2 * 60 * scale * (0.4 + sag)
-            ph = rng.uniform(0, 6.28)
-            r = thick * (0.7 + 0.25 * math.sin(u * 0.7 + ph))
-            out.append((x + 10 * math.sin(u * 0.3 + ph) * scale, cy + sagd - rng.uniform(0, th * 0.6), r))
-            out.append((x, cy + sagd + th * 0.35, r * 0.75))
-    if collapse > 0:    # one flank peels away and slides down the outside of the trunk
+        wt = _col_width(1.0, scale)
+        ox, oy = cx(1.0), top - 10 * scale
+        ext_r = (260 + 940 * c * spread) * scale
+        ext_l = (150 + 260 * c * spread) * scale
+        th0 = (62 + 78 * c) * scale
+        dome = wt * (0.95 + 0.4 * c)
+        for j in range(8):        # the overshooting dome where the trunk punches into the crown
+            a = math.radians(185 + 170 * j / 7)
+            lobes.append((ox + math.cos(a) * dome * 0.6 + wind * 10 * scale,
+                          oy - 30 * scale * c + math.sin(a) * dome * 0.5 + 6 * scale * math.sin(u * 0.7 + j),
+                          dome * (0.48 + 0.07 * math.sin(u * 0.9 + 2 * j))))
+        lobes.append((ox, oy, dome * 0.9))
+
+        def crown_y(e):       # the crown's centre line: level over the trunk, drooping slowly downwind
+            return oy + (e ** 1.6) * 90 * scale * (0.6 + sag) * c
+
+        for side, ext, M, sp in ((wind, ext_r, 26, 0.03), (-wind, ext_l, 10, 0.018)):
+            for j in range(M):
+                rj = np.random.default_rng(seed * 977 + j * 13 + (side > 0) * 500)
+                p = (u * sp + j / M) % 1.0
+                e = p ** 0.9
+                dx = side * ext * e
+                thick = th0 * (1.25 - 0.75 * e) if side == wind else th0 * (1.1 - 0.6 * e)
+                env = min(1.0, (1 - p) / 0.22) ** 0.8
+                x = ox + dx
+                yc = crown_y(e)
+                dst = tail if (e > (0.8 if side == wind else 0.82)) else lobes
+                # billows on the top surface
+                dst.append((x, yc - thick * rj.uniform(0.15, 0.45), thick * rj.uniform(0.5, 0.78) * env))
+                # the body
+                dst.append((x + side * thick * 0.2, yc + thick * 0.05, thick * 0.55 * env))
+                # the flatter underside, with soft hanging bulges
+                dst.append((x + side * thick * 0.35, yc + thick * rj.uniform(0.32, 0.45), thick * rj.uniform(0.3, 0.42) * env))
+    if collapse > 0:    # a flank of the column fails: a skirt of billows slides down outside the trunk and runs out along the ground
         c = _ss(collapse)
-        side = -wind
-        for i in range(16):
-            f = i / 15
-            y = top + (by - top) * (0.1 + 0.85 * f * c)
-            x = bx + side * (70 + 160 * f) * scale * (0.6 + c)
-            r = (70 + 60 * (1 - f)) * scale * (0.5 + 0.7 * c)
-            out.append((x, y, r))
-    return out, top
+        for side, amt in ((-wind, 1.0), (wind, 0.4)):
+            fs = 0.5
+            w_s = _col_width(fs, scale)
+            P0 = (cx(fs) + side * w_s * 0.7, cy(fs))
+            P1 = (bx + side * _col_width(0.12, scale) * 2.4, by - 20 * scale)
+            run = (120 + 340 * amt) * scale
+            P2 = (bx + side * run, by + flank * run - 10 * scale)
+            seg_l = [math.hypot(P1[0] - P0[0], P1[1] - P0[1]), math.hypot(P2[0] - P1[0], P2[1] - P1[1])]
+            tot = sum(seg_l)
+            front = c * tot
+            m = 26
+            for j in range(m):
+                s_ = front * j / (m - 1)
+                if s_ <= seg_l[0]:
+                    q = s_ / seg_l[0]
+                    x = P0[0] + (P1[0] - P0[0]) * q
+                    y = P0[1] + (P1[1] - P0[1]) * q
+                else:
+                    q = (s_ - seg_l[0]) / seg_l[1]
+                    x = P1[0] + (P2[0] - P1[0]) * q
+                    y = P1[1] + (P2[1] - P1[1]) * q
+                rj = np.random.default_rng(seed * 31 + j + (side > 0) * 99)
+                grow = 0.55 + 0.45 * (s_ / max(1.0, tot))
+                head = _ss((j / (m - 1) - 0.55) / 0.45)        # the running front is the tallest part
+                r = (48 + 26 * rj.random() + 8 * math.sin(u * 1.5 + j)) * scale * grow * (0.55 + 0.55 * amt) * (0.6 + 0.4 * c)
+                r *= 1 + 0.35 * head
+                lobes.append((x + side * r * 0.2, y - r * 0.65, r))
+                lobes.append((x - side * r * 0.35, y - r * (1.25 + 0.3 * rj.random()), r * rj.uniform(0.6, 0.85)))
+                lobes.append((x + side * r * 0.5, y - r * (1.9 + 0.4 * rj.random()), r * rj.uniform(0.45, 0.65) * (0.6 + 0.6 * head)))
+                if s_ <= seg_l[0]:     # the curtain is wide where it falls past the trunk
+                    lobes.append((x - side * r * 0.9, y - r * 0.2, r * 0.9))
+    return lobes, tail, top
 
 
 def column_items(u, base, h=820, k=1.0, wind=1, spread=1.0, dark=0.5, glow=0.8, collapse=0.0, night=0.0, lightning=0.0,
-                 seed=1, L=FX, scale=1.0, sag=0.0, ink=1.0):
+                 seed=1, L=FX, scale=1.0, sag=0.0, ink=1.0, fallout=0.5, flank=0.32):
+    """the eruption column (see the module docstring). New optional args: fallout 0..1 the grey veil of ash raining
+    out under the downwind crown; flank: the slope (dy/dx) of the mountain's side that a collapse runs down."""
     if k <= 0.005:
         return []
-    circles, top = _column_circles(u, base, h, k, wind, spread, seed, scale, sag, collapse)
-    outs = _union_outline(circles)
-    items = []
+    lobes, tail, top = _column_lobes(u, base, h, k, wind, spread, seed, scale, sag, collapse, flank)
     rng = np.random.default_rng(seed + 100)
-    for P in outs:
-        items.append(('f', P, 0.92, L))
-        items.append(('w', P, ASH, 0.55 + 0.15 * night, L))
-        items.append(('s', P, 2.2 * scale ** 0.5, 0.85 * ink, L + 0.2))
-    # internal drift: curls on some lobes, blotches (pale and dark)
-    for j, (x, y, r) in enumerate(circles[::3]):
-        ph = (u * 0.15 + j * 0.37) % 1.0
-        if rng.random() < 0.5:
-            a0 = rng.uniform(180, 260)
-            items.append(('s', arc(x, y - ph * 10, r * 0.55, r * 0.45, a0, a0 + 120, 10), 1.2 * scale ** 0.5, 0.45 * ink,
-                          L + 0.2))
-        if rng.random() < dark * 0.6:
-            items.append(('w', ellpoly(x + r * 0.2, y + r * 0.1, r * 0.7, r * 0.55, 14), DARK, 0.22 * dark, L + 0.1))
-        elif rng.random() < 0.3:
-            items.append(('w', ellpoly(x - r * 0.2, y - r * 0.2, r * 0.5, r * 0.4, 14), HIC, 0.25, L + 0.1))
-    # ember at the base (the accent)
+    bx, by = base
+    items = []
+    U = _lobes_union(lobes)
+    # the fallout veil under the downwind crown: soft streaks of grey that fade toward the ground (behind the column)
+    if fallout > 0 and k > 0.8:
+        c = _ss((k - 0.8) / 0.2)
+        xs = [x for (x, y, r) in lobes + tail if (x - bx) * wind > 220 * scale]
+        if xs:
+            x_a, x_b = (min(xs), max(xs)) if wind > 0 else (max(xs), min(xs))
+            rv = np.random.default_rng(seed + 31)
+            nst = 15
+            for j in range(nst):
+                f0 = (j + rv.uniform(0.1, 0.9)) / nst
+                xm = x_a + (x_b - x_a) * f0
+                wv = abs(x_b - x_a) / nst * rv.uniform(0.35, 0.7)
+                y0 = top + (40 + 60 * f0) * scale
+                full = (by - y0) * rv.uniform(0.75, 1.15) + 40 * scale * math.sin(u * 0.35 + j)
+                for q, kk in ((0.35, 0), (0.55, 1), (0.78, 2), (1.0, 3)):
+                    y1 = y0 + full * q
+                    sk_ = wind * (y1 - y0) * 0.22        # sheared by the wind
+                    yy = np.linspace(y0, y1, 6)
+                    wob = np.sin(yy * 0.01 + j + u * 0.3) * wv * 0.25
+                    tp = 1 - 0.85 * ((yy - y0) / max(1, y1 - y0)) ** 1.5      # taper to a soft point
+                    left = np.stack([xm - wv * tp + wob + wind * (yy - y0) * 0.22, yy], 1)
+                    right = np.stack([xm + wv * tp + wob + wind * (yy - y0) * 0.22, yy], 1)
+                    P = np.vstack([left, right[::-1]])
+                    a_ = fallout * c * (0.04 + 0.025 * math.sin(u * 0.6 + 2.1 * j) + 0.03 * f0)
+                    items.append(('w', P, ASH, a_, L - 0.3 + 0.01 * kk))
+    # the dissolving tail of the crown: wash only, fading out downwind
+    tail = [t_ for t_ in tail if t_[2] > 14 * scale]
+    if tail:
+        UT = _lobes_union(tail)
+        for P in _geo_polys(UT.difference(U.buffer(2)), 20):
+            items.append(('w', P, ASH, 0.35 + 0.1 * night, L - 0.1))
+    shade = 0.30 + 0.12 * dark
+    items += _billow_shading(lobes, U, L=L, scale=scale, night=night, ink=ink, body=ASH, body_a=0.5 + 0.18 * night,
+                             shade=shade, lift=0.32, detail=0.26, n_detail=26, rng=rng,
+                             fade_fn=lambda x, y: 1.0 - 0.75 * _ss(((x - bx) * wind / max(1.0, 900 * scale * spread)) - 0.2))
+    # darker, denser trunk near the vent (lithics): stacked bands clipped to the mass, so it darkens smoothly downward
+    trunk_k = min(1.0, k / 0.72)
+    w0 = _col_width(0.0, scale)
+    Hh = h * 0.78 * trunk_k
+    from shapely.geometry import Polygon as _Pg
+    for jj, fr in enumerate((0.55, 0.38, 0.24, 0.12)):
+        wc = _col_width(fr * trunk_k, scale) * 1.6
+        band = _Pg([(bx - wc - 40 * scale, by + 20 * scale), (bx - wc, by - Hh * fr), (bx + wc + wind * 20 * scale, by - Hh * fr),
+                    (bx + wc + 40 * scale, by + 20 * scale)]).intersection(U)
+        for P in _geo_polys(band, 10):
+            items.append(('w', P, DARK, (0.08 + 0.07 * dark) * (1 + 0.3 * jj), L + 0.13 + 0.002 * jj))
+    for j, (x, y, r) in enumerate(lobes[::5]):
+        if rng.random() < dark * 0.4:
+            Bl = _Pg(ellpoly(x + r * 0.15, y + r * 0.2, r * 0.55, r * 0.4, 14)).intersection(U)
+            for P in _geo_polys(Bl, 10):
+                items.append(('w', P, DARK, 0.12 * dark, L + 0.14))
+    # ember at the base (the accent): a soft underglow hugging the vent and a flickering fountain of short strokes
     if glow > 0:
-        bx, by = base
         g = glow * (0.85 + 0.15 * math.sin(u * 5.3))
-        gw = 40 * scale
-        P = np.array([(bx - gw * 1.6, by + 4), (bx - gw * 0.8, by - 40 * scale), (bx, by - 70 * scale * g),
-                      (bx + gw * 0.8, by - 40 * scale), (bx + gw * 1.6, by + 4)])
-        items.append(('q', smooth(*P), 0.55 * g, L + 0.3))
-        for jj, (kr, ka) in enumerate(((1.0, 0.14), (0.72, 0.18), (0.48, 0.24))):
-            items.append(('w', ellpoly(bx, by - 26 * scale, gw * 2.0 * kr, 44 * scale * kr, 18), (217, 120, 64 + jj), ka * g,
-                          L + 0.1))
-        for j in range(3):
-            a = -math.pi / 2 + (j - 1) * 0.5 + 0.15 * math.sin(u * 3 + j)
-            items.append(('r', seg((bx + (j - 1) * 10 * scale, by), (bx + math.cos(a) * 60 * scale * g, by + math.sin(a) * 60 * scale * g), 6),
-                          2.0 * scale ** 0.5, 0.8 * g, L + 0.3))
+        for jj, (kw, kh, ka) in enumerate(((2.6, 1.0, 0.10), (1.6, 0.8, 0.20), (1.0, 0.6, 0.30))):
+            items.append(('w', ellpoly(bx, by - 18 * scale * kh, w0 * kw, 60 * scale * kh, 20),
+                          (217, 120 + jj, 64), ka * g, L + 0.15 + 0.01 * jj))
+        lit = _Pg([(bx - w0 * 1.1, by + 4), (bx - _col_width(0.16, scale), by - Hh * 0.2), (bx + _col_width(0.16, scale), by - Hh * 0.2),
+                   (bx + w0 * 1.1, by + 4)]).intersection(U)
+        for P in _geo_polys(lit, 10):
+            items.append(('w', P, EMBERW, 0.18 * g, L + 0.18))
+        rf = np.random.default_rng(seed + 5)
+        for j in range(10):
+            ph = rf.uniform(0, 6.28)
+            a = -math.pi / 2 + rf.uniform(-0.5, 0.5) + 0.12 * math.sin(u * 4.1 + ph)
+            ln_ = (18 + 44 * rf.random()) * scale * g * (0.55 + 0.45 * abs(math.sin(u * 3.3 + ph)))
+            x0 = bx + rf.uniform(-0.8, 0.8) * w0
+            P = seg((x0, by + 2), (x0 + math.cos(a) * ln_, by + math.sin(a) * ln_), 6)
+            items.append(('r', P, (1.3 + 1.4 * rf.random()) * scale ** 0.5, (0.55 + 0.35 * rf.random()) * g, L + 0.3))
         if night > 0.2:
-            items.append(('w', ellpoly(bx, by - 40 * scale, 150 * scale, 110 * scale, 20), GLOW, 0.7 * g, L + 0.4))
+            items.append(('w', ellpoly(bx, by - 40 * scale, 150 * scale, 110 * scale, 20), GLOW, 0.65 * g, L + 0.4))
+            items.append(('w', ellpoly(bx, by - Hh * 0.22, _col_width(0.3, scale) * 1.3, Hh * 0.25, 20), GLOW, 0.3 * g * night, L + 0.41))
     if lightning > 0 and night > 0.2:
-        x0 = min(c[0] for c in circles); x1 = max(c[0] for c in circles)
-        items += lightning_items(u, (x0, top, x1, base[1] - 60), k=lightning, seed=seed + 7, L=L + 0.5)
+        xs = [c_[0] for c_ in lobes]
+        items += lightning_items(u, (min(xs), top, max(xs), base[1] - 60), k=lightning, seed=seed + 7, L=L + 0.5)
     return items
 
 

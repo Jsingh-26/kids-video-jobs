@@ -1,4 +1,4 @@
-"""Finish Myths in Ink film 1: the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
+"""Caption test for Lost Worlds film 1 (Pompeii), a copy of finish.py's caption step: the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
 chapter clips Gemini reviews.
 
   python3 finish.py CHUNKS_DIR OUT_DIR

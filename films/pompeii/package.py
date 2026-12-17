@@ -1,21 +1,28 @@
-"""YouTube package for Myths in Ink film 2 (Pompeii), written from the finished build.
+"""YouTube package for Lost Worlds film 1, "Pompeii: The Last Day, Hour by Hour" (Glow Films), written from the
+finished build. Title, description, tags and the rest come from script.md section 8; the YouTube chapters come from the
+build (finish.py writes OUT_DIR/chapters.txt with the real times).
 
     python3 films/pompeii/package.py OUT_DIR
 
-Reads OUT_DIR/chapters.txt (finish.py) and the music the mix used, and writes OUT_DIR/description.txt (the film),
-OUT_DIR/shorts-descriptions.txt, OUT_DIR/tags.txt and OUT_DIR/CREDITS.md. The narration credit comes from
-audio/pompeii/model.txt and the voice named in .github/workflows/narration-pompeii.yml.
+Writes OUT_DIR/description.txt (the film), OUT_DIR/shorts-descriptions.txt (the one Short, also posted as an Instagram
+Reel), OUT_DIR/tags.txt, OUT_DIR/CREDITS.md and OUT_DIR/package.json (title, channel, playlist, made_for_kids, category,
+language, slots: devtools/make_queue.py reads it). The narration credit comes from audio/pompeii/model.txt (Kokoro).
 """
-import os, re, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 OUT = sys.argv[1]
 
-TITLE = 'Pompeii: The Whole Story of the Norse End of the World'
-MUSIC = ['lightless-dawn', 'long-note-four', 'ossuary-6-air', 'echoes-of-time-v2', 'dark-times', 'winter-reflections',
-         'healing']        # the pieces finish.py's BEDS use, in order of first use
+TITLE = 'Pompeii: The Last Day, Hour by Hour'
+CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'            # Glow Films (the stories channel, all ages; not Glow Toons)
+PLAYLIST = 'Lost Worlds: Ancient Civilizations'     # the owner's name for the series playlist (Dec 17)
+PUBLISH_AT = '2026-12-26T21:30:00+05:30'            # Sat 26 Dec 2026, 9:30 PM IST (Lost Worlds goes out on Saturdays)
+SHORT_AT = '2026-12-26T22:00:00+05:30'              # Short 1 on the film's day (script 7), half an hour after the film
+MUSIC = ['heart-of-nowhere', 'teller-of-the-tales', 'suonatore-di-liuto', 'ossuary-6-air', 'echoes-of-time-v2',
+         'dark-times', 'lost-time', 'long-note-four', 'lightless-dawn', 'night-vigil', 'decline', 'angevin']
+# ^ the pieces finish.py's BEDS use, in order of first use (keep the two lists in step)
 
 
 def music_title(slug):
@@ -33,83 +40,74 @@ def music_lines():
 
 
 def voice_credit():
-    """films/pompeii/voice-credit.txt wins (set it if the narration moves to another service); otherwise the
-    Gemini voice named in the narration workflow."""
+    """films/pompeii/voice-credit.txt wins (set it if the narration moves to another voice); otherwise the Kokoro
+    model and voice recorded in audio/pompeii/model.txt by the narration workflow."""
     own = os.path.join(HERE, 'voice-credit.txt')
     if os.path.exists(own):
         return open(own).read().strip()
-    wf = open(os.path.join(ROOT, '.github', 'workflows', 'narration-pompeii.yml')).read()
-    voice = re.search(r'TTS_VOICE:\s*"?([A-Za-z]+)', wf)
-    return (f'Narration: a synthetic voice (Google Gemini text-to-speech, voice "{voice.group(1) if voice else "?"}"), '
+    mt = os.path.join(ROOT, 'audio', 'pompeii', 'model.txt')
+    m = open(mt).read().split() if os.path.exists(mt) else []
+    voice = next((w for w in m if w.startswith(('bm_', 'bf_', 'am_', 'af_'))), 'bm_george')
+    return (f'Narration: a synthetic voice (Kokoro-82M text-to-speech by hexgrad, Apache 2.0 licence, voice "{voice}"), '
             'reading a script written and fact-checked for this film.')
 
 
 chapters = open(os.path.join(OUT, 'chapters.txt')).read().strip()
 assert chapters.startswith('0:00'), 'the first chapter must start at 0:00'
 
-description = f"""The Norse gods are told exactly how they will die. This is Pompeii told whole and in order: Balder's dreams and death, Loki bound, three winters with no summer, the wolf that swallows the sun, the ship made of dead men's nails, the last battle, the fire, and the green earth that rises afterwards.
+description = f"""On one day in the year 79, Mount Vesuvius buried Pompeii and Herculaneum. It took about eighteen hours, and for most of that time the people of Pompeii were alive and making choices. This film rebuilds those hours from the only eyewitness account that survives, two letters by Pliny the Younger, who was seventeen and watching from across the bay, and from what the layers of pumice and ash record. It also says plainly what is not known, including which month it happened.
 
-Along the way: who is actually telling this story, which famous details come from only one source, and how much of the ending is Christian. Drawn in ink and watercolour.
-
-CHAPTERS
+Chapters
 {chapters}
 
-SOURCES
-Voluspa (The Seeress's Prophecy), Baldrs draumar (Balder's Dreams) and Vafthrudnismal (The Lay of Vafthrudnir), from the Poetic Edda. Quoted in the translation of Henry Adams Bellows (1923), with his stanza numbers.
-https://sacred-texts.com/neu/poe/poe03.htm
-https://sacred-texts.com/neu/poe/poe13.htm
-https://sacred-texts.com/neu/poe/poe05.htm
-Snorri Sturluson, Edda (c. 1220), Gylfaginning chapters 49-53: retold in our own words, not quoted.
-Saxo Grammaticus, Gesta Danorum, Book 3 (c. 1200), for the other version of Balder's death.
-Manuscripts: Codex Regius, GKS 2365 4to (c. 1270); Hauksbok, AM 544 4to (14th century).
-Stones: the Gosforth Cross, Cumbria (c. 920-950); the cross-slab at Kirk Andreas, Isle of Man ("Thorwald's Cross").
-Terry Gunnell and Annette Lassen (eds.), The Nordic Apocalypse: Approaches to Voluspa and Nordic Days of Judgement (Brepols, 2013).
-John McKinnell, "Voluspa and the Feast of Easter", Alvissmal 12 (2008).
-Bo Graslund and Neil Price, "Twilight of the gods? The 'dust veil event' of AD 536 in critical perspective", Antiquity 86 (2012), 428-443.
-John Lindow, Norse Mythology: A Guide to the Gods, Heroes, Rituals, and Beliefs (Oxford, 2001).
+Sources: Pliny the Younger, Letters 6.16 and 6.20 (three short lines quoted from William Melmoth's translation of 1746, public domain; everything else retold in our own words). Seneca, Natural Questions 6; Strabo, Geography 5.4.8; Suetonius, Titus 8; Cassius Dio 66.21-24. H. Sigurdsson, S. Carey, W. Cornell and T. Pescatore, "The eruption of Vesuvius in A.D. 79", National Geographic Research 1 (1985), for the phases and their times. T. Thompson and others, Antiquity 94 (2020), on Herculaneum. S. Tuck on the survivors. The Getty and the Archaeological Park of Pompeii on the date.
 
-A note on certainty: nobody knows when the Seeress's Prophecy was composed; "around the year 1000" is a common estimate, not a fact. The figures on the Gosforth and Kirk Andreas stones carry no names; the readings given here are the usual ones. The stanza about the "mighty lord" survives only in Hauksbok. The link between the great winter and the cold years after 536 is a hypothesis. In the narration Bellows's Baldr, Othin and Hoth are spoken as Balder, Odin and Hod. If you can correct anything here, please tell us in the comments.
+Clock times are modern reconstructions and are approximate. No one in this film is drawn from a portrait.
 
-Written and drawn for Myths in Ink. Every picture in this film is drawn by code, stroke by stroke; no AI-generated images.
+Written and sourced by Glow Films. Illustrations drawn in our own code, stroke by stroke; no AI-generated images.
 {voice_credit()}
 
-MUSIC
-""" + '\n'.join(music_lines()).rstrip() + '\n'
+Next in Lost Worlds: The Bronze Age Collapse: Who Were the Sea Peoples?
+
+Music
+""" + '\n'.join(music_lines()).rstrip() + '\n\n#Pompeii #AncientRome #History\n'
 
 assert len(description) <= 5000, f'description is {len(description)} characters; YouTube allows 5,000'
+assert '<' not in description and '>' not in description, 'YouTube refuses < and > in a description'
 open(os.path.join(OUT, 'description.txt'), 'w').write(description)
 
+# the one Short (script 7, Short 1); posted on YouTube and as an Instagram Reel, so no YouTube-only wording
 SHORTS = [
-    ('Odin knew exactly how he would die',
-     'He woke a dead woman to ask, and she told him. He rode out anyway. '
-     f'From our film "{TITLE}". Sources: Baldrs draumar; Voluspa 28-29, 53; Vafthrudnismal 52-53 (tr. H. A. Bellows, 1923). '
-     '#Pompeii #NorseMythology #MythsInInk'),
-    ('The wolf that swallows the sun',
-     'At Pompeii a wolf finally catches the sun. The old poems disagree about which wolf, and one adds that she had a '
-     f'daughter first. From our film "{TITLE}". Sources: Voluspa 40; Vafthrudnismal 46-47; Snorri, Gylfaginning 51. '
-     '#Pompeii #Fenrir #MythsInInk'),
-    ('Two people survive Pompeii',
-     'Their names are Lif and Lifthrasir. They hide in a wood and live on morning dew. '
-     f'From our film "{TITLE}". Sources: Vafthrudnismal 44-45; Voluspa 57; Snorri, Gylfaginning 53. '
-     '#Pompeii #NorseMythology #MythsInInk'),
+    ('The only eyewitness to Pompeii was 17',
+     'His mother saw a strange cloud climbing out of a mountain across the bay. His uncle, the admiral, offered him a '
+     'place on the ship; he said he would rather stay and study. That choice is why we know what happened next. '
+     f'From our film "{TITLE}" (Lost Worlds, Glow Films). Source: Pliny the Younger, Letters 6.16, retold in our own '
+     'words. #Pompeii #AncientRome #History'),
 ]
-tail = '\n\nMusic: ' + '; '.join(f'"{music_title(s)}" Kevin MacLeod (incompetech.com)' for s in MUSIC) + \
+tail = '\n\nMusic: ' + '; '.join(f'"{music_title(s)}" Kevin MacLeod (incompetech.com)' for s in MUSIC[:1]) + \
     ', licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/'
 with open(os.path.join(OUT, 'shorts-descriptions.txt'), 'w') as fh:
     for k, (t, d) in enumerate(SHORTS, 1):
         fh.write(f'== short{k}\nTitle: {t}\n\n{d}{tail}\n\n')
 
-TAGS = ['Pompeii', 'Norse mythology', 'Pompeii explained', 'Odin', 'Thor', 'Loki', 'Baldr', 'Fenrir', 'Voluspa',
-        'Poetic Edda', 'Prose Edda', 'Snorri Sturluson', 'Norse myths explained', 'mythology documentary', 'Myths in Ink']
+TAGS = ['Pompeii', 'Pompeii documentary', 'Mount Vesuvius', 'Vesuvius eruption', 'Pliny the Younger', 'Pliny the Elder',
+        'Herculaneum', 'last day of Pompeii', 'Pompeii hour by hour', 'ancient Rome', 'Roman history',
+        'history documentary', 'lost cities', 'lost worlds', 'archaeology', 'volcano', '79 AD']
+assert sum(len(t) + 1 for t in TAGS) < 500, 'YouTube allows 500 characters of tags'
 open(os.path.join(OUT, 'tags.txt'), 'w').write(', '.join(TAGS) + '\n')
+
+json.dump(dict(title=TITLE, channel_id=CHANNEL_ID, channel='Glow Films', playlist_name=PLAYLIST, made_for_kids=False,
+               category_id='27', language='en-GB', publish_at=PUBLISH_AT, short_publish_at=SHORT_AT,
+               shorts=[dict(title=t, made_for_kids=False, also='Instagram Reel') for t, _ in SHORTS]),
+          open(os.path.join(OUT, 'package.json'), 'w'), indent=1)
 
 credits = f"""# Credits: {TITLE}
 
-Myths in Ink, film 2.
+Lost Worlds, film 1 (Glow Films).
 
 ## Pictures
 Every picture is drawn by code for this film (films/pompeii/src in Jsingh-26/kids-video-jobs): ink strokes, washes and
-paper made stroke by stroke. No AI-generated images, no stock footage, nothing reused from Glow Films.
+paper made stroke by stroke. No AI-generated images, no stock footage. Coastlines from Natural Earth (public domain).
 
 ## Fonts
 EB Garamond (SIL Open Font License 1.1, films/pompeii/fonts/OFL-EBGaramond.txt) and Kalam (SIL Open Font License 1.1).
@@ -121,12 +119,10 @@ EB Garamond (SIL Open Font License 1.1, films/pompeii/fonts/OFL-EBGaramond.txt) 
 """ + '\n'.join(music_lines()).rstrip() + """
 
 ## Texts quoted (public domain in the US and the UK)
-- Henry Adams Bellows, The Poetic Edda (1923; Bellows died 1939): Voluspa, Baldrs draumar, Vafthrudnismal.
-- Two short Old Norse phrases (Gylfaginning 49, Voluspa refrain), medieval text; "Let Hel hold what she has" is our rendering.
-Paraphrased only, not quoted: Snorri's Gylfaginning (Brodeur's 1916 translation is still in UK copyright), Saxo.
-
-## Scholarship consulted
-Gunnell and Lassen (2013); McKinnell (2008); Graslund and Price (2012); Lindow (2001).
+- Pliny the Younger, Letters 6.16, in William Melmoth's translation (1746; Melmoth died 1799): three short lines,
+  39 words, each found word for word in two independent printed copies (script.md, quotes record).
+Paraphrased only, not quoted: Pliny 6.20, Seneca, Strabo, Suetonius, Cassius Dio, and the modern studies named in the
+description.
 """
 open(os.path.join(OUT, 'CREDITS.md'), 'w').write(credits)
-print(f'description {len(description)} characters; shorts, tags and CREDITS.md written')
+print(f'description {len(description)} characters; short, tags, package.json and CREDITS.md written')

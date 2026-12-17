@@ -1,10 +1,12 @@
-"""Finish Myths in Ink film 2 (Pompeii): the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
-chapter clips Gemini reviews.
+"""Finish Lost Worlds film 1 (Pompeii: The Last Day, Hour by Hour): the sound (voice + a ducked music bed) on the drawn
+picture, captions, YouTube chapters, and the chapter clips Gemini reviews. (The title card, the hour cards and the end
+card are drawn by the chapter modules: ch0 the title card, each chapter its hour card, chend the end card.)
 
   python3 finish.py CHUNKS_DIR OUT_DIR
 CHUNKS_DIR holds chunk_000.mp4, chunk_001.mp4 ... (render.py chunk). Writes OUT_DIR/film.mp4, captions.en.srt,
 chapters.txt, mix.wav (the final sound, for the Shorts), clips/NN-name.mp4 + clips/NN-name.txt (script for each clip).
-Music: Kevin MacLeod (incompetech.com), CC BY 4.0, joined from music/km-*.mp3.part* (credits in CREDITS.md).
+Music: Kevin MacLeod (incompetech.com), CC BY 4.0, joined from music/km-*.mp3.part* (credits in CREDITS.md and the
+description, written by package.py from BEDS below), the same licence-safe library approach as the channel's other long films.
 """
 import glob, json, os, re, subprocess, sys
 import numpy as np
@@ -72,15 +74,16 @@ voice *= g
 print(f'voice: {os.path.basename(vw)}, {len(voice_n) / SR:.1f} s of narration on a {DUR:.1f} s film')
 
 # ------------------------------------------------------------------ music bed, chapter by chapter
-BEDS = [  # (from film time, pieces in order) - film 2 (Pompeii): cold, dark northern beds; the light comes back at VI
-    (0.0, ['km-lightless-dawn']),
-    (T.card_start(6), ['km-long-note-four']),
-    (T.card_start(17), ['km-ossuary-6-air']),
-    (T.card_start(29), ['km-echoes-of-time-v2']),
-    (T.card_start(41), ['km-dark-times']),
-    (T.card_start(51), ['km-long-note-four', 'km-lightless-dawn']),
-    (T.card_start(60), ['km-winter-reflections', 'km-healing']),
-    (T.ps(73) - 0.5, ['km-long-note-four']),
+BEDS = [  # (from film time, pieces in order) - Lost Worlds film 1 (Pompeii): the light goes with the day (script 5a)
+    (0.0, ['km-heart-of-nowhere']),                                       # cold open + title: the cloud over the bay
+    (T.card_start(6), ['km-teller-of-the-tales', 'km-suonatore-di-liuto']),  # I the day before: a lute, an ordinary town
+    (T.card_start(22), ['km-ossuary-6-air']),                             # II the seventh hour: the grey comes down
+    (T.card_start(36), ['km-echoes-of-time-v2']),                         # III the admiral sails toward it: dusk
+    (T.card_start(51), ['km-dark-times']),                                # IV the night of stones
+    (T.card_start(61), ['km-lost-time', 'km-long-note-four']),            # V dawn: the surges
+    (T.card_start(76), ['km-lightless-dawn', 'km-night-vigil']),          # VI the boy on the road
+    (T.card_start(87), ['km-decline']),                                   # VII which day was it?
+    (T.ps(myth.HANDOFF) - 0.5, ['km-angevin']),                           # hand-off to the Bronze Age Collapse
 ]
 _cache = {}
 
@@ -184,7 +187,7 @@ def ts(t):
 CAPTION_SPELL = {}   # the voice script's plain spellings -> the printed ones
 SMALL = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'and', 'or', 'but', 'for', 'at', 'by', 'with', 'from', 'her', 'his',
          'their', 'its', 'that', 'is', 'was', 'as', 'into'}
-W = [[myth.shown(w[0])] + list(w[1:]) for w in T.W[:T.idx[T.k_real][1]]] if T.k_real else []   # captions in plain spellings (film 2)
+W = [[myth.shown(w[0])] + list(w[1:]) for w in T.W[:T.idx[T.k_real][1]]] if T.k_real else []   # captions in plain spellings
 def _ends_sentence(w):
     return w[0][-1] in '.?!' or w[0].endswith('."')
 
@@ -272,11 +275,12 @@ def mmss(t):
     return f'{int(t // 60)}:{int(t % 60):02d}'
 
 
-TITLES = {6: "Balder's Dreams", 17: 'Let Hel Hold What She Has', 29: 'The Wolf Age', 41: 'The Field of Vigrid',
-          51: 'Three Tellings', 60: 'The Green Earth'}
-marks = [(0.0, 'The gods are told how they will die'), (T.ps(3) - 0.5, 'What this film does, and its sources')]
+# YouTube chapter names (script section 8); the hour cards carry the same titles in capitals (cards.HOURS)
+TITLES = {6: 'The Day Before', 22: 'The Seventh Hour', 36: 'The Admiral Sails Toward It', 51: 'The Night of Stones',
+          61: 'Dawn', 76: 'The Boy on the Road', 87: 'Which Day Was It?'}
+marks = [(0.0, 'The cloud')]
 marks += [(T.card_start(k), t) for k, t in TITLES.items()]
-marks += [(T.ps(73) - 0.5, 'What it was for')]          # a YouTube chapter without a card
+marks += [(T.ps(myth.HANDOFF) - 0.5, 'Next: the Bronze Age Collapse')]          # a YouTube chapter without a card
 open(os.path.join(OUT, 'chapters.txt'), 'w').write('\n'.join(f'{mmss(t)} {n}' for t, n in marks) + '\n')
 
 cd = os.path.join(OUT, 'clips'); os.makedirs(cd, exist_ok=True)
