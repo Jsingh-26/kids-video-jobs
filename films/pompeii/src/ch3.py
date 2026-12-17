@@ -57,8 +57,9 @@ Shots (script 5e 097-138; the order follows the words, so 099 comes before 097):
   5002 p50  ('If the day') the road of tombs: people walk out with lamps through the falling stones (135, 137)
   5003 p50  ('what turns it') the column at night, ember at the base, lightning; long tilt up (138)
 
-The two-clock strip (top, cards.clock_strip) runs over Misenum (3601, 3701, 3702, 3801, 3901, 4501) and every
-Pompeii scene (4102, 4103, 5002); the desks, cards, maps, the sea and Stabiae keep the whole frame. Helpers (prefixed
+The two-clock strip (top, cards.clock_strip) runs over Misenum (3601, 3701, 3702, 3801, 3901, 4501), every
+Pompeii scene (4102, 4103, 5002), the ship once the stones fall (4202, 4203, 4301), Stabiae (4601-4702, 4803) and
+Herculaneum (5001); the desks, cards, maps, the window close-ups and the sky shots keep the whole frame. Helpers (prefixed
 c3_) are shared with ch4.
 """
 import math
@@ -264,6 +265,37 @@ class c3_Column:
             kw.update(extra)
             self._c[key] = fx.column_items(uq, self.base, k=k, L=self.L, **kw)
         return self._c[key]
+
+
+def c3_inside(cam, box, pad=0.0):
+    """a camera kept inside a drawn panel (x0, y0, x1, y1): wherever the view is smaller than the panel it may not
+    show past its edges; where it is larger it stays centred on it"""
+    x0, y0, x1, y1 = box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad
+
+    def f(u):
+        z, cx, cy = map(float, cam(u) if callable(cam) else cam)
+        hw, hh = 960.0 / z, 540.0 / z
+        cx = min(max(cx, x0 + hw), x1 - hw) if x1 - x0 >= 2 * hw else (x0 + x1) / 2
+        cy = min(max(cy, y0 + hh), y1 - hh) if y1 - y0 >= 2 * hh else (y0 + y1) / 2
+        return (z, cx, cy)
+    return f
+
+
+def c3_clip_panel(items, panel, inset=3):
+    """filled/washed polygons cut to a map panel"""
+    from shapely.geometry import Polygon as _Poly
+    px0, py0, px1, py1 = panel
+    pan = _Poly([(px0 + inset, py0 + inset), (px1 - inset, py0 + inset), (px1 - inset, py1 - inset), (px0 + inset, py1 - inset)])
+    out = []
+    for it in items:
+        if it[0] not in ('w', 'f', 'k'):
+            out.append(it)
+            continue
+        g = _Poly(it[1]).buffer(0).intersection(pan)
+        for q in (list(g.geoms) if hasattr(g, 'geoms') else [g]):
+            if hasattr(q, 'exterior') and q.area > 4:
+                out.append((it[0], np.asarray(q.exterior.coords)) + tuple(it[2:]))
+    return out
 
 
 def c3_dep(metres):
@@ -704,9 +736,8 @@ def d3803_villa_map(TM):
         sk.add(np.array([B_ - d_ * 24 + n_ * 14, B_, B_ - d_ * 24 - n_ * 14]), w=3.0, dur=0.15)
         note = c3_note('no way out but by sea', t_sea, 960, 985, size=54)
         ring = cards.map_ring(sk, m, 'rectina', t0=t_beg, r=34)
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.0, 960, 540)), (t_foot, (1.7, rx + 20, ry - 10)),
-                                        (t_sea, (1.55, rx - 60, ry + 80)), (S.dur, (1.5, rx - 40, ry + 60))]), [],
-                               area=cards.SAFE)
+        S.cam = c3_inside(c3_keys([(0.0, (1.0, 960, 540)), (t_foot, (1.7, rx + 20, ry - 10)),
+                                   (t_sea, (1.55, rx - 60, ry + 80)), (S.dur, (1.5, rx - 40, ry + 60))]), (m['panel'][0] - 8, m['panel'][1] - 40, m['panel'][2] + 8, m['panel'][3] + 8))
         hud = c3_hud_dyn(note, S.cam)
         S.dyn = lambda u: ring['pulse'](u, t_beg) + hud(u)
     return draw
@@ -806,8 +837,8 @@ def d3903_fleet_map(TM):
                     out.append(('s', seg((x - 40 - 18 * j, y + 4 + 16 * (j % 2)), (x - 90 - 18 * j, y + 6 + 16 * (j % 2))), 1.2, 0.5, 54))
             return out
         lab = c3_note('anyone along that shore', t_crowd, 960, 985, size=52)
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.35, mx + 160, my + 20)), (t_any, (1.3, (mx + pts['herculaneum'][0]) / 2 + 120, my)),
-                                        (S.dur, (1.4, pts['vesuvius'][0] - 20, pts['vesuvius'][1] + 90))]), [], area=cards.SAFE)
+        S.cam = c3_inside(c3_keys([(0.0, (1.35, mx + 160, my + 20)), (t_any, (1.3, (mx + pts['herculaneum'][0]) / 2 + 120, my)),
+                                   (S.dur, (1.4, pts['vesuvius'][0] - 20, pts['vesuvius'][1] + 90))]), (m['panel'][0] - 8, m['panel'][1] - 40, m['panel'][2] + 8, m['panel'][3] + 8))
         hud = c3_hud_dyn(lab, S.cam)
         S.dyn = lambda u: fleet(u) + hud(u)
     return draw
@@ -894,7 +925,7 @@ def d4101_strip(TM):
         sk.on(80)
         sk.at(t_clock + 0.4)
         cards._text(sk, 'GROUND, about 5 to 6 pm', X(17.5), yb1 + 130, size=54, font='serif_i')
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.0, 960, 540)), (t_clock, (1.08, 900, 560)), (S.dur, (1.28, X(17.0), (yb0 + yb1) / 2 + 80))]),
+        S.cam = cards.safe_cam(c3_keys([(0.0, (1.0, 960, 540)), (t_clock, (1.08, 900, 560)), (S.dur, (1.08, 950, (yb0 + yb1) / 2 + 50))]),
                                [cards.text_box_world('GROUND, about 5 to 6 pm', X(17.5), yb1 + 130, 54, 'serif_i', pad=10)])
         S.dyn = lambda u: ink(h(u)) + lane(u) + mk(u, h(u))
     return draw
@@ -1033,12 +1064,13 @@ def d4202_stones(TM):
                     ('p', c1, 1.6, 0.8, 74.3)]
 
         def man(u):
-            return sail.items(560, deck(560), pose='shield_head' if u > t_pum else 'stand')
+            return sail.items(760, deck(760), pose='cover_head' if u > t_pum else 'look_up')
         seal = c3_seal('seen', t_bl)
         cap = c3_caption('\u2018blackened stones\u2019', t_bl + 0.3, x=120, y=985, size=48, sub='our paraphrase')
         S.cam = c3_keys([(0.0, (1.7, 1100, 820)), (t_bl + 0.5, (1.75, 1150, 840)), (S.dur, (1.7, 900, 850))])
         hud = c3_hud_dyn(c3_cat(seal, cap), S.cam)
-        S.dyn = lambda u: c3_wash_all(ASH, 0.28, L=6) + falling(u) + man(u) + black_stone(u) + hud(u)
+        _st = c3_hud_dyn(c3_strip(17.75, 0.62), S.cam)
+        S.dyn = lambda u: c3_wash_all(ASH, 0.28, L=6) + falling(u) + man(u) + black_stone(u) + hud(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1076,7 +1108,8 @@ def d4203_bow(TM):
             return (z, 960, 560 - 40 * k + jolt)
         S.cam = cam
         hud = c3_hud_dyn(c3_cat(la, lb), S.cam)
-        S.dyn = lambda u: c3_wash_all(ASH, 0.2, L=4) + pale(u) + ash(u) + hud(u)
+        _st = c3_hud_dyn(c3_strip(17.8, 0.63), S.cam)
+        S.dyn = lambda u: c3_wash_all(ASH, 0.2, L=4) + pale(u) + ash(u) + hud(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1100,7 +1133,8 @@ def d4301_stern(TM):
             return fx.ash_items(u, (-40, -40, 1960, 1100), dens=1.4, drift=0.4, seed=12, L=70, speed=120)
         S.cam = c3_keys([(0.0, (1.3, hx + 160, hy - 260)), (t_adv + 0.4, (1.25, hx + 300, hy - 260)),
                          (S.dur, (1.2, 1300, 700))])
-        S.dyn = lambda u: c3_wash_all(ASH, 0.22, L=7) + people(u) + ash(u)
+        _st = c3_hud_dyn(c3_strip(17.9, 0.64), S.cam)
+        S.dyn = lambda u: c3_wash_all(ASH, 0.22, L=7) + people(u) + ash(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1184,15 +1218,15 @@ def d4401_course(TM):
             return [('w', P, (118, 112, 104), 0.7 * a, 60), ('w', ellpoly(rx + 6, ry, 50, 32, 20), (90, 86, 80), 0.4 * a, 60.1)]
 
         def fan(u):
-            return cards.map_fan(m, k=1.0, bearing=125, spread=34, length=520, L=45, dark=0.4)
+            return fan_c
+        fan_c = c3_clip_panel(cards.map_fan(m, k=1.0, bearing=125, spread=34, length=520, L=45, dark=0.4), m['panel'])
         lab_s = c3_note('to STABIAE', t_st + 0.3, 1440, 985, size=52)
         lab_w = c3_note('the wind: in, not out', t_wind + 0.4, 960, 985, size=52)
         lab_r = c3_note('RECTINA', t_rec + 0.4, 960, 985, size=52, font='serif')
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.45, rx, ry + 40)), (t_st, (1.5, (rx + sx) / 2 + 20, (ry + sy) / 2 + 20)),
+        S.cam = c3_inside(c3_keys([(0.0, (1.45, rx, ry + 40)), (t_st, (1.5, (rx + sx) / 2 + 20, (ry + sy) / 2 + 20)),
                                         (t_wind + 0.3, (1.45, pts['herculaneum'][0] + 60, ry + 30)),
                                         (t_out + 0.4, (1.5, (rx + sx) / 2, (ry + sy) / 2)),
-                                        (t_rec, (1.7, rx + 20, ry + 10)), (S.dur, (1.9, rx + 20, ry + 10))]), [],
-                               area=cards.SAFE)
+                                        (t_rec, (1.62, rx - 100, ry + 100)), (S.dur, (1.7, rx - 96, ry + 104))]), (m['panel'][0] - 8, m['panel'][1] - 40, m['panel'][2] + 8, m['panel'][3] + 8))
         h_s, h_w, h_r = c3_hud_dyn(lab_s, S.cam), c3_hud_dyn(lab_w, S.cam), c3_hud_dyn(lab_r, S.cam)
         S.dyn = lambda u: (fan(u) + fleet(u) + grey(u) + (h_s(u) if u < t_wind else []) +
                            (h_w(u) if t_wind <= u < t_rec else []) + h_r(u))
@@ -1208,7 +1242,7 @@ def d4501_doorstep(TM):
         sk.on(50)
         sk.at(-5)
         c3_tablets(sk, dx_ - 60, dy_ - 14, s=0.55, open_=False)
-        strip = c3_strip(16.2, 0.7)
+        strip = c3_strip(18.1, 0.7)
 
         def dusk(u):
             return c3_wash_all(DUSK, 0.18 * ss(u / max(1.0, S.dur)), L=3)
@@ -1269,7 +1303,8 @@ def d4601_shore(TM):
         lab = c3_note('waiting for the wind to change', t_wait + 0.2, 1350, 985, size=46)
         S.cam = c3_keys([(0.0, (1.3, 900, 620)), (S.dur, (1.3, 1350, 620))])
         hud = c3_hud_dyn(c3_cat(cap, lab), S.cam)
-        S.dyn = lambda u: (waves(u) if waves else []) + pennants(u) + hud(u)
+        _st = c3_hud_dyn(c3_strip(18.4, 0.75), S.cam)
+        S.dyn = lambda u: (waves(u) if waves else []) + pennants(u) + hud(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1282,8 +1317,8 @@ def d4602_embrace(TM):
         t_emb = S.t(TM.w(46, 'embraces'))
         t_cheer = S.t(TM.w(46, 'cheer up'))
         waves = A['dyn'].get('waves')
-        ad = c3_Fig('admiral', 'side', s=1.05, f=1, mode='sil', L=60)
-        po = c3_Fig('pomponianus', 'side', s=1.0, f=-1, mode='sil', L=59)
+        ad = c3_Fig('admiral', 'side', s=1.05, f=1, L=60)
+        po = c3_Fig('pomponianus', 'side', s=1.0, f=-1, L=59)
 
         def people(u):
             k = ss(u / max(0.8, t_emb + 0.2))
@@ -1293,7 +1328,8 @@ def d4602_embrace(TM):
         cap = c3_caption('POMPONIANUS', t_emb - 0.4, x=1800, y=985, size=52, anchor='rm')
         S.cam = c3_keys([(0.0, (1.5, m1x + 40, m1y - 200)), (S.dur, (1.85, m2x - 40, m2y - 180))])
         hud = c3_hud_dyn(cap, S.cam)
-        S.dyn = lambda u: (waves(u) if waves else []) + people(u) + hud(u)
+        _st = c3_hud_dyn(c3_strip(18.5, 0.76), S.cam)
+        S.dyn = lambda u: (waves(u) if waves else []) + people(u) + hud(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1324,7 +1360,8 @@ def d4603_bath(TM):
                 out += [('f', P, 1.0, 70), ('w', P, WOOD, 0.8, 70.1), ('s', np.vstack([P, P[:1]]), 1.8, 0.85, 70.2)]
             return out
         S.cam = c3_keys([(0.0, (1.1, dx_, 640)), (S.dur, (1.35, dx_, dy_ - 220))])
-        S.dyn = lambda u: (steam(u) if steam else []) + man(u) + closing(u)
+        _st = c3_hud_dyn(c3_strip(18.7, 0.78), S.cam)
+        S.dyn = lambda u: (steam(u) if steam else []) + man(u) + closing(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1337,7 +1374,7 @@ def d4701_dinner(TM):
         (c1x, c1y), (c2x, c2y), (c3x, c3y) = A['couches']
         tx, ty = A['table']
         t_cheer = S.t(TM.w(47, 'cheerful'))
-        ad = c3_Fig('admiral', 'side', s=0.95, f=1, mode='sil', L=60, held='cup')
+        ad = c3_Fig('admiral', 'side', s=0.95, f=1, mode='sil', L=60, held='cup', lean=-14)
         gs = [c3_Fig('pomponianus', 'side', s=0.95, f=-1, mode='sil', L=60),
               c3_Fig('townswoman', 'side', s=0.95, f=-1, mode='sil', L=60.5),
               c3_Fig('friend', 'side', s=0.92, f=-1, mode='sil', L=61)]
@@ -1345,7 +1382,7 @@ def d4701_dinner(TM):
         def people(u):
             # he reclines with his cup and lifts it on 'cheerful'; the others sit upright on the edge, facing the window
             lift = 14 * ss((u - t_cheer + 0.3) / 0.6) * (1 - ss((u - t_cheer - 1.6) / 0.8))
-            out = ad.items(c1x - 30, c1y - 4 - lift * 0.3, pose='recline')
+            out = ad.items(c1x + 20, c1y + 80, pose='seated', sy=1.0 + lift * 0.002)
             out += gs[0].items(c2x - 90, c2y + 80, pose='seated')
             out += gs[1].items(c2x + 90, c2y + 80, pose='seated')
             out += gs[2].items(c3x + 140, c3y + 78, pose='seated')
@@ -1358,7 +1395,8 @@ def d4701_dinner(TM):
                 out += fx.lamp_items(u, x, y, r=r, k=1.0, flame=False, seed=j)
             return out
         S.cam = c3_keys([(0.0, (1.15, 700, 700)), (t_cheer, (1.25, 760, 640)), (S.dur, (1.3, 1000, 560))])
-        S.dyn = lambda u: lights(u) + people(u)
+        _st = c3_hud_dyn(c3_strip(19.6, 0.85, night=True), S.cam)
+        S.dyn = lambda u: lights(u) + people(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1371,21 +1409,22 @@ def d4702_doorway(TM):
         sx, sy = A['servants']
         t_perf = S.t(TM.w(47, 'a performance'))
         t_terr = S.t(TM.w(47, 'terrified household'))
-        ad = c3_Fig('admiral', 'side', s=0.95, f=1, mode='sil', L=60, held='cup')
+        ad = c3_Fig('admiral', 'side', s=0.95, f=1, mode='sil', L=60, held='cup', lean=-14)
         sv = [c3_Fig(w, 'side', s=0.95 - 0.04 * j, f=1, mode='sil', L=64 - 0.3 * j)
               for j, w in enumerate(('servant', 'townswoman', 'servant', 'child'))]
 
         def people(u):
-            out = ad.items(c1x - 30, c1y - 4, pose='recline')
+            out = ad.items(c1x + 20, c1y + 80, pose='seated')
             for j, F in enumerate(sv):
                 out += F.items(sx - 70 + j * 62, sy + 4 * j, pose='stand_still' if j != 1 else 'lean', L=56 + j * 0.2)
             return out
         lamps = [g for g in A.get('glows', [])]
-        seal = c3_seal('seen', t_terr, note='as told to his nephew')
+        seal = c3_seal('seen', t_terr, note='as told to his nephew', x=1660, y=800)
         S.cam = c3_keys([(0.0, (1.6, sx + 160, sy - 210)), (t_terr, (1.45, (sx + c1x) / 2 + 60, c1y - 200)),
                          (S.dur, (1.4, c1x + 40, c1y - 190))])
         hud = c3_hud_dyn(seal, S.cam)
-        S.dyn = lambda u: sum((fx.lamp_items(u, x, y, r=r, k=1.0, flame=False, seed=j) for j, (x, y, r) in enumerate(lamps[:2])), []) + people(u) + hud(u)
+        _st = c3_hud_dyn(c3_strip(19.8, 0.86, night=True), S.cam)
+        S.dyn = lambda u: sum((fx.lamp_items(u, x, y, r=r, k=1.0, flame=False, seed=j) for j, (x, y, r) in enumerate(lamps[:2])), []) + people(u) + hud(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1497,7 +1536,8 @@ def d4803_snore(TM):
             return fx.pumice_items(u, (-40, -40, 1960, 1100), rate=0.7, weight='white', size=0.8, ground=A['ground'],
                                    seed=31, L=72, speed=470)
         S.cam = c3_keys([(0.0, (1.1, (sx + dx_) / 2, 620)), (S.dur, (1.4, dx_ - 60, dy_ - 200))])
-        S.dyn = lambda u: people(u) + snore(u) + fall(u)
+        _st = c3_hud_dyn(c3_strip(22.4, 1.0, night=True), S.cam)
+        S.dyn = lambda u: people(u) + snore(u) + fall(u) + _st(u)
         S.night = A['night']
     return draw
 
@@ -1570,7 +1610,8 @@ def d5001_herc(TM):
         lab = c3_note('almost untouched', t_bar + 0.2, 1500, 985, size=52)
         S.cam = c3_keys([(0.0, (1.25, 760, 470)), (S.dur, (1.25, 1180, 470))])
         hud = c3_hud_dyn(c3_cat(cap, lab), S.cam)
-        S.dyn = lambda u: lamps(u) + hud(u)
+        _st = c3_hud_dyn(c3_strip(23.6, 1.15, night=True), S.cam)
+        S.dyn = lambda u: lamps(u) + hud(u) + _st(u)
         S.night = A['night']
     return draw
 
