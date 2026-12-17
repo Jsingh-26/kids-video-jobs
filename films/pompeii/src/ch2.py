@@ -683,13 +683,32 @@ def d2801_map(TM):
         t_pom = S.t(TM.w(28, 'Pompeii, ten'))
         t_dir = S.t(TM.w(28, 'directly under'))
         sk.on(50)
-        cards.map_wind(sk, m, t0=t_se - 0.4, bearing=125, length=330, txt='wind')
+        # the wind arrow runs beside the fan, north-east of it, so it never covers the POMPEII label; the fan is kept
+        # inside the map panel
+        _b = math.radians(125)
+        _nx, _ny = math.cos(_b), math.sin(_b)          # the normal to the arrow, toward the south-west
+        _v = pts['vesuvius']
+        m_w = dict(m, pts=dict(pts, wind0=(_v[0] - _nx * 100 + math.sin(_b) * 60, _v[1] - _ny * 100 - math.cos(_b) * 60)))
+        cards.map_wind(sk, m_w, t0=t_se - 0.4, frm='wind0', bearing=125, length=175, txt='wind')
+        from shapely.geometry import Polygon as _Poly
+        _px0, _py0, _px1, _py1 = m['panel']
+        _panel = _Poly([(_px0 + 3, _py0 + 3), (_px1 - 3, _py0 + 3), (_px1 - 3, _py1 - 3), (_px0 + 3, _py1 - 3)])
+
+        def _clip(its):
+            out = []
+            for it in its:
+                g = _Poly(it[1]).buffer(0).intersection(_panel)
+                for q in (list(g.geoms) if hasattr(g, 'geoms') else [g]):
+                    if hasattr(q, 'exterior') and q.area > 4:
+                        out.append((it[0], np.asarray(q.exterior.coords)) + tuple(it[2:]))
+            return out
 
         def fan(u):
             kf = ss((u - t_se) / 2.2)
             if kf <= 0:
                 return []
-            return cards.map_fan(m, k=kf, bearing=125, spread=34, length=520, L=45, dark=0.7 * ss((u - t_dir + 0.3) / 1.2))
+            return _clip(cards.map_fan(m, k=kf, bearing=125, spread=34, length=520, L=45,
+                                       dark=0.7 * ss((u - t_dir + 0.3) / 1.2)))
         hx, hy = pts['herculaneum']
         px, py = pts['pompeii']
         vx, vy = pts['vesuvius']
