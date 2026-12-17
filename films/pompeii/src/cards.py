@@ -3388,6 +3388,41 @@ def hour_card(sk, numeral, t0=0.0, dur=3.6, hour_from=None, rect=CARD_RECT):
     return an
 
 
+def hour_shot(start, numeral, end=None, seed=None, hour_from=None, night=0.0):
+    """a myth.Shot for a chapter HOUR card (Lost Worlds; myth.CARD_GAP = 4 s): hour_card inks in from the cut while
+    the camera pushes in slowly; the sundial's shadow swings to the hour. night > 0 lays the umber wash over it (for
+    the night chapters, if wanted). Use it as the first shot of a chapter at TM.card_start(k)."""
+    import myth
+
+    def draw(S):
+        an = hour_card(S.sk, numeral, t0=0.0, dur=2.6, hour_from=hour_from)
+        sh = an['dyn'].get('shadow')
+        if sh is not None:
+            S.dyn = sh
+        S.cam = card_cam(S.dur)
+        S.night = night
+
+    sh = myth.Shot(start, draw, name=f'hour card {numeral}', seed=seed if seed is not None else 900 + len(numeral))
+    if end is not None:
+        sh.end = end
+    return sh
+
+
+def title_shot(start, end=None, seed=95):
+    """a myth.Shot for the 4 s title card after the cold open (TM.title_start()): title_card with a slow push-in"""
+    import myth
+
+    def draw(S):
+        title_card(S.sk, t0=0.0, dur=3.0, seed=seed)
+        S.cam = card_cam(S.dur)
+        S.night = 0.0
+
+    sh = myth.Shot(start, draw, name='title card: POMPEII / The Last Day, Hour by Hour', seed=seed)
+    if end is not None:
+        sh.end = end
+    return sh
+
+
 def roman_day_card(sk, t0=0.0, dur=4.0, hour=7, rect=CARD_RECT):
     """the half-circle sundial with twelve hours, labelled; the shadow crosses noon and rests in the seventh space
     (058). dyn shadow(u). Text: 'hora septima = about 1 pm'"""
