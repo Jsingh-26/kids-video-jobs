@@ -19,7 +19,7 @@ TITLE = 'Pompeii: The Last Day, Hour by Hour'
 CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'            # Glow Films (the stories channel, all ages; not Glow Toons)
 PLAYLIST = 'Lost Worlds: Ancient Civilizations'     # the owner's name for the series playlist (Dec 17)
 PUBLISH_AT = '2026-12-26T21:30:00+05:30'            # Sat 26 Dec 2026, 9:30 PM IST (Lost Worlds goes out on Saturdays)
-SHORT_AT = '2026-12-26T22:00:00+05:30'              # Short 1 on the film's day (script 7), half an hour after the film
+SHORT_AT = '2026-12-29T21:30:00+05:30'              # Short (also an Instagram Reel) Tue 29 Dec 2026, 9:30 PM IST (posting plan he approved Dec 17)
 MUSIC = ['heart-of-nowhere', 'teller-of-the-tales', 'suonatore-di-liuto', 'ossuary-6-air', 'echoes-of-time-v2',
          'dark-times', 'lost-time', 'long-note-four', 'lightless-dawn', 'night-vigil', 'decline', 'angevin']
 # ^ the pieces finish.py's BEDS use, in order of first use (keep the two lists in step)

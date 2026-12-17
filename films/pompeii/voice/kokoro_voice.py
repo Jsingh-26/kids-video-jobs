@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import kokoro_text as KT
 from kokoro import KPipeline
 
-VOICE, SPEED, SR = 'bm_george', 0.9, 24000
+VOICE, SPEED, SR = 'bm_george', 0.85, 24000   # 0.9 read at ~154 wpm; 0.85 for a calmer documentary pace
 P = KPipeline(lang_code='b', repo_id='hexgrad/Kokoro-82M')
 
 
