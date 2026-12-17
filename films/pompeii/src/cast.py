@@ -21,7 +21,7 @@ raised upper arm cannot carry a hanging forearm; see _safe_bend).
          'runner' | 'baker' | 'porter' | 'fuller' | 'worker' | 'visitor' (modern) | 'titus' (seated, canopy is a set)
   pose   side: 'stand' 'walk' 'run' 'point' 'look_up' 'gesture' 'carry' 'shoulder_jar' 'hold_overhead' 'seated'
          'seated_write' 'seated_read' 'kneel' 'recline' 'lie' 'push' 'lead' 'climb' 'tread' 'ladle' 'lean' 'raise_cup'
-         'steer' 'knock' 'arms_spread' 'sit_ground' 'raise_hands' 'peel' 'listen' 'climb_out' 'pass_up' 'shield_head'
+         'steer' 'knock' 'arms_spread' 'sit_ground' 'raise_hands' 'peel' 'listen' 'climb_out' 'pass_up' 'shield_head' 'cover_head'
          'stand_still' (the outlines upright in mid-stride: use 'walk' with mode='line')
          back: 'stand' 'point' 'walk' 'seated' 'seated_write' 'climb' 'gesture' 'raise_hands' 'hand_out' 'push'
                'rail' (hands on a parapet/rail) 'turn' (half turned, an open hand toward one side)
@@ -163,6 +163,7 @@ P_SIDE = {
     'shoulder_jar': dict(lean=6, head=4, na=(140, -50), fa=(-6, 10), nl=(12, 6), fl=(-14, 14)),
     'hold_overhead': dict(lean=0, head=10, na=(150, 20), fa=(160, 20), nl=(2, 0), fl=(-3, 0)),
     'shield_head': dict(lean=10, head=12, na=(140, 40), fa=(150, 36), nl=(14, 6), fl=(-14, 12)),
+    'cover_head': dict(lean=18, head=24, na=(150, 130), fa=(135, 120), nl=(14, 6), fl=(-14, 12)),   # forearms bent over the head
     'seated': dict(lean=4, head=0, na=(20, 50), fa=(15, 50), nl=(88, 88), fl=(84, 86), seated=True),
     'seated_write': dict(lean=16, head=14, na=(40, 60), fa=(36, 50), nl=(88, 88), fl=(84, 86), seated=True),
     'seated_read': dict(lean=10, head=18, na=(30, 64), fa=(28, 60), nl=(88, 88), fl=(84, 86), seated=True),
