@@ -1,0 +1,8 @@
+Model: gemini-3.6-flash
+
+VERDICT: FIX
+
+NOTES:
+1. 01:57 – The helmsman silhouette on the left has a stiff right-angle arm pose (elbow raised level with the shoulder and forearm hanging vertically down); adjust the arm posture to look natural.
+
+VERDICT: FIX

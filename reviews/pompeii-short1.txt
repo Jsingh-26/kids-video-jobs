@@ -1,0 +1,9 @@
+Model: gemini-3-flash-preview
+
+VERDICT: FIX
+
+NOTES:
+1. 0:12, 0:21: The text "about 30 km across the bay" is placed in the bottom 22% of the frame (below y 1498), which is the danger zone where platform UI elements (like the progress bar or like/comment buttons) will cover it. Move this text higher.
+2. 0:42: The narration ends with the clipped word "This", which is the start of an unfinished sentence from the original film. Cut the audio immediately after the word "next." to ensure the Short ends on a completed sentence and feels standalone.
+
+VERDICT: FIX
