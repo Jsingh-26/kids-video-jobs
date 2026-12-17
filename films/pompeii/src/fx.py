@@ -276,7 +276,7 @@ def stone_curtain(u, box, seed=4, L=FX):
 
 
 # =================================================================== the surge
-def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.85, body_h=0.75, persp=0.0):
+def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.85, body_h=0.75, persp=0.0, spread=0.0):
     """the rolling front along a ground path to fraction k. persp > 0: the front grows as it comes down the frame
     (toward the camera): h is multiplied by 1 + persp * (y - y_start) / 1000"""
     if k <= 0.001:
@@ -295,6 +295,10 @@ def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.85,
         r = hh * 0.55
         circles.append((x, y - r * 0.8, r))
         circles.append((x + rng.normal(0, 6), y - hh * 0.95, r * 0.6))
+        if spread > 0:      # a fan widening as it comes down toward the camera (a slope, a gully)
+            for sg in (-1, 1):
+                for j in (1, 2):
+                    circles.append((x + sg * j * spread * hh * 0.55 * (0.4 + f), y - r * 0.6, r * (1 - 0.2 * j)))
     # the head: rolling curls
     hx, hy = G[-1]
     h = h * (1 + persp * (hy - G[0][1]) / 1000)
@@ -313,8 +317,9 @@ def surge_items(u, path, k, h=260, rolls=True, seed=5, L=FX, dark=0.6, occ=0.85,
         items.append(('w', Q, SURGE, 0.8, L))
         items.append(('s', Q, 2.2, 0.85, L + 0.2))
     # dark near the ground, curls at the head
-    gnd = np.vstack([G, (G + (0, -h * 0.35))[::-1]])
-    items.append(('w', gnd, DARK, 0.4 * dark, L + 0.1))
+    for i in range(0, n, 3):
+        x, y = G[i]
+        items.append(('w', ellpoly(x, y - h * 0.12, h * 0.5, h * 0.16, 14), DARK, 0.3 * dark, L + 0.1))
     if rolls:
         for j in range(5):
             a = u * 4 + j * 1.3
@@ -333,8 +338,9 @@ def surge_blind(u, box, k, L=FX):
     yb = y0 + (y1 - y0) * _ss(k)
     P = np.array([(x0, y0), (x1, y0), (x1, yb), (x0, yb)])
     edge = np.stack([np.linspace(x0, x1, 12), yb + 6 * np.sin(np.linspace(0, 6, 12) + u * 3)], 1)
-    return [('f', np.vstack([P[:2], edge[::-1]]), 0.9, L), ('w', np.vstack([P[:2], edge[::-1]]), SURGE, 0.85, L),
-            ('s', edge, 1.6, 0.8, L)]
+    body = np.vstack([P[:2], edge[::-1]])
+    return [('f', body, 0.95, L), ('w', body, (160, 150, 138), 0.9, L), ('w', body, HIC, 0.25, L + 0.01),
+            ('s', edge, 2.0, 0.9, L + 0.02)]
 
 
 # =================================================================== dark and light

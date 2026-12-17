@@ -283,10 +283,10 @@ def sky_light(sk, R, x0, x1, y_top, y_hor, tod, an, k_sky=1.0):
     sk_ = R.L(0)
     if Lg['sky'] is not None:
         col, a = Lg['sky']
-        soft_band(sk_, x0, x1, y_top - 40, y_hor + 4, col, a * k_sky, n=3, amp=18, seed=7, delay=0.1)
+        soft_band(sk_, x0, x1, y_top - 40, y_hor + 4, col, a * k_sky, n=6, amp=34, seed=7, delay=0.1)
     if Lg['ash_sky'] > 0:
-        soft_band(sk_, x0, x1, y_top - 60, y_top + (y_hor - y_top) * 0.9, ASH, 0.32 * Lg['ash_sky'] * k_sky, n=3,
-                  amp=26, seed=9, delay=0.4, down=True)
+        soft_band(sk_, x0, x1, y_top - 60, y_top + (y_hor - y_top) * 0.9, ASH, 0.32 * Lg['ash_sky'] * k_sky, n=6,
+                  amp=40, seed=9, delay=0.4, down=True)
     if tod == 'dusk':
         soft_band(sk_, x0, x1, y_hor - 160, y_hor + 4, OCHRE, 0.25, n=2, amp=10, seed=3)
 
@@ -3515,10 +3515,10 @@ def set_plan(sk, variant='town', t0=0.0, pre=False, x0=0, width=1920, layer=0, s
     def surge_items_(u, k, heavy=False, n=None, L=R.L0 + 42):
         n = n or dots or 300
         yf = by0 - 80 + (by1 - by0 + 200) * k if heavy else by0 - 80 + 120 * min(1.0, k)
-        xs_ = np.linspace(bx0 - 80, bx1 + 80, 40)
+        xs_ = np.linspace(-200, 2120, 60)
         edge = yf + 18 * np.sin(xs_ / 60 + u * 2)
-        top = by0 - 200
-        poly_ = np.vstack([[(bx0 - 80, top), (bx1 + 80, top)], np.stack([xs_, edge], 1)[::-1]])
+        top = -200
+        poly_ = np.vstack([[(-200, top), (2120, top)], np.stack([xs_, edge], 1)[::-1]])
         items = [('w', poly_, SURGE, 0.55, L), ('s', np.stack([xs_, edge], 1), 2.0, 0.85, L + 0.1)]
         for (x, y) in D[:n]:
             if heavy and y < yf:

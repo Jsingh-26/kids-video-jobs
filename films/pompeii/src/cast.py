@@ -77,7 +77,7 @@ def _capsule_chain(pts, radii, res=10):
     for i in range(len(pts) - 1):
         a, b = np.asarray(pts[i]), np.asarray(pts[i + 1])
         ra, rb = radii[i], radii[i + 1]
-        n = max(2, int(np.hypot(*(b - a)) / max(1.0, min(ra, rb) * 0.6)) + 1)
+        n = max(2, int(np.hypot(*(b - a)) / max(1e-3, min(ra, rb) * 0.5)) + 1)
         for t in np.linspace(0, 1, n):
             p = a + (b - a) * t
             parts.append(Point(*p).buffer(ra + (rb - ra) * t, res))
@@ -110,7 +110,7 @@ P_SIDE = {
     # torso lean, head tilt, near arm (ua, bend), far arm (ua, bend), near leg (thigh, knee), far leg (thigh, knee), seated
     'stand': dict(lean=0, head=0, na=(8, 10), fa=(-6, 8), nl=(2, 0), fl=(-3, 0)),
     'stand_still': dict(lean=0, head=0, na=(4, 6), fa=(-4, 6), nl=(0, 0), fl=(0, 0)),
-    'recline_base': dict(lean=8, head=30, na=(145, 20), fa=(-20, 10), nl=(6, 18), fl=(2, 10)),
+    'recline_base': dict(drape=True, lean=0, head=34, na=(18, 60), fa=(-40, 64), nl=(30, 12), fl=(38, 22)),
     'point': dict(lean=4, head=-6, na=(118, 6), fa=(-8, 10), nl=(4, 0), fl=(-6, 0)),
     'look_up': dict(lean=-6, head=-28, na=(20, 40), fa=(-4, 10), nl=(2, 0), fl=(-3, 0)),
     'gesture': dict(lean=2, head=0, na=(50, 30), fa=(-4, 10), nl=(4, 0), fl=(-6, 0)),
@@ -205,7 +205,8 @@ def figure(who='townsman', pose='stand', view='side', phase=0.0, held=None, pill
     if view == 'side' and pose in ('lie', 'recline'):
         base = 'stand_still' if pose == 'lie' else 'recline_base'
         F = figure(who, base, view='side', held=held, pillow=pillow)
-        _rotate_fig(F, -90 if pose == 'lie' else -66)
+        _rotate_fig(F, -90 if pose == 'lie' else -56)
+        F.lines = []          # standing folds do not survive the turn
         F.pose = pose
         return F
     if view == 'side':
@@ -327,7 +328,7 @@ def _side(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who)
     if kneel:
         gpts += [np.array([hip[0] - 0.04 * sc, -0.01 * sc]), np.array([hip[0] + 0.06 * sc, -0.01 * sc])]
     if dress == 'cloak':
-        gpts += [sh - perp * tw * 1.9, hip - perp * tw * 2.0, np.array([hip[0] - tw * 2.2, hem_y if not seated else hip[1] + 0.05 * sc])]
+        gpts += [sh - perp * tw * 1.9, hip - perp * tw * 2.0, np.array([hip[0] - tw * 2.2, hem_y if not (seated or P.get('drape')) else hip[1] + 0.05 * sc])]
     garment = _round(_hull(gpts), 0.03 * sc) if dress != 'modern' else torso.buffer(0.01 * sc)
     if dress == 'modern':
         garment = garment.union(near_leg.buffer(0.004 * sc)).union(far_leg.buffer(0.004 * sc))
@@ -498,9 +499,9 @@ def _held(F, held, hand, arm_pts, sc, hr):
 
 
 # ======================================================================= drawing
-def _coords(g):
+def _coords(g, min_area=1.0):
     gs = list(g.geoms) if hasattr(g, 'geoms') else [g]
-    return [np.asarray(q.exterior.coords, float) for q in gs if q.area > 1 and hasattr(q, 'exterior')]
+    return [np.asarray(q.exterior.coords, float) for q in gs if hasattr(q, 'exterior') and q.area > min_area]
 
 
 def _tf(P, x, y, s, f):
@@ -858,10 +859,10 @@ def big_hand(sk, x, y, s=1.0, pose='write', dressing='young', ang=0.0, f=1, tool
         toolg = _hull([(0.4, 0.2), (1.3, 0.14), (1.3, 0.32), (0.4, 0.36)]).buffer(0.04)
         tcol = (120, 90, 60)
     occ_shape = unary_union([hand_u] + ([sleeve] if sleeve is not None else []))
-    for P in _coords(occ_shape):
+    for P in _coords(occ_shape, 1e-4):
         items.append(('f', T(P), 1.0, L, t0, 0.0))
     if toolg is not None:
-        for P in _coords(toolg):
+        for P in _coords(toolg, 1e-4):
             Q = T(P)
             items += [('f', Q, 1.0, L + 0.5, t0, 0.0), ('w', Q, tcol, 0.6, L + 0.55, t0 + dur * 0.5, dur * 0.4),
                       ('s', Q, lw * 0.8, a, L + 0.6, t0 + dur * 0.3, dur * 0.3)]
@@ -870,20 +871,20 @@ def big_hand(sk, x, y, s=1.0, pose='write', dressing='young', ang=0.0, f=1, tool
                 q = np.array([0.62, -0.42]) + np.array([math.cos(k * 1.3), math.sin(k * 1.9)]) * 0.15
                 items.append(('s', T(ellpoly(q[0], q[1], 0.03, 0.025, 8)), 1.0, a, L + 0.6, t0 + dur * 0.5, 0.1))
     hcol = SKIN if mode == 'wash' else None
-    for P in _coords(hand_u):
+    for P in _coords(hand_u, 1e-4):
         Q = T(P)
         if mode == 'wash':
             items.append(('w', Q, SKIN, 0.5 if not old else 0.58, L + 0.1, t0 + dur * 0.5, dur * 0.4))
         items.append(('s', Q, lw, a, L + 0.4, t0 + dur * 0.1, dur * 0.4))
     for g in parts[1:6]:
-        for P in _coords(g):
+        for P in _coords(g, 1e-4):
             items.append(('s', T(P), lw * 0.45, 0.45 * a, L + 0.35, t0 + dur * 0.3, dur * 0.3))
     if old:
         for k in range(4):
             bx, by = bases[k]
             items.append(('s', T(arc(bx + 0.05, by, 0.04, 0.03, 200, 340, 6)), 1.0, 0.6, L + 0.4, t0 + dur * 0.4, 0.1))
     if sleeve is not None:
-        for P in _coords(sleeve):
+        for P in _coords(sleeve, 1e-4):
             Q = T(P)
             scol = {'young': LINEN, 'old': (120, 100, 84), 'cuff19': (60, 56, 54), 'modern': (110, 116, 124)}[dressing]
             items += [('w', Q, scol, 0.55, L + 0.2, t0 + dur * 0.5, dur * 0.4), ('s', Q, lw, a, L + 0.45, t0, dur * 0.3)]
