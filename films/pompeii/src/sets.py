@@ -1180,7 +1180,7 @@ def set_misenum(sk, variant='terrace', t0=0.0, pre=False, x0=0, width=1920, laye
     tod: 'noon' (default), 'grey', 'dusk'. Leave the sky clear above the summit: fx.column draws the cloud."""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080), ppm=135.0)
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), ppm=135.0)
     sk_ = R.L(0)
     if variant == 'terrace':
         yh = 560
@@ -1468,7 +1468,7 @@ def set_mountain(sk, variant='long', t0=0.0, pre=False, x0=0, width=1920, layer=
     tod: noon | grey | dusk | night | black | dawn. burnt=True: the flanks grey (after the eruption)."""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080), ppm=135.0)
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), ppm=135.0)
     rng = np.random.default_rng(seed)
     green = tod in ('noon',) and not burnt
     if variant == 'long':
@@ -1667,7 +1667,7 @@ def set_section(sk, variant='chamber', t0=0.0, pre=False, x0=0, width=1920, laye
     column_km: when > 0, a plain grey column is drawn up to that height on the scale (otherwise fx draws it)."""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080), night=0.0)
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), night=0.0)
     if variant == 'chamber':
         gy = 640
         sk_ = R.L(2)
@@ -2053,7 +2053,7 @@ def set_street(sk, variant='wide', t0=0.0, pre=False, x0=0, width=1920, layer=0,
     summit (wide), stones. ash in metres (ppm = 135 * s)."""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080))
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080))
     rng = np.random.default_rng(seed)
     lamps = []
     tod_l = LIGHT[tod]
@@ -2333,7 +2333,7 @@ def set_wall(sk, variant='notice', t0=0.0, pre=False, x0=0, width=1920, layer=0,
                   frame (2023); anchors lines, tag"""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080), night=LIGHT[tod]['night'])
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), night=LIGHT[tod]['night'])
     rng = np.random.default_rng(seed)
     w0 = R.L(1)
     if variant in ('notice', 'graffiti'):
@@ -2499,7 +2499,7 @@ def set_house(sk, variant='section', t0=0.0, pre=False, x0=0, width=1920, layer=
     ash in metres (ppm 135 at the 'section' scale)."""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080))
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080))
     rng = np.random.default_rng(seed)
     lit = LIGHT[tod]['lamp']
     an['night'] = LIGHT[tod]['night']
@@ -2835,7 +2835,7 @@ def set_gate(sk, variant='gate', t0=0.0, pre=False, x0=0, width=1920, layer=0, s
                the town at left)"""
     R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
     X1 = x0 + width
-    an = dict(bounds=(x0, X1, 0, 1080), ppm=135.0)
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), ppm=135.0)
     rng = np.random.default_rng(seed)
     if variant == 'gate':
         sky_light(sk, R, x0, X1, 0, 640, tod, an)
@@ -2934,4 +2934,594 @@ def set_gate(sk, variant='gate', t0=0.0, pre=False, x0=0, width=1920, layer=0, s
     else:
         raise ValueError(variant)
     ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
+
+
+# =================================================================== S8 the sea and the warship
+def set_sea(sk, variant='bay', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='dusk', ash=0.0,
+            pale=False, seed=81, ink_from=0.0, ships=4):
+    """S8 the sea and the warship (107, 109-117).
+      'side'   one warship drawn large in side view on the open bay (fx.warship; oars=None so fx.oars_items swings
+               them); anchors ship (the warship anchors), summit (far, at right)
+      'bay'    the ships in line ahead pulling toward the column at dusk, small boats going the other way;
+               anchors ships [(x, y, s)], summit, boats [(x, y)]
+      'deck'   on deck looking forward from the stern: planks converging to the bow, rails, the mast, the column
+               ahead over the bow; anchors admiral (feet, from behind), secretary, summit, deck_y(x)
+      'bow'    over the bow: the bow post and forward rails in the foreground, the water paling over a new bank ahead,
+               the far shore a broken grey line (116); anchors shallows (box)
+      'stern'  the stern post curling up at left, the helmsman's place at the steering oar, the wake behind (117);
+               anchors helm (feet), point (the way back)"""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), ppm=135.0)
+    import fx
+    if variant in ('side', 'bay'):
+        yh = 600 if variant == 'side' else 520
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * (0.82 if variant == 'side' else 0.7), half_w=200, h=80, tod=tod,
+                       seed=seed, green=False)
+        sea(R.L(2), x0, X1, yh, 1100, a=0.65, wa=0.34)
+        an['summit'] = fs['summit']
+        if variant == 'side':
+            an['ship'] = fx.warship(R.L(6), x0 + width * 0.42, 820, s=1.9, f=1, oars=None)
+        else:
+            shp = []
+            for k in range(ships):
+                s = 0.5 + 0.22 * k
+                x = x0 + width * (0.6 - 0.15 * k)
+                y = yh + 50 + 120 * k ** 1.3
+                fx.warship(R.L(3 + k * 0.5 if False else 3), x, y, s=s, f=1, oars=0.15 * k, layer=R.L0 + 3 + k)
+                shp.append((x, y, s))
+            boats = []
+            for k in range(3):
+                bx, by = x0 + width * (0.82 - 0.1 * k), yh + 160 + 60 * k
+                fx.ship_glyph(R.L(3), bx, by, s=0.7, f=-1, kind='merchant', sail=True)
+                boats.append((bx, by))
+            an.update(ships=shp, boats=boats)
+    elif variant == 'deck':
+        yh = 470
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        fs = far_shore(sk, R, x0, X1, yh, x0 + width * 0.52, half_w=210, h=86, tod=tod, seed=seed, green=False)
+        sea(R.L(2), x0, X1, yh, 900, a=0.6, wa=0.32)
+        d = R.L(5)
+        cx = x0 + width * 0.5
+        bowx, bowy = cx + 40, 560
+        deck = np.array([(x0 - 60, 1100), (X1 + 60, 1100), (bowx + 60, bowy), (bowx - 40, bowy)])
+        d.occ(deck)
+        for sg in (-1, 1):
+            edge = seg((cx + sg * 1100, 1100), (bowx + sg * 50, bowy))
+            pen(d, edge, 3.0)
+            rail = seg((cx + sg * 1100, 860), (bowx + sg * 54, bowy - 40))
+            pen(d, rail, 2.4)
+            for f in np.linspace(0.05, 0.9, 10):
+                p0 = edge[0] + (edge[-1] - edge[0]) * f
+                p1 = rail[0] + (rail[-1] - rail[0]) * f
+                ln(d, np.array([p0, p1]), w=1.6 * (1 - f) + 0.6, a=0.8)
+            wash(d, np.vstack([edge, rail[::-1]]), HULL, 0.45, k=1)
+        for k in range(-6, 7):
+            flick(d, seg((cx + k * 160, 1100), (bowx + k * 6, bowy)), w=1.0, a=0.4)
+        wash(d, deck, WOOD, 0.42)
+        # the mast stands on the deck in the middle distance
+        my = 760
+        pen(d, seg((cx + 20, my), (cx + 20, 60)), 4.0)
+        pen(d, seg((cx - 300, 150), (cx + 340, 140)), 3.0)
+        ln(d, smooth((cx - 296, 156), (cx + 20, 172), (cx + 336, 146)), w=2.2)
+        dg = lambda x: 1000.0
+        an.update(summit=fs['summit'], admiral=(cx - 260, 1040), secretary=(cx + 200, 1030), deck_y=dg, bow=(bowx, bowy))
+    elif variant == 'bow':
+        yh = 470
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        sea(R.L(2), x0, X1, yh, 1100, a=0.6, wa=0.34)
+        # the far shore: a broken line of fallen grey; the shallows paling ahead
+        sh = R.L(3)
+        xs = np.linspace(x0 - 30, X1 + 30, 40)
+        rng = np.random.default_rng(seed)
+        top = yh - 18 - 26 * np.abs(np.sin(xs / 140)) - rng.uniform(0, 12, 40)
+        for i in range(0, 38, 3):
+            ln(sh, np.stack([xs[i:i + 3], top[i:i + 3]], 1), w=2.0, a=0.8)
+        wash(sh, np.vstack([np.stack([xs, top], 1), [(X1 + 30, yh), (x0 - 30, yh)]]), PUMICE_G, 0.6)
+        bank = np.array([(x0 + width * 0.15, 560), (x0 + width * 0.85, 552), (x0 + width * 0.95, 640), (x0 + width * 0.05, 650)])
+        sh.wash(smooth(*np.vstack([bank, bank[:2]])), HIC, 0.55, dur=1.0, delay=0.3)
+        for k in range(5):
+            flick(sh, wave(x0 + width * 0.12, x0 + width * 0.88, 575 + 15 * k, 2, 60), w=0.9, a=0.4)
+        b = R.L(6)
+        cx = x0 + width * 0.5
+        bowP = np.array([(cx - 520, 1100), (cx - 40, 760), (cx, 700), (cx + 40, 760), (cx + 520, 1100)])
+        b.occ(bowP)
+        pen(b, bowP, 3.2)
+        pen(b, smooth((cx, 700), (cx + 10, 620), (cx + 40, 590)), 3.0)
+        for sg in (-1, 1):
+            ln(b, seg((cx + sg * 30, 770), (cx + sg * 480, 1090)), w=2.0, a=0.8)
+        wash(b, bowP, HULL, 0.5)
+        wash(b, np.array([(cx - 40, 760), (cx + 40, 760), (cx + 480, 1100), (cx - 480, 1100)]), WOOD, 0.35, k=1)
+        an.update(shallows=(x0 + width * 0.1, 550, x0 + width * 0.9, 650), shore_y=yh - 20)
+    elif variant == 'stern':
+        yh = 500
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        sea(R.L(2), x0, X1, yh, 1100, a=0.6, wa=0.34)
+        # the wake: two spreading lines behind the ship toward the far shore (the way back)
+        wk = R.L(3)
+        for sg in (-1, 1):
+            ln(wk, smooth((x0 + width * 0.45, 860), (x0 + width * (0.45 + sg * 0.1), 650), (x0 + width * (0.45 + sg * 0.25), yh + 6)),
+               w=1.6, a=0.6)
+        s_ = R.L(6)
+        post = smooth((x0 + width * 0.12, 1100), (x0 + width * 0.16, 760), (x0 + width * 0.14, 440), (x0 + width * 0.06, 300),
+                      (x0 - 20, 330))
+        P = strip(post, 70)
+        s_.occ(P)
+        pen(s_, closed(P), 3.0)
+        for k in range(6):
+            flick(s_, seg(post[10 + k * 12] - (30, 0), post[10 + k * 12] + (30, 0)), w=1.2, a=0.6)
+        wash(s_, P, HULL, 0.55)
+        dk = np.array([(x0 + width * 0.1, 900), (X1 + 30, 900), (X1 + 30, 1100), (x0 + width * 0.1, 1100)])
+        s_.occ(dk)
+        pen(s_, seg((x0 + width * 0.1, 900), (X1 + 30, 900)), 3.0)
+        wash(s_, dk, WOOD, 0.45)
+        oar = strip(seg((x0 + width * 0.3, 640), (x0 + width * 0.42, 1100)), 20)
+        s_.occ(oar)
+        pen(s_, closed(oar), 2.4)
+        wash(s_, oar, WOOD, 0.55)
+        an.update(helm=(x0 + width * 0.32, 1000), point=(x0 + width * 0.45, yh), tiller=(x0 + width * 0.31, 680))
+    else:
+        raise ValueError(variant)
+    ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
+
+
+# =================================================================== S9 Stabiae
+def set_stabiae(sk, variant='shore', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='dusk',
+                ash=0.0, pale=False, seed=91, ink_from=0.0, surf=0.4):
+    """S9 Stabiae: the beach with pinned ships, Pomponianus's villa.
+      'shore'      a beach under a bluff with the villa on top; ships loaded with chests ride at anchor, bows to the wind
+                   that pins them in; high broken waves (surf 0..1); anchors meet (two figures' feet), ships, sail (where
+                   the sailcloth is spread), villa, shoreline (y), dyn waves(u)
+      'bath'       a door from which steam curls (126): anchors door, steam (start point), dyn steam(u)
+      'dining'     three couches round a low table, lamps on stands; through the wide window the mountain (127-129):
+                   anchors couches [(x, y)], window (box), servants (doorway feet), table
+      'window'     the window close at night: the black slope of the mountain beyond (130): anchors slope [(x, y, r)]
+                   for fx.slope_fire_items, frame (box)
+      'courtyard'  a small courtyard, a closed bedroom door across it, servants' place with a lamp (132, 156):
+                   anchors door, sill (rises with ash), servants
+      'colonnade'  a colonnade (157): anchors columns [(x, y)] (lean them with fx.lean_angle), lamp_hang
+      'hall'       a hall with a beamed roof (158, 159): anchors group [(x, y)], roof
+      'door'       the door to outside, open on the falling stone (160): anchors door, outside (box)"""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), ppm=135.0)
+    rng = np.random.default_rng(seed)
+    lit = LIGHT[tod]['lamp'] or tod in ('night', 'dusk')
+    lamps = []
+    import fx
+    if variant == 'shore':
+        yh = 540
+        sky_light(sk, R, x0, X1, 0, yh, tod, an)
+        sea(R.L(2), x0, X1, yh, 820, a=0.6, wa=0.36)
+        # the bluff and the villa on its top, at the left
+        bl = R.L(3)
+        bluff = smooth((x0 - 40, 360), (x0 + width * 0.22, 380), (x0 + width * 0.3, 520), (x0 + width * 0.36, 800))
+        body = np.vstack([bluff, [(x0 + width * 0.36, 1100), (x0 - 40, 1100)]])
+        bl.occ(body)
+        pen(bl, bluff, 3.0)
+        hatch(bl, body, ang=75, sp=18, w=1.0, a=0.35, total=0.4)
+        wash(bl, body, OLIVE, 0.38)
+        for k in range(4):
+            vx = x0 + 40 + k * 110
+            wall_block(bl, vx, 260 + (k % 2) * 20, vx + 100, 372, col=PLASTER, wa=0.45, w=2.0)
+            roof_pitch(bl, vx, vx + 100, 260 + (k % 2) * 20, 30, wa=0.45)
+        for k in range(5):
+            column_ion(bl, x0 + 470 + k * 34, 372, 80, r=7, wa=0.3)
+        # the beach
+        bc = R.L(4)
+        shore_y = 820
+        beach = rect(x0 - 40, shore_y, X1 + 40, 1100)
+        bc.occ(beach)
+        pen(bc, wave(x0 - 40, X1 + 40, shore_y, 4, 160), 2.4)
+        wash(bc, beach, OCHRE, 0.28)
+        wash(bc, beach, ASH, 0.2 if tod != 'noon' else 0.0, k=1)
+        for _ in range(60):
+            x, y = rng.uniform(x0, X1), rng.uniform(shore_y + 20, 1080)
+            flick(bc, seg((x, y), (x + rng.uniform(10, 30), y)), w=0.9, a=0.3)
+        # ships at anchor, bows to the wind (pointing left, into the wind blowing onshore from the right)
+        shp = []
+        for k in range(4):
+            sx, sy = x0 + width * (0.48 + 0.13 * k), yh + 110 + 40 * (k % 2)
+            fx.ship_glyph(R.L(3), sx, sy, s=1.2 + 0.2 * (k % 2), f=-1, kind='merchant', sail=False)
+            # chests on deck
+            for j in range(2):
+                bxx = sx + (j * 22 - 12) * 1.2
+                P = rect(bxx - 8, sy - 30, bxx + 8, sy - 16)
+                R.L(3).occ(P)
+                ln(R.L(3), closed(P), w=1.2)
+            ln(R.L(3), seg((sx - 70, sy - 4), (sx - 110, sy + 30)), w=1.0, a=0.6)    # anchor cable
+            shp.append((sx, sy))
+        an['dyn']['waves'] = lambda u, k=surf: [('s', np.stack([xs_, shore_y - 6 - k * 18 * np.abs(np.sin(xs_ / 70 + u * 2.2 + j))], 1), 1.6, 0.6, R.L0 + 41)
+                                                for j in range(3) for xs_ in [np.linspace(x0, X1, 60) + j * 30]]
+        an.update(meet=[(x0 + width * 0.55, 960), (x0 + width * 0.66, 960)], ships=shp, sail=(x0 + width * 0.6, 990),
+                  villa=(x0 + 220, 300), shoreline=shore_y)
+        an['ground'] = lambda x: 980.0
+        if ash > 0:
+            an['ground'] = deposit(R.L(7), x0 + width * 0.36, X1, 1020, ash, 135.0, seed=seed, fill_to=1100)
+    elif variant in ('bath', 'courtyard', 'door'):
+        floor = 880
+        sky_light(sk, R, x0, X1, 0, 300, tod, an)
+        if variant == 'courtyard':
+            # an open court: the far wall with the bedroom door, a column each side, the sky above
+            w0 = R.L(2)
+            wall_block(w0, x0 + width * 0.18, 220, x0 + width * 0.82, floor, col=PLASTER, wa=0.45)
+            tiles(w0, x0 + width * 0.18, x0 + width * 0.82, 220, h=34)
+            d = door(w0, x0 + width * 0.5, floor, w2=90, h=320, open_=False)
+            for xx in (x0 + width * 0.1, x0 + width * 0.9):
+                column_ion(R.L(5), xx, floor + 40, 760, r=34)
+            fl = R.L(3)
+            F_ = rect(x0 - 30, floor, X1 + 30, 1100)
+            fl.occ(F_)
+            pen(fl, seg((x0 - 30, floor), (X1 + 30, floor)), 2.6)
+            wash(fl, F_, STONE, 0.35)
+            an.update(door=(x0 + width * 0.5, floor), servants=(x0 + width * 0.26, floor + 80), sill=(x0 + width * 0.5, floor))
+            if lit:
+                lamps.append((x0 + width * 0.3, floor - 120, 180))
+            if ash > 0:
+                an['ground'] = deposit(R.L(7), x0, X1, floor + 40, ash, 135.0, seed=seed, fill_to=1100)
+            else:
+                an['ground'] = lambda x: float(floor + 80)
+        else:
+            room(sk, R, x0, X1, -30, floor, seed=seed)
+            c = R.L(5)
+            dx = x0 + width * 0.5
+            op = rect(dx - 170, floor - 560, dx + 170, floor)
+            if variant == 'door':
+                o = R.L(4)
+                o.occ(op)
+                wash(o, op, ASH, 0.5)
+                wash(o, op, DARK, 0.3 if tod != 'noon' else 0.0, k=1)
+                an['outside'] = (dx - 170, floor - 560, dx + 170, floor)
+            else:
+                wash(c, op, UMBERW, 0.45)
+                an['dyn']['steam'] = lambda u, dx=dx: [('s', smooth(*[(dx - 60 + 60 * j + 18 * math.sin(u * 1.4 + j + t), floor - 520 - 70 * t)
+                                                                       for t in np.linspace(0, 1, 6)]), 1.4, 0.55 * (1 - ((u * 0.4 + j / 3) % 1.0)), R.L0 + 41)
+                                                       for j in range(3)]
+                an['steam'] = (dx, floor - 520)
+            pen(c, closed(op), 3.0)
+            an['door'] = (dx, floor)
+            an['ground'] = lambda x: float(floor + 60)
+    elif variant in ('dining', 'window'):
+        floor = 880
+        sky_light(sk, R, x0, X1, 0, 300, tod, an)
+        room(sk, R, x0, X1, -30, floor, seed=seed)
+        w0 = R.L(3)
+        if variant == 'dining':
+            wb = (x0 + width * 0.32, 160, x0 + width * 0.68, 560)
+        else:
+            wb = (x0 + width * 0.12, 120, x0 + width * 0.88, 880)
+        W_ = rect(*wb)
+        w0.occ(W_)
+        # the view: night sky, the dark mountain
+        night_view = tod in ('lamp', 'night', 'black')
+        wash(w0, W_, DARK if night_view else SKYW, 0.55 if night_view else 0.4)
+        my = wb[3] - (wb[3] - wb[1]) * 0.12
+        mx = (wb[0] + wb[2]) / 2
+        cone = cone_profile(mx, my, (wb[2] - wb[0]) * 0.48, (wb[3] - wb[1]) * 0.42, seed=seed)
+        body = np.vstack([cone, [(cone[-1][0], wb[3]), (cone[0][0], wb[3])]])
+        pen(w0, cone, 2.6)
+        wash(w0, body, DARK if night_view else OLIVE, 0.6 if night_view else 0.4, k=1)
+        pen(w0, closed(W_), 3.0)
+        for xx in np.linspace(wb[0], wb[2], 4)[1:-1]:
+            ln(w0, seg((xx, wb[1]), (xx, wb[3])), w=2.4)
+        sill = rect(wb[0] - 20, wb[3], wb[2] + 20, wb[3] + 24)
+        w0.occ(sill)
+        pen(w0, closed(sill), 2.2)
+        wash(w0, sill, STONE, 0.5)
+        sl = []
+        for k in range(5):
+            f = 0.2 + 0.15 * k
+            x = cone[0][0] + (cone[-1][0] - cone[0][0]) * f
+            yt = float(np.interp(x, cone[:, 0], cone[:, 1]))
+            sl.append((x, yt + (my - yt) * rng.uniform(0.25, 0.6), (wb[2] - wb[0]) * 0.05))
+        an.update(window=wb, slope=sl, frame=wb, summit=(float(cone[len(cone) // 2][0]), float(cone[len(cone) // 2][1])))
+        if variant == 'dining':
+            c = R.L(6)
+            tb = table(c, x0 + width * 0.5, floor + 70, w=240, h=90, round_=True)
+            cs = [couch(c, x0 + width * 0.22, floor + 90, w=380), couch(c, x0 + width * 0.78, floor + 90, w=380)]
+            couch(R.L(7), x0 + width * 0.5, floor + 190, w=520)
+            for xx in (x0 + width * 0.08, x0 + width * 0.92):
+                lamp_stand(c, xx, floor + 60, h=360, lit=lit)
+                if lit:
+                    lamps.append((xx + 18, floor + 60 - 376, 220))
+            an.update(couches=[(x0 + width * 0.22, floor + 10), (x0 + width * 0.78, floor + 10), (x0 + width * 0.5, floor + 110)],
+                      table=(x0 + width * 0.5, floor - 20), servants=(x0 + width * 0.06, floor + 100))
+        an['ground'] = lambda x: float(floor + 60)
+    elif variant in ('colonnade', 'hall'):
+        floor = 900
+        sky_light(sk, R, x0, X1, 0, 300, tod, an)
+        room(sk, R, x0, X1, 160, floor, seed=seed, panels=(variant == 'hall'))
+        rf = R.L(3)
+        beam_y = 160
+        top = rect(x0 - 30, -30, X1 + 30, beam_y)
+        rf.occ(top)
+        wash(rf, top, WOOD, 0.45)
+        for x in np.arange(x0, X1 + 60, 120):
+            ln(rf, seg((x, -30), (x + 20, beam_y)), w=2.2, a=0.8)
+        pen(rf, seg((x0 - 30, beam_y), (X1 + 30, beam_y)), 3.2)
+        cols = []
+        if variant == 'colonnade':
+            for k in range(5):
+                xx = x0 + width * (0.1 + 0.2 * k)
+                column_ion(R.L(5), xx, floor + 20, floor + 20 - beam_y, r=30)
+                cols.append((xx, floor + 20))
+        an.update(columns=cols, lamp_hang=(x0 + width * 0.5, beam_y), roof=beam_y,
+                  group=[(x0 + width * f, floor + 80) for f in (0.3, 0.42, 0.55, 0.68)])
+        if lit:
+            lamps.append((x0 + width * 0.5, beam_y + 250, 220))
+        an['ground'] = lambda x: float(floor + 80)
+    else:
+        raise ValueError(variant)
+    an['glows'] = lamps
+    if LIGHT[tod]['lamp'] or tod in ('night',):
+        gl = R.L(9)
+        for (x, y, r) in lamps:
+            lamp_glow(gl, x, y, r)
+    ground_light(sk, R, x0, X1, 0, 1080, tod)
+    return R.finish(an)
+
+
+# =================================================================== S10 Herculaneum's shore
+def set_herculaneum(sk, variant='bluff', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, tod='night',
+                    ash=0.0, pale=False, seed=101, ink_from=0.0, buried=0.0):
+    """S10 Herculaneum's shore.
+      'bluff'   a neat town on its bluff above the beach, lamps in windows, hardly any ash on the roofs (136)
+      'sheds'   from the sea: the beach and a row of arched vaults in the sea wall, the town above (176, 178);
+                anchors arches [box (x0, y0, x1, y1)] (for fx.surge_blind), beach_y, crowd [(x, y)]
+      'sea'     the dark water beyond, no hulls, a single upturned boat on the sand (177); anchors boat
+      'section' the town in section, buried layer on layer: old beach to new surface (179); anchors bracket
+                ((x, y_old_beach), (x, y_new_surface)); buried 0..1 the fill"""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), ppm=60.0)
+    rng = np.random.default_rng(seed)
+    lit = tod in ('night', 'lamp', 'dusk')
+    lamps = []
+    if variant in ('bluff', 'sheds'):
+        sky_light(sk, R, x0, X1, 0, 420, tod, an)
+        beach_y = 900 if variant == 'sheds' else 860
+        wall_top = 560 if variant == 'sheds' else 600
+        # the town on top: house blocks, roofs, lit windows
+        t = R.L(2)
+        x = x0 - 30
+        while x < X1:
+            w_ = rng.uniform(140, 260)
+            ytop = wall_top - rng.uniform(140, 260)
+            wall_block(t, x, ytop, x + w_, wall_top, col=PLASTER, wa=0.42, w=2.0)
+            roof_pitch(t, x + 6, x + w_ - 6, ytop, rng.uniform(26, 50), wa=0.42) if rng.random() < 0.7 else tiles(t, x, x + w_, ytop, h=20)
+            for k in range(int(w_ // 90)):
+                wx = x + 40 + k * 80
+                wy = ytop + 70
+                window(t, wx, wy, w2=12, h=24, lit=lit and rng.random() < 0.6)
+                if lit:
+                    lamps.append((wx, wy - 12, 60))
+            x += w_ - 4
+        # the sea wall with the arched sheds
+        sw = R.L(4)
+        wallP = rect(x0 - 30, wall_top, X1 + 30, beach_y)
+        sw.occ(wallP)
+        pen(sw, seg((x0 - 30, wall_top), (X1 + 30, wall_top)), 3.0)
+        wash(sw, wallP, STONE, 0.45)
+        arches = []
+        if variant == 'sheds':
+            n = 7
+            for k in range(n):
+                cx = x0 + width * (0.1 + 0.8 * k / (n - 1))
+                a_ = arch(sw, cx, beach_y, 70, 250, dark=0.65)
+                arches.append((cx - 70, beach_y - 250, cx + 70, beach_y))
+        else:
+            for yy in np.arange(wall_top + 40, beach_y, 50):
+                flick(sw, seg((x0 - 30, yy), (X1 + 30, yy)), w=0.9, a=0.3)
+        bc = R.L(5)
+        beach = rect(x0 - 30, beach_y, X1 + 30, 980)
+        bc.occ(beach)
+        pen(bc, seg((x0 - 30, beach_y), (X1 + 30, beach_y)), 2.4)
+        wash(bc, beach, OCHRE, 0.3)
+        sea(R.L(6), x0, X1, 980, 1100, a=0.6, wa=0.4)
+        an.update(arches=arches, beach_y=beach_y, crowd=[(x0 + width * f, beach_y + 50) for f in np.linspace(0.12, 0.88, 9)])
+        an['ground'] = lambda x: float(beach_y + 50)
+    elif variant == 'sea':
+        sky_light(sk, R, x0, X1, 0, 520, tod, an)
+        sea(R.L(2), x0, X1, 520, 860, a=0.55, wa=0.45)
+        bc = R.L(4)
+        beach = rect(x0 - 30, 860, X1 + 30, 1100)
+        bc.occ(beach)
+        pen(bc, wave(x0 - 30, X1 + 30, 860, 3, 140), 2.4)
+        wash(bc, beach, OCHRE, 0.3)
+        # an upturned boat on the sand
+        bx, by = x0 + width * 0.55, 1000
+        hull = smooth((bx - 260, by), (bx - 220, by - 90), (bx, by - 110), (bx + 220, by - 90), (bx + 270, by - 10), (bx + 260, by))
+        body = np.vstack([hull, [(bx - 260, by)]])
+        bc.occ(body)
+        pen(bc, hull, 3.0)
+        for k in range(4):
+            flick(bc, smooth((bx - 220 + k * 10, by - 20 - k * 20), (bx, by - 30 - k * 22), (bx + 230 - k * 10, by - 24 - k * 18)), w=1.2, a=0.6)
+        wash(bc, body, HULL, 0.55)
+        an.update(boat=(bx, by - 110))
+        an['ground'] = lambda x: 980.0
+    elif variant == 'section':
+        an['night'] = 0.0
+        gy0 = 900
+        k = 1.0 if buried <= 0 else buried
+        t = R.L(2)
+        x = x0 + 300
+        while x < X1 - 200:
+            w_ = rng.uniform(140, 220)
+            ytop = 620 - rng.uniform(0, 120)
+            wall_block(t, x, ytop, x + w_, 760, col=PLASTER, wa=0.35, w=2.0)
+            roof_pitch(t, x + 6, x + w_ - 6, ytop, 30, wa=0.35)
+            x += w_ + 10
+        b = R.L(3)
+        cliff = np.array([(x0 + 260, 760), (x0 + 260, gy0)])
+        pen(b, poly((x0 - 30, gy0), (x0 + 200, gy0), (x0 + 260, 760), (X1 + 30, 760)), 2.6)
+        wash(b, np.array([(x0 + 200, gy0), (x0 + 260, 760), (X1 + 30, 760), (X1 + 30, gy0 + 120), (x0 + 200, gy0 + 120)]), STONE, 0.35)
+        # the fill: layer on layer up to the new surface, about 20 m (ppm 30 here)
+        new_surface = gy0 - 20 * 30 * k
+        for j in range(8):
+            y1 = gy0 - j * 75 * k
+            y0_ = gy0 - (j + 1) * 75 * k
+            if y0_ < new_surface - 1:
+                break
+            P = rect(x0 - 30, y0_, X1 + 30, y1)
+            wash(R.L(6), P, SURGE if j % 2 else PUMICE_G, 0.42, k=j)
+            ln(R.L(6), seg((x0 - 30, y0_), (X1 + 30, y0_)), w=1.2, a=0.6)
+        pen(R.L(7), seg((x0 - 30, new_surface), (X1 + 30, new_surface)), 2.6)
+        hatch(R.L(7), rect(x0 - 30, new_surface, X1 + 30, gy0), ang=15, sp=26, w=0.8, a=0.2, total=0.3)
+        bx_ = x0 + 120
+        an.update(bracket=((bx_, gy0), (bx_, new_surface)), old_beach=(x0 + 100, gy0), ppm=30.0)
+        an['ground'] = lambda x: float(new_surface)
+    else:
+        raise ValueError(variant)
+    an['glows'] = lamps
+    if lit and lamps:
+        gl = R.L(9)
+        for (x, y, r) in lamps[:16]:
+            lamp_glow(gl, x, y, r)
+    return R.finish(an)
+
+
+# =================================================================== S11 the plan of Pompeii
+def point_in(Pg, x, y):
+    """ray-casting point-in-polygon"""
+    Pg = np.asarray(Pg, float)
+    xa, ya = Pg[:, 0], Pg[:, 1]
+    xb, yb = np.roll(xa, -1), np.roll(ya, -1)
+    c = ((ya > y) != (yb > y)) & (x < (xb - xa) * (y - ya) / (yb - ya + 1e-12) + xa)
+    return bool(np.count_nonzero(c) % 2)
+
+
+PLAN_WALL = [(0.0, 0.36), (0.07, 0.14), (0.28, 0.03), (0.52, 0.0), (0.78, 0.04), (0.94, 0.17), (1.0, 0.44), (0.98, 0.72),
+             (0.88, 0.9), (0.64, 0.97), (0.47, 0.92), (0.3, 0.88), (0.14, 0.78), (0.04, 0.6)]
+PLAN_GATES = {'Herculaneum': (0.04, 0.24), 'Vesuvius': (0.47, 0.01), 'Nola': (0.99, 0.33), 'Sarno': (0.99, 0.6),
+              'Nuceria': (0.74, 0.95), 'Stabiae': (0.47, 0.92), 'Marina': (0.02, 0.56)}
+
+
+def set_plan(sk, variant='town', t0=0.0, pre=False, x0=0, width=1920, layer=0, speed=None, dur=None, pale=False,
+             seed=111, ink_from=0.0, box=(260, 160, 1660, 900), excavated=False, buried=False, dots=0, tod='modern'):
+    """S11 the plan of Pompeii (a line diagram on paper): the walls and seven gates, the street grid, blocks, the forum,
+    the theatres, the amphitheatre in the south-east corner.
+      'town'   the plan; dots=N lays N solid people-dots inside the walls (035); excavated=True hatches the excavated
+               two thirds and leaves one third blank (194, 274); buried=True lays a flat grey wash over all (271)
+    box: the plan's box in world px. Anchors: P(fx, fy) -> world point (0..1 plan coords, north up), gates {name: (x,y)},
+      forum, amphitheatre, theatre, wall (closed polyline), inside(x, y) -> bool, dots [(x, y)] (deterministic),
+      dyn: dots(u, mode='solid'|'outline'|'left', k=1.0, seed=0) -> items (mode 'left': only share k stay, the rest
+      walk out of the nearest gate over u); surge(u, k, heavy=False) -> items: the front crossing from the north, dots
+      behind it turned to empty outlines (heavy=True goes over the wall, False dies against the north wall)"""
+    R = _Run(sk, t0, pre, layer, speed, dur, seed=seed, pale=pale, ink_from=ink_from)
+    X1 = x0 + width
+    an = dict(dyn={}, bounds=(x0, X1, 0, 1080), night=LIGHT[tod]['night'])
+    bx0, by0, bx1, by1 = box
+    P = lambda fx_, fy: (bx0 + (bx1 - bx0) * fx_, by0 + (by1 - by0) * fy)
+    rng = np.random.default_rng(seed)
+    wallP = np.array([P(*q) for q in PLAN_WALL])
+    wl = wallP
+    for _ in range(4):      # Chaikin corner cutting on the closed ring
+        Q = np.roll(wl, -1, axis=0)
+        wl = np.stack([0.75 * wl + 0.25 * Q, 0.25 * wl + 0.75 * Q], 1).reshape(-1, 2)
+    wl = closed(wl)
+    inside = lambda x, y: point_in(wl, x, y)
+    s_ = R.L(2)
+    # blocks (insulae): a grid of small rectangles clipped to the walls
+    xs = np.linspace(bx0, bx1, 19)
+    ys = np.linspace(by0, by1, 11)
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+            if inside(cx, cy) and rng.random() < 0.94:
+                q = rect(xs[i] + 6, ys[j] + 6, xs[i + 1] - 6, ys[j + 1] - 6)
+                ln(s_, closed(q), w=1.0, a=0.55)
+                wash(s_, q, STONE, 0.18)
+    # the main streets
+    for fy in (0.35, 0.6):
+        ln(s_, seg(P(0.0, fy), P(1.0, fy)), w=2.0, a=0.85)
+    for fx_ in (0.3, 0.47, 0.73):
+        ln(s_, seg(P(fx_, 0.0), P(fx_, 1.0)), w=2.0, a=0.85)
+    # the wall over the streets' ends: paper outside
+    out = R.L(3)
+    outside = np.vstack([wl, [(bx1 + 300, by0 + (by1 - by0) * 0.36), (bx1 + 300, by1 + 300), (bx0 - 300, by1 + 300),
+                              (bx0 - 300, by0 - 300), (bx1 + 300, by0 - 300), (bx1 + 300, by0 + (by1 - by0) * 0.36)]])
+    out.occ(outside)
+    pen(out, wl, 4.2)
+    for name, q in PLAN_GATES.items():
+        gx, gy = P(*q)
+        out.inkfill(rect(gx - 9, gy - 9, gx + 9, gy + 9), a=0.95, dur=0.1)
+    # forum, theatres, amphitheatre
+    pl = R.L(4)
+    fo = rect(*P(0.2, 0.47), *P(0.27, 0.63))
+    pl.occ(fo)
+    pen(pl, closed(fo), 2.2)
+    wash(pl, fo, OCHRE, 0.35)
+    th = np.vstack([[P(0.46, 0.84)], arc(*P(0.5, 0.84), (bx1 - bx0) * 0.04, (by1 - by0) * 0.07, 180, 360, 16), [P(0.54, 0.84)]])
+    pl.occ(closed(th))
+    pen(pl, closed(th), 2.0)
+    wash(pl, closed(th), OCHRE, 0.35)
+    am = ellpoly(*P(0.9, 0.76), (bx1 - bx0) * 0.045, (by1 - by0) * 0.07, 28)
+    pl.occ(am)
+    pen(pl, closed(am), 2.4)
+    ln(pl, closed(ellpoly(*P(0.9, 0.76), (bx1 - bx0) * 0.025, (by1 - by0) * 0.04, 20)), w=1.4)
+    wash(pl, am, OCHRE, 0.35)
+    if excavated:
+        ex = R.L(2)
+        ex.on(R.L0 + 2.5)
+        # the unexcavated third: the north-east and the east (blank paper with a dashed edge)
+        un = np.array([P(0.62, 0.0), P(1.05, 0.0), P(1.05, 1.0), P(0.8, 1.0), P(0.8, 0.62), P(0.62, 0.45)])
+        ex.occ(un)
+        dashed(ex, np.array([P(0.62, 0.02), P(0.62, 0.45), P(0.8, 0.62), P(0.8, 0.98)]), w=2.0)
+        hatch(ex, np.array([P(0.0, 0.0), P(0.62, 0.0), P(0.62, 0.45), P(0.8, 0.62), P(0.8, 1.0), P(0.0, 1.0)]), ang=35, sp=16,
+              w=0.9, a=0.3, total=0.5)
+    if buried:
+        wash(R.L(8), wobbly(rect(bx0 - 60, by0 - 60, bx1 + 60, by1 + 60), 10, rng), ASH, 0.6)
+    # the dots (deterministic)
+    D = []
+    tries = 0
+    rr = np.random.default_rng(seed + 5)
+    while len(D) < max(dots, 600) and tries < 20000:
+        x, y = rr.uniform(bx0, bx1), rr.uniform(by0, by1)
+        if inside(x, y):
+            D.append((x, y))
+        tries += 1
+    gates = {k: P(*q) for k, q in PLAN_GATES.items()}
+    if dots:
+        dl = R.L(6)
+        for (x, y) in D[:dots]:
+            dl.inkfill(ellpoly(x, y, 4.5, 4.5, 8), a=0.9, dur=0.04)
+
+    def dots_items(u, mode='solid', k=1.0, n=None, seed2=0, L=R.L0 + 41):
+        n = n or dots or 300
+        items = []
+        rq = np.random.default_rng(seed2)
+        names = list(gates)
+        for i, (x, y) in enumerate(D[:n]):
+            stay = rq.random() < k
+            if mode == 'left' and not stay:
+                g = gates[min(names, key=lambda nm: (gates[nm][0] - x) ** 2 + (gates[nm][1] - y) ** 2)]
+                f = min(1.0, u * 0.25 * rq.uniform(0.6, 1.4))
+                x, y = x + (g[0] - x) * f * 1.15, y + (g[1] - y) * f * 1.15
+                if f >= 1.0:
+                    continue
+            if mode == 'outline':
+                items.append(('s', ell(x, y, 4.5, 4.5, 0, 8), 1.2, 0.85, L))
+            else:
+                items.append(('k', ellpoly(x, y, 4.5, 4.5, 8), 0.9, L))
+        return items
+
+    def surge_items_(u, k, heavy=False, n=None, L=R.L0 + 42):
+        n = n or dots or 300
+        yf = by0 - 80 + (by1 - by0 + 200) * k if heavy else by0 - 80 + 120 * min(1.0, k)
+        xs_ = np.linspace(bx0 - 80, bx1 + 80, 40)
+        edge = yf + 18 * np.sin(xs_ / 60 + u * 2)
+        top = by0 - 200
+        poly_ = np.vstack([[(bx0 - 80, top), (bx1 + 80, top)], np.stack([xs_, edge], 1)[::-1]])
+        items = [('w', poly_, SURGE, 0.55, L), ('s', np.stack([xs_, edge], 1), 2.0, 0.85, L + 0.1)]
+        for (x, y) in D[:n]:
+            if heavy and y < yf:
+                items.append(('f', ellpoly(x, y, 6, 6, 8), 1.0, L + 0.2))
+                items.append(('s', ell(x, y, 4.5, 4.5, 0, 8), 1.2, 0.9, L + 0.3))
+        return items
+    an['dyn'].update(dots=dots_items, surge=surge_items_)
+    an.update(P=P, gates=gates, forum=P(0.235, 0.55), amphitheatre=P(0.9, 0.76), theatre=P(0.5, 0.82), wall=wl,
+              inside=inside, dots=D, box=box)
     return R.finish(an)
