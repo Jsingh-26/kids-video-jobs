@@ -8,6 +8,7 @@ on:
         options:
           - balance
           - render
+          - diagnose
         default: balance
         required: true
 permissions:
@@ -24,6 +25,7 @@ jobs:
         env:
           KIE_API_KEY: ${{ secrets.KIE_API || secrets.KIE_API_KEY }}
           MUSE_PROMPT: ${{ secrets.GLOW_FILMS_MUSE_PROMPT }}
+          MUSE_DIAG_TASK: ${{ secrets.GLOW_FILMS_MUSE_DIAG_TASK }}
           MODE: ${{ inputs.mode }}
         run: |
           python3 - <<'PY'
@@ -36,7 +38,7 @@ jobs:
           if not key:
               raise SystemExit("Add the KIE_API_KEY repository secret and try again.")
           mode = os.environ["MODE"]
-          if mode not in {"balance", "render"}:
+          if mode not in {"balance", "render", "diagnose"}:
               raise SystemExit("Unsupported mode.")
           base = "https://api.kie.ai"
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -69,16 +71,6 @@ jobs:
           if not balance >= 90:
               raise SystemExit("Not enough credits to make one 15-second take.")
           
-          prompt = os.environ.get("MUSE_PROMPT", "").strip()
-          if not prompt:
-              raise SystemExit("The dedicated promo prompt secret is missing; nothing submitted.")
-          result = call("/api/v1/jobs/createTask", {
-              "model": "muse/video-2-0",
-              "input": {"prompt": prompt, "duration": 15, "ratio": "9:16", "resolution": "720p"}
-          })
-          task_id = str(result.get("taskId", "")) if isinstance(result, dict) else ""
-          if not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", task_id):
-              raise SystemExit("No valid task ID returned; check task history before retrying.")
           cert = "-----BEGIN CERTIFICATE-----\nMIIENTCCAp2gAwIBAgIUdglkbZ+imGTCCxGElIUC1qVd8aMwDQYJKoZIhvcNAQEL\nBQAwKjEoMCYGA1UEAwwfR2xvdyBGaWxtcyBvbmUtcmVuZGVyIHJlY2lwaWVudDAe\nFw0yNjEyMTgxOTM3MzFaFw0yNzAxMTcxOTM3MzFaMCoxKDAmBgNVBAMMH0dsb3cg\nRmlsbXMgb25lLXJlbmRlciByZWNpcGllbnQwggGiMA0GCSqGSIb3DQEBAQUAA4IB\njwAwggGKAoIBgQDVqGAxpU3ic4jBD8bjpt3fIBkAembGNYWc1mTbtn8sAORL9Q5C\nUVfGmKVdyZp/byW1r5WEQbXZZOm05EvGxi5dQOVytVYMj21bZ8PHnABkABsTM0ic\nwnKzyLTcU/h8+5fM21zhqWE+5JK8xF7cIHLxiJYEPDe8S+1vXjnwuII3340Jonuf\n+grxO7ZuYfCjorkgRkeCBI2hlBYWxrVvx1NSNx/xLfHErUqIzBqgOox20jlu7ENg\nbgNuqxitK9r4MsZSO6NZeZDi6BbMKah4WqW2n4pHqSITma9FtFseVMl+dZdkQIXW\nz1wJV55j3q00hZvhXShT4PJAtaEJ2BiDeuSzWA296TpvdwJ3rQuZmwQ/pAdf3lGh\n4C1jRI5Ct8Y7bToGdjhXpQ0CRBgcDkUlxRZrYrrUJ2W+V8XfCaK14m64hccipLz3\nMQMnLYCiQHRsC9mNPnhmu3bKbD/v22FxrYHDFCcmyyF8L6bSC+dlk66Bjk/50CT/\nfFXg87wv7hrVbEcCAwEAAaNTMFEwHQYDVR0OBBYEFLBzykbFAxnK6B0r7PJUS61M\nly4WMB8GA1UdIwQYMBaAFLBzykbFAxnK6B0r7PJUS61Mly4WMA8GA1UdEwEB/wQF\nMAMBAf8wDQYJKoZIhvcNAQELBQADggGBALZ2T/RWbUp+LOA3ah2h/yL8exHsGJRg\n13w7N6vrzvw73PR3XlWFNx372+882D04AvmlJ43G4/1pixvj7ywYSZZAajgaIt26\nRLvHB1x0eGk9nOkDGDRfi9FEJytm52YiV0eLwPZNbu2klTrqtJVAPUZM0KBpsysM\nCutGkDDKtgUmC+VNy+jVExe4CJkk0FymCs5KwyBHSDNDsDCkqJG5KxFVGBhY+1O7\nbsSDSAA/Dy3bR5Q6G2cUGd5Xd+V6aPQ36Heucpih7Oqo8FLqvDTDvrNHCml2Wccb\nvZxRDzyE2M/1q6qGZd4335RzuMWV8gCx6a1i5XXsRisZ861DCI+ivWuNfJURUj98\nC4jDC1r0EeZP7ZXKcFSjCfXs05FvqodWAOpa5jLpbUrmQqUmIRxfL5NHPRTIo50w\nv0XsdPz9VZG7/zb9wmnjbQ0usfTwtxlB8jIvVx4ewavCAQtxWgA0RwUHCI8XjNok\nBlqHH5fMcZiB74HaU5TzL6hArRjeBsGHrA==\n-----END CERTIFICATE-----\n"
           private_dir = Path("work-media")
           private_dir.mkdir(exist_ok=True)
@@ -90,6 +82,30 @@ jobs:
               subprocess.run(["openssl", "cms", "-encrypt", "-binary", "-aes-256-gcm",
                               "-in", str(source), "-outform", "DER", "-out", str(dest),
                               str(recipient)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          
+          if mode == "diagnose":
+              original = os.environ.get("MUSE_DIAG_TASK", "").strip()
+              if not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", original):
+                  raise SystemExit("The diagnostic task reference is missing.")
+              rec = call("/api/v1/jobs/recordInfo?" + urllib.parse.urlencode({"taskId": original}))
+              body = {k: rec.get(k) for k in ("model", "state", "failCode", "failMsg", "costTime")}
+              body["balance_after"] = balance
+              path = private_dir / "diagnostic.json"
+              path.write_text(json.dumps(body))
+              seal(path, sealed / "diagnostic.cms")
+              print("Encrypted status ready. No generation request sent.")
+              raise SystemExit(0)
+          
+          prompt = os.environ.get("MUSE_PROMPT", "").strip()
+          if not prompt:
+              raise SystemExit("The dedicated promo prompt secret is missing; nothing submitted.")
+          result = call("/api/v1/jobs/createTask", {
+              "model": "muse/video-2-0",
+              "input": {"prompt": prompt, "duration": 15, "ratio": "9:16", "resolution": "720p"}
+          })
+          task_id = str(result.get("taskId", "")) if isinstance(result, dict) else ""
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", task_id):
+              raise SystemExit("No valid task ID returned; check task history before retrying.")
           receipt = private_dir / "receipt.txt"
           receipt.write_text(task_id + "\n")
           seal(receipt, sealed / "receipt.cms")
@@ -130,7 +146,7 @@ jobs:
               raise SystemExit("The render is still pending. Use the existing task ID; do not dispatch a duplicate.")
           PY
       - name: Save encrypted results only
-        if: ${{ always() && inputs.mode == 'render' && hashFiles('sealed/receipt.cms') != '' }}
+        if: ${{ always() && inputs.mode != 'balance' && hashFiles('sealed/*.cms') != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: glow-films-muse-encrypted
