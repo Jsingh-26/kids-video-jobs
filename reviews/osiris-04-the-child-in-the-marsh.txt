@@ -1,19 +1,6 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.5-flash-lite
 
-VERDICT: FIX
-NOTES:
-1. 0:18: Set is shown with a stiff right-angle arm (elbow lifted square with the forearm hanging down), which is a prohibited pose.
-2. 0:46: Thoth is shown with a stiff right-angle arm.
-3. 1:13: Osiris is shown with a stiff right-angle arm.
-4. 1:21: Horus is shown with a stiff right-angle arm.
-5. 1:29: Horus is shown with a stiff right-angle arm.
-6. 1:31: Set is shown with a stiff right-angle arm.
-7. 1:45: Thoth is shown with a stiff right-angle arm.
-8. 1:50: Horus is shown with a stiff right-angle arm.
-9. 1:58: The offering figure is shown with a stiff right-angle arm.
-10. 2:12: Horus is shown with a stiff right-angle arm.
-11. 2:14: Thoth is shown with a stiff right-angle arm.
-12. 2:19: Set is shown with a stiff right-angle arm.
-13. 2:22: Horus is shown with a stiff right-angle arm.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

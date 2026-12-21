@@ -1,9 +1,6 @@
 Model: gemini-3.5-flash-lite
 
-VERDICT: FIX
-NOTES:
-1. 0:31 - The card text reads "Untiringly" with a capital U, but the narrator says "untiringly" with a lowercase u (or vice versa). Check consistency between the caption card and the spoken script.
-2. 0:49 - The caption card says "Pyramid Texts §1255–6, Breasted, 1912", but the narrator does not read or mention the citation text shown on screen.
-3. 2:38 - On the "HOW MANY PIECES" table, "Plutarch c. 100 CE" is aligned with "14", but the year "c. 100 CE" is placed under the "SOURCE" heading in a smaller font while the spoken script says "fourteen pieces in Plutarch, twenty-six in the Greek historian Diodorus...". Make sure the visual table layout matches standard documentary conventions for data cards.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
