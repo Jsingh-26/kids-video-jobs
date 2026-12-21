@@ -1,3 +1,3 @@
-full build 1 (all ten chapter modules)
+full build 1b (scipy on the draw runners)
 chunks: 20
-Mon Dec 21 18:04:39 UTC 2026
+Mon Dec 21 18:15:12 UTC 2026
