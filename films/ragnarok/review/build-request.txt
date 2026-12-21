@@ -1,1 +1,1 @@
-2026-12-17T07:36:55Z full build 4: axe hafts lean with the arms (Gemini ch3 note); ch4 Surt notes checked frame by frame, arms straight
+2026-12-21T15:32:07Z full build 5: remove the margin H on the Voluspa 65 card (Gemini ch6 note, build 4)

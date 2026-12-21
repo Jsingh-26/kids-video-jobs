@@ -807,8 +807,7 @@ def quote_from_plan(sk, shot, t0=0.0, dur=4.0, **kw):
         kw.setdefault('translator', QUOTE_TR.get(shot, TR))
         if shot == '016':
             kw.setdefault('marks', ('snow', 'rain', 'dew'))
-        if shot == '140':
-            kw.setdefault('margin', 'H')
+        # (full build 4, Gemini: the margin 'H' read as a stray letter; the reference already says Hauksbok only)
         return quote_card(sk, lines, ref, t0=t0, dur=dur, **kw)
     if kind == 'refrain':
         kw.setdefault('norse', QUOTE_NORSE.get(shot))
