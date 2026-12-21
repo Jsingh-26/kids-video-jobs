@@ -3,7 +3,7 @@
 [PASS] black frames: none
 [PASS] frozen picture: only the end card holds
 [PASS] pops: none outside planned cuts
-[NOTE] hard cuts: 197 cuts; 55 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[NOTE] hard cuts: 197 cuts; 57 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
 [NOTE] cut sheets: 33 sheets written (two frames per cut)
 [NOTE] mix vs script: 1 phrases Whisper heard twice on the mix (the script has them once, just before): from
 [FAIL] mix vs script: parts 1-82: 1.8% of words differ; 1 stretches of 3+ words: replace: script "five hundred and thirtyfive" / heard "535" (details in transcript.txt)

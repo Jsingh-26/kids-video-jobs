@@ -3,8 +3,13 @@ Model: gemini-3-flash-preview
 VERDICT: FIX
 
 NOTES:
-1. 0:15, 1:21, 1:24, 1:44, 2:27, 3:15, 3:17, 3:20, 3:41: Figures are floating above the ground line or seat.
-2. 1:17, 1:28, 2:01, 3:15, 3:17, 3:20: Figures have stiff right-angle arms (elbow lifted square with the forearm hanging down).
-3. 1:11: Layering error; tree trunk texture lines are drawn over the chest.
+1. 0:15 - The children's arms are held in stiff right-angle poses (elbows lifted square) throughout their movement cycle.
+2. 0:52 - The mourners' arms are in stiff right-angle poses.
+3. 1:25 - The queen's attendant holding the baby has a stiff right-angle arm pose.
+4. 1:28 - Isis's arm is in a stiff right-angle pose (elbow lifted square with the forearm hanging down).
+5. 1:40 - The queen's arm is in a stiff right-angle pose.
+6. 3:15 - Isis and Nephthys have arms in stiff right-angle poses.
+7. 3:16 - Anubis's arms are in the prohibited stiff right-angle pose (elbows lifted square with forearms hanging down).
+8. 3:19 - Thoth's arm is in a stiff right-angle pose.
 
 VERDICT: FIX
