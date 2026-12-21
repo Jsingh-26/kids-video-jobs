@@ -1,7 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: PASS
+VERDICT: FIX
 NOTES:
-none
+1. 1:12 - In the diagram showing "the victim", "the hand", and "the wood", the circle for "the victim" displays Hod's portrait icon (identical to "the hand") instead of Balder's portrait.
 
-VERDICT: PASS
+VERDICT: FIX

@@ -1,6 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 0:33 - The figures standing in line in Frigg's hall are drawn with stiff right-angle arm postures (elbows raised horizontally with forearms hanging vertically); redraw them with natural arm poses.
 
-VERDICT: PASS
+VERDICT: FIX

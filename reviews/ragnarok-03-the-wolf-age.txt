@@ -1,6 +1,9 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:19 - The two brothers fighting have stiff right-angle arms (elbows lifted square with the forearms hanging down), which is a prohibited drawing style for this series.
+2. 2:09 - Loki at the helm has a stiff right-angle arm holding the steering oar (elbow lifted square with the forearm hanging down); please redraw with a more natural pose.
+
+VERDICT: FIX

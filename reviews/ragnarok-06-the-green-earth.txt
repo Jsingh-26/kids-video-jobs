@@ -1,7 +1,7 @@
-Model: gemini-3.8-flash
+Model: gemini-3.6-flash
 
 VERDICT: FIX
 NOTES:
-1. 02:05 – On the quotation card ("There comes on high..."), there is an orphaned capital letter "H" floating near the left border. Remove this stray letter.
+1. 03:39 – The quote card text "Would you know yet more?" is duplicated and overflows past the right edge of the card container onto the background. Clip or realign the text so it stays inside the banner frame.
 
 VERDICT: FIX
