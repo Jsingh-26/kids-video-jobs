@@ -19,7 +19,7 @@ SS = 2
 WR = 4                      # washes are painted at 1/4 size, then blown up: soft, bleeding edges
 PAPER = np.array([241, 230, 208], np.float32)   # warm cream laid paper
 INK = np.array([43, 29, 20], np.float32)        # sepia-black
-RED = np.array([217, 100, 43], np.float32)       # LOST WORLDS FILM 1 (Pompeii): the accent ink is EMBER ORANGE (#D9642B), the mountain's fire only; the name RED is kept for the API (sk.red, redfill, red=True)
+RED = np.array([62, 138, 120], np.float32)       # LOST WORLDS FILM 2 (Bronze Age Collapse): the accent ink is VERDIGRIS (#3E8A78), corroded bronze; the name RED is kept for the API (sk.red, redfill, red=True)
 UMBER = np.array([74, 56, 43], np.float32)      # night: the paper under an umber wash
 HIC = (256, 256, 256)       # highlight wash colour (sentinel)
 GLOW = (257, 257, 257)      # light wash (sentinel): lifts the night locally (torch, hearth, the Sun)

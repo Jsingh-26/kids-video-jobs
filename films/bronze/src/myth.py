@@ -347,7 +347,7 @@ def film():
     return FILM
 
 
-MODULES = ['ch0', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'chend']
+MODULES = ['ch0', 'ch1', 'ch2', 'ch3', 'ch3b', 'ch4', 'ch5', 'ch6', 'ch7', 'chend']
 
 
 def shot_at(t):
