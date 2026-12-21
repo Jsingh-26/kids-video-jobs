@@ -1,13 +1,12 @@
 [PASS] loudness film: -14.0 LUFS, true peak -1.5 dBTP (want -14 +/-1, <= -1.0)
 [PASS] loudness short1: -15.9 LUFS, true peak -2.6 dBTP (want -16 +/-1)
 [PASS] black frames: none
-[FAIL] frozen picture: still for 3 s or more at 20:07.04-20:10.96
-[FAIL] pops: 12 jumps away from a cut: 0:27.38, 2:36.92, 2:36.96, 3:44.83, 3:44.88, 7:08.96, 16:49.42, 19:18.50, 19:18.62, 19:18.67, 19:18.79, 19:19.88
+[PASS] frozen picture: only the end card holds
+[PASS] pops: none outside planned cuts
 [NOTE] hard cuts: 197 cuts; 55 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
 [NOTE] cut sheets: 33 sheets written (two frames per cut)
 [NOTE] mix vs script: 1 phrases Whisper heard twice on the mix (the script has them once, just before): from
-[NOTE] mix vs script: 1 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: delete: script "so the dead" / heard ""
-[FAIL] mix vs script: parts 1-82: 1.9% of words differ; 1 stretches of 3+ words: replace: script "five hundred and thirtyfive" / heard "535" (details in transcript.txt)
+[FAIL] mix vs script: parts 1-82: 1.8% of words differ; 1 stretches of 3+ words: replace: script "five hundred and thirtyfive" / heard "535" (details in transcript.txt)
 [PASS] captions: 367 captions, all clean
 [FAIL] voice gaps: p72-p73 0.12 s
 [NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)

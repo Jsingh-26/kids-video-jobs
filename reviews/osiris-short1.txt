@@ -1,8 +1,6 @@
-Model: gemini-3.5-flash-lite
+Model: gemini-3-flash-preview
 
-VERDICT: FIX
-NOTES:
-1. 0:00 - 0:13 The hook text "THE MURDER EGYPT NEVER WROTE DOWN" stays on screen for the entire 50 seconds of the video, which is distracting and covers the top of the scene illustrations. It should disappear after the first 3-5 seconds.
-2. 0:33 - 0:34 The caption "not write down?" is displayed over a blank textured background with no visual context. The camera angle or shot should show a relevant image (like the carved wall) during this line.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS
