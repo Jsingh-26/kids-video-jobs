@@ -2,13 +2,13 @@
 [PASS] loudness short1: -16.0 LUFS, true peak -3.1 dBTP (want -16 +/-1)
 [PASS] length short1: 45.3 s, 1080,1920 (want under 60 s, 1080x1920 vertical)
 [PASS] black frames: none
-[FAIL] frozen picture: still for 3 s or more at 13:46.42-13:49.67
-[FAIL] pops: 2 jumps away from a cut: 14:40.08, 14:41.92
-[NOTE] hard cuts: 250 cuts; 85 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[PASS] frozen picture: only the end card holds
+[PASS] pops: none outside planned cuts
+[NOTE] hard cuts: 250 cuts; 84 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
 [NOTE] cut sheets: 42 sheets written (two frames per cut)
 [NOTE] mix vs script: 1 phrases Whisper heard twice on the mix (the script has them once, just before): family
-[NOTE] mix vs script: 2 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: delete: script "notices a cloud of unusual size and shape" / heard "" | delete: script "he was seventeen" / heard ""
-[FAIL] mix vs script: parts 1-97: 1.9% of words differ; 2 stretches of 3+ words: insert: script "" / heard "a little after midnight it was" | replace: script "eight o'clock" / heard "8 o 'clock" (details in transcript.txt)
+[NOTE] mix vs script: 3 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: delete: script "what began as a scholar's outing becomes a rescue" / heard "" | replace: script "bath then he has" / heard "path" | delete: script "he was seventeen" / heard ""
+[FAIL] mix vs script: parts 1-97: 2.2% of words differ; 3 stretches of 3+ words: insert: script "" / heard "a little after midnight it was" | replace: script "eight o'clock" / heard "8 o 'clock" | replace: script "eight o'clock" / heard "8 o 'clock" (details in transcript.txt)
 [PASS] captions: 378 captions, all clean
 [FAIL] voice gaps: p25-p26 0.00 s
 [NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)

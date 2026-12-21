@@ -1,9 +1,6 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 1:23 - Narration adds an extra "it" ("The mountain underneath it, it is barely..." instead of script's "The mountain underneath it is barely...").
-2. 3:43 - Pliny the Elder's silhouette uses a stiff right-angle arm pose (upper arm horizontal with forearm pointing straight up).
-
-VERDICT: FIX
+VERDICT: PASS

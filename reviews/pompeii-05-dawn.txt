@@ -1,4 +1,6 @@
-Model: gemini-3.8-flash
+Model: gemini-3-flash-preview
+
+This chapter of the documentary is well-executed, maintaining the established visual style and historical rigor. The animation of the pyroclastic surges effectively illustrates the scientific concepts described by the narrator, and the pacing allows the viewer to absorb the data presented on maps and diagrams.
 
 VERDICT: PASS
 NOTES: none
