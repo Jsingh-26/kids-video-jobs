@@ -5,7 +5,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 PLAIN = {}   # film 3 (Osiris): the scripts use plain spellings
 # plain name -> phonemes in misaki's British set (A=ei, I=ai, Q=ou, W=au), from the Dec 17 names check;
 # only names George got wrong. Sleipnir, Balder (British BAWL-duh), Fenrir, Tyr, Odin, Loki, Heimdall are already right.
-FIX = {}     # filled from the names check (review/kokoro-names.txt)
+FIX = {'Abydos': 'əbˈIdɒs', 'Chemmis': 'kˈɛmɪs', 'Clea': 'klˈiːə', 'Diodorus': 'dˌIədˈɔːɹəs', 'Eleusis': 'ɪlˈuːsɪs', 'Geb': 'ɡˈɛb', 'Macaulay': 'məkˈɔːli', 'Nephthys': 'nˈɛfθɪs', 'Nut': 'nˈuːt', 'Philae': 'fˈIliː', 'Ramesses': 'ɹˈaməsiːz', 'Sais': 'sˈAɪs', 'Unas': 'ˈuːnas'}   # film 3 names check, Dec 21
 
 
 def n_parts():
