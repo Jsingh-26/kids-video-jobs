@@ -1,5 +1,5 @@
 About            ðˌA spˈQk ɒv əbˈWt əɡˈɛn.
-Abydos           ðˌA spˈQk ɒv əbˈɪdQz əɡˈɛn.
+Abydos           ðˌA spˈQk ɒv əbˈɪdQz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv əbˈIdɒs əɡˈɛn.
 After            ðˌA spˈQk ɒv ˈɑːftə əɡˈɛn.
 Along            ðˌA spˈQk ɒv əlˈɒŋ əɡˈɛn.
 Ammit            ðˌA spˈQk ɒv ˈamɪt əɡˈɛn.
@@ -17,21 +17,21 @@ Budge            ðˌA spˈQk ɒv bˈʌʤ əɡˈɛn.
 But              ðˌA spˈQk ɒv bˌʌt əɡˈɛn.
 By               ðˌA spˈQk ɒv bˌI əɡˈɛn.
 Byblos           ðˌA spˈQk ɒv bˈɪblɒs əɡˈɛn.
-Chemmis          ðˌA spˈQk ɒv kˈɛmiz əɡˈɛn.
+Chemmis          ðˌA spˈQk ɒv kˈɛmiz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv kˈɛmɪs əɡˈɛn.
 Christ           ðˌA spˈQk ɒv kɹˈIst əɡˈɛn.
-Clea             ðˌA spˈQk ɒv klˈiː əɡˈɛn.
+Clea             ðˌA spˈQk ɒv klˈiː əɡˈɛn.    FIX -> ðˌA spˈQk ɒv klˈiːə əɡˈɛn.
 Contendings      ðˌA spˈQk ɒv kəntˈɛndɪŋz əɡˈɛn.
 Delphi           ðˌA spˈQk ɒv dˈɛlfI əɡˈɛn.
 Delta            ðˌA spˈQk ɒv dˈɛltə əɡˈɛn.
 Demeter          ðˌA spˈQk ɒv dɪmˈiːtə əɡˈɛn.
-Diodorus         ðˌA spˈQk ɒv dɪˈQdəɹəs əɡˈɛn.
+Diodorus         ðˌA spˈQk ɒv dɪˈQdəɹəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv dˌIədˈɔːɹəs əɡˈɛn.
 Dublin           ðˌA spˈQk ɒv dˈʌblɪn əɡˈɛn.
 Each             ðˌA spˈQk ɒv ˈiːʧ əɡˈɛn.
 Egypt            ðˌA spˈQk ɒv ˈiːʤɪpt əɡˈɛn.
 Egyptian         ðˌA spˈQk ɒv ɪʤˈɪpʃᵊn əɡˈɛn.
 Egyptians        ðˌA spˈQk ɒv ɪʤˈɪpʃᵊnz əɡˈɛn.
 Eighty           ðˌA spˈQk ɒv ˈAti əɡˈɛn.
-Eleusis          ðˌA spˈQk ɒv ɪlˈuːsiz əɡˈɛn.
+Eleusis          ðˌA spˈQk ɒv ɪlˈuːsiz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɪlˈuːsɪs əɡˈɛn.
 Ethiopia         ðˌA spˈQk ɒv ˌiːθɪˈQpɪə əɡˈɛn.
 Even             ðˌA spˈQk ɒv ˈiːvᵊn əɡˈɛn.
 Every            ðˌA spˈQk ɒv ˈɛvəɹi əɡˈɛn.
@@ -42,7 +42,7 @@ For              ðˌA spˈQk ɒv fˌɔː əɡˈɛn.
 Forty-two        ðˌA spˈQk ɒv fˈɔːtitˌuː əɡˈɛn.
 From             ðˌA spˈQk ɒv fɹˌɒm əɡˈɛn.
 Furious          ðˌA spˈQk ɒv fjˈʊəɹɪəs əɡˈɛn.
-Geb              ðˌA spˈQk ɒv ʤˈɛb əɡˈɛn.
+Geb              ðˌA spˈQk ɒv ʤˈɛb əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɡˈɛb əɡˈɛn.
 Give             ðˌA spˈQk ɒv ɡˈɪv əɡˈɛn.
 Greek            ðˌA spˈQk ɒv ɡɹˈiːk əɡˈɛn.
 Greeks           ðˌA spˈQk ɒv ɡɹˈiːks əɡˈɛn.
@@ -62,18 +62,18 @@ Lebanon          ðˌA spˈQk ɒv lˈɛbənən əɡˈɛn.
 Louvre           ðˌA spˈQk ɒv lˈuːvɹə əɡˈɛn.
 Love             ðˌA spˈQk ɒv lˈʌv əɡˈɛn.
 Maat             ðˌA spˈQk ɒv mˈɑːt əɡˈɛn.
-Macaulay         ðˌA spˈQk ɒv mˈakəlˌA əɡˈɛn.
+Macaulay         ðˌA spˈQk ɒv mˈakəlˌA əɡˈɛn.    FIX -> ðˌA spˈQk ɒv məkˈɔːli əɡˈɛn.
 Meanwhile        ðˌA spˈQk ɒv mˈiːnwIl əɡˈɛn.
 Nedyt            ðˌA spˈQk ɒv nˈɛdɪt əɡˈɛn.
 Neith            ðˌA spˈQk ɒv nˈiːθ əɡˈɛn.
 Neither          ðˌA spˈQk ɒv nˈIðə əɡˈɛn.
-Nephthys         ðˌA spˈQk ɒv nˈɛfθiz əɡˈɛn.
+Nephthys         ðˌA spˈQk ɒv nˈɛfθiz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv nˈɛfθɪs əɡˈɛn.
 Next             ðˌA spˈQk ɒv nˈɛkst əɡˈɛn.
 Nile             ðˌA spˈQk ɒv nˈIl əɡˈɛn.
 No               ðˌA spˈQk ɒv nˈQ əɡˈɛn.
 Nobody           ðˌA spˈQk ɒv nˈQbədi əɡˈɛn.
 Not              ðˌA spˈQk ɒv nˌɒt əɡˈɛn.
-Nut              ðˌA spˈQk ɒv nˈʌt əɡˈɛn.
+Nut              ðˌA spˈQk ɒv nˈʌt əɡˈɛn.    FIX -> ðˌA spˈQk ɒv nˈuːt əɡˈɛn.
 Of               ðˌA spˈQk ɒv ˌɒv əɡˈɛn.
 On               ðˌA spˈQk ɒv ˌɒn əɡˈɛn.
 One              ðˌA spˈQk ɒv wˈʌn əɡˈɛn.
@@ -84,14 +84,14 @@ Over             ðˌA spˈQk ɒv ˈQvə əɡˈɛn.
 Parents          ðˌA spˈQk ɒv pˈɛːɹənts əɡˈɛn.
 Persephone       ðˌA spˈQk ɒv pəsˈɛfəni əɡˈɛn.
 Pharaohs         ðˌA spˈQk ɒv fˈɛːɹQz əɡˈɛn.
-Philae           ðˌA spˈQk ɒv fɪlˈa əɡˈɛn.
+Philae           ðˌA spˈQk ɒv fɪlˈa əɡˈɛn.    FIX -> ðˌA spˈQk ɒv fˈIliː əɡˈɛn.
 Plutarch         ðˌA spˈQk ɒv plˈuːtɑːk əɡˈɛn.
 Pyramid          ðˌA spˈQk ɒv pˈɪɹəmɪd əɡˈɛn.
 Ra               ðˌA spˈQk ɒv ɹˈɑː əɡˈɛn.
-Ramesses         ðˌA spˈQk ɒv ɹˈAmɛsɪz əɡˈɛn.
+Ramesses         ðˌA spˈQk ɒv ɹˈAmɛsɪz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɹˈaməsiːz əɡˈɛn.
 Read             ðˌA spˈQk ɒv ɹˈiːd əɡˈɛn.
 Romans           ðˌA spˈQk ɒv ɹˈQmənz əɡˈɛn.
-Sais             ðˌA spˈQk ɒv sˈIz əɡˈɛn.
+Sais             ðˌA spˈQk ɒv sˈIz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv sˈAɪs əɡˈɛn.
 Saqqara          ðˌA spˈQk ɒv səkˈɑːɹə əɡˈɛn.
 Scholars         ðˌA spˈQk ɒv skˈɒləz əɡˈɛn.
 Set              ðˌA spˈQk ɒv sˈɛt əɡˈɛn.
@@ -115,7 +115,7 @@ This             ðˌA spˈQk ɒv ðˌɪs əɡˈɛn.
 Those            ðˌA spˈQk ɒv ðˌQz əɡˈɛn.
 Thoth            ðˌA spˈQk ɒv θˈQθ əɡˈɛn.
 Typhon           ðˌA spˈQk ɒv tˈIfɒn əɡˈɛn.
-Unas             ðˌA spˈQk ɒv jˈuːnəz əɡˈɛn.
+Unas             ðˌA spˈQk ɒv jˈuːnəz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈuːnas əɡˈɛn.
 When             ðˌA spˈQk ɒv wˌɛn əɡˈɛn.
 Which            ðˌA spˈQk ɒv wˌɪʧ əɡˈɛn.
 While            ðˌA spˈQk ɒv wˌIl əɡˈɛn.
