@@ -23,6 +23,7 @@ jobs:
       - name: Kokoro
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu   # pinned: newer torch dropped torch.jit.script, which kokoro 0.9.4 needs (Dec 21)
           pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy
           req="$(tail -1 films/pompeii/review/kokoro-request.txt)"
           cd films/pompeii/voice
