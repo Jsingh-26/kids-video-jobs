@@ -1,15 +1,9 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.5-flash-lite
 
 VERDICT: FIX
-
 NOTES:
-1. 0:15 - The children's arms are held in stiff right-angle poses (elbows lifted square) throughout their movement cycle.
-2. 0:52 - The mourners' arms are in stiff right-angle poses.
-3. 1:25 - The queen's attendant holding the baby has a stiff right-angle arm pose.
-4. 1:28 - Isis's arm is in a stiff right-angle pose (elbow lifted square with the forearm hanging down).
-5. 1:40 - The queen's arm is in a stiff right-angle pose.
-6. 3:15 - Isis and Nephthys have arms in stiff right-angle poses.
-7. 3:16 - Anubis's arms are in the prohibited stiff right-angle pose (elbows lifted square with forearms hanging down).
-8. 3:19 - Thoth's arm is in a stiff right-angle pose.
+1. 0:31 - The card text reads "Untiringly" with a capital U, but the narrator says "untiringly" with a lowercase u (or vice versa). Check consistency between the caption card and the spoken script.
+2. 0:49 - The caption card says "Pyramid Texts §1255–6, Breasted, 1912", but the narrator does not read or mention the citation text shown on screen.
+3. 2:38 - On the "HOW MANY PIECES" table, "Plutarch c. 100 CE" is aligned with "14", but the year "c. 100 CE" is placed under the "SOURCE" heading in a smaller font while the spoken script says "fourteen pieces in Plutarch, twenty-six in the Greek historian Diodorus...". Make sure the visual table layout matches standard documentary conventions for data cards.
 
 VERDICT: FIX

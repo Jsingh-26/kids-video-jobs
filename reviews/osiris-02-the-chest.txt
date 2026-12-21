@@ -1,6 +1,12 @@
 Model: gemini-3.5-flash-lite
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 0:08 - The script says "Plutarch says Set formed a group of conspirators seventy-two in number," but the on-screen card says "formed a group of conspirators seventy-two in number" (missing "Set").
+2. 0:39 - The script says "In Plutarch's words, he jestingly promised...", but the on-screen card says "jestingly promised to present it to the man who should..." (missing "In Plutarch's words, he").
+3. 1:16 - The script says "the seventeenth day of the month,", but the on-screen card says "'the seventeenth day of Athyr'" (specifying "Athyr" instead of "the month").
+4. 1:46 - The script says "Breasted's translation: his brother Set felled him...", but the on-screen card says "'his brother Set felled him to the earth in Nedyt'" (missing "Breasted's translation:").
+5. 2:04 - The script says "Breasted, 1912 / I have not done this to him,", but the on-screen card says "'I have not done this to him,'" (missing the attribution prefix).
+6. 2:20 - The script says "Shabaka Stone, trans. Breasted, 1912 / 'Osiris was drowned in his new water'", but the on-screen card says "'Osiris was drowned in his new water'" (missing attribution prefix).
 
-VERDICT: PASS
+VERDICT: FIX
