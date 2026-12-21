@@ -23,7 +23,8 @@ jobs:
       - name: Kokoro
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
-          pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy
+          pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy "transformers<4.50"
           req="$(tail -1 films/bronze/review/kokoro-request.txt)"
           cd films/bronze/voice
           python kokoro_voice.py names ../review/kokoro-names.txt
@@ -80,7 +81,7 @@ jobs:
           import json; json.dump(offs, open('audio/bronze/offsets.json', 'w'))
           print('joined p1..p%d into %s, %.1f s' % (k, name, t))
           PY
-          echo kokoro-0.9.4 bm_george speed0.9 > audio/bronze/model.txt
+          echo kokoro-0.9.4 bm_george speed0.85 > audio/bronze/model.txt
       - name: Commit
         if: always()
         run: |
