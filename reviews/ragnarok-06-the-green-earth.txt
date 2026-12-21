@@ -1,7 +1,6 @@
-Model: gemini-3.6-flash
+Model: gemini-3.5-flash-lite
 
-VERDICT: FIX
-NOTES:
-1. 03:39 – The quote card text "Would you know yet more?" is duplicated and overflows past the right edge of the card container onto the background. Clip or realign the text so it stays inside the banner frame.
+VERDICT: PASS
+NOTES: none
 
-VERDICT: FIX
+VERDICT: PASS

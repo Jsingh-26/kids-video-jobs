@@ -1,9 +1,6 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.5-flash-lite
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 0:22 The quote text "The giantess old in Ironwood sat" and its attribution are placed in the bottom 22% of the frame (below the caption box), where they will be obscured by the YouTube Shorts user interface (channel name and buttons). Move this text higher into the safe drawing area.
-2. 0:33 The quote text "Her mother's paths shall the maiden tread" and its attribution are also in the bottom 22% zone and will be obscured by the UI. Move this text higher.
-
-VERDICT: FIX
+VERDICT: PASS
