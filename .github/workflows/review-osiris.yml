@@ -32,7 +32,7 @@ jobs:
       - name: Files of that build
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
-          mkdir -p hb && cp -r art/*/. hb/ 2>/dev/null || cp -r art/. hb/
+          mkdir -p hb && cp -r art/. hb/ && for f in film.mp4 short1.mp4; do [ -f hb/$f ] || cp "$(find art -name $f | head -1)" hb/$f; done
           ls hb | head -30
       - name: Gemini watches
         env:
