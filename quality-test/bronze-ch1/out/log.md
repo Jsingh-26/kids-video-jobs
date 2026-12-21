@@ -66,3 +66,16 @@ expected=1
 - Phase 4 step 8 plates P05 P06 P09 P11 P12 P13 P14 P15 P17 done (9 images, 0 retries). Image total 19 of 24; weekly usage 95% left, 5h 72% left at 21:49.
 
 ## Waiting for out/stills-ok.md (21:59); branch checked every 10 min.
+
+## Fix while waiting for stills-ok: S04 copper (owner request, 22:13)
+- Cause: M_Copper failed to compile for PCD3D_SM5, Unreal used the Default Material (no shader error text in log). Step p2-copper-fix (codex exec resume, thread 01a29951-0b8e-7242-8fa9-651ca1dfb07e) start. Usage: 5h 72% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25).
+- 22:14 p2-copper-fix done (rc 0) in 1 min. Usage after: 5h 70% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25).
+- 22:15 Rebuild: {"label": "ue-rebuild", "free_gb_before": 3.4, "status": "done", "rc": 0, "seconds": 46.5, "peak_tree_gb": 3.3, "free_gb_after": 4.3}
+- Rebuild stopped by the new compile check (good): M_Copper error = (Node PreSkinnedPosition) External code identifier 'PreSkinnedPosition' is not available in the EMaterialShaderFrequency::Pixel shader. Sent back to Codex.
+- 22:15 p2-copper-fix2 done (rc 0) in 0 min. Usage after: 5h 69% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25).
+- 22:18 Rebuild 2: {"label": "ue-rebuild2", "free_gb_before": 4.2, "status": "done", "rc": 0, "seconds": 137.0, "peak_tree_gb": 4.19, "free_gb_after": 5.2}
+- 22:18 S04 still v2: {"label": "ue-still-S04b", "free_gb_before": 5.2, "status": "done", "rc": 0, "seconds": 38.5, "peak_tree_gb": 3.76, "free_gb_after": 4.8}
+- 22:19 S01 still v2: {"label": "ue-still-S01b", "free_gb_before": 4.9, "status": "done", "rc": 0, "seconds": 38.4, "peak_tree_gb": 3.65, "free_gb_after": 4.8}
+- 22:20 S03 still v2: {"label": "ue-still-S03b", "free_gb_before": 4.8, "status": "done", "rc": 0, "seconds": 36.4, "peak_tree_gb": 3.72, "free_gb_after": 4.7}
+- Finding: the first build had 12 materials failing (Copper, Deck, Oak, Spar, Yard, Linen, Pitch, Tar, Sand, WetLinen, WetSpar, WetYard), all from the same pixel-shader PreSkinnedPosition grain node; v1 stills used Unreal's default material. Codex swapped it for LocalPosition (2 resumes, ~6 min Codex). Rebuild 137 s, 4.19 GB peak; all materials compile; build now aborts on any compile failure.
+- Stills v2 (replace v1 in out/stills; v1 kept as *_v1.jpg; side-by-side _unreal_v1_vs_v2.jpg): S01 sail now glows gold against navy (meets shot intent). S03 wood grain and sail visible. S04 copper now reads as copper with edge catch (a little more orange than 'dull reddish brown'); sand floor now renders but very dark brown with a hard edge near the top, green-blue water only above it: S04 water/floor still needs work. Times 38.4 / 36.4 / 38.5 s, peaks 3.65 / 3.72 / 3.76 GB.
