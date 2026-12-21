@@ -1,0 +1,5 @@
+# Review only, build 4 (run 50902605429): the three chapters whose build-4 review came back FIX
+run: 50902605429
+clip: 02-the-chest 274.975 472.62 18 29
+clip: 03-the-pillar-at-byblos 472.62 709.9 30 43
+clip: 04-the-child-in-the-marsh 709.9 868.51 44 52
