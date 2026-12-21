@@ -33,6 +33,7 @@ import sets_eg as SE
 import cast_eg as CA
 import props_eg as PR
 import wall as WL
+import cast as CAST
 from pal import (OCHRE, SAND, SIENNA, UMBERW, DARK, LIMESTONE, OSIRISW, LINENW, STONE, SKIN, CREAMW)
 
 TAU = 2 * math.pi
@@ -80,8 +81,48 @@ def _txt(sk, txt, x, y, t, size=44, font='serif_i', anchor='mm', L=None, a=1.0):
     sk.items.append(('t', pay, a, sk.layer if L is None else L, t, 0.3))
 
 
+# soft arms for a figure standing at rest: the hands hang by the thighs (the kit's 'stand' folds the forearm forward)
+STAND_ARMS = dict(arm_n=CAST._A((10, -106)), arm_f=CAST._A((-2, -108)))
+
+
+def ch3_shadow(items, x, y, rx, t0, L, ry=None, a=0.22):
+    """a soft contact shadow on the ground under feet / a seat / a prop (so nothing reads as floating)"""
+    items.append(('w', ellpoly(x, y + 2, rx, ry or max(6.0, rx * 0.16), 24), tuple(UMBERW), a, L, t0, 0.3))
+
+
+def ch3_wash_with_fill(items, i0):
+    """a figure / prop drawn stroke by stroke: give each colour wash its paper fill's start, so nothing is ever a
+    blank white shape while the outline inks"""
+    first = {}
+    for it in items[i0:]:
+        if it[0] == 'f':
+            L = it[-3]
+            first[L] = min(first.get(L, 1e9), it[-2])
+    t_any = min(first.values()) if first else None
+    for k in range(i0, len(items)):
+        it = items[k]
+        if it[0] == 'w' and t_any is not None:
+            t = min(it[-2], first.get(it[-3], t_any))
+            P = np.asarray(it[1], float)
+            area = float(np.ptp(P[:, 0]) * np.ptp(P[:, 1])) if len(P) > 2 else 0.0
+            need = 0.6 if area > 150000 else 0.3 if area > 20000 else 0.08    # myth.soften_fades stretches big washes
+            items[k] = it[:-2] + (t - need + 0.02, need)          # complete the moment the paper fill lands
+
+
+def ch3_rot(items, ang, piv):
+    """rotate built items (no text) by ang radians about piv"""
+    c, s_ = math.cos(ang), math.sin(ang)
+    R = np.array([[c, -s_], [s_, c]])
+    pv = np.asarray(piv, float)
+    out = []
+    for it in items:
+        P = (np.asarray(it[1], float) - pv) @ R.T + pv
+        out.append((it[0], P) + tuple(it[2:]))
+    return out
+
+
 # ======================================================================= the overlay (tag, key strip, slips)
-def ch3_hud(tag=None, key=False, night=False, slips=(), seed=3):
+def ch3_hud(tag=None, key=False, night=False, slips=(), seed=3, halo=False):
     sk = Sketch(seed)
     sk.on(HUD_L)
     if tag:
@@ -89,7 +130,17 @@ def ch3_hud(tag=None, key=False, night=False, slips=(), seed=3):
             sk.at(-1.0)
             sk.glow(ellpoly(300, 992, 250, 62, 28), a=0.75, dur=0.01)
         sk.at(0.0)
+        n0 = len(sk.items)
         CE.ink_tag(sk, tag, t0=0.0)
+        if halo:     # on a map, the tag sits on a small paper halo like the map's own labels (no text over text)
+            bx = [C.text_box(q[1]) for q in sk.items[n0:] if q[0] == 't']
+            x0_ = min(b[0] for b in bx) - 16
+            y0_ = min(b[1] for b in bx) - 42
+            x1_ = max(b[2] for b in bx) + 18
+            y1_ = max(b[3] for b in bx) + 12
+            P = _rect(x0_, y0_, x1_, y1_)
+            sk.items.insert(n0, ('w', P, tuple(CREAMW), 0.9, HUD_L - 0.3, 0.0, 0.01))
+            sk.items.insert(n0, ('f', P, 1.0, HUD_L - 0.4, 0.0, 0.01))
     if key:
         sk.at(-5.0)
         i0 = len(sk.items)
@@ -126,7 +177,16 @@ def ch3_hud_dyn(items, cam):
     return dyn
 
 
-def ch3_slip(sk, lines, ref, times, translator=CE.TR_PLU, y0=58, size=60, t_on=None, night=False, quotes=True):
+def ch3_caption(txt, t, x=1430, y=1012, size=40):
+    """a small screen-fixed caption (lower right, clear of the source tag), whole and fast"""
+    sk = Sketch(6)
+    sk.on(HUD_L)
+    _txt(sk, txt, x, y, t, size=size, L=HUD_L)
+    return sk.items
+
+
+def ch3_slip(sk, lines, ref, times, translator=CE.TR_PLU, y0=58, size=60, t_on=None, night=False, quotes=True,
+             xc=960):
     """a quotation on a small paper slip (screen coords), each line whole and fast at its time; reference lower
     right with the blue rule under it"""
     lines = list(lines)
@@ -141,7 +201,7 @@ def ch3_slip(sk, lines, ref, times, translator=CE.TR_PLU, y0=58, size=60, t_on=N
     W_ = max(max(ws), rw) + 110
     lh = size * 1.22
     Hh = len(lines) * lh + 34 + rs + 34
-    x0, x1 = 960 - W_ / 2, 960 + W_ / 2
+    x0, x1 = xc - W_ / 2, xc + W_ / 2
     y1 = y0 + Hh
     L = sk.layer
     sk.at(t_on)
@@ -153,7 +213,7 @@ def ch3_slip(sk, lines, ref, times, translator=CE.TR_PLU, y0=58, size=60, t_on=N
         sk.items.append(('s', _closed(_rect(x0 + a, y0 + a, x1 - a, y1 - a)), w, 0.9, L + 0.2, t_on, 0.25))
     for k, (l, t) in enumerate(zip(lines, times)):
         y = y0 + 30 + lh * (k + 0.5)
-        pay = dict(txt=l, x=960, y=y, size=size, font='serif_i', anchor='mm', red=False, track=0)
+        pay = dict(txt=l, x=xc, y=y, size=size, font='serif_i', anchor='mm', red=False, track=0)
         sk.items.append(('t', pay, 1.0, L + 0.5, t, 0.3))
     yr = y1 - 34 - rs / 2
     tr = times[-1] + 0.2
@@ -235,6 +295,137 @@ def ch3_card_paper(sk, t0=-5.0, L=0):
     sk.items.append(('s', _closed(_rect(70, 50, 1850, 1010)), 1.2, 0.5, L + 0.2, t0, 0.1))
 
 
+def ch3_trunk_window(sk, items_from, cx, cy, t, L, rng_seed=9):
+    """the cutaway in the Byblos trunk, made plain: the kit's own window and chest (items from items_from on) are
+    dropped; in their place an opaque cut: a ring of pale cut wood, a dark hollow (paper-filled, so no scenery shows
+    through), and the chest standing inside it, drawn in front of everything in the hollow; bark grain round it"""
+    rx, ry = 96.0, 206.0
+    keep = []
+    for it in sk.items[items_from:]:
+        if it[0] == 't':
+            keep.append(it)
+            continue
+        P = np.asarray(it[1], float)
+        inside = (((P[:, 0] - cx) / rx) ** 2 + ((P[:, 1] - cy) / ry) ** 2) <= 1.0
+        if inside.mean() >= 0.6:
+            continue
+        keep.append(it)
+    sk.items[items_from:] = keep
+    rng = np.random.default_rng(rng_seed)
+    tt = np.linspace(0, TAU, 44, endpoint=False)
+    rr = 1.0 + 0.05 * np.sin(tt * 7 + 1) + 0.02 * np.sin(tt * 13)
+    ring = np.stack([cx + 92 * rr * np.cos(tt), cy + 200 * rr * np.sin(tt)], 1)
+    hol = np.stack([cx + 74 * rr * np.cos(tt), cy + 178 * rr * np.sin(tt)], 1)
+    it = sk.items
+    it.append(('f', ring, 1.0, L, t, 0.2))
+    it.append(('w', ring, (196, 156, 112), 0.7, L, t, 0.3))
+    it.append(('s', _closed(ring), 2.4, 1.0, L + 0.3, t, 0.4))
+    for k in range(10):                                   # growth rings on the cut face
+        a0 = rng.uniform(0, TAU)
+        arc_ = np.stack([cx + 83 * np.cos(a0 + np.linspace(0, 0.5, 6)), cy + 189 * np.sin(a0 + np.linspace(0, 0.5, 6))], 1)
+        it.append(('s', arc_, 0.9, 0.5, L + 0.35, t + 0.2, 0.2))
+    it.append(('f', hol, 1.0, L + 0.5, t + 0.1, 0.2))
+    it.append(('w', hol, tuple(DARK), 0.62, L + 0.5, t + 0.1, 0.3))
+    it.append(('s', _closed(hol), 1.6, 0.9, L + 0.7, t + 0.1, 0.3))
+    # the chest, upright, inside the hollow
+    sk2 = Sketch(5)
+    sk2.on(L + 2)
+    PR.chest(sk2, 0.0, 0.0, s=0.5, f=1, ang=-math.pi / 2, t0=t + 0.35, dur=0.5, layer=L + 2, state='sealed')
+    pts = np.vstack([np.asarray(q[1], float) for q in sk2.items if q[0] != 't'])
+    lo, hi = pts.min(0), pts.max(0)
+    sc = min(1.4, 120.0 / max(1.0, hi[0] - lo[0]), 320.0 / max(1.0, hi[1] - lo[1]))
+    out = []
+    for q in sk2.items:
+        if q[0] == 't':
+            continue
+        P = (np.asarray(q[1], float) - (lo + hi) / 2) * sc + (cx, cy + 6)
+        if q[0] in ('s', 'r'):
+            out.append((q[0], P, q[2] * max(0.6, sc)) + tuple(q[3:]))
+        else:
+            out.append((q[0], P) + tuple(q[2:]))
+    n0 = len(it)
+    it.extend(out)
+    ch3_wash_with_fill(it, n0)
+
+
+def ch3_spring_set(sk, seed=305):
+    """the spring at Byblos, rebuilt so everything sits on the ground plainly (the kit's version left a stone basin
+    and an oval pool floating in the lower frame): the far hills, a sand plain, a rock outcrop standing on its own
+    ground line at the right, water falling from a cleft into a stone-ringed pool at the outcrop's foot, the low rock
+    Isis sits on, a heath tree; soft contact shadows under every base. Drawn pre (a place already seen).
+    Returns dict(seat, pool, ground, behind_layer)"""
+    R = SE._Run(sk, 0.0, True, 0, None, None, False, seed, False)
+    W, x0, x1 = 1920.0, 0.0, 1920.0
+    hor = 470.0
+    rng = sk.rng
+    R.L(0)
+    SE.soft_band(sk, x0 - 80, x1 + 80, 200, hor + 4, SE.SKYW, 0.35, n=3, amp=14, seed=seed)
+    mts = SE.ridge(sk, [(x0 + W * 0.3, hor), (x0 + W * 0.48, hor - 150), (x0 + W * 0.62, hor - 120),
+                        (x0 + W * 0.78, hor - 230), (x0 + W * 0.92, hor - 180), (x1 + 80, hor - 210)], SE.OLIVE, 0.36,
+                   w=3.0, base=hor + 2, shade=0.45, a=0.85, seed=seed)
+    for k in range(14):
+        cx = x0 + W * rng.uniform(0.5, 1.0)
+        top = float(np.interp(cx, mts[:, 0], mts[:, 1]))
+        SE.cedar(sk, cx, top + rng.uniform(30, 90), h=rng.uniform(40, 70), a=0.7)
+    R.L(1)
+    G = SE.rect(x0 - 80, hor + 20, x1 + 80, 1140)
+    sk.occ(G)
+    SE.pen(sk, seg((x0 - 80, hor + 20), (x1 + 80, hor + 40)), 2.4, 0.8)
+    SE.wash(sk, G, SAND, 0.4)
+    SE.soft_band(sk, x0 - 80, x1 + 80, hor + 20, 760, SE.OLIVE, 0.25, n=3, amp=16, seed=seed)
+    # ground tufts and pebbles scattered over the plain (depth: smaller and paler further back)
+    for k in range(40):
+        y = rng.uniform(560, 1060)
+        x = rng.uniform(x0, x1)
+        if 1180 < x < 1760 and y < 900:
+            continue
+        sc = 0.4 + 0.6 * (y - 560) / 500
+        SE.flick(sk, seg((x - 9 * sc, y), (x + 9 * sc, y)), w=1.0, a=0.35 + 0.3 * sc)
+    # the outcrop: one mass standing on its ground line yb
+    R.L(2)
+    yb = 860.0
+    for (rx_, ry_, a_, b_) in ((1640, yb, 300, 330), (1830, yb, 200, 400), (1420, yb, 170, 170), (1980, yb, 160, 260)):
+        _shadow = ellpoly(rx_, yb + 6, a_ * 1.05, 16, 24)
+        SE.wash(sk, _shadow, UMBERW, 0.22)
+        S2_ = __import__('sets')
+        S2_.rock(sk, rx_, ry_, a_, b_, seed=int(rx_) % 31, cracks=3)
+    # the cleft and the falling water
+    sx, sy = 1520.0, 640.0
+    SE.flick(sk, seg((sx - 6, sy - 40), (sx + 4, sy + 10)), w=2.2, a=0.9)
+    R.L(3)
+    px, py, prx, pry = 1470.0, 892.0, 230.0, 34.0
+    pool = ellpoly(px, py, prx, pry, 32)
+    SE.wash(sk, ellpoly(px, py + 6, prx + 26, pry + 12, 32), UMBERW, 0.25)          # the damp rim
+    sk.occ(pool)
+    SE.ln(sk, _closed(pool), w=2.2, a=0.9)
+    SE.wash(sk, pool, SE.SEA, 0.55)
+    for k in range(4):
+        yy = py - pry * 0.5 + k * pry * 0.33
+        hw = prx * (0.7 - 0.12 * abs(k - 1.5))
+        SE.flick(sk, seg((px - hw + rng.uniform(-20, 20), yy), (px + hw * 0.6 + rng.uniform(-20, 20), yy)), w=1.0, a=0.4)
+    for k in range(3):
+        SE.flick(sk, SE.quad((sx + k * 7, sy + 6), (sx + k * 7 - 10, sy + 120), (sx - 30 + k * 12, py - 8)), w=1.4, a=0.75)
+    for k in range(11):                                   # stones ringing the near rim, each on the rim line
+        a_ = math.pi * (0.05 + 0.9 * k / 10)
+        stx, sty = px + (prx + 6) * math.cos(a_), py + (pry + 4) * math.sin(a_)
+        st = np.vstack([arc(stx, sty, 20 + 6 * (k % 3), 12 + 3 * (k % 2), 180, 360, 10), [(stx - 20, sty)]])
+        sk.occ(st)
+        SE.ln(sk, st, w=1.5, a=0.9)
+        SE.wash(sk, st, STONE, 0.5)
+    SE.reeds(sk, px - prx - 40, px - prx + 70, py + 6, n=7, h=56)
+    SE.reeds(sk, px + prx - 60, px + prx + 40, py + 4, n=5, h=44)
+    # Isis's low rock seat and the heath tree, with their shadows
+    R.L(4)
+    SE.wash(sk, ellpoly(576, 902, 140, 14, 24), UMBERW, 0.24)
+    S2_ = __import__('sets')
+    S2_.rock(sk, 576, 900, 120, 44, seed=seed + 4, cracks=1)
+    SE.wash(sk, ellpoly(230, 884, 70, 9, 20), UMBERW, 0.2)
+    SE.heath_tree(sk, 230, 880, h=280, seed=3)
+    an = dict(seat=(576, 860), pool=(px, py), ground=lambda x: 905.0, night=0.0, bounds=(x0, x1, 0, 1080),
+              behind_layer=2)
+    return R.finish(an)
+
+
 def _wall_world(sk, rect, t0, dur, seed, n=1):
     WL.wall_slab(sk, rect, t0, dur * 0.6, seed=seed)
     return WL.registers(sk, rect, n, t0 + dur * 0.5, dur * 0.4)
@@ -257,8 +448,9 @@ def shots(TM):
         an = SE.set_desert(sk, 'river', pre=True, x0=0, width=1920)
         g = an['ground']
         x = 700
-        y = g(x)
+        y = g(x) + 36                   # on the open sand, clear of the bank's edge
         tl = S.t(W_(30, 'she cuts off'))
+        ch3_shadow(sk.items, x, y, 80, -30, 39)
         CA.place(sk, 'isis', 'kneel_mourn', x=x, y=y, s=1.05, face=1, t0=-30, layer=40, dress='mourning')
         sk.on(60)
         PR.hair_lock(sk, x + 120, y - 8, s=0.9, ang=0.4, t0=tl + 0.5, dur=0.5, layer=60)
@@ -272,15 +464,19 @@ def shots(TM):
     def d302(S):
         sk = S.sk
         an = SE.set_desert(sk, 'river', pre=True, x0=0, width=3400)
-        g = an['ground']
-        CA.place(sk, 'man', 'stand', x=1350, y=g(1350), s=0.95, face=-1, t0=-30, layer=40)
-        CA.place(sk, 'maid', 'stand', x=2500, y=g(2500), s=0.92, face=-1, t0=-30, layer=50, variant=1)
+        g0 = an['ground']
+        g = lambda x: g0(x) + 36         # everyone on the open sand, clear of the bank's edge
+        for x_, L_ in ((1350, 39), (2500, 49), (2420, 59)):
+            ch3_shadow(sk.items, x_, g(x_), 56 if L_ < 59 else 40, -30, L_)
+        CA.place(sk, 'man', 'stand', x=1350, y=g(1350), s=0.95, face=-1, t0=-30, layer=40, **STAND_ARMS)
+        CA.place(sk, 'maid', 'stand', x=2500, y=g(2500), s=0.92, face=-1, t0=-30, layer=50, variant=1, **STAND_ARMS)
         sk.on(60)
         SE.jar(sk, 2420, g(2420), h=70)
         _pre(sk, 0)
         xk = lambda u: 500 + 1850 * (u / max(1.0, S.dur))
-        walk = lambda u: CA.place_dyn(u, 'isis', 'walk', xk(u), g(xk(u)), s=1.0, face=1, layer=80, dress='mourning')
-        S.cam = lambda u: (1.15, min(2700, max(900, xk(u) + 250)), 600)
+        walk = lambda u: ([('w', ellpoly(xk(u), g(xk(u)) + 2, 56, 9, 20), tuple(UMBERW), 0.22, 79)] +
+                          CA.place_dyn(u, 'isis', 'walk', xk(u), g(xk(u)), s=1.0, face=1, layer=80, dress='mourning'))
+        S.cam = lambda u: (1.15, min(2700, max(1010, xk(u) + 250)), 600)
         S.night = 0.0
         hud = ch3_hud('PLU', key=True)
         _finish(S, hud, walk, _setdyn(an, 'ripples'))
@@ -292,11 +488,17 @@ def shots(TM):
         an = SE.set_desert(sk, 'river', pre=True)
         g = an['ground']
         tc = S.t(W_(30, 'some little children'))
-        CA.place(sk, 'isis', 'speak', x=560, y=g(560), s=1.05, face=1, t0=-30, layer=40, dress='mourning')
+        gy = lambda x: g(x) + 36           # on the open sand, clear of the bank's edge
+        ch3_shadow(sk.items, 560, gy(560), 70, -30, 39)
+        CA.place(sk, 'isis', 'speak', x=560, y=gy(560), s=1.05, face=1, t0=-30, layer=40, dress='mourning')
         for k, x in enumerate((860, 1010, 1160)):
-            CA.place(sk, 'child', 'point', x=x, y=g(x), s=0.62 + 0.03 * k, face=1, t0=tc - 0.2 + 0.25 * k, dur=0.7,
+            t_ = tc - 0.2 + 0.25 * k
+            ch3_shadow(sk.items, x, gy(x), 40, t_, 59 + 12 * k)
+            i0 = len(sk.items)
+            CA.place(sk, 'child', 'point', x=x, y=gy(x), s=0.62 + 0.03 * k, face=1, t0=t_, dur=0.7,
                      layer=60 + 12 * k, variant=k)
-        y0 = g(860)
+            ch3_wash_with_fill(sk.items, i0)
+        y0 = gy(860)
         S.cam = _cam([(0.0, (1.3, 860, y0 - 230)), (tc + 0.6, (1.35, 880, y0 - 220)), (S.dur, (1.6, 980, y0 - 200))])
         S.night = 0.0
         hud = ch3_hud('PLU', key=True)
@@ -324,10 +526,10 @@ def shots(TM):
         tk = S.t(W_(31, 'tells the same'))
         top, base = hymn_wall(sk, 0.0, max(2.0, min(4.0, tk)))
         sk.on(30)
-        _txt(sk, 'Stela of Amenmose, Louvre C 286', 960, 1020, S.t(W_(31, 'now in the')), size=40, L=30)
+        t_cap = S.t(W_(31, 'now in the'))
         S.cam = drift(1.0, (960, 560), 1.12, (960, 520), S.dur)
         S.night = 0.0
-        hud = ch3_hud('HYMN')
+        hud = ch3_hud('HYMN') + ch3_caption('Stela of Amenmose, Louvre C 286', t_cap)
         _finish(S, hud)
     add(T.ps(31) - 0.25, d311, '311 the hymn: a kite cut over the marsh', 34)
 
@@ -335,7 +537,6 @@ def shots(TM):
         sk = S.sk
         i0 = len(sk.items)
         top, base = hymn_wall(sk, -8, 3)
-        _txt(sk, 'Stela of Amenmose, Louvre C 286', 960, 1020, -4, size=40, L=30)
         _pre(sk, i0)
         t1 = S.t(W_(31, 'she went about'))
         t2 = S.t(W_(31, 'She flew round'))
@@ -345,6 +546,7 @@ def shots(TM):
             lines=['She went about seeking for him untiringly.',
                    'She flew round and round over this earth', 'uttering wailing cries of grief,'],
             ref='Hymn to Osiris', translator=CE.TR_HY, times=[t1, t2, t2 + 1.6], size=56, y0=40)])
+        hud = hud + ch3_caption('Stela of Amenmose, Louvre C 286', -4)
         _finish(S, hud)
     add(W_(31, "In Budge's translation") - 0.25, d312, "312 Budge's lines over the kite", 35)
 
@@ -410,9 +612,9 @@ def shots(TM):
         PR.chest(sk, bx - 34, by + 4, s=0.12, f=1, t0=tb, dur=0.4, layer=80, state='closed')
         sk.items.append(('r', ink2.wave(bx - 62, bx - 4, by + 5, 1.4, 30), 2.2, 1.0, 85, tb + 0.2, 0.4))
         _txt(sk, '(Lebanon today)', bx + 22, by + 46, S.t(W_(33, 'what is now')), size=40, anchor='lm', L=90)
-        S.cam = _cam([(0.0, (1.0, 960, 540)), (tb, (1.25, 1180, 470)), (S.dur, (1.6, bx - 170, by - 10))])
+        S.cam = _cam([(0.0, (1.0, 960, 540)), (tb, (1.25, 1180, 470)), (S.dur, (1.6, bx - 170, by - 70))])
         S.night = 0.0
-        hud = ch3_hud('PLU', key=True)
+        hud = ch3_hud('PLU', key=True, halo=True)
         _finish(S, hud)
     add(T.ps(33) - 0.25, d331, '331 the map: the chest reaches Byblos', 38)
 
@@ -446,7 +648,11 @@ def shots(TM):
         tx, ty = an['tree']
         tg = 0.3
         dg = max(2.5, S.t(W_(34, 'with the chest')) - 0.2)
+        i0 = len(sk.items)
         A = PR.tree_pillar(sk, 'trunk', tx, ty, s=1.0, t0=tg, dur=dg, layer=40)
+        ch3_wash_with_fill(sk.items, i0)      # the trunk is bark-washed wood from its first stroke, never white paper
+        wx, wy = A['window'] if 'window' in A else A['chest']
+        ch3_trunk_window(sk, i0, wx, wy, tg - 0.05, 52)   # the chest is never out of sight as the trunk covers the bush
         bush = ch3_static(lambda s_: PR.tree_pillar(s_, 'bush', tx, ty, s=0.9, t0=-40, layer=30))
         t_sw = tg + 0.35 * dg
         bushd = lambda u: bush if u < t_sw else []
@@ -466,8 +672,13 @@ def shots(TM):
         s = (py - top) / 630.0
         A = PR.tree_pillar(sk, 'pillar', px, py, s=s, t0=-30, layer=30)
         tk = S.t(W_(34, 'The king of'))
-        CA.place(sk, 'king_byblos', 'point', x=px + 330, y=py, s=1.0, face=-1, t0=tk, dur=1.2, layer=60)
-        S.cam = _cam([(0.0, (1.35, px + 120, 330)), (tk + 0.3, (1.3, px + 140, 480)), (S.dur, (1.1, px + 220, 560))])
+        ch3_shadow(sk.items, px + 330, py + 6, 60, tk, 59)
+        i0 = len(sk.items)
+        CA.place(sk, 'king_byblos', 'point', x=px + 330, y=py + 6, s=1.0, face=-1, t0=tk, dur=0.8, layer=60)
+        ch3_wash_with_fill(sk.items, i0)
+        # the floor and the king's feet stay in view above the key strip (floor at screen y <= ~930)
+        S.cam = _cam([(0.0, (1.3, px + 120, 380)), (tk + 0.3, (1.25, px + 150, py - 330)),
+                      (S.dur, (1.1, px + 220, py - 320))])
         S.night = 0.0
         hud = ch3_hud('PLU', key=True)
         _finish(S, hud)
@@ -476,17 +687,27 @@ def shots(TM):
     # ------------------------------------------------------------------ p34 Isis at the spring; the queen's baby
     def d343(S):
         sk = S.sk
-        an = SE.set_byblos(sk, 'spring', pre=True)
+        an = ch3_spring_set(sk)
         sx, sy = an['seat']
         CA.place(sk, 'isis', 'seated', x=sx, y=sy, s=1.0, face=1, t0=-30, layer=40, dress='mourning')
         tq = S.t(W_(34, 'nurse to the'))
         tm = S.t(W_(34, 'and soon she'))
-        xm = lambda u: 1650 - 600 * ss(min(1.0, max(0.0, (u - tm + 1.4) / 2.2)))
-        maid = lambda u: CA.place_dyn(u, 'maid', 'walk' if 0 < u - tm + 1.4 < 2.2 else 'stand', xm(u), an['ground'](
-            xm(u)), s=0.95, face=-1, layer=60, variant=2) if u > tm - 1.4 else []
+        gy = an['ground'](0)
+        xm = lambda u: 1700 - 720 * ss(min(1.0, max(0.0, (u - tm + 1.4) / 2.2)))
+        stand_m = lambda u: not (0 < u - tm + 1.4 < 2.2)
+
+        def maid(u):
+            if u <= tm - 1.4:
+                return []
+            sh = [('w', ellpoly(xm(u), gy + 2, 52, 9, 20), tuple(UMBERW), 0.22, 59)]
+            kw = STAND_ARMS if stand_m(u) else {}
+            return sh + CA.place_dyn(u, 'maid', 'stand' if stand_m(u) else 'walk', xm(u), gy, s=0.95, face=-1,
+                                     layer=60, variant=2, **kw)
         sk.on(80)
-        CA.place(sk, 'queen_byblos', 'hold_child', x=1300, y=an['ground'](1300), s=1.0, face=-1, t0=tq, dur=1.0,
-                 layer=80)
+        ch3_shadow(sk.items, 1250, gy, 60, tq, 79)
+        i0 = len(sk.items)
+        CA.place(sk, 'queen_byblos', 'hold_child', x=1250, y=gy, s=1.0, face=-1, t0=tq, dur=0.8, layer=80)
+        ch3_wash_with_fill(sk.items, i0)
         S.cam = _cam([(0.0, (1.3, sx + 120, 640)), (tm - 1.0, (1.3, sx + 150, 640)), (tq + 0.5, (1.02, 960, 560)),
                       (S.dur, (1.05, 960, 560))])
         S.night = 0.0
@@ -501,7 +722,9 @@ def shots(TM):
         hx, hy = an['hearth']
         tb = S.t(W_(35, 'lays the child'))
         ch3_baby(sk, hx, hy - 14, 1.0, tb + 0.2, 70)
-        CA.place(sk, 'isis', 'arm_out', x=hx - 300, y=an['floor'], s=1.0, face=1, t0=-30, layer=40, dress='mourning')
+        yi = hy - 6                       # Isis stands on the same floor plane as the hearth, not on the wall line
+        ch3_shadow(sk.items, hx - 290, yi, 64, -30, 39)
+        CA.place(sk, 'isis', 'arm_out', x=hx - 290, y=yi, s=1.0, face=1, t0=-30, layer=40, dress='mourning')
         S.cam = _cam([(0.0, (1.15, hx - 160, 700)), (S.dur, (1.4, hx - 80, 760))])
         S.night = an.get('night', 0.74)
         hud = ch3_hud('PLU', key=True, night=True)
@@ -534,8 +757,13 @@ def shots(TM):
         ch3_baby(sk, hx, hy - 14, 1.0, -30, 70)
         dx = an['door'][0]
         tq = S.t(W_(35, 'the queen sees'))
-        CA.place(sk, 'queen_byblos', 'mourn', x=dx, y=an['floor'], s=1.0, face=-1, t0=tq - 0.1, dur=1.0, layer=50)
-        S.cam = _cam([(0.0, (1.2, (hx + dx) / 2, 700)), (S.dur, (1.4, (hx + dx) / 2 + 60, 680))])
+        yq = an['floor'] + 26             # just inside the room, in front of the doorway
+        ch3_shadow(sk.items, dx - 50, yq, 56, tq - 0.1, 49)
+        i0 = len(sk.items)
+        CA.place(sk, 'queen_byblos', 'mourn', x=dx - 50, y=yq, s=1.0, face=-1, t0=tq - 0.1, dur=0.7, layer=50)
+        ch3_wash_with_fill(sk.items, i0)
+        cxm = lambda z: min((hx + dx) / 2 + 40, 1975 - 960 / z)    # never past the room's right edge
+        S.cam = _cam([(0.0, (1.2, cxm(1.2), 700)), (S.dur, (1.4, cxm(1.4), 690))])
         S.night = an.get('night', 0.74)
         hud = ch3_hud('PLU', key=True, night=True)
         _finish(S, hud, _setdyn(an, 'fire'))
@@ -547,8 +775,12 @@ def shots(TM):
         an = SE.set_byblos(sk, 'nursery', pre=True)
         hx, hy = an['hearth']
         fl = an['floor']
-        CA.place(sk, 'queen_byblos', 'hold_child', x=hx + 260, y=fl, s=1.0, face=-1, t0=-30, layer=50)
-        CA.place(sk, 'isis', 'stand', x=hx - 330, y=fl, s=1.02, face=1, t0=-30, layer=40, dress='mourning')
+        yf = hy - 6
+        ch3_shadow(sk.items, hx + 260, yf, 58, -30, 49)
+        ch3_shadow(sk.items, hx - 330, yf, 58, -30, 39)
+        CA.place(sk, 'queen_byblos', 'hold_child', x=hx + 260, y=yf, s=1.0, face=-1, t0=-30, layer=50)
+        CA.place(sk, 'isis', 'stand', x=hx - 330, y=yf, s=1.02, face=1, t0=-30, layer=40, dress='mourning',
+                 **STAND_ARMS)
         S.cam = drift(1.2, (hx - 30, 640), 1.3, (hx - 10, 650), S.dur)
         S.night = an.get('night', 0.74)
         hud = ch3_hud('PLU', key=True, night=True)
@@ -592,10 +824,13 @@ def shots(TM):
         A = PR.tree_pillar(sk, 'pillar', px, py, s=s, t0=-30, layer=30)
         tr = S.t(W_(37, 'Isis reveals herself'))
         tc = S.t(W_(37, 'cuts the chest'))
-        CA.place(sk, 'isis', 'stand', x=px + 290, y=py, s=1.15, face=-1, t0=-30, layer=70)
+        yf = py + 30                      # everyone on the floor in front of the wall line
+        ch3_shadow(sk.items, px + 290, yf, 66, -30, 69)
+        CA.place(sk, 'isis', 'stand', x=px + 290, y=yf, s=1.15, face=-1, t0=-30, layer=70, **STAND_ARMS)
+        # the court already bowed low before her (whole figures from the first frame: no white half-drawn shapes)
         for k, (who, x) in enumerate((('king_byblos', 1380), ('maid', 1580), ('man', 1760))):
-            CA.place(sk, who, 'bow', x=x, y=py, s=0.95, face=-1, t0=tr + 0.4 + 0.3 * k, dur=0.8, layer=90 + 12 * k,
-                     variant=k)
+            ch3_shadow(sk.items, x, yf, 54, -30, 89 + 12 * k)
+            CA.place(sk, who, 'bow', x=x, y=yf, s=0.95, face=-1, t0=-30, layer=90 + 12 * k, variant=k)
         cx, cyc = A['chest']
         slot = smooth((cx - 30 * s, cyc - 120 * s), (cx, cyc - 140 * s), (cx + 30 * s, cyc - 120 * s),
                       (cx + 32 * s, cyc + 130 * s), (cx - 32 * s, cyc + 130 * s), (cx - 30 * s, cyc - 120 * s))
@@ -619,7 +854,9 @@ def shots(TM):
         sk.items.append(('f', pl, 1.0, 20, 0.0, 0.2))
         sk.items.append(('w', pl, tuple(STONE), 0.45, 20, 0.0, 0.4))
         sk.items.append(('s', _closed(pl), 2.0, 1.0, 20.3, 0.0, 0.5))
+        i0 = len(sk.items)
         PR.tree_pillar(sk, 'wrapped', x, fl - 70, s=0.95, t0=0.4, dur=1.8, layer=30)
+        ch3_wash_with_fill(sk.items, i0)          # wood and linen washed from the first stroke (no white shape)
         sk.on(60)
         sk.at(1.5)
         SE.lamp_stand(sk, x - 330, fl, h=210)
@@ -651,8 +888,8 @@ def shots(TM):
                 p = P + (Q - P) * (0.08 + 0.84 * q) + (60 if k else 10, 0)
                 o += PR.ship_dyn(u, p[0], p[1], s=0.2, f=1 if k == 0 else -1, layer=80 + 10 * k, heave=1.5)
             return o
-        S.cam = drift(1.15, ((P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2 + 30), 1.3, ((P[0] + Q[0]) / 2 + 20,
-                      (P[1] + Q[1]) / 2 + 20), S.dur)
+        # the whole map with its title cartouche in view (a tighter frame cut the title mid-word)
+        S.cam = drift(1.0, (960, 540), 1.06, (1000, 545), S.dur)
         S.night = 0.0
         hud = ch3_hud(None)
         _finish(S, hud, ships)
@@ -693,19 +930,30 @@ def shots(TM):
         sk = S.sk
         an = SE.set_nile(sk, 'river', pre=True)
         g = an['ground']
-        bx = an['bank'][0]
-        cx = bx + 520
-        PR.chest(sk, cx, g(cx) - 6, s=0.6, f=-1, t0=-30, layer=40, state='closed')
+        # the chest lies washed up on the sloping bank, tilted to the slope (its whole base on the mud), reeds round it
+        cx = 470.0
+        x_a, x_b = cx - 150, cx + 150
+        ang = math.atan2(g(x_b) - g(x_a), x_b - x_a)
+        sk.items.append(('w', ch3_rot([('w', ellpoly(cx, g(cx) + 4, 175, 14, 24))], ang, (cx, g(cx)))[0][1],
+                         tuple(DARK), 0.3, 39, -30, 0.1))
+        PR.chest(sk, cx, g(cx) + 6, s=0.6, f=-1, ang=ang, t0=-30, layer=40, state='closed')
         sk.on(48)
-        SE.reeds(sk, cx - 190, cx + 220, g(cx) + 4, n=26, h=70, seed=5)
+        SE.reeds(sk, cx - 200, cx - 60, g(cx - 130) + 8, n=9, h=64, seed=5)
+        SE.reeds(sk, cx + 70, cx + 230, g(cx + 150) + 8, n=9, h=60, seed=6)
         _pre(sk, 0)
         tf = S.t(W_(38, 'finds it'))
-        x_stop = cx - 280
+        x_stop = cx - 290
         xs = lambda u: x_stop - 900 * (1 - ss(min(1.0, u / max(0.5, tf - 0.3))))
         walking = lambda u: u < tf - 0.3
-        setf = lambda u: CA.place_dyn(u, 'set', 'walk' if walking(u) else 'stand', xs(u), g(xs(u)), s=0.95, face=1,
-                                      layer=70)
-        S.cam = lambda u: (1.45, max(700, xs(u) + 260), g(cx) - 190)
+
+        def setf(u):
+            x = xs(u)
+            sh = [('w', ellpoly(x, g(x) + 3, 56, 9, 20), tuple(DARK), 0.3, 69)]
+            kw = {} if walking(u) else STAND_ARMS
+            return sh + CA.place_dyn(u, 'set', 'walk' if walking(u) else 'stand', x, g(x) + 2, s=0.95, face=1,
+                                     layer=70, **kw)
+        z0 = 1.35
+        S.cam = lambda u: (z0, max(-75 + 960 / z0, xs(u) + 300), g(cx) - 200)
         S.night = an.get('night', 0.72)
         hud = ch3_hud('PLU', key=True, night=True)
         _finish(S, hud, setf, _setdyn(an, 'water'))
@@ -722,8 +970,10 @@ def shots(TM):
         CE.fourteen_marks(sk, tm - 0.6, 2.4, view='egypt', proj=A['proj'])
         S.cam = _cam([(0.0, (1.5, 930, 440)), (tm - 0.6, (1.4, 940, 460)), (S.dur, (1.0, 960, 560))])
         S.night = 0.0
-        hud = ch3_hud('PLU', key=True, slips=[dict(lines=['Recognizing the body he divided it into fourteen parts'],
-                                                   ref='Plutarch, Isis and Osiris 18', times=[tq], size=54, y0=30)])
+        # the slip sits to the right of the Nile, over the empty desert, clear of every map label
+        hud = ch3_hud('PLU', key=True, halo=True, slips=[dict(lines=['Recognizing the body', 'he divided it into fourteen parts'],
+                                                   ref='Plutarch, Isis and Osiris 18', times=[tq, tq + 0.8], size=50,
+                                                   y0=420, xc=1470)])
         _finish(S, hud)
     add(W_(38, "In Plutarch's flat") - 0.25, d383, '383 the map: fourteen marks spreading', 54)
 
@@ -783,7 +1033,7 @@ def shots(TM):
         ch3_card_paper(sk)
         tf = S.t(W_(40, 'three kinds of'))
         sk.on(20)
-        A = PR.fish_row(sk, 960, 560, s=2.0, gap=280, t0=tf - 0.3, dur=1.4, layer=20)
+        A = PR.fish_row(sk, 960, 560, s=2.0, gap=280, t0=min(tf - 0.3, 0.3), dur=1.4, layer=20)   # no empty card
         for k, lab in (('lepidotus', 'the lepidotus'), ('oxyrhynchus', 'the pike'), ('phagrus', 'the sea-bream')):
             lx, ly = A['label_' + k]
             _txt(sk, lab, lx, ly + 60, tf + 1.2, size=50, L=30)
@@ -819,21 +1069,28 @@ def shots(TM):
         _pre(sk, 0)
         top, base = regs[0]
         H = base - top
-        bi, mu = ch3_wall_bier(1250, base, H * 0.85, z=0)
+        bi, mu = ch3_wall_bier(1200, base, H * 0.85, z=0)
         ti = S.t(W_(41, 'Isis and Nephthys'))
         ta = S.t(W_(41, 'the jackal god'))
         tt = S.t(W_(41, 'the ibis god'))
-        isis = WL.eg_figure(380, base, H * 0.86, 1, 'human', 'isis', 'f', 'mourn', seat='kneel', z=20)
-        neph = WL.eg_figure(660, base, H * 0.86, 1, 'human', 'nephthys', 'f', 'mourn', seat='kneel', z=30)
-        anub = WL.eg_figure(1250 + H * 0.58, base, H * 0.86, -1, 'jackal', None, 'm', 'offer', z=50)
-        thot = WL.eg_figure(2250, base, H * 0.86, -1, 'ibis', None, 'm', 'write', hold='palette', z=60)
+        hk = H * 0.86
+        kb = base + 0.028 * hk            # kneelers: the dress hem (not just the toe) rests on the baseline
+        raised = ((0.34, 1.0), (0.12, 0.5))       # the mourning arm lifted in a long soft curve, no square elbow
+        isis = WL.eg_figure(280, kb, hk, 1, 'human', 'isis', 'f', 'mourn', seat='kneel', z=20, hands=raised)
+        neph = WL.eg_figure(700, kb, hk, 1, 'human', 'nephthys', 'f', 'mourn', seat='kneel', z=30, hands=raised)
+        # Anubis stands clear of the bier's lion head, reaching over the mummy's head with open, softly bent arms
+        anub = WL.eg_figure(1200 + H * 0.72, base, hk, -1, 'jackal', None, 'm', 'offer', z=50,
+                            hands=((0.4, 0.6), (0.34, 0.57)))
+        thot = WL.eg_figure(1200 + H * 1.42, base, hk, -1, 'ibis', None, 'm', 'offer', hold='palette', z=60,
+                            hands=((0.36, 0.64), (0.3, 0.6)))      # palette and reed held out, elbows open
         WL.sink(sk, [bi, mu], -4.0, 1.0)
         _pre(sk, 0)
-        WL.sink(sk, [isis, neph], ti - 0.2, 1.2)
-        WL.sink(sk, anub, ta - 0.2, 1.2)
-        WL.sink(sk, thot, tt - 0.2, 1.2)
-        S.cam = _cam([(0.0, (1.15, 1150, 600)), (ti, (1.15, 840, 600)), (ta + 0.5, (1.15, 1450, 600)),
-                      (tt + 0.5, (1.15, 1700, 600)), (S.dur, (1.1, 1600, 590))])
+        WL.sink(sk, [isis, neph], ti - 0.4, 1.0)
+        WL.sink(sk, anub, ta - 1.1, 0.6)          # whole (head included) before the camera arrives
+        WL.sink(sk, thot, tt - 1.0, 0.6)
+        cy = base - 345                           # the baseline stays above the source tag
+        S.cam = _cam([(0.0, (1.15, 1150, cy)), (ti, (1.15, 720, cy)), (ta + 0.3, (1.15, 1480, cy)),
+                      (tt + 0.3, (1.15, 1700, cy)), (S.dur, (1.1, 1660, cy - 10))])
         S.night = 0.0
         hud = ch3_hud('PT')
         _finish(S, hud)
@@ -849,14 +1106,14 @@ def shots(TM):
         H = base - top
         tf = S.t(W_(41, 'This is the'))
         tc = S.t(W_(41, 'Every mummy after'))
-        first = WL.mummy(330, base, H * 0.9, 1, crown='atef', plinth=True, z=0)
+        first = WL.mummy(470, base, H * 0.9, 1, crown='atef', plinth=True, z=0)    # clear of the source tag
         WL.sink(sk, first, max(0.0, tf), 1.2)
         n = 8
         for k in range(n):
-            x = 620 + 160 * k
+            x = 740 + 145 * k
             m = WL.mummy(x, base, H * 0.62, 1, crown=None, plinth=True, z=10 + 5 * k)
             WL.sink(sk, m, tc + 0.15 * k, 0.6)
-        S.cam = _cam([(0.0, (1.25, 790, 560)), (tc, (1.25, 800, 570)), (S.dur, (1.0, 960, 560))])
+        S.cam = _cam([(0.0, (1.06, 860, base - 400)), (tc, (1.06, 880, base - 400)), (S.dur, (1.0, 960, base - 410))])
         S.night = 0.0
         hud = ch3_hud('PT')
         _finish(S, hud)
@@ -888,6 +1145,11 @@ def shots(TM):
         H = base - top
         bi, mu = ch3_wall_bier(960, base, H * 1.15, z=0)
         k = WL.kite(960, top + H * 0.37, H * 0.4, 1, 'spread', z=30)
+        # the bier stands on a plain incised ground line (a cut rule with a shaded strip under it)
+        Lg = math.floor(sk.layer) + 2
+        gl = seg((470, base), (1450, base))
+        sk.items.append(('s', gl, 3.2, 0.9, Lg + 0.3, -5, 0.1))
+        sk.items.append(('w', _rect(470, base, 1450, base + 9), tuple(DARK), 0.3, Lg + 0.1, -5, 0.1))
         WL.sink(sk, [bi, mu], -4, 1.0)
         WL.sink(sk, k, 0.0, 1.0)
         tq = S.t(W_(42, 'She drew from'))
@@ -930,7 +1192,9 @@ def shots(TM):
         sk.glow(ellpoly(960, 700, 330, 420, 40), a=0.55, dur=0.01)
         _pre(sk, 0)
         sk.on(20)
+        i0 = len(sk.items)
         CA.place(sk, 'osiris_dead', 'stand', x=960, y=1010, s=2.1, face=1, t0=0.0, dur=1.6, layer=20)
+        ch3_wash_with_fill(sk.items, i0)
         S.cam = _cam([(0.0, (1.25, 960, 380)), (S.dur, (1.0, 960, 560))])
         S.night = 0.0
         hud = ch3_hud(None)
@@ -944,7 +1208,9 @@ def shots(TM):
         g = an['ground']
         bx, by = an['bank']
         tsk = S.t(W_(43, 'And Set is'))
+        i0 = len(sk.items)
         CA.place(sk, 'set', 'enthroned', x=330, y=g(330), s=0.8, face=1, t0=tsk - 0.1, dur=0.8, layer=30)
+        ch3_wash_with_fill(sk.items, i0)
         xk = lambda u: 1760 - 320 * (u / max(1.0, S.dur))
         walk = lambda u: CA.place_dyn(u, 'isis', 'walk', xk(u), g(xk(u)), s=0.9, face=-1,
                                       layer=an.get('behind_layer', 2) + 0.5)

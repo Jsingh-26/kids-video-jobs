@@ -816,16 +816,88 @@ def _scissors(sk, t0):
     C._fit(sk, i0, t0, 0.9, stretch=False)
 
 
+# the strike-through rows on the right page (fractions of the page height: the same text rows that p15 empties)
+QUILL_ROWS = (0.23, 0.34, 0.45)
+QUILL_ANG = -1.05          # the feather runs up and to the right of the nib
+
+
+def ch1_quill_items(x, y, s=0.62, ang=QUILL_ANG):
+    """a goose quill (sets.set_desk_quill) as finished items with its nib at (x, y); for S.dyn"""
+    sk = Sketch(116)
+    sk.on(30)
+    sk.at(-50)
+    S0.set_desk_quill(sk, 0.0, 0.0, s=s, ang=ang)
+    out = []
+    for it in at_time(sk.items, 1e9):
+        out.append((it[0], np.asarray(it[1], float) + (x, y)) + tuple(it[2:]))
+    return out
+
+
+def ch1_quill_strikes(A, t0, per=0.55, gap=0.3):
+    """the nib's path: short strike-through lines across three rows of the right-hand page.
+    Returns ([(x0, x1, y, t_start, t_end)], rest point)"""
+    (rx0, ry0, rx1, ry1) = A['pages'][1]
+    rng = np.random.default_rng(116)
+    out = []
+    t = t0
+    for k, f in enumerate(QUILL_ROWS):
+        y = ry0 + f * (ry1 - ry0) + rng.uniform(-2, 2)
+        x0 = rx0 + 14 + rng.uniform(0, 20)
+        x1 = rx0 + (rx1 - rx0) * (0.62 + 0.12 * (k % 2))
+        out.append((x0, x1, y, t, t + per))
+        t += per + gap
+    return out
+
+
+def _strike_items(sk, strikes, L=15, pre=False):
+    for (x0, x1, y, ta, tb) in strikes:
+        P = np.array([(x0, y + 1.5), ((x0 + x1) / 2, y - 1.0), (x1, y + 0.5)])
+        P = smooth(*[tuple(q) for q in P])
+        sk.items.append(('s', P, 2.6, 0.92, L, -50 if pre else ta, 0.1 if pre else (tb - ta)))
+
+
 def d116_scissors(TM):
-    """p15 to 'He begins:': the open book; a pair of scissors laid across the right-hand page"""
+    """p15 to 'He begins:': the open book; a quill draws short strike-through lines across a few lines of the right
+    hand page as 'is cutting' is said (quieter than the scissors of build 2)"""
     def draw(S):
         sk = S.sk
-        _book(sk, False)
+        A = _book(sk, False)
         t_c = S.t(TM.w(15, 'is cutting,'))
-        _scissors(sk, t_c - 0.4)
+        t_on = max(1.0, t_c - 1.0)                  # the quill comes in once the book has inked
+        strikes = ch1_quill_strikes(A, max(t_on + 0.45, t_c - 0.2))
+        _strike_items(sk, strikes)
+        x_in, y_in = strikes[0][0] - 30, strikes[0][2] - 40
+
+        def nib(u):
+            if u < strikes[0][3]:
+                k = ss(min(1.0, max(0.0, (u - t_on) / 0.45)))
+                return x_in + 10 * (1 - k), y_in + 40 * k - 30 * (1 - k)
+            for i, (x0, x1, y, ta, tb) in enumerate(strikes):
+                if u <= tb:
+                    if u < ta:      # lifted, travelling back to the next row's start
+                        pa = strikes[i - 1]
+                        k = ss((u - pa[4]) / max(0.01, ta - pa[4]))
+                        return pa[1] + (x0 - pa[1]) * k, pa[2] + (y - pa[2]) * k - 14 * math.sin(math.pi * k)
+                    k = (u - ta) / max(0.01, tb - ta)
+                    return x0 + (x1 - x0) * k, y
+            x1, y = strikes[-1][1], strikes[-1][2]
+            k = ss(min(1.0, (u - strikes[-1][4]) / 0.5))
+            return x1 + 30 * k, y - 26 * k
+
+        def quill(u):
+            if u < t_on:
+                return []
+            a = min(1.0, (u - t_on) / 0.3)
+            x, y = nib(u)
+            items = ch1_quill_items(x, y)
+            if a < 1.0:
+                items = [(it[0], it[1]) + ((it[2] * a,) + tuple(it[3:]) if it[0] == 'f' else
+                                           (it[2], it[3] * a) + tuple(it[4:])) for it in items]
+            return items
         S.night = 0.0
-        S.cam = drift(1.05, (960, 560), 1.18, (1080, 580), S.dur)
-        _finish(S, tag='PLU', key=True)
+        (rx0, ry0, rx1, ry1) = A['pages'][1]
+        S.cam = drift(1.05, (960, 560), 1.2, ((rx0 + rx1) / 2 - 60, ry0 + 0.36 * (ry1 - ry0)), S.dur)
+        _finish(S, tag='PLU', key=True, dyn=quill)
     return draw
 
 
@@ -841,12 +913,18 @@ def d117_q1(TM):
 
 
 def d118_emptying(TM):
-    """p15 sentences 3-4: back on the page with the scissors: lines go blank as he drops what he thinks useless,
+    """p15 sentences 3-4: back on the page with the quill: lines go blank as he drops what he thinks useless,
     then a great deal more"""
     def draw(S):
         sk = S.sk
         A = _book(sk, True)
-        _scissors(sk, -50)
+        # the quill of shot 116 at rest on the page, its strike-throughs already there (the rows then go blank)
+        strikes = ch1_quill_strikes(A, 0.0)
+        _strike_items(sk, strikes, pre=True)
+        sk.on(30)
+        x1q, yq = strikes[-1][1] + 30, strikes[-1][2] - 26
+        for it in ch1_quill_items(x1q, yq):
+            sk.items.append(tuple(it) + (-50.0, 0.01))
         (lx0, ly0, lx1, ly1), (rx0, ry0, rx1, ry1) = A['pages']
         t_d = S.t(TM.w(15, 'has dropped'))
         t_m = S.t(TM.w(15, 'a good deal'))

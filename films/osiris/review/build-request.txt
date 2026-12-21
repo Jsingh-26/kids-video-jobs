@@ -1,2 +1,2 @@
-2026-12-21T18:53:19Z full build 2b (fix round 1 + description under 5,000 characters)
+2026-12-21T20:08:38Z full build 3 (fix round 2: chapter III floating/arms/trunk/ghost/Anubis; ch1 quill)
 chunks: 20
