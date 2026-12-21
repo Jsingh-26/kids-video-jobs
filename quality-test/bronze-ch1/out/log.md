@@ -18,3 +18,51 @@ Run by Claude Code (Opus) on the laptop; Codex CLI 0.177.4 (ChatGPT login) does 
 - 21:18 p1-b3 done (rc 0) in 1 min, 1 images generated (thread 01a29948-d38e-7720-b7c2-008659a24348). Usage after: 5h 91% left (resets 22 Dec 02:00) | weekly 98% left (resets 27 Dec 15:25).
 - 21:18 Phase 1 total: 10 images of 24 cap, 0 retries, about 13 min of Codex time. Stills in out/stills/ as JPG (1920x1080; native 1672x941, Lanczos-upscaled by Codex).
 - Review notes: C01 crew are mid-distance figures, not distant silhouettes. C02 copper reads right, no silt visible. C03 storm has bright sun breaks (less storm light than asked). P04 every cargo type readable. P10 map geography wrong (Cyprus doubled, Caspian stretched): fine as mood, not as a map. T01 holds at small size.
+
+## Phase 2: 3D
+- 21:19 Step p2-blender-assets (Codex writes the asset script) start. Usage: 5h 91% left (resets 22 Dec 02:00) | weekly 98% left (resets 27 Dec 15:25).
+- 21:23 p2-blender-assets done (rc 0) in 4 min, 0 images. Usage after: 5h 87% left (resets 22 Dec 02:00) | weekly 98% left (resets 27 Dec 15:25).
+- 21:25 Blender asset script ran first time (15 s, Blender 5.3.1 headless). assets/BronzeAge_Assets.blend + 4 FBX (cm). Ship 15.2 m, 104,912 faces; copper ingot 0.60x0.40x0.04 m, 2,306 faces. Preview: hull reads as light honey wood, not tarred/weathered; sail, mast, oars, open hold fine.
+- 21:25 Step p2-unreal-build (Codex writes UE project + build/render scripts) start. Usage: 5h 87% left (resets 22 Dec 02:00) | weekly 98% left (resets 27 Dec 15:25).
+- 21:33 p2-unreal-build done (rc 0) in 7 min, 0 images. Usage after: 5h 78% left (resets 22 Dec 02:00) | weekly 96% left (resets 27 Dec 15:25).
+- 21:34 Unreal build (setup, 15 min hard timeout) start. Free RAM 1.7 GB.
+- 21:39 Unreal build result: {"label": "ue-build", "free_gb_before": 1.7, "free_gb_recheck": 1.3, "status": "skipped_low_ram"}
+- 21:39 Unreal build SKIPPED by RAM rule (1.7 GB free, 1.3 GB after 5 min wait). Owner asked to free RAM; light steps continue meanwhile.
+
+## Phase 4 step 8 (pulled forward while RAM is low): remaining plates
+- 21:39 Step p4-b1 (4 images: P05 P06 P09 P11 ) start. Usage: 5h 78% left (resets 22 Dec 02:00) | weekly 96% left (resets 27 Dec 15:25). Free RAM 1.2 GB.
+- 21:41 Owner closed Chrome, ChatGPT, Wispr Flow; they stayed resident, so Claude force-closed them at the owner's request. Free RAM 1.0 -> 2.7 GB.
+- 21:41 Unreal build retry (15 min hard timeout). Free RAM 2.5 GB.
+- 21:43 p4-b1 done (rc 0) in 3 min, 4 images generated (thread 01a2995d-831d-7482-854b-bae399707aa6). Usage after: 5h 76% left (resets 22 Dec 02:00) | weekly 96% left (resets 27 Dec 15:25).
+- 21:43 Step p4-b2 (4 images: P12 P13 P14 P15 ) start. Usage: 5h 76% left (resets 22 Dec 02:00) | weekly 96% left (resets 27 Dec 15:25). Free RAM 2.7 GB.
+- 21:46 Unreal build result: {"label": "ue-build", "free_gb_before": 2.5, "free_gb_recheck": 1.1, "status": "skipped_low_ram"}
+- 21:47 p4-b2 done (rc 0) in 3 min, 4 images generated (thread 01a29960-f8e4-7371-9951-beeea4e971f6). Usage after: 5h 73% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25).
+- 21:47 Step p4-b3 (1 images: P17 ) start. Usage: 5h 73% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25). Free RAM 1.8 GB.
+- 21:47 ChatGPT.exe (it is the Codex desktop app, OpenAI.Codex package) had reopened via Explorer at 1.3 GB; closed again. Free RAM 2.3 GB.
+- 21:47 Unreal build retry 3. Free RAM 2.3 GB.
+- 21:49 p4-b3 done (rc 0) in 1 min, 1 images generated (thread 01a29964-87eb-7892-8fb8-08e33cd2c743). Usage after: 5h 72% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25).
+- 21:56 Unreal build result: {"label": "ue-build", "free_gb_before": 2.3, "free_gb_recheck": 4.3, "status": "done", "rc": 0, "seconds": 230.6, "peak_tree_gb": 4.24, "free_gb_after": 5.4}
+- 21:56 Unreal build SUCCESS on retry 3: 231 s, peak tree RAM 4.24 GB, editor quit itself. Levels S01/S03/S04 + sequences saved.
+- 21:56 Unreal still S01 (20 min hard timeout). Free RAM 5.3 GB.
+- 21:57 S01 still: {"label": "ue-still-S01", "free_gb_before": 5.3, "status": "done", "rc": 0, "seconds": 42.5, "peak_tree_gb": 3.85, "free_gb_after": 5.0} | success=True
+seconds_total=5.040
+seconds_per_frame=5.03950
+frames=1
+expected=1
+- 21:57 Unreal still S03 (20 min hard timeout). Free RAM 5.1 GB.
+- 21:58 S03 still: {"label": "ue-still-S03", "free_gb_before": 5.1, "status": "done", "rc": 0, "seconds": 36.3, "peak_tree_gb": 3.72, "free_gb_after": 5.1} | success=True
+seconds_total=4.576
+seconds_per_frame=4.57611
+frames=1
+expected=1
+- 21:58 Unreal still S04 (20 min hard timeout). Free RAM 5.1 GB.
+- 21:58 S04 still: {"label": "ue-still-S04", "free_gb_before": 5.1, "status": "done", "rc": 0, "seconds": 34.3, "peak_tree_gb": 3.64, "free_gb_after": 5.0} | success=True
+seconds_total=3.928
+seconds_per_frame=3.92785
+frames=1
+expected=1
+- Unreal stills (1920x1080, MRQ, Lumen and HW RT off, regular shadow maps): S01 42.5 s / 3.85 GB peak; S03 36.3 s / 3.72 GB; S04 34.3 s / 3.64 GB (wall time incl. editor start; each editor quit itself).
+- Still review: S01 dusk gradient and silhouette work, but the sail renders as a dark silhouette, not glowing gold (needs sail translucency/backlight), no sun disc. S03 heel and rough sea read; no wave breaking over the bow. S04 FAILS copper law: ingots render pale cream (copper material not applied), no visible sand floor; light shaft and falling silt specks present.
+- Phase 4 step 8 plates P05 P06 P09 P11 P12 P13 P14 P15 P17 done (9 images, 0 retries). Image total 19 of 24; weekly usage 95% left, 5h 72% left at 21:49.
+
+## Waiting for out/stills-ok.md (21:59); branch checked every 10 min.
