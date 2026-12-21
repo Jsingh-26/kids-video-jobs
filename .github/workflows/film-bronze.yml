@@ -1,0 +1,166 @@
+name: Build and Gemini review - Lost Worlds (Bronze)
+run-name: "Build + Gemini review: bronze (${{ github.sha }})"
+# Lost Worlds film 1 (Bronze: The Last Day, Hour by Hour), Glow Films. Runs when films/bronze/review/build-request.txt
+# changes on this branch. Draws the ~32-minute film in parallel chunks (render.py), adds the voice and a ducked music
+# bed, captions and chapters (finish.py), cuts the ONE vertical Short (shorts.py; it also goes out as an Instagram Reel)
+# and the thumbnail (src/thumb.py), writes the YouTube package (package.py), has Gemini watch every chapter and the Short,
+# commits the answers to reviews/, keeps the exact files with the run (artifact "bronze-for-review", 60 days) and
+# hands STILLS back on branch review/bronze-stills (no video in this public repo). Uploads nothing anywhere.
+on:
+  push:
+    branches: [claude/project-thread-58av0b]
+    paths: [films/bronze/review/build-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: film-bronze
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.p.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pillow shapely
+      - id: p
+        run: |
+          cd films/bronze
+          python3 render.py info | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(grep -o 'chunks: *[0-9]*' review/build-request.txt | tail -1 | grep -o '[0-9]*' || true)
+          echo "chunks=$(python3 render.py plan ${n:-12})" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy pillow shapely
+      - name: Draw frames ${{ matrix.chunk.f0 }}-${{ matrix.chunk.f1 }}
+        run: |
+          cd films/bronze
+          i=$(printf '%03d' ${{ matrix.chunk.i }})
+          mkdir -p $RUNNER_TEMP/chunks
+          set -o pipefail
+          python3 render.py chunk ${{ matrix.chunk.f0 }} ${{ matrix.chunk.f1 }} $RUNNER_TEMP/chunks/chunk_$i.mp4 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bronze-chunk-${{ matrix.chunk.i }}
+          path: ${{ runner.temp }}/chunks/
+          retention-days: 2
+  finish:
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy pillow shapely scipy soundfile pyloudnorm
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bronze-chunk-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/chunks
+      - name: Sound, captions, chapters, Shorts, thumbnail
+        run: |
+          ls $RUNNER_TEMP/chunks
+          cd films/bronze
+          python3 finish.py $RUNNER_TEMP/chunks $GITHUB_WORKSPACE/out
+          python3 shorts.py $GITHUB_WORKSPACE/out
+          # His chosen thumbnail (ChatGPT version 1, Dec 17) when it is here; the drawn one otherwise
+          if [ -f review/thumbnail-final.jpg ]; then cp review/thumbnail-final.jpg $GITHUB_WORKSPACE/out/thumbnail.jpg; else (cd src && python3 thumb.py $GITHUB_WORKSPACE/out/thumbnail.jpg); fi
+          cd $GITHUB_WORKSPACE/out
+          ffprobe -v error -show_entries format=duration:stream=width,height -of compact film.mp4 short1.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in film.mp4 short1.mp4; do ffmpeg -nostdin -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3 | sed "s/^/$f /"; done | tee -a "$GITHUB_STEP_SUMMARY"
+          cat chapters.txt >> "$GITHUB_STEP_SUMMARY"
+          sha256sum film.mp4 short1.mp4 thumbnail.jpg captions.en.srt | tee SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Deterministic checks and the YouTube package
+        run: |
+          set +e
+          pip install -q faster-whisper
+          python3 films/bronze/package.py out
+          python3 films/bronze/qc.py out
+          mkdir -p reviews && cp out/qc/report.txt reviews/bronze-qc.txt
+          { echo; echo '### QC'; echo '```'; cat out/qc/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Gemini watches every chapter and the Short
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          set +e
+          mkdir -p reviews
+          for c in out/clips/*.mp4; do
+            n=$(basename $c .mp4)
+            case $n in *-novoice) echo "$n: voice not recorded yet, not reviewed" | tee -a "$GITHUB_STEP_SUMMARY"; continue;; esac
+            python3 tools/review_video.py $c films/bronze/review/film-prompt.txt reviews/bronze-$n.txt ${c%.mp4}.txt
+            echo "$n rc=$?" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          for k in 1; do
+            if ! python3 -c "import json,sys;sys.exit(0 if json.load(open('out/shorts.json'))[$k-1]['voiced'] else 1)"; then echo "short$k: voice not recorded yet, not reviewed" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
+            python3 tools/review_video.py out/short$k.mp4 films/bronze/review/short-prompt.txt reviews/bronze-short$k.txt out/short$k.txt
+            echo "short$k rc=$?" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          for f in reviews/bronze-*.txt; do { echo; echo "### $f"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; done
+          exit 0
+      - name: Keep the files with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bronze-for-review
+          path: |
+            out/film.mp4
+            out/short1.mp4
+            out/thumbnail.jpg
+            out/thumbnail.png
+            out/captions.en.srt
+            out/chapters.txt
+            out/shorts.json
+            out/SHA256SUMS
+            out/description.txt
+            out/shorts-descriptions.txt
+            out/tags.txt
+            out/CREDITS.md
+            out/package.json
+            out/qc/
+          retention-days: 60
+          if-no-files-found: ignore
+      - name: Hand back stills for review (no video in the public repo)
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Owner rule (Dec 15): never put an unpublished video in this public repo for review. The film and Shorts stay
+          # in the run's artifact (for the Upload button); only stills and text come back on review/bronze-stills.
+          [ -f out/film.mp4 ] || exit 0
+          d=$RUNNER_TEMP/handback; rm -rf $d; mkdir -p $d/frames
+          cp out/thumbnail.jpg out/captions.en.srt out/chapters.txt out/shorts.json out/SHA256SUMS $d/
+          cp out/description.txt out/shorts-descriptions.txt out/tags.txt out/CREDITS.md out/package.json $d/ 2>/dev/null
+          [ -d out/qc ] && cp -r out/qc $d/
+          # contact sheets: the film every 2 s (6 x 5 tiles of 320x180 = 60 s a sheet), the Short every 1 s
+          ffmpeg -v error -i out/film.mp4 -vf "fps=1/2,scale=320:180,drawtext=text='%{pts\:hms}':x=4:y=4:fontsize=14:fontcolor=red:box=1:boxcolor=white@0.8,tile=6x5" -q:v 4 $d/frames/film_%03d.jpg || \
+          ffmpeg -v error -i out/film.mp4 -vf "fps=1/2,scale=320:180,tile=6x5" -q:v 4 $d/frames/film_%03d.jpg
+          for k in 1; do ffmpeg -v error -i out/short$k.mp4 -vf "fps=1,scale=180:320,tile=10x6" -q:v 4 $d/frames/short${k}_%02d.jpg; done
+          cd $d
+          echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
+          git init -q -b review/bronze-stills
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Stills for review: bronze (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:review/bronze-stills
+      - name: Commit the reviews
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/bronze-* || true
+          git commit -m "Review: bronze (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 7)); done
