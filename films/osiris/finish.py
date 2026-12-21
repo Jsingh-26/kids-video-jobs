@@ -107,6 +107,7 @@ def xjoin(a, b, sec):
 
 music = np.zeros((NS, 2), np.float32)
 XF = 3.0
+USED = []
 for k, (t0, names) in enumerate(BEDS):
     t1 = BEDS[k + 1][0] if k + 1 < len(BEDS) else DUR
     need = int((t1 - t0 + XF) * SR) + SR
@@ -115,6 +116,9 @@ for k, (t0, names) in enumerate(BEDS):
     while len(bed) < need:
         bed = xjoin(bed, piece(names[i % len(names)]), 4.0)
         i += 1
+    for nm_ in [names[q % len(names)] for q in range(i)]:
+        if nm_ not in USED:
+            USED.append(nm_)
     bed = bed[:need].copy()
     fi = int((2.0 if k == 0 else XF) * SR)
     bed[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)[:, None]
@@ -127,6 +131,7 @@ for k, (t0, names) in enumerate(BEDS):
     j0 = max(0, j0)
     n = min(len(bed), NS - j0)
     music[j0:j0 + n] += bed[:n]
+open(os.path.join(OUT, 'music-used.txt'), 'w').write('\n'.join(USED) + '\n')   # package.py credits exactly these
 
 # duck under the voice: -15 dB while speaking, -6 dB in pauses longer than a breath
 hop = int(0.05 * SR)

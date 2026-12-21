@@ -2,7 +2,7 @@ name: Build and Gemini review - Myths in Ink (Osiris)
 run-name: "Build + Gemini review: osiris (${{ github.sha }})"
 # Myths in Ink film 1. Runs when films/osiris/review/build-request.txt changes on this branch. Draws the ~25-minute
 # film in parallel chunks (render.py), adds the voice and a ducked music bed, captions and chapters (finish.py), cuts
-# the three vertical Shorts (shorts.py) and the thumbnail (src/thumb.py), has Gemini watch every chapter and every Short,
+# the vertical Short (shorts.py) and the thumbnail (src/thumb.py), has Gemini watch every chapter and every Short,
 # commits the answers to reviews/, keeps the exact files with the run (artifact "osiris-for-review", 60 days) and
 # hands STILLS back on branch review/osiris-stills (no video in this public repo). Uploads nothing anywhere.
 on:
@@ -76,10 +76,10 @@ jobs:
           python3 shorts.py $GITHUB_WORKSPACE/out
           cd src && python3 thumb.py $GITHUB_WORKSPACE/out/thumbnail.jpg && cd ..
           cd $GITHUB_WORKSPACE/out
-          ffprobe -v error -show_entries format=duration:stream=width,height -of compact film.mp4 short1.mp4 short2.mp4 short3.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
-          for f in film.mp4 short1.mp4 short2.mp4 short3.mp4; do ffmpeg -nostdin -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3 | sed "s/^/$f /"; done | tee -a "$GITHUB_STEP_SUMMARY"
+          ffprobe -v error -show_entries format=duration:stream=width,height -of compact film.mp4 short1.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in film.mp4 short1.mp4; do ffmpeg -nostdin -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3 | sed "s/^/$f /"; done | tee -a "$GITHUB_STEP_SUMMARY"
           cat chapters.txt >> "$GITHUB_STEP_SUMMARY"
-          sha256sum film.mp4 short1.mp4 short2.mp4 short3.mp4 thumbnail.jpg captions.en.srt | tee SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum film.mp4 short1.mp4 thumbnail.jpg captions.en.srt | tee SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Deterministic checks and the YouTube package
         run: |
           set +e
@@ -101,7 +101,7 @@ jobs:
             python3 tools/review_video.py $c films/osiris/review/film-prompt.txt reviews/osiris-$n.txt ${c%.mp4}.txt
             echo "$n rc=$?" | tee -a "$GITHUB_STEP_SUMMARY"
           done
-          for k in 1 2 3; do
+          for k in 1; do
             if ! python3 -c "import json,sys;sys.exit(0 if json.load(open('out/shorts.json'))[$k-1]['voiced'] else 1)"; then echo "short$k: voice not recorded yet, not reviewed" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
             python3 tools/review_video.py out/short$k.mp4 films/osiris/review/short-prompt.txt reviews/osiris-short$k.txt out/short$k.txt
             echo "short$k rc=$?" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -116,8 +116,6 @@ jobs:
           path: |
             out/film.mp4
             out/short1.mp4
-            out/short2.mp4
-            out/short3.mp4
             out/thumbnail.jpg
             out/thumbnail.png
             out/captions.en.srt
@@ -146,7 +144,7 @@ jobs:
           # contact sheets: the film every 2 s (6 x 5 tiles of 320x180 = 60 s a sheet), each Short every 1 s
           ffmpeg -v error -i out/film.mp4 -vf "fps=1/2,scale=320:180,drawtext=text='%{pts\:hms}':x=4:y=4:fontsize=14:fontcolor=red:box=1:boxcolor=white@0.8,tile=6x5" -q:v 4 $d/frames/film_%03d.jpg || \
           ffmpeg -v error -i out/film.mp4 -vf "fps=1/2,scale=320:180,tile=6x5" -q:v 4 $d/frames/film_%03d.jpg
-          for k in 1 2 3; do ffmpeg -v error -i out/short$k.mp4 -vf "fps=1,scale=180:320,tile=10x6" -q:v 4 $d/frames/short${k}_%02d.jpg; done
+          for k in 1; do ffmpeg -v error -i out/short$k.mp4 -vf "fps=1,scale=180:320,tile=10x6" -q:v 4 $d/frames/short${k}_%02d.jpg; done
           cd $d
           echo "run ${{ github.run_id }} from ${{ github.sha }}" > SOURCE
           git init -q -b review/osiris-stills

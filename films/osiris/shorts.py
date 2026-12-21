@@ -1,5 +1,5 @@
-"""The three vertical Shorts of Myths in Ink film 2 (Ragnarok), cut from the finished film (no new drawing).
-Film 2: a Short can join several stretches of the film (segs), as plan section 7 asks.
+"""The vertical Short of Myths in Ink film 3 (Osiris), cut from the finished film (no new drawing).
+A Short can join several stretches of the film (segs), as plan section 7 asks.
 
   python3 shorts.py FILM_OUT_DIR      (the folder finish.py wrote: film.mp4, voice_stem.wav, music_stem.wav)
 Writes short1.mp4, short2.mp4, short3.mp4 (1080x1920, under 60 s) and shorts.json (ranges and layout facts).
@@ -23,7 +23,7 @@ FPS = 24
 W, H = 1080, 1920
 PAPER = (241, 230, 208)
 INK = (43, 29, 20)
-RED = (47, 107, 79)      # film 2 accent: mistletoe green
+RED = (31, 94, 140)      # film 3 accent: Egyptian blue
 FD = os.path.join(HERE, 'fonts')
 
 
@@ -51,18 +51,10 @@ def font(name, size, bold=False):
 
 
 SHORTS = [
-    dict(name='short1', hook=['THE GODS', 'WERE TOLD'], sub=None,
-         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(75) - 0.2, T.pe(75) + 0.6)], last_part=75,
-         title='Odin knew exactly how he would die',
-         # the opening of shot 001 is the gate still inking in on dark paper: hold the finished cover (with a slow
-         # push) through "Odin, chief of the Norse gods" and dissolve to the live drawing once the set is up (fix 2)
-         cover=3.9, dissolve=0.7, push=0.05),
-    dict(name='short2', hook=['THE WOLF', 'AND THE SUN'], sub=None,
-         segs=[(T.ps(31) - 0.3, T.pe(32) + 0.5), (T.ps(66) - 0.2, T.pe(66) + 0.6)], last_part=66,
-         title='The wolf that swallows the sun'),
-    dict(name='short3', hook=['TWO PEOPLE', 'SURVIVE RAGNAROK'], sub=None,
-         segs=[(T.ps(50) - 0.3, T.pe(50) + 0.5), (T.ps(64) - 0.2, T.pe(65) + 0.6)], last_part=65,
-         title='Two people survive Ragnarok'),
+    # hook = the cold open (the murder, and the silence); payoff = p77 (why the Egyptians would not write it down)
+    dict(name='short1', hook=['THE MURDER EGYPT', 'NEVER WROTE DOWN'], sub=None,
+         segs=[(T.ps(1) - 0.3, T.pe(3) + 0.5), (T.ps(77) - 0.2, T.pe(77) + 0.6)], last_part=77,
+         title='The Murder Ancient Egypt Refused to Write Down'),
 ]
 END = 3.0
 COVER = 1.2          # seconds the finished first picture shows before the live drawing
@@ -72,25 +64,14 @@ WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'ca
 
 # shots whose drawing spreads across the whole frame (roundels in a row, a procession), and every shot with a quote
 # line, a table or labels near the frame's edges: show them whole (fix 2: 065 table, 066/103/614 quote lines)
-WIDE_SHOTS = ('039 ', '601 ', '602 ', '605 ', '606 ', '065 ', '066 ', '103 ', '610 ', '614 ')
+WIDE_SHOTS = ()   # film 3: set from the first build
 
 # Crop table (fix 2), by shot number: (cw, cx). The tall window shows a cw x 1080 piece of the 1920x1080 frame centred
 # on film x = cx. cw 933 fills the 1080x1250 window; a wider cw (a 'mid' crop) is scaled to 1080 wide and so is shorter,
 # for a pair of subjects that 933 px cannot hold. cx may be a list of (fraction of the shot, cx) keys: the window then
 # follows the subject with an eased pan (fractions, not seconds, so the keys survive the real-voice retiming).
 # Subject spans were read off film frames (films/osiris/devtools/short_preview.py --raw).
-CROP = {
-    '001': (1300, [(0.0, 900), (0.45, 820), (1.0, 720)]),  # gate, the rider coming in; horse 77-500, Odin 480-615, Seeress 1150-1270
-    '002': (1200, [(0.0, 800), (0.25, 860), (0.55, 950), (0.85, 1180), (1.0, 1230)]),   # Odin and the Seeress, camera pans
-    '703': (1400, 950),             # Odin rides (horse 115-940), the label line 650-1595, the wolf comes in at the right
-    '062': (933, 1040),             # maiden and sun 1110-1470; the wolf runs in from the left
-    '063': (1500, [(0.0, 1170), (0.48, 1170), (0.68, 750), (1.0, 750)]),   # jaws on the sun, then the moon (180-300)
-    '064': (933, 1000),             # the houses under the stars
-    '613': (1150, 780),             # wolf 250-595, the sun pair 825-1150, the daughter-sun 1040-1290
-    '102': (933, 1060),             # Surt 790-1115 and his sword swung down to 1460
-    '609': (1050, 1060),            # Lif and Lifthrasir 840-1100, their name labels 660-1460
-    '611': (933, 1000),             # leaf, dew drop 1012-1080, fingertips to 1290
-    '612': (1480, [(0.0, 900), (0.4, 900), (0.6, 1170), (1.0, 1170)]),     # the pair (564-920), then the many to 1905
+CROP = {  # film 3: filled from the first build's Short stills (devtools/short_preview.py --raw)
 }
 TALL_W = 933
 
@@ -267,7 +248,7 @@ def end_card():
     end = Image.new('RGB', (W, H), PAPER)
     de = ImageDraw.Draw(end)
     centered(de, 700, 'Full film:', fend1, INK)
-    centered(de, 770, 'Ragnarok,', fend1, INK)
+    centered(de, 770, 'Isis and Osiris,', fend1, INK)
     centered(de, 830, 'the whole story', fend1, INK)
     de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
     centered(de, 975, 'Myths in Ink', fend2, INK)
