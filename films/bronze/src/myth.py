@@ -76,8 +76,8 @@ def drift(z0, c0, z1, c1, dur):
 
 # ------------------------------------------------------------------ timing
 PARTS_DIR = os.path.join(ROOT, 'scripts')
-CHAPTERS = {6: "I", 22: "II", 36: "III", 51: "IV", 61: "V", 76: "VI", 87: "VII"}   # first part of each chapter (Pompeii)
-HANDOFF = 95            # first part of the hand-off to film 2 (a YouTube chapter, no card)
+CHAPTERS = {6: "1", 16: "2", 31: "3", 55: "4", 64: "5", 81: "6", 92: "7"}   # first part of each chapter (Bronze Age Collapse: case FILE numbers)
+HANDOFF = 104           # first part of the hand-off to film 3 (a YouTube chapter, no card)
 CARD_GAP = 4.0          # film seconds of HOUR card inserted before a chapter's first part (script 5d: 4 s)
 EXTRA_GAP = {6: 4.0}    # more silent film before a chapter's hour card: the 4 s TITLE card after the cold open
 END_CARD = 8.0

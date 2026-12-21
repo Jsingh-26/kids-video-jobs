@@ -1,0 +1,1 @@
+So the board comes down, pin by pin. But one pin is still in the map, and in all this time we never ran a single thread to it.

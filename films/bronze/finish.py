@@ -74,16 +74,16 @@ voice *= g
 print(f'voice: {os.path.basename(vw)}, {len(voice_n) / SR:.1f} s of narration on a {DUR:.1f} s film')
 
 # ------------------------------------------------------------------ music bed, chapter by chapter
-BEDS = [  # (from film time, pieces in order) - Lost Worlds film 1 (Pompeii): the light goes with the day (script 5a)
-    (0.0, ['km-heart-of-nowhere']),                                       # cold open + title: the cloud over the bay
-    (T.card_start(6), ['km-teller-of-the-tales', 'km-suonatore-di-liuto']),  # I the day before: a lute, an ordinary town
-    (T.card_start(22), ['km-ossuary-6-air']),                             # II the seventh hour: the grey comes down
-    (T.card_start(36), ['km-echoes-of-time-v2']),                         # III the admiral sails toward it: dusk
-    (T.card_start(51), ['km-dark-times']),                                # IV the night of stones
-    (T.card_start(61), ['km-lost-time', 'km-long-note-four']),            # V dawn: the surges
-    (T.card_start(76), ['km-lightless-dawn', 'km-night-vigil']),          # VI the boy on the road
-    (T.card_start(87), ['km-decline']),                                   # VII which day was it?
-    (T.ps(myth.HANDOFF) - 0.5, ['km-angevin']),                           # hand-off to the Bronze Age Collapse
+BEDS = [  # (from film time, pieces in order) - Lost Worlds film 2 (The Bronze Age Collapse): a case file, calm and curious
+    (0.0, ['km-heart-of-nowhere']),                                       # cold open + title: the accusation on the wall
+    (T.card_start(6), ['km-teller-of-the-tales', 'km-suonatore-di-liuto']),  # 1 the victim: a rich, connected world
+    (T.card_start(16), ['km-ossuary-6-air']),                             # 2 the scenes: the board, the fires
+    (T.card_start(31), ['km-echoes-of-time-v2', 'km-lost-time']),         # 3 suspect one: the strangers in ships
+    (T.card_start(55), ['km-dark-times']),                                # 4 suspect two: the earth
+    (T.card_start(64), ['km-long-note-four']),                            # 5 suspect three: the sky
+    (T.card_start(81), ['km-lightless-dawn']),                            # 6 suspect four: the inside job
+    (T.card_start(92), ['km-decline', 'km-night-vigil']),                 # 7 the verdict
+    (T.ps(myth.HANDOFF) - 0.5, ['km-angevin']),                           # hand-off to Troy
 ]
 _cache = {}
 
@@ -276,11 +276,11 @@ def mmss(t):
 
 
 # YouTube chapter names (script section 8); the hour cards carry the same titles in capitals (cards.HOURS)
-TITLES = {6: 'The Day Before', 22: 'The Seventh Hour', 36: 'The Admiral Sails Toward It', 51: 'The Night of Stones',
-          61: 'Dawn', 76: 'The Boy on the Road', 87: 'Which Day Was It?'}
-marks = [(0.0, 'The cloud')]
+TITLES = {6: 'The Victim', 16: 'The Scenes', 31: 'Suspect One: The Strangers in Ships', 55: 'Suspect Two: The Earth',
+          64: 'Suspect Three: The Sky', 81: 'Suspect Four: The Inside Job', 92: 'The Verdict'}
+marks = [(0.0, 'The accusation')]
 marks += [(T.card_start(k), t) for k, t in TITLES.items()]
-marks += [(T.ps(myth.HANDOFF) - 0.5, 'Next: the Bronze Age Collapse')]          # a YouTube chapter without a card
+marks += [(T.ps(myth.HANDOFF) - 0.5, 'Next: Troy')]          # a YouTube chapter without a card
 open(os.path.join(OUT, 'chapters.txt'), 'w').write('\n'.join(f'{mmss(t)} {n}' for t, n in marks) + '\n')
 
 cd = os.path.join(OUT, 'clips'); os.makedirs(cd, exist_ok=True)

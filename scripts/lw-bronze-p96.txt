@@ -1,0 +1,1 @@
+Every link pushes on the next, and the last link pushes back on the first. It is a loop, not a line, and once it started turning, no single king could stop it.
