@@ -381,7 +381,7 @@ def d5302_count(TM):
         t_in = S.t(TM.w(53, 'indoors'))
         cards.count_card(sk, t0=0.0, dur=max(2.0, t_in - 0.4), pale=4, dark=0,
                          caption='about 4 in 10 of those found: in the pumice layer, mostly indoors')
-        S.cam = cards.safe_cam(c3_keys([(0.0, (1.15, 640, 560)), (S.dur, (1.05, 1000, 560))]), [(80, 60, 1840, 1020)])
+        S.cam = c3_keys([(0.0, (1.07, 940, 556)), (S.dur, (1.02, 965, 544))])   # a slow, steady push-out the whole shot (QC: the clamped camera froze 3 s)
         S.night = 0.45
     return draw
 
@@ -693,9 +693,12 @@ def d5602_courtyard(TM):
 
         def knock(u):
             y = dy_ - m(u) * ppm
-            pose = 'knock' if (u % 0.9) < 0.45 and u > t_wake - 1.2 else 'stand'
-            out = sv.items(dx_ - 210, y, pose=pose)
-            fp = sv.anchor('flame', dx_ - 210, y, pose=pose)
+            # one held knocking pose all shot (QC: switching poses every 0.45 s popped); the knock is a small rock
+            # toward the door, stronger once they wake him
+            k = 1.0 if u > t_wake - 1.2 else 0.35
+            x = dx_ - 210 + 7 * k * max(0.0, math.sin(u * 2 * math.pi / 0.9))
+            out = sv.items(x, y, pose='knock')
+            fp = sv.anchor('flame', x, y, pose='knock')
             return out + fx.lamp_items(u, fp[0], fp[1], r=150, k=1.0)
 
         def fall(u):

@@ -595,7 +595,7 @@ def d2602_scale(TM):
         t_30 = S.t(TM.w(26, 'thirty kilometres'))
         t_air = S.t(TM.w(26, 'airliner'))
         t_three = S.t(TM.w(26, 'about three times'))
-        t_mtn = S.t(TM.w(27, 'The mountain underneath'))
+        t_mtn = S.t(TM.w(27, 'The mountain beneath'))
         t_km1 = S.t(TM.w(27, 'a kilometre'))
         H = (vy - km(25.5)) / 0.78           # trunk top at about 25 km, the dome near 30
 
@@ -1427,7 +1427,7 @@ def d3502_harbour(TM):
             x = 260 + 105 * u
             out = ad.items(min(x, bx - 260), qy, pose='walk' if x < bx - 260 else 'point', phase=u * 0.8)
             out += sailors[0].items(bx - 80 - 40 * math.sin(u * 0.7), qy, pose='walk', phase=u)
-            out += sailors[1].items(bx + 140, qy, pose='pass_up' if (u % 3) < 1.5 else 'stand')
+            out += sailors[1].items(bx + 140, qy, pose='stand')     # no arm raised by the boat (Gemini Dec 17: stiff arm)
             return out
 
         def ochre(u):

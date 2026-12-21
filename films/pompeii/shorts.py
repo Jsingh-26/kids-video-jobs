@@ -153,6 +153,9 @@ def words_between(a, b):
     return [(myth.shown(w[0]), T.v(w[1]), T.v(w[2])) for w in T.W if a <= T.v(w[1]) < b]
 
 
+JOINERS = {'a', 'an', 'the', 'in', 'of', 'to', 'on', 'at', 'and', 'or', 'but', 'for', 'from', 'by', 'with', 'is', 'his', 'her', 'its', 'their', 'one'}
+
+
 def caption_groups(ws):
     out, cur = [], []
     for i, w in enumerate(ws):
@@ -162,6 +165,9 @@ def caption_groups(ws):
         # a short word that closes the phrase ("hall,") stays with it rather than opening the next caption alone
         if nxt and nxt[-1] in '.?!,;:' and len(nxt) <= 7 and len(cur) <= 5 and len(txt) + 1 + len(nxt) <= 38 \
                 and w[0][-1] not in '.?!,;:':
+            continue
+        # never end a caption on a small joining word ("one in" / "the afternoon"): carry it into the next words
+        if nxt and w[0].lower() in JOINERS and w[0][-1] not in '.?!,;:' and len(txt) <= 30:
             continue
         if len(cur) >= 5 or w[0][-1] in '.?!,;:' or len(txt) > 24:
             out.append(cur); cur = []

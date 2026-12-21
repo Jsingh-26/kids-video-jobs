@@ -172,7 +172,7 @@ P_SIDE = {
     'push': dict(lean=14, head=0, na=(80, 10), fa=(76, 12), nl=(14, 2), fl=(-24, 6)),
     'lead': dict(lean=6, head=0, na=(-30, 0), fa=(10, 10), nl=(14, 4), fl=(-16, 12)),
     'climb': dict(lean=10, head=0, na=(10, 20), fa=(-10, 10), nl=(55, 70), fl=(-6, 4)),
-    'tread': dict(lean=0, head=0, na=(30, 20), fa=(25, 20), nl=(40, 60), fl=(-2, 2)),
+    'tread': dict(lean=6, head=6, na=(16, 28), fa=(12, 26), nl=(40, 60), fl=(-2, 2)),   # hands low on the vat walls (Gemini Dec 17)
     'ladle': dict(lean=24, head=14, na=(46, 20), fa=(20, 50), nl=(4, 0), fl=(-6, 0)),
     'lean': dict(lean=8, head=0, na=(40, 60), fa=(30, 66), nl=(10, 0), fl=(-14, 0)),
     'raise_cup': dict(lean=-4, head=-10, na=(130, 30), fa=(-6, 10), nl=(2, 0), fl=(-3, 0)),
@@ -183,7 +183,7 @@ P_SIDE = {
     'peel': dict(lean=20, head=10, na=(80, 6), fa=(60, 20), nl=(20, 4), fl=(-24, 10)),
     'listen': dict(lean=14, head=10, na=(60, 50), fa=(4, 10), nl=(4, 0), fl=(-6, 0)),
     'climb_out': dict(lean=-20, head=-10, na=(160, 20), fa=(150, 30), nl=(-10, 30), fl=(20, 10)),
-    'pass_up': dict(lean=-6, head=-20, na=(165, 10), fa=(150, 20), nl=(6, 0), fl=(-6, 0)),
+    'pass_up': dict(lean=-6, head=-20, na=(165, 8), fa=(158, 8), nl=(6, 0), fl=(-6, 0)),   # both arms reach up, no bent elbow (Gemini Dec 17)
     'recline': dict(lean=-70, head=20, na=(70, 40), fa=(-30, 60), nl=(90, 10), fl=(94, 30), recline=True),
     'lie': dict(lean=-90, head=0, na=(-4, 0), fa=(4, 0), nl=(90, 0), fl=(92, 0), lie=True),
 }
