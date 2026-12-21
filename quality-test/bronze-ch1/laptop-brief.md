@@ -18,7 +18,7 @@ Cap: 24 images for the whole night, or stop when weekly usage left drops below 6
 
 ## Phase 2: 3D (Codex writes the scripts)
 3. Blender (Python): ship (~15 m, single mast, square sail), oxhide copper ingot, tin ingot. Save as a reusable asset library (.blend + FBX) in assets\.
-4. Unreal 5.9: import the assets; build S01, S03, S04 with Lumen and HW ray tracing off. Render ONE 1920x1080 still per shot first. Push the stills, then wait for out/stills-ok.md on the branch before rendering clips (check the branch every 10 min).
+4. Unreal 5.9: import the assets; build S01, S03, S04 with Lumen and HW ray tracing off. Render ONE 1920x1080 still per shot first. Push the stills and log.md, then END YOUR TURN (do not poll). The go-ahead for clips comes as out/stills-ok.md on the branch plus a message.
 
 ## Phase 3: after stills-ok.md (its notes come first)
 5. Unreal clips S01, S03, S04 at 1080p 24 fps, lengths per shots.md.
