@@ -1,4 +1,4 @@
-"""Myths in Ink palette: earth washes only (no pastels), one accent ink: Sketch.red / redfill, which in FILM 2 (Ragnarok) draws MISTLETOE GREEN #2F6B4F (the API keeps the name "red").
+"""Myths in Ink palette: earth washes only (no pastels), one accent ink: Sketch.red / redfill, which in FILM 3 (Osiris) draws EGYPTIAN BLUE #1F5E8C (the API keeps the name "red").
 Wash colours are multiplied into the cream paper; alpha 0.35-0.6 reads as watercolour."""
 OCHRE = (206, 164, 92)      # wheat, lamplight, gold
 GOLDW = (212, 172, 84)      # chariots, crowns (a richer ochre)
@@ -24,3 +24,13 @@ GREENW = (88, 128, 100)     # a green WASH for the risen earth only (p60 on), us
 EMBER = (168, 96, 52)       # burnt umber-orange wash for fire cores (with FIRE around it)
 IRON = (120, 116, 110)      # iron, mail, chains
 GOLDH = (200, 160, 70)      # Odin's helmet, gold playing pieces, the bridge roof
+
+# Film 3 (Osiris) additions. The accent ink (sk.red) is EGYPTIAN BLUE #1F5E8C: ONLY (1) the flood water that takes
+# Osiris and brings him back (p22, p26, p29, p33, p78), (2) the Eye of Horus (p49-p50, p63, p82), and the thin rule
+# on cards. Nothing else is blue: not the sky, not wings, not crowns, not faience. Osiris's skin is OSIRISW (umber-black).
+SAND = (214, 186, 140)      # pale raw sienna: desert, limestone ground
+SIENNA = (170, 112, 70)     # Set's wash and the red land's darker sienna (never the accent)
+LIMESTONE = (226, 214, 190) # the wall: pale limestone (sunk relief)
+PAPYRUS = (226, 204, 150)   # papyrus ground (the Contendings and the Book of the Dead)
+OSIRISW = (58, 46, 40)      # Osiris's skin: the black of flood soil (a wash, not ink)
+LINENW = (236, 226, 204)    # white linen, the white crown, wrappings (use with ink lines)

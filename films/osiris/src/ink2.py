@@ -18,7 +18,7 @@ SS = 2
 WR = 4                      # washes are painted at 1/4 size, then blown up: soft, bleeding edges
 PAPER = np.array([241, 230, 208], np.float32)   # warm cream laid paper
 INK = np.array([43, 29, 20], np.float32)        # sepia-black
-RED = np.array([47, 107, 79], np.float32)        # FILM 2: the accent ink is MISTLETOE GREEN (#2F6B4F); the name RED is kept for the API (sk.red, redfill, red=True)
+RED = np.array([31, 94, 140], np.float32)        # FILM 3 (Osiris): the accent ink is EGYPTIAN BLUE (#1F5E8C); the name RED is kept for the API (sk.red, redfill, red=True)
 UMBER = np.array([74, 56, 43], np.float32)      # night: the paper under an umber wash
 HIC = (256, 256, 256)       # highlight wash colour (sentinel)
 GLOW = (257, 257, 257)      # light wash (sentinel): lifts the night locally (torch, hearth, the Sun)
