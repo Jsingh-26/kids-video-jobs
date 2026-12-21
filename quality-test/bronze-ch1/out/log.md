@@ -79,3 +79,14 @@ expected=1
 - 22:20 S03 still v2: {"label": "ue-still-S03b", "free_gb_before": 4.8, "status": "done", "rc": 0, "seconds": 36.4, "peak_tree_gb": 3.72, "free_gb_after": 4.7}
 - Finding: the first build had 12 materials failing (Copper, Deck, Oak, Spar, Yard, Linen, Pitch, Tar, Sand, WetLinen, WetSpar, WetYard), all from the same pixel-shader PreSkinnedPosition grain node; v1 stills used Unreal's default material. Codex swapped it for LocalPosition (2 resumes, ~6 min Codex). Rebuild 137 s, 4.19 GB peak; all materials compile; build now aborts on any compile failure.
 - Stills v2 (replace v1 in out/stills; v1 kept as *_v1.jpg; side-by-side _unreal_v1_vs_v2.jpg): S01 sail now glows gold against navy (meets shot intent). S03 wood grain and sail visible. S04 copper now reads as copper with edge catch (a little more orange than 'dull reddish brown'); sand floor now renders but very dark brown with a hard edge near the top, green-blue water only above it: S04 water/floor still needs work. Times 38.4 / 36.4 / 38.5 s, peaks 3.65 / 3.72 / 3.76 GB.
+
+## Fix while waiting: S04 sand floor and water colour (owner request, 22:21)
+- Causes: sand bed only 10 m square (far edge in frame), SM_Sand reused if it exists, fog .085 too thin, weak blue-green fill. Step p2-s04-water (codex exec resume) start. Usage: 5h 69% left (resets 22 Dec 02:00) | weekly 95% left (resets 27 Dec 15:25).
+- 22:23 p2-s04-water done (rc 0) in 1 min. Usage after: 5h 67% left (resets 22 Dec 02:00) | weekly 94% left (resets 27 Dec 15:25).
+- 22:24 Rebuild 3: {"label": "ue-rebuild3", "free_gb_before": 4.8, "status": "done", "rc": 0, "seconds": 60.4, "peak_tree_gb": 4.25, "free_gb_after": 5.3}
+- 22:24 S04 still v3: {"label": "ue-still-S04c", "free_gb_before": 5.3, "status": "done", "rc": 0, "seconds": 30.2, "peak_tree_gb": 3.78, "free_gb_after": 5.1}
+- S04 v3: sand edge gone, green-blue water with distance falloff, clear top water column, light shaft visible. Regression: warm shaft + denser fog wash the copper to pale tan/yellow. One more Codex resume.
+- 22:25 p2-s04-water2 done (rc 0) in 0 min. Usage after: 5h 67% left (resets 22 Dec 02:00) | weekly 94% left (resets 27 Dec 15:25).
+- 22:26 Rebuild 4: {"label": "ue-rebuild4", "free_gb_before": 5.2, "status": "done", "rc": 0, "seconds": 48.4, "peak_tree_gb": 4.09, "free_gb_after": 5.2}
+- 22:26 S04 still v4: {"label": "ue-still-S04d", "free_gb_before": 5.2, "status": "done", "rc": 0, "seconds": 30.2, "peak_tree_gb": 3.76, "free_gb_after": 5.6}
+- 22:27 S04 v4 (now out/stills/S04_unreal_still.jpg; v1-v3 kept): shaft 9 deg pale warm white, intensity 76, scattering 2.5; fog 0.16. Frame reads underwater green-blue, beam reads as a beam, clean top water column, no sand edge, middle ingot in the beam reads as copper. Left as is: the two outer ingots in shadow go greenish-brown (plausible underwater, less copper); sand floor dark. Rebuild 48 s / 4.09 GB, still 30 s / 3.76 GB. Codex for this fix: 2 resumes.
