@@ -2,15 +2,10 @@
 pronunciation fixes (misaki markup [word](/IPA/)). FIX is filled from the names check (kokoro-names.txt)."""
 import re, glob, os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-PLAIN = {'Slaypnir': 'Sleipnir', 'Voluspah': 'Voluspa', 'Thock': 'Thokk', 'Siggin': 'Sigyn', 'Teer': 'Tyr',
-         'Nagulfar': 'Naglfar', 'Hrim': 'Hrym', 'Meemir': 'Mimir', 'Igdrasil': 'Yggdrasil', 'Frayr': 'Freyr',
-         'Veedar': 'Vidar', 'Vahli': 'Vali', 'Vafthroodnir': 'Vafthrudnir', 'Leef': 'Lif',
-         'Leefthrahsir': 'Lifthrasir', 'Howksboke': 'Hauksbok'}
+PLAIN = {}   # film 3 (Osiris): the scripts use plain spellings
 # plain name -> phonemes in misaki's British set (A=ei, I=ai, Q=ou, W=au), from the Dec 17 names check;
 # only names George got wrong. Sleipnir, Balder (British BAWL-duh), Fenrir, Tyr, Odin, Loki, Heimdall are already right.
-FIX = {'Hrym': 'hɹˈɪm', 'Lifthrasir': 'lˈiːfθɹɑːsˌiə', 'Lif': 'lˈiːf', 'Mimir': 'mˈiːmiə', 'Regius': 'ɹˈiːʤiəs',
-       'Sigyn': 'sˈɪɡɪn', 'Vafthrudnir': 'vˈafθɹuːdnˌiə', 'Vidar': 'vˈiːdɑː', 'Voluspa': 'vˈɒluːspɑː',
-       'Hauksbok': 'hˈWksbQk'}
+FIX = {}     # filled from the names check (review/kokoro-names.txt)
 
 
 def n_parts():
