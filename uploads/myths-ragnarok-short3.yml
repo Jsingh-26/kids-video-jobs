@@ -1,0 +1,25 @@
+# Myths in Ink, Short 3 from film 2 (Ragnarok). Built and checked by "Build + Gemini review: ragnarok" run 50852032772 (films/ragnarok on branch claude/project-thread-cdt8e4); deterministic checks pass and Gemini passed every chapter and all three Shorts.
+# Slot Fri 1 Jan 2027, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Two people survive Ragnarok #shorts"
+description: |
+  Their names are Lif and Lifthrasir. They hide in a wood and live on morning dew. From our film "Ragnarok: The Whole Story of the Norse End of the World". Sources: Vafthrudnismal 44-45; Voluspa 57; Snorri, Gylfaginning 53. #Ragnarok #NorseMythology #MythsInInk
+
+  Music: "Lightless Dawn" Kevin MacLeod (incompetech.com); "Long Note Four" Kevin MacLeod (incompetech.com); "Ossuary 6 - Air" Kevin MacLeod (incompetech.com); "Echoes of Time v2" Kevin MacLeod (incompetech.com); "Dark Times" Kevin MacLeod (incompetech.com); "Winter Reflections" Kevin MacLeod (incompetech.com); "Healing" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [ragnarok, norse mythology, myths in ink, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2027-01-01T21:30:00+05:30"    # Fri 1 Jan 2027, 9:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Myths in Ink: World Mythology Stories"
+captions: []
+video:
+  build_once: uploads/myths-ragnarok-short3.built.json
+expect:
+  duration_s: 45.7
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 225e95f259ceeab7cff5dae420418eade2cfeed4157c5ddb551d40b35bbb00d1
