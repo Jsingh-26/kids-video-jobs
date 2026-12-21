@@ -24,7 +24,7 @@ p23 dur 16.00 speech_end 15.40 words 44 longest_gap 0.50
 p24 dur 17.23 speech_end 16.70 words 38 longest_gap 0.65 
 p25 dur 13.22 speech_end 12.65 words 36 longest_gap 0.60 
 p26 dur 16.23 speech_end 15.60 words 40 longest_gap 0.55 
-p27 dur 14.28 speech_end 13.70 words 33 longest_gap 0.60 
+p27 dur 14.15 speech_end 13.55 words 33 longest_gap 0.60 
 p28 dur 15.85 speech_end 15.20 words 36 longest_gap 0.50 
 p29 dur 17.00 speech_end 16.40 words 42 longest_gap 0.55 
 p30 dur 15.82 speech_end 15.20 words 38 longest_gap 0.60 
