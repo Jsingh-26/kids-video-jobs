@@ -1080,8 +1080,11 @@ def goddess(pose='stand', as_='isis', dress='plain', t=1.0, stride=0.0, lift=(0.
         ex.append(lambda F, X: _infant(F, (F.anchors['hand_n'][0] - 2, F.anchors['hand_n'][1] - 18), ang=-0.5, sc=1.0,
                                        lo=6.2, head_fwd=-1))
     elif p == 'hold_child':
-        sp.update(arm_n=_A((34, -150), 'cup'), arm_f=_A((28, -172), 'cup'), tilt=0.16, expr='calm')
-        ex.append(lambda F, X: _infant(F, (F.anchors['hand_n'][0] - 4, F.anchors['hand_n'][1] - 16), ang=-0.6, sc=1.0,
+        # film 3 ch3 fix (Gemini, build 3): the baby carried low in front on long, nearly straight arms, the forearms
+        # sloping down from low elbows (the level forearm at the chest read as a square L); the bundle lies across the
+        # forearms, its head raised toward the body
+        sp.update(arm_n=_A((44, -120), 'cup'), arm_f=_A((40, -126), 'cup'), tilt=0.16, expr='calm')
+        ex.append(lambda F, X: _infant(F, (F.anchors['hand_n'][0] - 12, F.anchors['hand_n'][1] - 12), ang=0.32, sc=1.0,
                                        lo=6.2, head_fwd=-1))
     elif p == 'arm_out':
         sp.update(arm_n=_A((96, -150), 'open', wrist=0.25), arm_f=_A((10, -124)), bow=0.08, tilt=0.18, expr='down')

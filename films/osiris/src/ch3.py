@@ -39,6 +39,77 @@ from pal import (OCHRE, SAND, SIENNA, UMBERW, DARK, LIMESTONE, OSIRISW, LINENW, 
 TAU = 2 * math.pi
 HUD_L = 400
 
+# ---- natural arms in this chapter (the owner's standing rule; Gemini flagged ch3's arms on build 3)
+# The kit's arm solve only bans elbows of 70-124 deg, so a 'soft' 125-140 deg bend (a hanging arm with the forearm held
+# forward, a speaking hand, a wall figure's raised arm opened to 140 deg) still read as a bent, stiff arm. Inside this
+# chapter every arm either hangs or reaches nearly straight (>= CH3_OPEN_CAST deg) or folds close against the body (the
+# kit's near-body rule), and every wall figure's arm opens to CH3_OPEN_WALL deg: one long smooth line from the shoulder.
+CH3_OPEN_CAST = 150.0
+CH3_OPEN_WALL = 162.0
+
+
+class _ch3_arms:
+    """context: the chapter's stricter arm limits on the cast kit and the wall reliefs (restored on exit)"""
+    def __enter__(self):
+        self.old = (CAST.BAND_HI, WL.ARM_OPEN, WL.ARM_OPEN_WRITE, WL._arm)
+        CAST.BAND_HI = CH3_OPEN_CAST
+        WL.ARM_OPEN = CH3_OPEN_WALL
+        WL.ARM_OPEN_WRITE = CH3_OPEN_CAST
+        WL._arm = _ch3_wall_arm
+        return self
+
+    def __exit__(self, *a):
+        CAST.BAND_HI, WL.ARM_OPEN, WL.ARM_OPEN_WRITE, WL._arm = self.old
+        return False
+
+
+_WALL_ARM = WL._arm
+
+
+def _ch3_wall_arm(S, Hd, l1, l2, w0, w1, tight=False):
+    """the wall's arm, with a carrier's free (lower) hand also let down long: the kit leaves a bearer's or bound
+    figure's arms as posed (tight=True), which bent the hanging arm forward at ~140 deg"""
+    if tight is True and Hd[1] > S[1]:          # the hand below the shoulder (screen y down): hang it nearly straight
+        import stone
+        Hd = stone.open_hand(S, Hd, l1, l2, CH3_OPEN_WALL, raised_only=False)
+    return _WALL_ARM(S, Hd, l1, l2, w0, w1, tight)
+
+
+def ch3_natural(draw):
+    """wrap a shot's draw (and the per-frame dyn it sets) in the chapter's arm limits"""
+    def d(S):
+        with _ch3_arms():
+            draw(S)
+        dyn = S.dyn
+        if dyn is not None:
+            def dyn2(u):
+                with _ch3_arms():
+                    return dyn(u)
+            S.dyn = dyn2
+    return d
+
+
+def ch3_paddle_arms(period=2.0):
+    """per-frame arms for the kneeling paddler (CA.place_dyn 'paddle' dressing): both arms long and nearly straight
+    through the whole stroke, the upper hand forward at shoulder height, the lower hand forward and down (the kit's
+    paddle folded the far elbow up to the face, the oar across it). Targets lie past the arm's reach, so the solve
+    leaves each arm at its natural straight limit along that direction."""
+    def hand(u, sh, a0, amp, lag, kind):
+        ph = TAU * ((u / period) % 1.0)
+        a = math.radians(a0 + amp * math.sin(ph + lag))
+        return CAST._A((sh[0] + 112 * math.cos(a), sh[1] + 112 * math.sin(a)), kind)
+    return dict(arm_f=lambda u: hand(u, (-6.0, -146.0), -12.0, 10.0, 0.0, 'grip'),
+                arm_n=lambda u: hand(u, (6.0, -143.0), 38.0, 12.0, 0.6, 'grip'))
+
+
+def wall_reach(ang_deg, front=True, elbow=166.0, l1=0.165, l2=0.15):
+    """a wall figure's hand (H units, as eg_figure's hands=) for an arm reaching from its shoulder at ang_deg above
+    the forward horizontal (negative: below), the elbow opened to `elbow` deg: a long, almost straight line"""
+    d = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(elbow)))
+    sx = 0.135 if front else -0.135
+    a = math.radians(ang_deg)
+    return (sx + d * math.cos(a), 0.8 + d * math.sin(a))
+
 
 # ======================================================================= generic helpers
 def _cam(keys):
@@ -83,6 +154,15 @@ def _txt(sk, txt, x, y, t, size=44, font='serif_i', anchor='mm', L=None, a=1.0):
 
 # soft arms for a figure standing at rest: the hands hang by the thighs (the kit's 'stand' folds the forearm forward)
 STAND_ARMS = dict(arm_n=CAST._A((10, -106)), arm_f=CAST._A((-2, -108)))
+# a child's pointing arm: one near-straight line from the shoulder, a little above level (the kit's point folded it)
+CHILD_POINT = dict(arm_n=CAST._A((98, -218), 'point'))
+# kneeling in grief: the near arm reaching down to the sand in front, the far hand resting long on the thigh (the kit's
+# kneel_mourn lifted the elbow level with the hand at the face)
+KNEEL_GRIEF = dict(arm_n=CAST._A((64, -72), 'open', wrist=0.2), arm_f=CAST._A((50, -72), 'open'))
+# kneeling at the chest: the near arm reaching forward to it, nearly straight
+KNEEL_REACH = dict(arm_n=CAST._A((98, -114), 'open', wrist=0.15), arm_f=CAST._A((50, -72), 'open'))
+# the queen's alarm: both arms flung out toward the fire, long and open (the kit's mourn lifted the elbow to the face)
+ALARM_ARMS = dict(arm_n=CAST._A((95, -216), 'open', wrist=-0.2), arm_f=CAST._A((90, -152), 'open'))
 
 
 def ch3_shadow(items, x, y, rx, t0, L, ry=None, a=0.22):
@@ -438,7 +518,7 @@ def shots(TM):
     out = []
 
     def add(start, draw, name, seed=7):
-        out.append(Shot(start, draw, name=name, seed=seed))
+        out.append(Shot(start, ch3_natural(draw), name=name, seed=seed))
 
     out.append(CE.chapter_shot(T.card_start(30), None, 'III', 'The Pillar at Byblos'))
 
@@ -451,7 +531,7 @@ def shots(TM):
         y = g(x) + 36                   # on the open sand, clear of the bank's edge
         tl = S.t(W_(30, 'she cuts off'))
         ch3_shadow(sk.items, x, y, 80, -30, 39)
-        CA.place(sk, 'isis', 'kneel_mourn', x=x, y=y, s=1.05, face=1, t0=-30, layer=40, dress='mourning')
+        CA.place(sk, 'isis', 'kneel_mourn', x=x, y=y, s=1.05, face=1, t0=-30, layer=40, dress='mourning', **KNEEL_GRIEF)
         sk.on(60)
         PR.hair_lock(sk, x + 120, y - 8, s=0.9, ang=0.4, t0=tl + 0.5, dur=0.5, layer=60)
         S.cam = _cam([(0.0, (1.5, 780, y - 230)), (tl, (1.6, 790, y - 220)), (S.dur, (1.8, 800, y - 200))])
@@ -496,7 +576,7 @@ def shots(TM):
             ch3_shadow(sk.items, x, gy(x), 40, t_, 59 + 12 * k)
             i0 = len(sk.items)
             CA.place(sk, 'child', 'point', x=x, y=gy(x), s=0.62 + 0.03 * k, face=1, t0=t_, dur=0.7,
-                     layer=60 + 12 * k, variant=k)
+                     layer=60 + 12 * k, variant=k, **CHILD_POINT)
             ch3_wash_with_fill(sk.items, i0)
         y0 = gy(860)
         S.cam = _cam([(0.0, (1.3, 860, y0 - 230)), (tc + 0.6, (1.35, 880, y0 - 220)), (S.dur, (1.6, 980, y0 - 200))])
@@ -588,8 +668,10 @@ def shots(TM):
         top, base = regs[0]
         H = base - top
         bi, mu = ch3_wall_bier(960, base, H * 1.05, z=0)
-        ml = WL.eg_figure(960 - H * 0.82, base, H * 0.86, 1, 'human', None, 'f', 'mourn', z=20)
-        mr = WL.eg_figure(960 + H * 0.82, base, H * 0.86, -1, 'human', None, 'f', 'mourn', z=30)
+        # the classic mourning gesture: the front arm raised in one long near-straight line, the back arm hanging
+        mh = (wall_reach(62, elbow=172), WL.POSES['stand'][1])
+        ml = WL.eg_figure(960 - H * 0.82, base, H * 0.86, 1, 'human', None, 'f', 'mourn', z=20, hands=mh)
+        mr = WL.eg_figure(960 + H * 0.82, base, H * 0.86, -1, 'human', None, 'f', 'mourn', z=30, hands=mh)
         tm = S.t(W_(32, 'two women mourners'))
         WL.sink(sk, [bi, mu], -4.0, 1.0)
         _pre(sk, 0)
@@ -760,7 +842,8 @@ def shots(TM):
         yq = an['floor'] + 26             # just inside the room, in front of the doorway
         ch3_shadow(sk.items, dx - 50, yq, 56, tq - 0.1, 49)
         i0 = len(sk.items)
-        CA.place(sk, 'queen_byblos', 'mourn', x=dx - 50, y=yq, s=1.0, face=-1, t0=tq - 0.1, dur=0.7, layer=50)
+        CA.place(sk, 'queen_byblos', 'mourn', x=dx - 50, y=yq, s=1.0, face=-1, t0=tq - 0.1, dur=0.7, layer=50,
+                 **ALARM_ARMS)
         ch3_wash_with_fill(sk.items, i0)
         cxm = lambda z: min((hx + dx) / 2 + 40, 1975 - 960 / z)    # never past the room's right edge
         S.cam = _cam([(0.0, (1.2, cxm(1.2), 700)), (S.dur, (1.4, cxm(1.4), 690))])
@@ -918,7 +1001,7 @@ def shots(TM):
         x = 820
         PR.chest(sk, x, g(x), s=0.85, f=1, t0=-30, layer=50, state='opened', contents='linen')
         to = S.t(W_(38, 'lays her face'))
-        CA.place(sk, 'isis', 'kneel_mourn', x=x - 240, y=g(x), s=1.0, face=1, t0=-30, layer=70)
+        CA.place(sk, 'isis', 'kneel_mourn', x=x - 240, y=g(x), s=1.0, face=1, t0=-30, layer=70, **KNEEL_REACH)
         S.cam = _cam([(0.0, (1.15, 960, g(x) - 260)), (to, (1.35, 800, g(x) - 220)), (S.dur, (1.45, 760, g(x) - 200))])
         S.night = 0.0
         hud = ch3_hud('PLU', key=True)
@@ -1020,7 +1103,7 @@ def shots(TM):
         sk_f = PR._afloat(PR.skiff_fig(), 12, -190, 190, True)
         xk = lambda u: 500 + 1300 * (u / max(1.0, S.dur))
         boat = lambda u: PR.dyn(sk_f, xk(u), wl, s=0.95, f=1, layer=60, u=u)
-        isis = lambda u: CA.place_dyn(u, 'isis', 'paddle', xk(u), wl, s=0.95, face=1, layer=70)
+        isis = lambda u: CA.place_dyn(u, 'isis', 'paddle', xk(u), wl, s=0.95, face=1, layer=70, **ch3_paddle_arms())
         S.cam = lambda u: (1.2, xk(u) + 200, 640)
         S.night = 0.0
         hud = ch3_hud('PLU', key=True)
@@ -1075,14 +1158,14 @@ def shots(TM):
         tt = S.t(W_(41, 'the ibis god'))
         hk = H * 0.86
         kb = base + 0.028 * hk            # kneelers: the dress hem (not just the toe) rests on the baseline
-        raised = ((0.34, 1.0), (0.12, 0.5))       # the mourning arm lifted in a long soft curve, no square elbow
+        raised = (wall_reach(58, elbow=172), (0.12, 0.5))    # the mourning arm lifted in one long near-straight line
         isis = WL.eg_figure(280, kb, hk, 1, 'human', 'isis', 'f', 'mourn', seat='kneel', z=20, hands=raised)
         neph = WL.eg_figure(700, kb, hk, 1, 'human', 'nephthys', 'f', 'mourn', seat='kneel', z=30, hands=raised)
-        # Anubis stands clear of the bier's lion head, reaching over the mummy's head with open, softly bent arms
+        # Anubis stands clear of the bier's lion head, reaching over the mummy's head with a long, near-straight arm
         anub = WL.eg_figure(1200 + H * 0.72, base, hk, -1, 'jackal', None, 'm', 'offer', z=50,
-                            hands=((0.4, 0.6), (0.34, 0.57)))
+                            hands=(wall_reach(-30), WL.POSES['stand'][1]))      # one arm reaching over the mummy, one hanging
         thot = WL.eg_figure(1200 + H * 1.42, base, hk, -1, 'ibis', None, 'm', 'offer', hold='palette', z=60,
-                            hands=((0.36, 0.64), (0.3, 0.6)))      # palette and reed held out, elbows open
+                            hands=(wall_reach(-36), (-0.1, 0.47)))   # reed held out, palette at his side
         WL.sink(sk, [bi, mu], -4.0, 1.0)
         _pre(sk, 0)
         WL.sink(sk, [isis, neph], ti - 0.4, 1.0)
@@ -1209,7 +1292,9 @@ def shots(TM):
         bx, by = an['bank']
         tsk = S.t(W_(43, 'And Set is'))
         i0 = len(sk.items)
-        CA.place(sk, 'set', 'enthroned', x=330, y=g(330), s=0.8, face=1, t0=tsk - 0.1, dur=0.8, layer=30)
+        # the was-sceptre held out on a long sloping arm, the ankh hand resting long on the knee (no folded elbow)
+        CA.place(sk, 'set', 'enthroned', x=330, y=g(330), s=0.8, face=1, t0=tsk - 0.1, dur=0.8, layer=30,
+                 arm_f=CAST._A((72, -122), 'grip'), arm_n=CAST._A((62, -100), 'grip'))
         ch3_wash_with_fill(sk.items, i0)
         xk = lambda u: 1760 - 320 * (u / max(1.0, S.dur))
         walk = lambda u: CA.place_dyn(u, 'isis', 'walk', xk(u), g(xk(u)), s=0.9, face=-1,

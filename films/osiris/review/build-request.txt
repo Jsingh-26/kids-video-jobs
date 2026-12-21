@@ -1,2 +1,2 @@
-2026-12-21T20:08:38Z full build 3 (fix round 2: chapter III floating/arms/trunk/ghost/Anubis; ch1 quill)
+2026-12-21T21:24:26Z full build 4 (fix round 3: chapter III arms; Short shot 619 full width)
 chunks: 20

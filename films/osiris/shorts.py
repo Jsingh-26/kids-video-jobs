@@ -69,7 +69,7 @@ WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'ca
 
 # shots whose drawing spreads across the whole frame (roundels in a row, a procession), and every shot with a quote
 # line, a table or labels near the frame's edges: show them whole (fix 2: 065 table, 066/103/614 quote lines)
-WIDE_SHOTS = ()   # film 3: set from the first build
+WIDE_SHOTS = ('619 ',)   # film 3: the 'felled' words sit low in the film frame: show the whole width so they stay above the phone's bottom 22%
 
 # Crop table (fix 2), by shot number: (cw, cx). The tall window shows a cw x 1080 piece of the 1920x1080 frame centred
 # on film x = cx. cw 933 fills the 1080x1250 window; a wider cw (a 'mid' crop) is scaled to 1080 wide and so is shorter,

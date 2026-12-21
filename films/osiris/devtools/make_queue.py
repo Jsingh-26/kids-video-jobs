@@ -13,7 +13,11 @@ def show(p, binary=False):
 src_line = show('SOURCE').strip()
 assert src_line.startswith(f'run {run_id} '), f'hand-back is from {src_line}, not run {run_id}'
 sums = {l.split()[1]: l.split()[0] for l in show('SHA256SUMS').splitlines() if l.strip()}
-plan = subprocess.run(['gh', 'run', 'view', str(run_id), '--repo', 'Jsingh-26/kids-video-jobs', '--log'],
+# REST only (gh run view is not available here): the plan job's log holds render.py info's frame count
+_jobs = json.loads(subprocess.run(['gh', 'api', f'repos/Jsingh-26/kids-video-jobs/actions/runs/{run_id}/jobs?per_page=50'],
+                                  capture_output=True, text=True, check=True).stdout)['jobs']
+_pj = [j['id'] for j in _jobs if j['name'] == 'plan'][0]
+plan = subprocess.run(['gh', 'api', f'repos/Jsingh-26/kids-video-jobs/actions/jobs/{_pj}/logs'],
                       capture_output=True, text=True).stdout
 frames = int(plan.split('"frames": ')[1].split(',')[0])
 FILM_S = frames / 24.0
