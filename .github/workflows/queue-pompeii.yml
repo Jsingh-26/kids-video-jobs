@@ -1,0 +1,34 @@
+name: "Queue files: pompeii"
+# Writes the upload files (uploads/lw-pompeii*.yml, .built.json, thumbnail, captions) from a PASSED film-pompeii run,
+# on this branch only. The run id is the last line of films/pompeii/review/queue-request.txt. Uploads nothing.
+on:
+  push:
+    branches: [claude/project-thread-uyc0x9]
+    paths: [films/pompeii/review/queue-request.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the reviewed build and write the upload files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          run=$(tail -1 films/pompeii/review/queue-request.txt | tr -dc '0-9')
+          hb=$RUNNER_TEMP/hb; mkdir -p $hb
+          gh run download $run -n pompeii-for-review -D $hb -R ${{ github.repository }}
+          ls -la $hb
+          python3 films/pompeii/devtools/make_queue.py $run $hb $GITHUB_WORKSPACE
+          ls -la uploads | grep lw-pompeii
+      - name: Commit the upload files to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add uploads/lw-pompeii*
+          git commit -m "Upload files: lw-pompeii (from a passed build)" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
