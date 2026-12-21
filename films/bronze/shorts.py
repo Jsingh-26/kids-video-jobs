@@ -75,7 +75,14 @@ WIDE_SHOTS = ()
 # follows the subject with an eased pan (fractions, not seconds, so the keys survive the real-voice retiming).
 # Subject spans read off film frames (films/bronze/devtools/short_preview.py --raw), with the column reframed for
 # height (script 7: it suits vertical).
-CROP = {}   # filled from short_preview after the first build
+CROP = {   # keyed by the shot's number (first word of its name); read off film frames
+    '4402': (1000, [(0.0, 1000), (1.0, 1060)]),               # the relief: cart with women and children, the oxen
+    '4501': (933, [(0.0, 420), (1.0, 700)]),                  # one raider walking light, left to right
+    '4502': (1500, 860),                                      # the road of carts and families (a mid crop)
+    '4901': (1500, 1060),                                     # the Ashkelon house plan
+    '4902': (1100, 960),                                      # four marks under the floor, tag H
+    '5101': (1100, [(0.0, 700), (0.5, 1080), (1.0, 1200)]),   # the family walks to the house
+}
 TALL_W = 933
 
 
@@ -98,7 +105,7 @@ def layout(shot, t=None):
     nm = shot.name.lower()
     if nm.startswith(WIDE_SHOTS) or any(w in nm for w in WIDE_WORDS):
         return ('wide', 960, 1920)
-    cw, keys = CROP.get(shot.name[:3], (TALL_W, 960))
+    cw, keys = CROP.get(shot.name.split()[0], CROP.get(shot.name[:3], (TALL_W, 960)))
     f = 0.0
     if t is not None:
         f = min(1.0, max(0.0, (t - shot.start) / max(1e-6, (shot.end or shot.start + 5) - shot.start)))
