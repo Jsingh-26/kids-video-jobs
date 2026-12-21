@@ -1,0 +1,72 @@
+[
+ {
+  "name": "short1",
+  "title": "Odin knew exactly how he would die",
+  "voiced": true,
+  "film_from": 1.2,
+  "film_to": 1105.05,
+  "seconds": 39.1,
+  "hook": [
+   "THE GODS",
+   "WERE TOLD"
+  ],
+  "layout": {
+   "mid": [
+    498,
+    1331
+   ]
+  }
+ },
+ {
+  "name": "short2",
+  "title": "The wolf that swallows the sun",
+  "voiced": true,
+  "film_from": 444.75,
+  "film_to": 973.45,
+  "seconds": 41.09,
+  "hook": [
+   "THE WOLF",
+   "AND THE SUN"
+  ],
+  "layout": {
+   "tall": [
+    470,
+    1720
+   ],
+   "mid": [
+    470,
+    1484
+   ],
+   "wide": [
+    610,
+    1218
+   ]
+  }
+ },
+ {
+  "name": "short3",
+  "title": "Two people survive Ragnarok",
+  "voiced": true,
+  "film_from": 711.55,
+  "film_to": 961.04,
+  "seconds": 45.72,
+  "hook": [
+   "TWO PEOPLE",
+   "SURVIVE RAGNAROK"
+  ],
+  "layout": {
+   "tall": [
+    470,
+    1720
+   ],
+   "wide": [
+    610,
+    1218
+   ],
+   "mid": [
+    520,
+    1308
+   ]
+  }
+ }
+]
