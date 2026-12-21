@@ -1,0 +1,10 @@
+Model: gemini-3.5-flash-lite
+
+VERDICT: FIX
+NOTES:
+1. 0:31 At timestamp 0:31, the figure of Horus speaking to the bench appears slightly before the narrator mentions him standing before the nine great gods, but more importantly, his right arm is drawn in a stiff right-angle position (elbow lifted square with forearm hanging down), which violates the style guide constraint for smooth natural arm drawing.
+2. 0:41 At 0:41, Thoth and Shu are shown, but Thoth's arm holding the stylus is held in that same stiff right-angle pose.
+3. 1:16 At 1:16, Set's arm holding the staff has a sharp, unnatural 90-degree elbow bend.
+4. 1:41 At 1:41, the ferryman holding out the gold ring has a stiff right-angle elbow shape.
+5. 2:10 At 2:10, Isis as a kite flying up into the tree pops abruptly into existence without a smooth transition or fade, looking a bit unfinished.
+6. 2:27 At 2:27, Isis throwing the harpoon has a stiff right-angle arm.
