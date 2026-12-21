@@ -119,3 +119,8 @@ WebGL/Three.js 2.5D parallax, headless Chrome 159, 1920x1080 24 fps (render s pe
 | S05 | kinetic title | 168 | 31.5 | 4.50 | 0.93 GB |
 Review: date 'c. 1320 BCE' fades in at 0:03; S03 cuts to black at 4.5 s local; S04 tilt and falling silt work; title gold and crisp (Palatino Linotype). Weak spot: S02 lateral dolly is very small. opener_painted.mp4 = 5 shots + Codex SFX bed, 30.0 s, 29 MB.
 Sound bed (Codex, numpy synthesis): opener_sfx.wav 30.0 s, 48 kHz stereo, peak -3.0 dBFS, hits per cues.txt.
+- 00:03 Unreal look pass rebuilt (205 s, peak 4.20 GB) and stills rendered (34-42 s, peak 3.65-3.76 GB). S01: clouds, low sun disc, glowing sail, swell texture - good. S03: storm clouds, foam, bow spray; sea normal pattern looks stripy. S04: true oxhide ingots, reddish copper, rippled sand, stones, sherd - but lost the underwater look (bright white sand, no shaft, no green-blue depth). One S04 lighting fix follows.
+- 00:03 Codex step p6b-s04-water start (resume 01a29951-0b8e-7242-8fa9-651ca1dfb07e). Usage: 5h 44% left (resets 22 Dec 02:00) | weekly 91% left (resets 27 Dec 15:25). Free RAM 4.9 GB.
+- 00:03 Codex step p6b-s04-water done (rc 0) in 0 min, 0 images. Usage after: 5h 40% left (resets 22 Dec 02:00) | weekly 90% left (resets 27 Dec 15:25).
+- 00:05 S04 underwater fix (Codex resume): rebuild 60.5 s peak 4.29 GB, still 30.2 s peak 3.82 GB. Green-blue depth, shaft, grey-green sand restored; ingots read as copper (surface still smooth-ish).
+- 00:08 Unreal clips (MRQ, self-quitting): S01 144 fr 48.7 s (0.34 s/frame incl. startup) peak 4.00 GB; S03 120 fr 48.9 s (0.41 s/fr) peak 4.03 GB; S04 168 fr 52.9 s (0.31 s/fr) peak 4.04 GB. Wall time includes editor start. S04 ingots settle onto the sand as scripted.
