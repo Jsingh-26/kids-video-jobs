@@ -705,10 +705,13 @@ def d020_father(TM):
         sk.on(100)
         _fig(sk, cast.norse_bust('odin', expr='stern'), 300, 1120, 1.25, 1, layer=100, t0=t_f - 0.5, dur=1.2)
         sk.on(120)
-        for x, t, txt in zip(xs, (t_v, t_hd, t_wd), ('the victim', 'the hand', 'the wood')):
+        # full build 5 (Gemini): the two busts read alike, so each roundel names its god under its role
+        for x, t, txt, nm in zip(xs, (t_v, t_hd, t_wd), ('the victim', 'the hand', 'the wood'), ('Balder', 'Hod', None)):
             sk.at(t - 0.1)
-            sk.glow(_rect(x - 130, y + 175, x + 130, y + 245), a=0.6, dur=0.4)
+            sk.glow(_rect(x - 130, y + 175, x + 130, y + (300 if nm else 245)), a=0.6, dur=0.4)
             cards._text(sk, txt, x, y + 210, size=48, font='serif_i', dur=0.3)
+            if nm:
+                cards._text(sk, nm.upper(), x, y + 268, size=36, font='serif', dur=0.25)
         S.cam = _cam_keys([(0.0, (1.08, 1300, 520)), (t_f - 0.6, (1.05, 1150, 540)), (t_f + 1.0, (1.0, 960, 540)),
                            (S.dur, (1.04, 980, 540))])
     return draw

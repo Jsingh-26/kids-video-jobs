@@ -6087,13 +6087,13 @@ def frigg(pose='stand', expr=None, **kw):
     elif p == 'seated':
         sp.update(seat='highseat', arm_n=_A((46, -112), wrist=0.3), arm_f=_A((38, -108)), smokkr=None, beads=False)
     elif p == 'loom':
-        sp.update(arm_n=_A((76, -180), 'grip'), arm_f=_A((70, -192), 'grip'), tilt=0.12, expr='down')
+        sp.update(arm_n=_A((96, -172), 'grip'), arm_f=_A((90, -182), 'grip'), tilt=0.12, expr='down')
     elif p == 'point_west':
         sp.update(arm_n=_A((92, -166), 'point'), arm_f=_A((66, -190), 'grip'), tilt=0.3, expr='down')
     elif p == 'speak':
-        sp.update(arm_n=_A((78, -170), 'open', wrist=-0.3), arm_f=_A((0, -116)), expr='speak')
+        sp.update(arm_n=_A((98, -150), 'open', wrist=-0.3), arm_f=_A((0, -116)), expr='speak')
     elif p == 'ask':
-        sp.update(arm_n=_A((76, -158), 'palm_up'), arm_f=_A((66, -164), 'palm_up'), tilt=0.06, expr='speak')
+        sp.update(arm_n=_A((98, -140), 'palm_up'), arm_f=_A((88, -146), 'palm_up'), tilt=0.06, expr='speak')   # full build 5: open elbows
     else:
         raise ValueError('frigg pose: ' + pose)
     if expr:
@@ -6228,7 +6228,7 @@ def loki(pose='stand', dress='plain', stride=0.0, lift=(0.0, 0.0), expr=None, t=
         _bound_on_stones(F)
         return F
     if dress == 'oar':
-        sp.update(stride=0.5, lean=0.06, ncloak_fly=0.4, arm_n=_A((54, -170), 'grip'), arm_f=_A((40, -176), 'grip'),
+        sp.update(stride=0.5, lean=0.06, ncloak_fly=0.4, arm_n=_A((84, -150), 'grip'), arm_f=_A((72, -160), 'grip'),
                   expr='stern',
                   hold_n=lambda F, g, a, s_: (_oar(F, g, 1.18, L=200, lo=7), _wrist_band(F, g, a, lo=7.5)))
         if p != 'steer':
@@ -6238,12 +6238,12 @@ def loki(pose='stand', dress='plain', stride=0.0, lift=(0.0, 0.0), expr=None, t=
         sp.update(kw)
         return _rig(sp)
     if p == 'speak_sidelong':
-        sp.update(hf=-1, arm_n=_A((54, -168), 'open', wrist=-0.4), arm_f=_A((0, -116)), expr='sly', tilt=-0.06)
+        sp.update(hf=-1, arm_n=_A((82, -150), 'open', wrist=-0.4), arm_f=_A((0, -116)), expr='sly', tilt=-0.06)
     elif p == 'pluck':
         sp.update(arm_n=_A((70, -262), 'grip'), arm_f=_A((-6, -124)), tilt=-0.24, stride=0.3,
                   hold_n=lambda F, g, a, s_: _sprig(F, g, -1.8, L=38))
     elif p == 'give_sprig':
-        sp.update(arm_n=_A((74, -150), 'grip'), arm_f=_A((0, -118)), bow=0.08, tilt=0.12,
+        sp.update(arm_n=_A((94, -136), 'grip'), arm_f=_A((0, -118)), bow=0.08, tilt=0.12,
                   hold_n=lambda F, g, a, s_: _sprig(F, g, -1.1, L=38))
     elif p == 'guide':
         sp.update(arm_f=_A((70, -200), 'open', wrist=0.5), arm_n=_A((96, -186), 'point'), bow=0.06, tilt=0.06)

@@ -593,7 +593,7 @@ def giants_hall(sk, x=960, y=540, s=1.0, t0=0.0, dur=4.0, surrender=False, stake
     x0, y0 = x - W_ / 2, y - H_ / 2
     _O, _F = _panel_slab(sk, x0, y0, x0 + W_, y0 + H_, T0, dur * 0.25, seed=seed)
     fl = y0 + H_ - 60 * s
-    hand_f = (x - 110 * s, y - 250 * s) if surrender else (x - 60 * s, y - 10 * s)
+    hand_f = (x - 10 * s, y - 225 * s) if surrender else (x - 60 * s, y - 10 * s)   # full build 5: a raised arm reaching up and out, not a square elbow
     g = seated(x - 300 * s, fl - 175 * s, 760 * s, face=1, hand_f=hand_f, beard=True)
     w = man(x + 190 * s, fl, 520 * s, face=-1, hat=True, beard=True, cloak=True,
             hand_f=(x + 100 * s, y - 20 * s), hand_b=(x + 260 * s, fl - 230 * s))

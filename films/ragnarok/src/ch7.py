@@ -245,7 +245,7 @@ def s702(TM):
         t_r = T(TM.w(74, 'that the gods'))
         rs = Sketch(15)
         cards.refrain_strip(rs, 'Would you know yet more?', 'Voluspa (refrain), tr. Bellows', t0=t_r, dur=2.2,
-                            norse='Vituð ér enn, eða hvat?', y=190, ghosts=2, lift=0.75, x_center=960)
+                            norse='Vituð ér enn, eða hvat?', y=190, ghosts=0, lift=0.75, x_center=960)
         strip = myth.soften_fades(rs.items)
         cam = ch0_keys([(0.0, (1.0, 960, 540)), (S.dur, (1.66, 860, 742))])
 
