@@ -124,3 +124,19 @@ Sound bed (Codex, numpy synthesis): opener_sfx.wav 30.0 s, 48 kHz stereo, peak -
 - 00:03 Codex step p6b-s04-water done (rc 0) in 0 min, 0 images. Usage after: 5h 40% left (resets 22 Dec 02:00) | weekly 90% left (resets 27 Dec 15:25).
 - 00:05 S04 underwater fix (Codex resume): rebuild 60.5 s peak 4.29 GB, still 30.2 s peak 3.82 GB. Green-blue depth, shaft, grey-green sand restored; ingots read as copper (surface still smooth-ish).
 - 00:08 Unreal clips (MRQ, self-quitting): S01 144 fr 48.7 s (0.34 s/frame incl. startup) peak 4.00 GB; S03 120 fr 48.9 s (0.41 s/fr) peak 4.03 GB; S04 168 fr 52.9 s (0.31 s/fr) peak 4.04 GB. Wall time includes editor start. S04 ingots settle onto the sand as scripted.
+
+### Route 2 3D and engine comparison done, 00:37
+| Engine | Shot | Frames | Wall s | s/frame | Peak RAM |
+|---|---|---|---|---|---|
+| Unreal 5.9 MRQ | S01 | 144 | 48.7 | 0.34 | 4.00 GB |
+| Unreal 5.9 MRQ | S03 | 120 | 48.9 | 0.41 | 4.03 GB |
+| Unreal 5.9 MRQ | S04 | 168 | 52.9 | 0.31 | 4.04 GB |
+| Blender 5.3 EEVEE | S02 | 120 | 524.1 | 4.37 | 2.40 GB |
+| Blender 5.3 EEVEE | S04 | 120 | 419.3 | 3.49 | 2.51 GB |
+| Blender 5.3 Cycles | S04 | 2 | 246.2 | 123 | 2.00 GB |
+| C++ (zig c++ -O3, 4 threads, 4 spp) | S04 | 120 | 340.6 | 2.84 | 0.03 GB |
+Unreal wall time includes editor start (~25 s). Every Unreal run quit by itself; no timeouts.
+2x2 (S04_engines_2x2.jpg; Unreal frame 84 of 168, others frame 60 of 120): Unreal clearest copper and shaft but flat; EEVEE soft shadows and pitted texture, ingots greyish-brown; Cycles at low samples too dark and muddy; C++ brightest and most readable but adds blue-green patina spots (breaks the no-green law).
+S02 EEVEE: hold, stacked ingots, swinging lantern read; plainly CG, lantern light dim.
+opener_3d.mp4 (30.0 s, 11 MB): Unreal S01/S03/S04 + EEVEE S02 + WebGL S05 title + SFX bed, graded with an ffmpeg approximation of route 1 (warm balance, vignette, light grain; no ink-edge pass). No 'c. 1320 BCE' date on the 3D cut.
+Usage now: 5h 40% left (resets 22 Dec 02:00) | weekly 90% left (resets 27 Dec 15:25). Images: 21 of 24 (S02 plate + etched redo).
