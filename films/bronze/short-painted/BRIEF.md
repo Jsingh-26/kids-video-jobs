@@ -17,7 +17,7 @@ Jaspreet chose tonight's painted look (ChatGPT images via Codex, moved in WebGL,
 Line numbers refer to narration.txt. One image per shot. Every move must read clearly on a phone (on Dec 21 the ship-hold move barely moved): a push of 15% or more, a tilt or pan across most of the image, or a parallax with a clear foreground.
 
 1. Line 1 (hook, first 3 s must grab): close on a solid wooden cart wheel and a child's face peering out of an ox cart, warriors' spear shafts around. Fast push in.
-2. Line 2, first half: Medinet Habu temple pylon at dusk, a tiny human figure for scale. Tilt up the wall.
+2. Line 2, first half: the Medinet Habu temple pylon (the name is no longer spoken) at dusk, a tiny human figure for scale. Tilt up the wall.
 3. Line 2, second half: the carved pharaoh Ramesses III, huge, drawing his bow, relief coming to life. Slow push.
 4. Line 3: the sea battle from the relief: ships with bird-head prows ramming, warriors in feathered and horned helmets tumbling into the water. Strong pan or tilt across.
 5. Line 4, up to "walk past": a torch's light sliding along the carved wall to a low corner. Move toward the corner.
