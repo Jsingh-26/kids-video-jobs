@@ -1,0 +1,16 @@
+You are reviewing a vertical (9:16, 1080x1920) Short of about 78 seconds, posted both as a YouTube Short and as an Instagram Reel, for "Lost Worlds" on the channel Glow Films: long history films for adult viewers in the US and UK. It promotes the 27-minute film "The Bronze Age Collapse: Who Were the Sea Peoples?". This Short is a new painted piece: painted illustrations in an etched-ink and watercolour style, each moved by a camera move (push, tilt, pan or parallax), one calm British male narrator, a quiet sound bed. Its idea: Egypt's temple wall of about 1177 BCE (Medinet Habu, Ramesses III) shows the "Sea Peoples" as invaders, but in a corner of its land battle ox carts carry women and children; raiders travel light; in 2019 the DNA of people buried at Ashkelon, where newcomers settled, showed four infants with ancestry from southern Europe; babies do not raid anyone; so were they villains or refugees? No bodies or bones are shown on purpose (the infant burials are shown as a house floor with a lamp and a mother's hand). Hook text sits over the first 3 seconds; captions run 2 to 4 words at a time between 55% and 70% of the frame height; the last 2.5 seconds are an end card naming the full film and "Subscribe for more". The phone's buttons cover the top 12% and the bottom 22%.
+
+Watch and listen to the whole Short and check:
+1. Hook: do the first 2-3 seconds make an adult keep watching? Would they still be watching at 30 seconds?
+2. Standalone: is the idea complete and clear without the film? Is the ending satisfying?
+3. Pictures: does each picture match what the narration says at that moment? Any AI-image faults (extra or fused fingers, melted faces, garbled text or letters, impossible objects, wrong era details such as stirrups, coins or modern items)? Is the style consistent from shot to shot?
+4. Movement: does every camera move read clearly on a phone, without jitter, stretching or blank edges showing?
+5. Framing: nothing important in the top 12% or bottom 22%; text readable on a phone.
+6. Captions: the caption words match the speech, change in time with it, and are punctuated correctly.
+7. Sound: starts on the first word, ends after the last sentence; no clipped words; the bed stays soft under the voice and comfortable on earphones (nothing bursts); the end card is not abrupt.
+8. Picture quality: soft, blurry, banding, glitches or broken frames that look poor on a phone.
+9. Accuracy: anything said or shown that misstates the history as summarised above.
+
+Reply in this form:
+VERDICT: PASS or FIX
+NOTES: a numbered list of concrete problems, each with a timestamp (m:ss) and what to change. Write "none" if there are none. Do not list praise or general suggestions.

@@ -1,0 +1,44 @@
+name: Gemini review - painted Short (Bronze)
+run-name: "Review painted Short: bronze (${{ github.sha }})"
+# Runs when films/bronze/short-painted/review-request.txt changes. Its last line is "release: TAG FILE": the MP4 sits as an
+# asset on a DRAFT release of this repo (drafts are visible only to the owner, so no video is public here). Gemini watches it
+# with films/bronze/short-painted/review-prompt.txt and the narration, and reviews/bronze-short-painted.txt is committed.
+on:
+  push:
+    branches: [claude/project-thread-58av0b]
+    paths: [films/bronze/short-painted/review-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: review-short-painted-bronze
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Short from the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          read _ tag file <<< "$(grep '^release:' films/bronze/short-painted/review-request.txt | tail -1)"
+          mkdir -p /tmp/in && gh release download "$tag" -p "$file" -D /tmp/in -R "$GITHUB_REPOSITORY"
+          ls -la /tmp/in; echo "SHORT=/tmp/in/$file" >> "$GITHUB_ENV"
+      - name: Gemini watches
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          sed -E 's/\[([^]]+)\]\(\/[^)]*\/\)/\1/g' films/bronze/short-painted/narration.txt > /tmp/narration.txt
+          { echo "Narration, as read:"; echo; cat /tmp/narration.txt; } > /tmp/ctx.txt
+          FORCE=true python3 tools/review_video.py "$SHORT" films/bronze/short-painted/review-prompt.txt reviews/bronze-short-painted.txt /tmp/ctx.txt || true
+          cat reviews/bronze-short-painted.txt
+      - name: Commit the review
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/bronze-short-painted.txt reviews/index.jsonl 2>/dev/null || true
+          git commit -m "Review: bronze painted Short" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
