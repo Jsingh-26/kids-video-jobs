@@ -98,14 +98,14 @@ class Timing:
                 cnt += len(self.text[k + 1]); k += 1
             self.k_real, RW = k, RW[:cnt]
         self.real = self.k_real == self.n
-        # the rest is estimated: each part = 0.5 s lead + words / 2.15 + 0.5 s tail (film 2 voice measured 2.1-2.2 words/s), joined with 0.45 s breaths
+        # the rest is estimated: each part = 0.5 s lead + words / 2.72 + 0.5 s tail (film 2 voice measured 2.1-2.2 words/s), joined with 0.45 s breaths
         self.W = [list(w) for w in RW]
         t = (RW[-1][2] + 0.5 + 0.45) if RW else 0.0
         for k in range(self.k_real + 1, self.n + 1):
             ws = self.text[k]
             t += 0.5
             chars = [len(w) + 2.0 for w in ws]
-            per = (len(ws) / 2.15) / sum(chars)
+            per = (len(ws) / 2.72) / sum(chars)
             for w, c in zip(ws, chars):
                 d = c * per
                 end_pause = 0.35 if w[-1] in '.?!' else (0.12 if w[-1] in ',;:' else 0.0)
