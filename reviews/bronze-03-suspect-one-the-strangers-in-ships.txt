@@ -1,19 +1,4 @@
-Model: gemini-3-flash-preview
-
-This review evaluates the chapter "Suspect One: The Strangers in Ships" from the documentary series *Lost Worlds*.
-
-**1. Pictures match words:** Visuals are perfectly synchronized with the narration. Places (Medinet Habu, Thebes, Ugarit, etc.), historical figures (Ramesses III, Merneptah, Emmanuel de Rougé), and specific archaeological details (bird-head prows, DNA study charts) appear exactly as they are mentioned. The map labels and the "case board" device (pins, threads, and tags) accurately reflect the narrator's points. The red threads at 6:13 correctly illustrate the reach of the "Strangers in Ships" theory to coastal sites like Mycenae and Tiryns, while the "no direct evidence" label provides the necessary nuance mentioned in the script.
-
-**2. Picture quality:** The drawing style is consistent and high-quality. The "code-drawn" aesthetic is well-executed with no glitches, flickering, or broken frames. There are no faces on real people, and human remains are appropriately represented by labels and marks. The animation of silhouettes is smooth and fits the documentary's tone.
-
-**3. Pacing:** The pacing is excellent. Complex lists and map sequences are given enough time to be absorbed without dragging. Cuts are clean and align well with the natural pauses in the narration.
-
-**4. Sound:** The synthetic narration is clear, professional, and well-balanced with the background music. All historical names and locations (e.g., Medinet Habu, Merneptah, Shekelesh, Carchemish) are pronounced correctly according to standard academic conventions. There are no audio artifacts or unintended silences.
-
-**5. Accuracy and tone:** The film maintains a sophisticated, investigative tone suitable for an adult audience. It accurately represents the historical debate surrounding the "Sea Peoples," correctly identifying that the term is a modern construct and highlighting the complexity of the archaeological record (such as the survival of Carchemish and the DNA evidence from Ashkelon).
+Model: gemini-3.5-flash-lite
 
 VERDICT: PASS
-
 NOTES: none
-
-VERDICT: PASS
