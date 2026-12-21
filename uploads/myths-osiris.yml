@@ -1,15 +1,15 @@
-# Myths in Ink, film 3: Isis and Osiris. Built and checked by "Build + Gemini review: osiris" run 50902605429 (films/osiris on branch claude/project-thread-b1a4qe); deterministic checks pass and Gemini passed every chapter and the Short.
+# Myths in Ink, film 3: Isis and Osiris. Built and checked by "Build + Gemini review: osiris" run 50920828783 (films/osiris on branch claude/project-thread-b1a4qe); deterministic checks pass and Gemini passed every chapter and the Short.
 # Slot Sun 3 Jan 2027, 9:30 PM IST (weekly film run of Dec 21).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Isis and Osiris: The Whole Story of Egypt's Greatest Myth"
 description: |
-  The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the murder at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
+  The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the death at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
   And the question at its centre: why did the Egyptians never write down how Osiris died, so that the only full telling is by a Greek?
 
   This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
 
   CHAPTERS
-  0:00 The murder no one wrote down
+  0:00 The death no one wrote down
   0:37 What this film does, and who tells it
   1:23 The King of the Black Land
   4:34 The Chest
@@ -73,4 +73,4 @@ expect:
   tolerance_s: 1
   min_height: 1080
   has_audio: true
-  sha256: 52957c0b4c3155f67ee58cebc0973f3a989631abe95717381dc545a0eea3271a
+  sha256: dbb5f1ba0e964b04c06bf354b252f754f7dacd02bcfebed0a453a881155837bb

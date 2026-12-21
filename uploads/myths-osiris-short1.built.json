@@ -1,11 +1,11 @@
 {
  "video": "myths-osiris-short1",
- "run_id": 50902605429,
+ "run_id": 50920828783,
  "artifact": "osiris-for-review",
- "built_at": "2026-12-21 21:24:30 UTC",
+ "built_at": "2026-12-21 23:03:06 UTC",
  "source": "Build + Gemini review: osiris (checks passed; Gemini passed every chapter and Short)",
  "film": "out/short1.mp4",
  "files": {
-  "out/short1.mp4": "6b64d9950046908ade1a03ba33b83a7d44a069a93284b776fada7d34a405dd5d"
+  "out/short1.mp4": "2a1a056eb5f5cdac8c0b49a734d329f197d06a34def6b7cdb37638d8f95cd2ad"
  }
 }
