@@ -660,6 +660,7 @@ def _sp_stamp(word):
 
 def frame(sk, u, cam=(1.0, W / 2, H / 2), night=0.0, dyn=None, cork=None):
     """the full board frame at shot time u: ink (with fades), cork/paper ground, colour on top"""
+    cam = tuple(float(c) for c in cam)          # numpy floats break the PIL colour pass
     its = board_items(sk, u, dyn)
     D, WF, R, LT = render_items(its, cam)
     if cork is None:

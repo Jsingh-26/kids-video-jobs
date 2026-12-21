@@ -1,5 +1,5 @@
-"""The vertical Short of Lost Worlds film 1 (Pompeii), cut from the finished film (no new drawing). ONE Short goes out
-with this film (script section 7, Short 1: "The only eyewitness to Pompeii was 17"); it is posted on YouTube and as an
+"""The vertical Short of Lost Worlds film 2 (The Bronze Age Collapse), cut from the finished film (no new drawing). ONE Short goes out
+with this film (script section 7, Short 1: "The invaders brought their children"); it is posted on YouTube and as an
 Instagram Reel, so nothing on it is YouTube-only. A Short can join several stretches of the film (segs).
 
   python3 shorts.py FILM_OUT_DIR      (the folder finish.py wrote: film.mp4, voice_stem.wav, music_stem.wav)
@@ -25,7 +25,7 @@ FPS = 24
 W, H = 1080, 1920
 PAPER = (241, 230, 208)
 INK = (43, 29, 20)
-RED = (217, 100, 43)     # Lost Worlds film 1 accent: ember orange (the rule under the hook and on the end card)
+RED = (62, 138, 120)     # Lost Worlds film 2 accent: verdigris (the rule under the hook and on the end card)
 FD = os.path.join(HERE, 'fonts')
 
 
@@ -53,13 +53,12 @@ def font(name, size, bold=False):
 
 
 SHORTS = [
-    # script 7, Short 1: p1, p2, p4 and the first sentence of p5 (about 109 words), from the cold open
-    dict(name='short1', hook=['THE ONLY EYEWITNESS', 'TO POMPEII WAS 17.'], sub=None,
-         segs=[(T.ps(1) - 0.3, T.pe(2) + 0.5), (T.ps(4) - 0.2, T.sent_end(5, 1) + 0.3)], last_part=5,   # +0.3: the next sentence ("This is...") starts 0.44 s after "next." (Gemini Dec 17)
-         title='The only eyewitness to Pompeii was 17',
-         # shot 001 opens on the parapet still inking: the Short's first seconds hold the finished picture (the mother
-         # pointing, the thin stroke rising) under the hook, then dissolve to the live drawing
-         cover=2.4, dissolve=0.6, push=0.05),
+    # script 7, Short 1 rebuilt from the film's own voice (no new lines): the second sentence of p44, p45, p49, p51
+    dict(name='short1', hook=["THE 'INVADERS' BROUGHT", 'THEIR CHILDREN.'], sub='An Egyptian temple wall, about 1177 BCE',
+         segs=[(T.w(44, 'Among the warriors') - 0.3, T.pe(45) + 0.4), (T.ps(49) - 0.25, T.pe(49) + 0.35),
+               (T.ps(51) - 0.25, T.pe(51) + 0.5)], last_part=51,
+         title='The "invaders" brought their children',
+         cover=1.6, dissolve=0.5, push=0.04),
 ]
 END = 3.0            # the end card's length when there is room; shortened (never under 1.5 s) to keep a Short under 60 s
 MAX_SHORT = 59.4
@@ -76,14 +75,7 @@ WIDE_SHOTS = ()
 # follows the subject with an eased pan (fractions, not seconds, so the keys survive the real-voice retiming).
 # Subject spans read off film frames (films/bronze/devtools/short_preview.py --raw), with the column reframed for
 # height (script 7: it suits vertical).
-CROP = {
-    '001': (1150, [(0.0, 1000), (0.6, 1060), (1.0, 1120)]),   # the mother at the parapet, the far mountain
-    '003': (933, 960),                                        # the column climbing (tall); the caption sits centred
-    '005': (1150, [(0.0, 1180), (1.0, 1330)]),                # the adults, the boy apart, the column and the pine
-    '009': (1100, [(0.0, 980), (1.0, 820)]),                  # the admiral down the steps
-    '010': (1000, [(0.0, 1080), (1.0, 1180)]),                # the boy sits down at his table
-    '011': (1200, [(0.0, 760), (1.0, 1160)]),                 # the hand writes; the line runs off the tablet
-}
+CROP = {}   # filled from short_preview after the first build
 TALL_W = 933
 
 
@@ -259,8 +251,8 @@ def end_card():
     end = Image.new('RGB', (W, H), PAPER)
     de = ImageDraw.Draw(end)
     centered(de, 690, 'Full film:', fend1, INK)
-    centered(de, 760, 'Pompeii,', fend1, INK)
-    centered(de, 820, 'the last day, hour by hour', fend1, INK)
+    centered(de, 760, 'The Bronze Age Collapse:', fend1, INK)
+    centered(de, 820, 'Who Were the Sea Peoples?', fend1, INK)
     de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
     centered(de, 975, 'Lost Worlds', fend2, INK)
     centered(de, 1085, 'Subscribe for more', fend1, INK)

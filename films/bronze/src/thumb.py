@@ -1,32 +1,28 @@
-"""Thumbnail for Lost Worlds film 1, 'Pompeii: The Last Day, Hour by Hour' (script.md section 8): warm cream paper,
-dark ink. The pine-shaped column fills the right two thirds, rising from a small mountain on the far shore of the bay;
-ember orange at the base of the column only, ash grey in its crown. Lower left foreground, small: one figure seen from
-behind at a parapet (the boy), no face. Words, left, in heavy ink capitals on two lines: THE LAST DAY; under them,
-smaller, in ember orange: HOUR BY HOUR. No casts, no bodies, no faces, no arrows.
+"""Thumbnail (drawn stand-in) for Lost Worlds film 2, 'The Bronze Age Collapse: Who Were the Sea Peoples?' (script.md
+section 8). The owner's chosen ChatGPT version replaces it (review/thumbnail-final.jpg) when he has made one.
+A Sea Peoples warship with a bird-head prow, large on the left, on a sea with a verdigris wash; a palace on a far hill
+with one thin smoke column; words right: WHO WERE / THEY?
 
     python3 thumb.py OUT.jpg [check.png]
-
-Writes OUT (1280x720 JPEG, the upload size), OUT's .png at full size, and with a second path a phone-size check
-(160 px wide and 320 px wide, shown 2x) - the column must still read at 160 px."""
+"""
 import sys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-import ink2, fx, cast
+import ink2
+import props_ba as PB
 import sets as S
 from ink2 import Sketch, at_time, render_items, compose, to_image
 
 W, H = 1920, 1080
 sk = Sketch(5, speed=99999)
 sk.at(-50)
-an = S.set_mountain(sk, 'long', pre=True, tod='noon', seed=21, x0=-200, width=3450)
-# the parapet and the boy, lower left
-sk.on(30).at(-50)
-par = S._parapet(sk, S._Run(sk, -50, True, 30, None, None), -40, 1960, 950, 1030, 1030, balusters=False)
-B = cast.figure('boy', 'stand', view='back', held=None)
-cast.put(sk, B, 330, 1090, s=1.05, mode='wash', layer=22)
+# sea with a verdigris wash
+sk.on(2)
+S.sea(sk, -50, 1970, 600, 1100, a=0.7, wa=0.0)
+sea = np.array([(-50, 600), (1970, 600), (1970, 1100), (-50, 1100)], float)
+S.wash(sk, sea, (62, 138, 120), a=0.42)
+an = PB.ship(sk, 520, 800, kind='sea', s=1.45, pre=True, layer=40, water=False)
 items = at_time(sk.items, 1e9)
-base = an['summit']
-items += fx.column_items(3.0, base, h=500, k=1.0, wind=1, spread=0.4, dark=0.55, glow=1.0, seed=11, L=40, scale=1.0)
 ink2.BOIL = None
 D, WF, R, LT = render_items(items, (1.0, 960, 540))
 arr = compose(D, WF, R, LT, night=0.0)
@@ -56,8 +52,7 @@ def letter(arr, lines, x0, col, size, weight, track=-4):
     return arr * (1 - M) + np.asarray(col, np.float32)[None, None, :] * M
 
 
-arr = letter(arr, [('THE LAST', 40), ('DAY', 232)], 70, ink2.INK * 0.98, 214, 'ExtraBold')
-arr = letter(arr, [('HOUR BY HOUR', 470)], 78, ink2.RED, 92, 'Bold', track=4)
+arr = letter(arr, [('WHO WERE', 190), ('THEY?', 350)], 990, ink2.INK * 0.98, 140, 'ExtraBold')
 im = to_image(arr)
 out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/thumb.jpg'
 im.save(out.rsplit('.', 1)[0] + '.png')

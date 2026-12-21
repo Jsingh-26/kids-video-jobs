@@ -1,4 +1,4 @@
-"""YouTube package for Lost Worlds film 1, "Pompeii: The Last Day, Hour by Hour" (Glow Films), written from the
+"""YouTube package for Lost Worlds film 2, "The Bronze Age Collapse: Who Were the Sea Peoples?" (Glow Films), written from the
 finished build. Title, description, tags and the rest come from script.md section 8; the YouTube chapters come from the
 build (finish.py writes OUT_DIR/chapters.txt with the real times).
 
@@ -15,13 +15,13 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 OUT = sys.argv[1]
 
-TITLE = 'Pompeii: The Last Day, Hour by Hour'
+TITLE = 'The Bronze Age Collapse: Who Were the Sea Peoples?'
 CHANNEL_ID = 'UCgCAOt1sETMx0ygwXScsYKw'            # Glow Films (the stories channel, all ages; not Glow Toons)
 PLAYLIST = 'Lost Worlds: Ancient Civilizations'     # the owner's name for the series playlist (Dec 17)
-PUBLISH_AT = '2026-12-26T21:30:00+05:30'            # Sat 26 Dec 2026, 9:30 PM IST (Lost Worlds goes out on Saturdays)
-SHORT_AT = '2026-12-29T21:30:00+05:30'              # Short (also an Instagram Reel) Tue 29 Dec 2026, 9:30 PM IST (posting plan he approved Dec 17)
+PUBLISH_AT = '2027-01-02T21:30:00+05:30'            # Sat 2 Jan 2027, 9:30 PM IST (Lost Worlds goes out on Saturdays)
+SHORT_AT = '2027-01-05T21:30:00+05:30'              # Short (also an Instagram Reel) Tue 5 Jan 2027, 9:30 PM IST
 MUSIC = ['heart-of-nowhere', 'teller-of-the-tales', 'suonatore-di-liuto', 'ossuary-6-air', 'echoes-of-time-v2',
-         'dark-times', 'lost-time', 'long-note-four', 'lightless-dawn', 'night-vigil', 'decline', 'angevin']
+         'lost-time', 'dark-times', 'long-note-four', 'lightless-dawn', 'decline', 'night-vigil', 'angevin']
 # ^ the pieces finish.py's BEDS use, in order of first use (keep the two lists in step)
 
 
@@ -55,22 +55,22 @@ def voice_credit():
 chapters = open(os.path.join(OUT, 'chapters.txt')).read().strip()
 assert chapters.startswith('0:00'), 'the first chapter must start at 0:00'
 
-description = f"""On one day in the year 79, Mount Vesuvius buried Pompeii and Herculaneum. It took about eighteen hours, and for most of that time the people of Pompeii were alive and making choices. This film rebuilds those hours from the only eyewitness account that survives, two letters by Pliny the Younger, who was seventeen and watching from across the bay, and from what the layers of pumice and ash record. It also says plainly what is not known, including which month it happened.
+description = f"""Within one lifetime, around 1200 BCE, the great palace kingdoms of the eastern Mediterranean burned or were abandoned. The only ancient text that names a culprit, a temple wall of Ramesses III in Egypt, blames strangers from the sea. This film opens a case file: one victim, six crime scenes and four suspects (the Sea Peoples, earthquakes, drought, and the palace system itself), and tests each against the ruins, the tablets and the laboratory. It says plainly what can be shown, what is a guess, and what nobody knows.
 
 Chapters
 {chapters}
 
-Sources: Pliny the Younger, Letters 6.16 and 6.20 (three short lines quoted from William Melmoth's translation of 1746, public domain; everything else retold in our own words). Seneca, Natural Questions 6; Strabo, Geography 5.4.8; Suetonius, Titus 8; Cassius Dio 66.21-24. H. Sigurdsson, S. Carey, W. Cornell and T. Pescatore, "The eruption of Vesuvius in A.D. 79", National Geographic Research 1 (1985), for the phases and their times. T. Thompson and others, Antiquity 94 (2020), on Herculaneum. S. Tuck on the survivors. The Getty and the Archaeological Park of Pompeii on the date.
+Sources: the Medinet Habu inscription of Ramesses III, Papyrus Harris I, and the Karnak inscription of Merneptah (five short lines quoted from J. H. Breasted, Ancient Records of Egypt, 1906, public domain); letters from Ugarit and Linear B tablets from Pylos (retold in our own words). E. H. Cline, 1177 B.C. (2014, 2021); A. Nur and E. H. Cline, Journal of Archaeological Science (2000); K.-G. Hinzen et al., Bulletin of the Seismological Society of America (2018); D. Kaniewski et al., PLOS ONE (2013); D. Langgut, I. Finkelstein and T. Litt, Tel Aviv (2013); S. Manning et al., Nature (2023); M. Feldman et al., Science Advances (2019); W. Powell et al., Science Advances (2022) on the Uluburun tin; J. Millek (2023); T. Bryce on Hattusa and Carchemish.
 
-Clock times are modern reconstructions and are approximate. No one in this film is drawn from a portrait.
+Dates are approximate and differ between chronologies. No real person in this film is drawn with a face.
 
 Written and sourced by Glow Films. Illustrations drawn in our own code, stroke by stroke; no AI-generated images.
 {voice_credit()}
 
-Next in Lost Worlds: The Bronze Age Collapse: Who Were the Sea Peoples?
+Next in Lost Worlds: Troy: was there a real Trojan War?
 
 Music
-""" + '\n'.join(music_lines()).rstrip() + '\n\n#Pompeii #AncientRome #History\n'
+""" + '\n'.join(music_lines()).rstrip() + '\n\n#BronzeAge #SeaPeoples #History\n'
 
 assert len(description) <= 5000, f'description is {len(description)} characters; YouTube allows 5,000'
 assert '<' not in description and '>' not in description, 'YouTube refuses < and > in a description'
@@ -78,11 +78,11 @@ open(os.path.join(OUT, 'description.txt'), 'w').write(description)
 
 # the one Short (script 7, Short 1); posted on YouTube and as an Instagram Reel, so no YouTube-only wording
 SHORTS = [
-    ('The only eyewitness to Pompeii was 17',
-     'His mother saw a strange cloud climbing out of a mountain across the bay. His uncle, the admiral, offered him a '
-     'place on the ship; he said he would rather stay and study. That choice is why we know what happened next. '
-     f'From our film "{TITLE}" (Lost Worlds, Glow Films). Source: Pliny the Younger, Letters 6.16, retold in our own '
-     'words. #Pompeii #AncientRome #History'),
+    ('The "invaders" brought their children',
+     'An Egyptian temple wall of about 1177 BCE shows the "Sea Peoples" as invaders. But in the corner of the land '
+     'battle, the carts carry women and children, and at Ashkelon, where newcomers settled, four infants were buried '
+     f'under the floors of their houses. From our film "{TITLE}" (Lost Worlds, Glow Films). Sources: the Medinet Habu '
+     'reliefs; M. Feldman et al., Science Advances (2019). #BronzeAge #SeaPeoples #History'),
 ]
 tail = '\n\nMusic: ' + '; '.join(f'"{music_title(s)}" Kevin MacLeod (incompetech.com)' for s in MUSIC[:1]) + \
     ', licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/'
@@ -90,9 +90,10 @@ with open(os.path.join(OUT, 'shorts-descriptions.txt'), 'w') as fh:
     for k, (t, d) in enumerate(SHORTS, 1):
         fh.write(f'== short{k}\nTitle: {t}\n\n{d}{tail}\n\n')
 
-TAGS = ['Pompeii', 'Pompeii documentary', 'Mount Vesuvius', 'Vesuvius eruption', 'Pliny the Younger', 'Pliny the Elder',
-        'Herculaneum', 'last day of Pompeii', 'Pompeii hour by hour', 'ancient Rome', 'Roman history',
-        'history documentary', 'lost cities', 'lost worlds', 'archaeology', 'volcano', '79 AD']
+TAGS = ['Bronze Age collapse', 'Sea Peoples', 'who were the Sea Peoples', '1177 BC', 'Late Bronze Age', 'Ramesses III',
+        'Medinet Habu', 'Hittites', 'Hattusa', 'Mycenae', 'Mycenaean Greece', 'Ugarit', 'Philistines',
+        'Uluburun shipwreck', 'ancient history documentary', 'history documentary', 'lost civilizations', 'Lost Worlds',
+        'archaeology']
 assert sum(len(t) + 1 for t in TAGS) < 500, 'YouTube allows 500 characters of tags'
 open(os.path.join(OUT, 'tags.txt'), 'w').write(', '.join(TAGS) + '\n')
 
@@ -103,7 +104,7 @@ json.dump(dict(title=TITLE, channel_id=CHANNEL_ID, channel='Glow Films', playlis
 
 credits = f"""# Credits: {TITLE}
 
-Lost Worlds, film 1 (Glow Films).
+Lost Worlds, film 2 (Glow Films).
 
 ## Pictures
 Every picture is drawn by code for this film (films/bronze/src in Jsingh-26/kids-video-jobs): ink strokes, washes and
@@ -119,10 +120,9 @@ EB Garamond (SIL Open Font License 1.1, films/bronze/fonts/OFL-EBGaramond.txt) a
 """ + '\n'.join(music_lines()).rstrip() + """
 
 ## Texts quoted (public domain in the US and the UK)
-- Pliny the Younger, Letters 6.16, in William Melmoth's translation (1746; Melmoth died 1799): three short lines,
-  39 words, each found word for word in two independent printed copies (script.md, quotes record).
-Paraphrased only, not quoted: Pliny 6.20, Seneca, Strabo, Suetonius, Cassius Dio, and the modern studies named in the
-description.
+- J. H. Breasted, Ancient Records of Egypt (1906; Breasted died 1935): five short lines, 49 words, from vol. IV
+  (Medinet Habu, Papyrus Harris I) and vol. III (Karnak), each read word for word on two scans (script.md, quotes record).
+Paraphrased only, not quoted: the Ugarit letters, the Pylos tablets, and the modern studies named in the description.
 """
 open(os.path.join(OUT, 'CREDITS.md'), 'w').write(credits)
 print(f'description {len(description)} characters; short, tags, package.json and CREDITS.md written')
