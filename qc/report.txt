@@ -1,0 +1,13 @@
+[PASS] loudness film: -14.0 LUFS, true peak -1.5 dBTP (want -14 +/-1, <= -1.0)
+[PASS] loudness short1: -16.0 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] length short1: 53.7 s, 1080,1920 (want under 60 s, 1080x1920 vertical)
+[PASS] black frames: none
+[PASS] frozen picture: only the end card holds
+[PASS] pops: none outside planned cuts
+[NOTE] hard cuts: 215 cuts; 83 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[NOTE] cut sheets: 36 sheets written (two frames per cut)
+[NOTE] mix vs script: 8 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: delete: script "off the south coast of turkey" / heard "" | delete: script "inside every palace scribes counted everything on clay" / heard "" | replace: script "twelve hundred bce" / heard "1200 b c e" | replace: script "scenes that hold up" / heard "same" | replace: script "wall" / heard "walls are still open" | delete: script "i slew the denyen in their isles" / heard ""
+[FAIL] mix vs script: parts 1-107: 2.7% of words differ; 3 stretches of 3+ words: replace: script "a hundred and fiftythree" / heard "153" | replace: script "nineteen oh six" / heard "1906" | replace: script "kheta kode carchemish arvad alasa" / heard "keter cody karkomish arvard alliser" (details in transcript.txt)
+[PASS] captions: 382 captions, all clean
+[PASS] voice gaps: every part ends 0.4 s or more before the next
+[NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)

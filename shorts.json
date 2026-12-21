@@ -1,0 +1,26 @@
+[
+ {
+  "name": "short1",
+  "title": "The \"invaders\" brought their children",
+  "voiced": true,
+  "film_from": 707.36,
+  "film_to": 824.49,
+  "seconds": 53.68,
+  "under_60": true,
+  "end_card_s": 3.0,
+  "hook": [
+   "THE 'INVADERS' BROUGHT",
+   "THEIR CHILDREN."
+  ],
+  "layout": {
+   "mid": [
+    500,
+    1560
+   ],
+   "tall": [
+    500,
+    1750
+   ]
+  }
+ }
+]
