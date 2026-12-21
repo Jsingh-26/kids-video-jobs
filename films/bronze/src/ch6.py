@@ -480,8 +480,9 @@ def shots(TM):
             ch6_crown(sk, *(p + nr * 130), s=2.2)
         sk.on(6)
         ch1.ch1_label(sk, 'no single king controlled them', 2560, 800, size=88, caps=False, t=tk - 0.1)
-        S.cam = ch4_keys([(0.0, (1.3, 1060, 450)), (th + 0.6, (1.2, 1180, 430)), (tt - 0.3, (0.8, 1600, 460)),
-                          (tr, (0.66, 1650, 520)), (S.dur, (0.64, 1660, 540))])
+        # build 1 QC: the pull-back ran in under a second between 'hundreds' and 'thousands'; spread it out
+        S.cam = ch4_keys([(0.0, (1.3, 1060, 450)), (max(0.5, th - 0.4), (1.2, 1180, 430)),
+                          (tt + 1.3, (0.68, 1820, 480)), (S.dur, (0.58, 1930, 540))])
     S_.append(BS(t8202, d8202, '8202 the tin routes: no single king', seed=8202))
 
     # 8301 ---------------------------------------------------------------- the palace at the centre

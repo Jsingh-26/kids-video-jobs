@@ -79,7 +79,7 @@ handle dict usable with remove())
 """
 import math
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import ink2
 from ink2 import W, H, Sketch, seg, poly, arc, ell, ellpoly, bez, quad, smooth, rot, at_time, render_items, plen
 import cards as K
@@ -310,7 +310,13 @@ def paper_mask(sk, u, cam):
         if f <= 0.01:
             continue
         Q = _tf(p['P'], cam, 2.0)
-        d.polygon([tuple(q) for q in Q], fill=int(255 * f))
+        if f >= 0.99:
+            d.polygon([tuple(q) for q in Q], fill=255)
+        else:                                   # a patch fading in or out over paper already there keeps the paper:
+            one = Image.new('L', im.size, 0)    # take the max, never overwrite (overwriting showed cork through)
+            ImageDraw.Draw(one).polygon([tuple(q) for q in Q], fill=int(255 * f))
+            im = ImageChops.lighter(im, one)
+            d = ImageDraw.Draw(im)
     return np.asarray(im.reduce(2), np.float32) / 255.0
 
 
