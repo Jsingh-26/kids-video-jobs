@@ -22,6 +22,11 @@ def music_title(slug):
     return re.search(r'^Title: (.+)$', src, re.M).group(1).strip()
 
 
+def music_short():
+    return ['; '.join(f'"{music_title(s)}"' for s in MUSIC) + ' by Kevin MacLeod (incompetech.com)',
+            'Licensed under Creative Commons: By Attribution 4.0 License', 'http://creativecommons.org/licenses/by/4.0/']
+
+
 def music_lines():
     out = []
     for s in MUSIC:
@@ -89,7 +94,7 @@ Myths in Ink tells the great myths whole, in order, and says at each point who i
 {voice_credit()}
 
 MUSIC
-""" + '\n'.join(music_lines()).rstrip() + '\n'
+""" + '\n'.join(music_short()).rstrip() + '\n'
 
 assert len(description) <= 5000, f'description is {len(description)} characters; YouTube allows 5,000'
 open(os.path.join(OUT, 'description.txt'), 'w').write(description)

@@ -1,2 +1,2 @@
-2026-12-21T18:52:36Z full build 2 (fix round 1: natural arms, kite, freeze, pops, Short hook fade)
+2026-12-21T18:53:19Z full build 2b (fix round 1 + description under 5,000 characters)
 chunks: 20
