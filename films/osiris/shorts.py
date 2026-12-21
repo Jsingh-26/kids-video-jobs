@@ -52,9 +52,9 @@ def font(name, size, bold=False):
 
 SHORTS = [
     # hook = the cold open (the murder, and the silence); payoff = p77 (why the Egyptians would not write it down)
-    dict(name='short1', hook=['THE MURDER EGYPT', 'NEVER WROTE DOWN'], sub=None,
+    dict(name='short1', hook=['THE MYTH EGYPT', 'NEVER WROTE DOWN'], sub=None,
          segs=[(T.ps(1) - 0.3, T.pe(3) + 0.5), (T.ps(77) - 0.2, T.pe(77) + 0.6)], last_part=77,
-         title='The Murder Ancient Egypt Refused to Write Down',
+         title='The Myth Ancient Egypt Refused to Write Down',
          # fix (Gemini, build 1): 006 starts on near-blank stone as its columns are ruled; in the Short it shows its
          # finished wall from its first frame (with a slow push in so it never freezes)
          finished=('006',)),

@@ -279,7 +279,7 @@ def mmss(t):
 
 TITLES = {7: 'The King of the Black Land', 18: 'The Chest', 30: 'The Pillar at Byblos', 44: 'The Child in the Marsh',
           53: 'Eighty Years in Court', 69: 'The Judge of the Dead'}
-marks = [(0.0, 'The murder no one wrote down'), (T.ps(4) - 0.5, 'What this film does, and who tells it')]
+marks = [(0.0, 'The death no one wrote down'), (T.ps(4) - 0.5, 'What this film does, and who tells it')]
 marks += [(T.card_start(k), t) for k, t in TITLES.items()]
 marks += [(T.ps(79) - 0.5, 'What was left out')]          # a YouTube chapter without a card
 open(os.path.join(OUT, 'chapters.txt'), 'w').write('\n'.join(f'{mmss(t)} {n}' for t, n in marks) + '\n')

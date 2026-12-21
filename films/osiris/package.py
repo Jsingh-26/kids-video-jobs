@@ -53,7 +53,7 @@ def voice_credit():
 chapters = open(os.path.join(OUT, 'chapters.txt')).read().strip()
 assert chapters.startswith('0:00'), 'the first chapter must start at 0:00'
 
-description = f"""The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the murder at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
+description = f"""The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the death at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
 And the question at its centre: why did the Egyptians never write down how Osiris died, so that the only full telling is by a Greek?
 
 This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
@@ -100,8 +100,8 @@ assert len(description) <= 5000, f'description is {len(description)} characters;
 open(os.path.join(OUT, 'description.txt'), 'w').write(description)
 
 SHORTS = [
-    ('The Murder Ancient Egypt Refused to Write Down',
-     'A king is murdered by his brother at a banquet, shut in a chest and thrown in the Nile. For three thousand years '
+    ('The Myth Ancient Egypt Refused to Write Down',
+     'A king is killed by his brother at a banquet, shut in a chest and thrown in the Nile. For three thousand years '
      'the Egyptians told this story everywhere, and never once wrote down how the killing was done. Why? '
      f'From our film "{TITLE}". Sources: Plutarch, On Isis and Osiris 13 (tr. Babbitt, 1936); Pyramid Texts (tr. Breasted, 1912). '
      '#Osiris #EgyptianMythology #MythsInInk'),

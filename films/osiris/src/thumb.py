@@ -1,6 +1,6 @@
 """Thumbnail for Myths in Ink film 3 (Osiris), plan section 8 (the in-film fallback; the upload thumbnail is made in
 ChatGPT from plan/package.md's prompt): cream paper; the ornamented chest on the right, its lid a hand open on an umber
-gap; above it one large Eye of Horus in the accent Egyptian blue (the only colour); THE UNWRITTEN / MURDER in heavy ink
+gap; above it one large Eye of Horus in the accent Egyptian blue (the only colour); EGYPT'S / GREATEST / MYTH in heavy ink
 capitals on the left, cap height ~1/7 of the frame. No faces, blood, arrows or circles.
 
     python3 thumb.py OUT.jpg [check.png]
@@ -34,7 +34,7 @@ fnt.set_variation_by_name('ExtraBold')
 mask = Image.new('L', (W, H), 0)
 dm = ImageDraw.Draw(mask)
 x0 = 64
-for txt, y in (('THE', 40), ('UNWRITTEN', 236), ('MURDER', 432)):
+for txt, y in (("EGYPT'S", 40), ('GREATEST', 236), ('MYTH', 432)):
     xx = x0
     for ch in txt:
         dm.text((xx, y), ch, font=fnt, fill=255)

@@ -1,3 +1,5 @@
+> Dec 22: Jaspreet asked to keep the word "murder" out of the titles, descriptions, thumbnails and on-screen titles.
+
 # YouTube package: Myths in Ink, film 3 (osiris)
 
 **Channel:** Glow Films. **Playlist:** Myths in Ink: World Mythology Stories. **Audience:** not made for kids.
@@ -7,18 +9,18 @@
 
 Isis and Osiris: The Whole Story of Egypt's Greatest Myth
 
-(A/B alternate if click-through is weak: "Osiris: The Murder the Egyptians Would Not Write Down".)
+(A/B alternate if click-through is weak: "Osiris: The Death the Egyptians Would Not Write Down".)
 
 ## Description
 
 ```
-The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the murder at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
+The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the death at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
 And the question at its centre: why did the Egyptians never write down how Osiris died, so that the only full telling is by a Greek?
 
 This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
 
 CHAPTERS
-0:00 The murder no one wrote down
+0:00 The death no one wrote down
 0:35 What this film does
 1:19 I. The King of the Black Land
 4:09 II. The Chest
@@ -68,7 +70,7 @@ osiris, isis and osiris, osiris myth, egyptian mythology, isis, set and horus, h
 
 ## Pinned comment
 
-Each teller leaves one thing out: Egypt's priests the death, Herodotus the name, Plutarch the "infamous" tales, and the comic papyrus that tells those tales never mentions the murder at all. Which silence surprised you most? Sources and translations are in the description. Next in Myths in Ink: [next film].
+Each teller leaves one thing out: Egypt's priests the death, Herodotus the name, Plutarch the "infamous" tales, and the comic papyrus that tells those tales never mentions his death at all. Which silence surprised you most? Sources and translations are in the description. Next in Myths in Ink: [next film].
 
 ## Thumbnail: ChatGPT image prompt
 
@@ -79,13 +81,13 @@ Subject, filling the right two thirds of the frame: a long ancient Egyptian wood
 
 Above the chest, large and centred over it: a single Eye of Horus (the wedjat eye, in its exact standard form: eye, brow, the falcon cheek-mark below and the spiral tail) painted in deep Egyptian blue, a lapis that leans slightly green (#1F5E8C). This blue is the ONLY colour in the image besides the earth tones; nothing else is blue.
 
-Left third: keep it clear of drawing for text. Write, in heavy hand-inked dark brown-black capitals, two lines, left-aligned: "THE UNWRITTEN" on the first line and "MURDER" on the second, the letters large (cap height about one seventh of the image height) so they read at phone size. A thin blue underline beneath the second line.
+Left third: keep it clear of drawing for text. Write, in heavy hand-inked dark brown-black capitals, two lines, left-aligned: "EGYPT'S GREATEST" on the first line and "MYTH" on the second, the letters large (cap height about one seventh of the image height) so they read at phone size. A thin blue underline beneath the second line.
 
 Composition: high contrast, thick strokes, simple shapes, nothing important smaller than a thumb at phone size. No hieroglyph text, no borders, no frames, no faces, no blood, no arrows or circles, no logos, no other words.
 ```
 
-Variant B (same style and text): the profile bust of Osiris facing left, wearing the white crown with two side plumes, curved false beard, face in umber-black wash, with the blue Eye of Horus beside him at eye level; text "THE UNWRITTEN / MURDER" on the left.
+Variant B (same style and text): the profile bust of Osiris facing left, wearing the white crown with two side plumes, curved false beard, face in umber-black wash, with the blue Eye of Horus beside him at eye level; text "EGYPT'S GREATEST / MYTH" on the left.
 
 ## Short
 
-See `short.md`. Title "The Murder Ancient Egypt Refused to Write Down"; YouTube Short and Instagram Reel together.
+See `short.md`. Title "The Myth Ancient Egypt Refused to Write Down"; YouTube Short and Instagram Reel together.

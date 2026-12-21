@@ -1,10 +1,10 @@
-# Short (and Instagram Reel): The Murder Ancient Egypt Refused to Write Down
+# Short (and Instagram Reel): The Myth Ancient Egypt Refused to Write Down
 
 Vertical 1080x1920, under 60 s. Its own narration, re-voiced with the film's voice (bm_george, 2.72 words/s) and the
 same TTS respellings as the film (checks.md section d). Pictures are the film's layered drawings recomposed for 9:16
 (a camera change, not a redraw) plus one new card. Audio at comfortable Reel loudness, as film 2.
 
-- **On-screen title (top fifth, ink capitals, blue rule under it, for the whole Short):** THE UNWRITTEN MURDER
+- **On-screen title (top fifth, ink capitals, blue rule under it, for the whole Short):** THE MYTH EGYPT / NEVER WROTE DOWN
 - **Small lower margin:** Myths in Ink
 - **Source tag:** lower-left as in the film, kept clear of captions (captions sit in the middle third).
 
@@ -33,7 +33,7 @@ The quotation ("his brother Set felled him to the earth", Breasted 1912, Pyramid
 
 ## YouTube Short / Reel text
 
-**Title:** The Murder Ancient Egypt Refused to Write Down
+**Title:** The Myth Ancient Egypt Refused to Write Down
 
 **Description:**
 The Egyptians carved the story of Osiris for three thousand years, and never once described how he was killed. The banquet and the chest everyone knows come from a Greek, Plutarch. From our film "Isis and Osiris: The Whole Story of Egypt's Greatest Myth". Quoted: Pyramid Texts §1256, trans. J. H. Breasted (1912). Drawn in ink and wash.
