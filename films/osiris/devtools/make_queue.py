@@ -1,4 +1,4 @@
-"""Make the Glow Films upload files for Myths in Ink film 2 (Ragnarok) from a passed film-ragnarok run.
+"""Make the Glow Films upload files for Myths in Ink film 3 (Osiris) from a passed film-osiris run.
 Reads the run's hand-back on branch review/osiris-stills (SHA256SUMS, description, tags, captions, thumbnail,
 shorts.json, shorts-descriptions.txt; no video), so nothing has to be downloaded.
 usage: python3 make_queue.py RUN_ID REPO_DIR PLAYLIST_NAME_OR_ID"""
@@ -30,26 +30,26 @@ open(os.path.join(up, NAME + '.en.srt'), 'w').write(show('captions.en.srt'))
 assert os.path.getsize(os.path.join(up, NAME + '.jpg')) < 2_000_000
 desc = show('description.txt').strip()
 tags = [t.strip() for t in show('tags.txt').split(',') if t.strip()]
-src = (f'Built and checked by "Build + Gemini review: ragnarok" run {run_id} (films/osiris on branch '
-       f'claude/project-thread-cdt8e4); deterministic checks pass and Gemini passed every chapter and all three Shorts.')
+src = (f'Built and checked by "Build + Gemini review: osiris" run {run_id} (films/osiris on branch '
+       f'claude/project-thread-b1a4qe); deterministic checks pass and Gemini passed every chapter and the Short.')
 def built(name, key):
-    rec = {'video': name, 'run_id': run_id, 'artifact': 'ragnarok-for-review', 'built_at': created,
-           'source': 'Build + Gemini review: ragnarok (checks passed; Gemini passed every chapter and Short)',
+    rec = {'video': name, 'run_id': run_id, 'artifact': 'osiris-for-review', 'built_at': created,
+           'source': 'Build + Gemini review: osiris (checks passed; Gemini passed every chapter and Short)',
            'film': key, 'files': {key: sums[os.path.basename(key)]}}
     json.dump(rec, open(os.path.join(up, name + '.built.json'), 'w'), indent=1)
     return rec['files'][key]
 h = built(NAME, 'out/film.mp4')
-open(os.path.join(up, NAME + '.yml'), 'w').write(f"""# Myths in Ink, film 2: Ragnarok. {src}
-# Slot Sun 27 Dec 2026, 9:30 PM IST (Dec 17: Myths in Ink already had a film this week, so Ragnarok goes next week).
+open(os.path.join(up, NAME + '.yml'), 'w').write(f"""# Myths in Ink, film 3: Isis and Osiris. {src}
+# Slot Sun 3 Jan 2027, 9:30 PM IST (weekly film run of Dec 21).
 channel_id: {CH}
-title: {q('Ragnarok: The Whole Story of the Norse End of the World')}
+title: {q("Isis and Osiris: The Whole Story of Egypt's Greatest Myth")}
 description: |
 {block(desc)}
 tags: [{', '.join(tags)}]
 category_id: "27"
 language: en
 privacy: private
-publish_at: "2026-12-27T21:30:00+05:30"    # Sun 27 Dec 2026, 9:30 PM IST
+publish_at: "2027-01-03T21:30:00+05:30"    # Sun 3 Jan 2027, 9:30 PM IST
 made_for_kids: false
 {pl_lines}
 thumbnail: uploads/{NAME}.jpg
@@ -66,8 +66,7 @@ expect:
 """)
 shorts = json.load(open(os.devnull)) if False else json.loads(show('shorts.json'))
 sd = show('shorts-descriptions.txt').split('== ')[1:]
-slots = [('2026-12-28T21:30:00+05:30', 'Mon 28 Dec 2026'), ('2026-12-30T21:30:00+05:30', 'Wed 30 Dec 2026'),
-         ('2027-01-01T21:30:00+05:30', 'Fri 1 Jan 2027')]
+slots = [('2027-01-07T21:30:00+05:30', 'Thu 7 Jan 2027')]
 for k, (S, blk) in enumerate(zip(shorts, sd), 1):
     lines = blk.strip().split('\n')
     title = lines[1].replace('Title: ', '').strip()
@@ -75,13 +74,13 @@ for k, (S, blk) in enumerate(zip(shorts, sd), 1):
     nm = f'{NAME}-short{k}'
     hk = built(nm, f'out/short{k}.mp4')
     at, day = slots[k - 1]
-    open(os.path.join(up, nm + '.yml'), 'w').write(f"""# Myths in Ink, Short {k} from film 2 (Ragnarok). {src}
+    open(os.path.join(up, nm + '.yml'), 'w').write(f"""# Myths in Ink, Short {k} from film 3 (Isis and Osiris). {src}
 # Slot {day}, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
 channel_id: {CH}
 title: {q(title + ' #shorts')}
 description: |
 {block(body)}
-tags: [ragnarok, norse mythology, myths in ink, shorts]
+tags: [osiris, egyptian mythology, myths in ink, shorts]
 category_id: "27"
 language: en
 privacy: private
@@ -98,4 +97,4 @@ expect:
   has_audio: true
   sha256: {hk}
 """)
-print('wrote', NAME, 'and 3 Shorts')
+print('wrote', NAME, 'and', len(shorts), 'Short(s)')
