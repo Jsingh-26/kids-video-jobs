@@ -7,7 +7,7 @@ run-name: "Build + Gemini review: osiris (${{ github.sha }})"
 # hands STILLS back on branch review/osiris-stills (no video in this public repo). Uploads nothing anywhere.
 on:
   push:
-    branches: [claude/project-thread-cdt8e4]
+    branches: [claude/project-thread-b1a4qe]
     paths: [films/osiris/review/build-request.txt]
 permissions:
   contents: write

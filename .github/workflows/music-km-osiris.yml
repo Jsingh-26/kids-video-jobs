@@ -8,7 +8,7 @@ run-name: "KM track: osiris (${{ github.sha }})"
 # films/osiris/review/music-candidates.txt in case the named piece is missing. Nothing else is touched.
 on:
   push:
-    branches: [claude/project-thread-cdt8e4]
+    branches: [claude/project-thread-b1a4qe]
     paths: [films/osiris/review/music-request.txt]
 permissions:
   contents: write

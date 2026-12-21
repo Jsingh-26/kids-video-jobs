@@ -5,7 +5,7 @@ run-name: "Review only: osiris (${{ github.sha }})"
 # and the Shorts named ("short: N"), has Gemini watch them with the film's prompts, and commits the answers to reviews/.
 on:
   push:
-    branches: [claude/project-thread-cdt8e4]
+    branches: [claude/project-thread-b1a4qe]
     paths: [films/osiris/review/review-request.txt]
 permissions:
   contents: write

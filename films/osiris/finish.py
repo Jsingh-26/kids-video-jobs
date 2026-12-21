@@ -1,4 +1,4 @@
-"""Finish Myths in Ink film 2 (Ragnarok): the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
+"""Finish Myths in Ink film 3 (Osiris): the sound (voice + a ducked music bed) on the drawn picture, captions, chapters, and the
 chapter clips Gemini reviews.
 
   python3 finish.py CHUNKS_DIR OUT_DIR
@@ -72,15 +72,15 @@ voice *= g
 print(f'voice: {os.path.basename(vw)}, {len(voice_n) / SR:.1f} s of narration on a {DUR:.1f} s film')
 
 # ------------------------------------------------------------------ music bed, chapter by chapter
-BEDS = [  # (from film time, pieces in order) - film 2 (Ragnarok): cold, dark northern beds; the light comes back at VI
-    (0.0, ['km-lightless-dawn']),
-    (T.card_start(6), ['km-long-note-four']),
-    (T.card_start(17), ['km-ossuary-6-air']),
-    (T.card_start(29), ['km-echoes-of-time-v2']),
-    (T.card_start(41), ['km-dark-times']),
-    (T.card_start(51), ['km-long-note-four', 'km-lightless-dawn']),
-    (T.card_start(60), ['km-winter-reflections', 'km-healing']),
-    (T.ps(73) - 0.5, ['km-long-note-four']),
+BEDS = [  # (from film time, pieces in order) - film 3 (Osiris): night and mystery, a darker turn at the murder, flute in the marsh
+    (0.0, ['km-night-vigil']),
+    (T.card_start(7), ['km-ibn-al-noor', 'km-teller-of-the-tales']),
+    (T.card_start(18), ['km-lost-time', 'km-dark-times']),
+    (T.card_start(30), ['km-heart-of-nowhere', 'km-desert-city']),
+    (T.card_start(44), ['km-angevin']),
+    (T.card_start(53), ['km-suonatore-di-liuto', 'km-teller-of-the-tales', 'km-ascending-the-vale']),
+    (T.card_start(69), ['km-night-vigil', 'km-healing']),
+    (T.ps(79) - 0.5, ['km-long-note-four']),
 ]
 _cache = {}
 
@@ -272,17 +272,17 @@ def mmss(t):
     return f'{int(t // 60)}:{int(t % 60):02d}'
 
 
-TITLES = {6: "Balder's Dreams", 17: 'Let Hel Hold What She Has', 29: 'The Wolf Age', 41: 'The Field of Vigrid',
-          51: 'Three Tellings', 60: 'The Green Earth'}
-marks = [(0.0, 'The gods are told how they will die'), (T.ps(3) - 0.5, 'What this film does, and its sources')]
+TITLES = {7: 'The King of the Black Land', 18: 'The Chest', 30: 'The Pillar at Byblos', 44: 'The Child in the Marsh',
+          53: 'Eighty Years in Court', 69: 'The Judge of the Dead'}
+marks = [(0.0, 'The murder no one wrote down'), (T.ps(4) - 0.5, 'What this film does, and who tells it')]
 marks += [(T.card_start(k), t) for k, t in TITLES.items()]
-marks += [(T.ps(73) - 0.5, 'What it was for')]          # a YouTube chapter without a card
+marks += [(T.ps(79) - 0.5, 'What was left out')]          # a YouTube chapter without a card
 open(os.path.join(OUT, 'chapters.txt'), 'w').write('\n'.join(f'{mmss(t)} {n}' for t, n in marks) + '\n')
 
 cd = os.path.join(OUT, 'clips'); os.makedirs(cd, exist_ok=True)
 bounds = [0.0] + [T.card_start(k) for k in sorted(TITLES)] + [DUR]
 names = ['00-cold-open'] + [f'{i + 1:02d}-' + re.sub(r'[^a-z]+', '-', TITLES[k].lower()).strip('-') for i, k in enumerate(sorted(TITLES))]
-part_ranges = [(1, 5)] + [(k, (sorted(TITLES) + [T.n + 1])[i + 1] - 1) for i, k in enumerate(sorted(TITLES))]
+part_ranges = [(1, 6)] + [(k, (sorted(TITLES) + [T.n + 1])[i + 1] - 1) for i, k in enumerate(sorted(TITLES))]
 for (a, b), nm, (p0, p1) in zip(zip(bounds, bounds[1:]), names, part_ranges):
     if p1 > T.k_real:
         nm += '-novoice'          # not voiced yet: built, but not sent to Gemini

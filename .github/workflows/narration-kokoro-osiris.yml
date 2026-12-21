@@ -5,7 +5,7 @@ run-name: "Kokoro narration: osiris (${{ github.sha }})"
 # or "parts: A-B" (voices parts A..B into audio/osiris/, replacing the Gemini parts, then checks and joins).
 on:
   push:
-    branches: [claude/project-thread-cdt8e4]
+    branches: [claude/project-thread-b1a4qe]
     paths: [films/osiris/review/kokoro-request.txt]
 permissions:
   contents: write

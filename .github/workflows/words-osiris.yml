@@ -5,7 +5,7 @@ run-name: "Word timings: osiris (${{ github.sha }})"
 # films/osiris/src/narration.whisper.json. films/osiris/make_words.py then aligns it to the script locally.
 on:
   push:
-    branches: [claude/project-thread-cdt8e4]
+    branches: [claude/project-thread-b1a4qe]
     paths: [films/osiris/review/words-request.txt]
 permissions:
   contents: write
