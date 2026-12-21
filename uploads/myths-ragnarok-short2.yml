@@ -1,0 +1,25 @@
+# Myths in Ink, Short 2 from film 2 (Ragnarok). Built and checked by "Build + Gemini review: ragnarok" run 50852032772 (films/ragnarok on branch claude/project-thread-cdt8e4); deterministic checks pass and Gemini passed every chapter and all three Shorts.
+# Slot Wed 30 Dec 2026, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The wolf that swallows the sun #shorts"
+description: |
+  At Ragnarok a wolf finally catches the sun. The old poems disagree about which wolf, and one adds that she had a daughter first. From our film "Ragnarok: The Whole Story of the Norse End of the World". Sources: Voluspa 40; Vafthrudnismal 46-47; Snorri, Gylfaginning 51. #Ragnarok #Fenrir #MythsInInk
+
+  Music: "Lightless Dawn" Kevin MacLeod (incompetech.com); "Long Note Four" Kevin MacLeod (incompetech.com); "Ossuary 6 - Air" Kevin MacLeod (incompetech.com); "Echoes of Time v2" Kevin MacLeod (incompetech.com); "Dark Times" Kevin MacLeod (incompetech.com); "Winter Reflections" Kevin MacLeod (incompetech.com); "Healing" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [ragnarok, norse mythology, myths in ink, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-30T21:30:00+05:30"    # Wed 30 Dec 2026, 9:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Myths in Ink: World Mythology Stories"
+captions: []
+video:
+  build_once: uploads/myths-ragnarok-short2.built.json
+expect:
+  duration_s: 41.1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: d58571755beec074161844264319d1826e9fec5db059df181af9df463d37d49f

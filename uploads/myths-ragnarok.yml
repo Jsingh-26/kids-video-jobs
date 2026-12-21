@@ -1,0 +1,86 @@
+# Myths in Ink, film 2: Ragnarok. Built and checked by "Build + Gemini review: ragnarok" run 50852032772 (films/ragnarok on branch claude/project-thread-cdt8e4); deterministic checks pass and Gemini passed every chapter and all three Shorts.
+# Slot Sun 27 Dec 2026, 9:30 PM IST (Dec 17: Myths in Ink already had a film this week, so Ragnarok goes next week).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Ragnarok: The Whole Story of the Norse End of the World"
+description: |
+  The Norse gods are told exactly how they will die. This is Ragnarok told whole and in order: Balder's dreams and death, Loki bound, three winters with no summer, the wolf that swallows the sun, the ship made of dead men's nails, the last battle, the fire, and the green earth that rises afterwards.
+
+  Along the way: who is actually telling this story, which famous details come from only one source, and how much of the ending is Christian. Drawn in ink and watercolour.
+
+  CHAPTERS
+  0:00 The gods are told how they will die
+  0:25 What this film does, and its sources
+  1:11 Balder's Dreams
+  3:55 Let Hel Hold What She Has
+  6:48 The Wolf Age
+  9:42 The Field of Vigrid
+  12:05 Three Tellings
+  14:30 The Green Earth
+  17:45 What it was for
+
+  SOURCES
+  Voluspa (The Seeress's Prophecy), Baldrs draumar (Balder's Dreams) and Vafthrudnismal (The Lay of Vafthrudnir), from the Poetic Edda. Quoted in the translation of Henry Adams Bellows (1923), with his stanza numbers.
+  https://sacred-texts.com/neu/poe/poe03.htm
+  https://sacred-texts.com/neu/poe/poe13.htm
+  https://sacred-texts.com/neu/poe/poe05.htm
+  Snorri Sturluson, Edda (c. 1220), Gylfaginning chapters 49-53: retold in our own words, not quoted.
+  Saxo Grammaticus, Gesta Danorum, Book 3 (c. 1200), for the other version of Balder's death.
+  Manuscripts: Codex Regius, GKS 2365 4to (c. 1270); Hauksbok, AM 544 4to (14th century).
+  Stones: the Gosforth Cross, Cumbria (c. 920-950); the cross-slab at Kirk Andreas, Isle of Man ("Thorwald's Cross").
+  Terry Gunnell and Annette Lassen (eds.), The Nordic Apocalypse: Approaches to Voluspa and Nordic Days of Judgement (Brepols, 2013).
+  John McKinnell, "Voluspa and the Feast of Easter", Alvissmal 12 (2008).
+  Bo Graslund and Neil Price, "Twilight of the gods? The 'dust veil event' of AD 536 in critical perspective", Antiquity 86 (2012), 428-443.
+  John Lindow, Norse Mythology: A Guide to the Gods, Heroes, Rituals, and Beliefs (Oxford, 2001).
+
+  A note on certainty: nobody knows when the Seeress's Prophecy was composed; "around the year 1000" is a common estimate, not a fact. The figures on the Gosforth and Kirk Andreas stones carry no names; the readings given here are the usual ones. The stanza about the "mighty lord" survives only in Hauksbok. The link between the great winter and the cold years after 536 is a hypothesis. In the narration Bellows's Baldr, Othin and Hoth are spoken as Balder, Odin and Hod. If you can correct anything here, please tell us in the comments.
+
+  Written and drawn for Myths in Ink. Every picture in this film is drawn by code, stroke by stroke; no AI-generated images.
+  Narration: a synthetic voice (Google Gemini text-to-speech, voice "Charon"), reading a script written and fact-checked for this film.
+
+  MUSIC
+  "Lightless Dawn" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  "Long Note Four" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  "Ossuary 6 - Air" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  "Echoes of Time v2" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  "Dark Times" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  "Winter Reflections" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  "Healing" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [Ragnarok, Norse mythology, Ragnarok explained, Odin, Thor, Loki, Baldr, Fenrir, Voluspa, Poetic Edda, Prose Edda, Snorri Sturluson, Norse myths explained, mythology documentary, Myths in Ink]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-27T21:30:00+05:30"    # Sun 27 Dec 2026, 9:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Myths in Ink: World Mythology Stories"
+thumbnail: uploads/myths-ragnarok.jpg
+captions:
+  - {file: uploads/myths-ragnarok.en.srt, language: en, name: English}
+video:
+  build_once: uploads/myths-ragnarok.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 1171.4
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 79b8a70f717bbdad77e8fd851b5a846d01d77bb40db1cbbd0bcc9ee7cfa32ab5

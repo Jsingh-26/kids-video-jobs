@@ -1,0 +1,25 @@
+# Myths in Ink, Short 1 from film 2 (Ragnarok). Built and checked by "Build + Gemini review: ragnarok" run 50852032772 (films/ragnarok on branch claude/project-thread-cdt8e4); deterministic checks pass and Gemini passed every chapter and all three Shorts.
+# Slot Mon 28 Dec 2026, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Odin knew exactly how he would die #shorts"
+description: |
+  He woke a dead woman to ask, and she told him. He rode out anyway. From our film "Ragnarok: The Whole Story of the Norse End of the World". Sources: Baldrs draumar; Voluspa 28-29, 53; Vafthrudnismal 52-53 (tr. H. A. Bellows, 1923). #Ragnarok #NorseMythology #MythsInInk
+
+  Music: "Lightless Dawn" Kevin MacLeod (incompetech.com); "Long Note Four" Kevin MacLeod (incompetech.com); "Ossuary 6 - Air" Kevin MacLeod (incompetech.com); "Echoes of Time v2" Kevin MacLeod (incompetech.com); "Dark Times" Kevin MacLeod (incompetech.com); "Winter Reflections" Kevin MacLeod (incompetech.com); "Healing" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [ragnarok, norse mythology, myths in ink, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-28T21:30:00+05:30"    # Mon 28 Dec 2026, 9:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Myths in Ink: World Mythology Stories"
+captions: []
+video:
+  build_once: uploads/myths-ragnarok-short1.built.json
+expect:
+  duration_s: 39.1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 2c9e56c3b1fa71c330413a25057177a27cc39123d318844c3631561616f05560

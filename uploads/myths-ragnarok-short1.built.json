@@ -1,0 +1,11 @@
+{
+ "video": "myths-ragnarok-short1",
+ "run_id": 50852032772,
+ "artifact": "ragnarok-for-review",
+ "built_at": "2026-12-21 16:57:29 UTC",
+ "source": "Build + Gemini review: ragnarok (checks passed; Gemini passed every chapter and Short)",
+ "film": "out/short1.mp4",
+ "files": {
+  "out/short1.mp4": "2c9e56c3b1fa71c330413a25057177a27cc39123d318844c3631561616f05560"
+ }
+}
