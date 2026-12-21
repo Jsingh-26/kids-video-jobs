@@ -1,0 +1,16 @@
+00:00.00  S01  Waves through 00:06.0
+00:02.00  S01  Rigging creak
+00:04.00  S01  Distant gull
+00:06.00  S02  Hold ambience
+00:06.50  S02  Wood creak
+00:08.00  S02  Dull copper clink
+00:11.00  S03  Storm surf
+00:12.00  S03  Thunder
+00:14.00  S03  Big wave
+00:15.50  S03  Hard crash
+00:15.82  S03  Cut to black, silence until 00:16.0
+00:16.00  S04  Muffled underwater boom
+00:17.42  S04  Silence until 00:19.0
+00:19.00  S04  Low hum
+00:23.00  S05  Low drum
+00:25.00  S05  Shimmer, tail to 00:30.0

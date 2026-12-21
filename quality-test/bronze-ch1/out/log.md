@@ -90,3 +90,32 @@ expected=1
 - 22:26 Rebuild 4: {"label": "ue-rebuild4", "free_gb_before": 5.2, "status": "done", "rc": 0, "seconds": 48.4, "peak_tree_gb": 4.09, "free_gb_after": 5.2}
 - 22:26 S04 still v4: {"label": "ue-still-S04d", "free_gb_before": 5.2, "status": "done", "rc": 0, "seconds": 30.2, "peak_tree_gb": 3.76, "free_gb_after": 5.6}
 - 22:27 S04 v4 (now out/stills/S04_unreal_still.jpg; v1-v3 kept): shaft 9 deg pale warm white, intensity 76, scattering 2.5; fog 0.16. Frame reads underwater green-blue, beam reads as a beam, clean top water column, no sand edge, middle ingot in the beam reads as copper. Left as is: the two outer ingots in shadow go greenish-brown (plausible underwater, less copper); sand floor dark. Rebuild 48 s / 4.09 GB, still 30 s / 3.76 GB. Codex for this fix: 2 resumes.
+
+## Scope change, 23:40: stills-ok.md (commit 3a7f168) cuts the test to a 30 s opener (S01 0-6, S02 6-11, S03 11-16, S04 16-23, S05 23-30). Route 1 painted (ChatGPT + WebGL), route 2 3D (Unreal look pass, clips, S02 EEVEE), S04 engine comparison, Codex SFX bed.
+- 23:41 Step p5-hold-plate (1 images: S02 ) start. Usage: 5h 67% left (resets 22 Dec 02:00) | weekly 94% left (resets 27 Dec 15:25). Free RAM 3.7 GB.
+- 23:41 Codex step p6-unreal-look start (resume 01a29951-0b8e-7242-8fa9-651ca1dfb07e). Usage: usage n/a. Free RAM 3.5 GB.
+- 23:41 Codex step p7-webgl start. Usage: 5h 66% left (resets 22 Dec 02:00) | weekly 94% left (resets 27 Dec 15:25). Free RAM 3.2 GB.
+- 23:41 Codex step p8-blender-cpp start. Usage: 5h 64% left (resets 22 Dec 02:00) | weekly 94% left (resets 27 Dec 15:25). Free RAM 2.8 GB.
+- 23:41 Codex step p9-sfx start. Usage: 5h 64% left (resets 22 Dec 02:00) | weekly 94% left (resets 27 Dec 15:25). Free RAM 2.8 GB.
+- 23:42 p5-hold-plate done (rc 0) in 1 min, 1 images generated (thread 01a299cc-d500-7573-83f6-6d7639afe989). Usage after: 5h 61% left (resets 22 Dec 02:00) | weekly 93% left (resets 27 Dec 15:25).
+- 23:42 S02 hold plate review: oxhide ingots with four ears, dull copper, lantern catches edges, tin ingots and amphorae right; style leans painterly-photoreal rather than etched. Images used: 20 of 24.
+- 23:43 Codex step p9-sfx done (rc 0) in 1 min, 0 images. Usage after: 5h 57% left (resets 22 Dec 02:00) | weekly 93% left (resets 27 Dec 15:25).
+- 23:43 Codex step p5b-hold-etched start (resume 01a299cc-d500-7573-83f6-6d7639afe989). Usage: 5h 59% left (resets 22 Dec 02:00) | weekly 93% left (resets 27 Dec 15:25). Free RAM 2.6 GB.
+- 23:44 Codex step p7-webgl done (rc 0) in 3 min, 0 images. Usage after: 5h 52% left (resets 22 Dec 02:00) | weekly 92% left (resets 27 Dec 15:25).
+- 23:46 Codex step p5b-hold-etched done (rc 0) in 2 min, 0 images. Usage after: 5h 47% left (resets 22 Dec 02:00) | weekly 91% left (resets 27 Dec 15:25).
+- 23:46 S02 hold plate redone in etched style at the owner's request (ink contours, cross-hatching, navy shadows), same composition; painterly version kept as S02_v1. Images used: 21 of 24.
+- 23:47 Codex step p6-unreal-look done (rc 0) in 5 min, 0 images. Usage after: 5h 44% left (resets 22 Dec 02:00) | weekly 91% left (resets 27 Dec 15:25).
+- 23:49 Codex step p8-blender-cpp done (rc 0) in 7 min, 0 images. Usage after: 5h 41% left (resets 22 Dec 02:00) | weekly 90% left (resets 27 Dec 15:25).
+- 23:52 WebGL S01 skipped by RAM gate (2.6 then 2.5 GB). ChatGPT.exe (Codex desktop app) had reopened at 1.07 GB; closed again as the owner asked earlier. Free RAM now 3.4 GB.
+
+### Route 1 Painted done, 23:56
+WebGL/Three.js 2.5D parallax, headless Chrome 159, 1920x1080 24 fps (render s per s of footage; peak RAM of the Chrome tree):
+| Shot | Source | Frames | Render s | s per s | Peak RAM |
+|---|---|---|---|---|---|
+| S01 | C01 | 144 | 32.1 | 5.35 | 0.99 GB |
+| S02 | S02 hold plate (etched) | 120 | 28.8 | 5.75 | 1.03 GB |
+| S03 | C03 | 120 | 25.0 | 5.00 | 0.98 GB |
+| S04 | C02 | 168 | 38.3 | 5.47 | 0.98 GB |
+| S05 | kinetic title | 168 | 31.5 | 4.50 | 0.93 GB |
+Review: date 'c. 1320 BCE' fades in at 0:03; S03 cuts to black at 4.5 s local; S04 tilt and falling silt work; title gold and crisp (Palatino Linotype). Weak spot: S02 lateral dolly is very small. opener_painted.mp4 = 5 shots + Codex SFX bed, 30.0 s, 29 MB.
+Sound bed (Codex, numpy synthesis): opener_sfx.wav 30.0 s, 48 kHz stereo, peak -3.0 dBFS, hits per cues.txt.
