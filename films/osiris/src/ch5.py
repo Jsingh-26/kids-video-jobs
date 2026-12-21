@@ -1071,12 +1071,26 @@ def shots(TM):
         brx, bry = tr['branch']
         path = [(1000, b - 300), (1080, b - 470), (1180, b - 560), (brx, bry + 10)]
 
+        tm = 0.55        # fix (build 1 review): the woman draws in to a point as the kite opens out of it
+        kc = np.array([1000.0, b - 300.0])
+
         def kite(u):
             if u < tk:
                 return WL.fig_items(woman(), 32)
+            if u < tk + tm:
+                k = ss((u - tk) / tm)
+                out = []
+                if k < 0.92:
+                    w_ = woman()
+                    sc_ = 1.0 - k
+                    mv = lambda P: kc + (np.asarray(P, float) - kc) * sc_
+                    w_ = dict(w_, parts=[(mv(P), g, r, t) for P, g, r, t in w_['parts']],
+                              details=[mv(d) for d in w_['details']])
+                    out += WL.fig_items(w_, 32)
+                return out + PR.kite_dyn(u, 1000, b - 300, 0.08 + 0.72 * k, 1, 'fly', 1.6, layer=40)
             if u < tf + 1.6:
-                return PR.kite_dyn(u, 1000, b - 300, 0.8, -1, 'fly', 1.6, path=path, t0=tk + 0.1,
-                                   dur=max(1.2, tf + 1.6 - tk), layer=40)
+                return PR.kite_dyn(u, 1000, b - 300, 0.8, -1, 'fly', 1.6, path=path, t0=tk + tm,
+                                   dur=max(1.2, tf + 1.6 - tk - tm), layer=40)
             return PR.dyn(PR.kite_fig('perch'), brx, bry + 10, 0.8, -1, 0.0, 40)
 
         def puff(u):
@@ -1126,23 +1140,55 @@ def shots(TM):
         H = 400
         hob = WL.rig(x=600, yb=wl + 40, H=H, face=1, head='falcon')
         seb = WL.rig(x=1320, yb=wl + 40, H=H, face=-1, head='set')
-        hippo = lambda x, f, u: PR.hippo_dyn(u, x, wl, 1.3, f, ts + 0.4, 2.2, 40)
+        # fix (build 1 QC pop at 1009.42): the gods sink under the water as the two hippos rise out of it (0.6 s),
+        # and the water in front of the gods fades into the river behind it, instead of a one-frame swap
+        tm = 0.6
+
+        def hippo(x, f, u):
+            if u < tt + tm:
+                k = ss((u - tt) / tm)
+                return PR.hippo_dyn(u, x, wl + (1 - k) * 140, 1.3, f, ts + 0.4, 2.2, 33)
+            return PR.hippo_dyn(u, x, wl, 1.3, f, ts + 0.4, 2.2, 40)
+
+        def sunk(b_, L, u):
+            fig = b_()
+            if u <= tt:
+                return WL.fig_items(fig, L)
+            dy = ss((u - tt) / tm) * H * 1.05
+            mv = lambda P: np.asarray(P, float) + (0.0, dy)
+            its = WL.fig_items(dict(fig, parts=[(mv(P), g, r, t_) for P, g, r, t_ in fig['parts']],
+                                    details=[mv(d) for d in fig['details']]), L)
+            out, ycut = [], wl + 6          # only what is still above the water shows
+            for it in its:
+                if it[0] == 's':
+                    out += [(it[0], q) + tuple(it[2:]) for q in ink2.clip_below(np.asarray(it[1], float), ycut)
+                            if len(q) > 1]
+                elif it[0] in ('f', 'w', 'k', 'q'):
+                    q = ink2.clip_poly_below(np.asarray(it[1], float), ycut)
+                    if q is not None:
+                        out.append((it[0], q) + tuple(it[2:]))
+                else:
+                    out.append(it)
+            return out
+
         def ho(u):
-            return WL.fig_items(hob(), 30) if u < tt else hippo(640, 1, u)
+            return (sunk(hob, 30, u) if u < tt + tm else []) + (hippo(640, 1, u) if u >= tt else [])
+
         def se(u):
-            return WL.fig_items(seb(), 32) if u < tt else hippo(1280, -1, u)
+            return (sunk(seb, 32, u) if u < tt + tm else []) + (hippo(1280, -1, u) if u >= tt else [])
         _wlabel(sk, 'Horus', 600, 300, tt + 0.3)
         _wlabel(sk, 'Set', 1300, 300, tt + 0.3)
         S.cam = drift(1.0, (960, 560), 1.06, (960, 580), S.dur)
         hud = score_hud(S, caps=[('three months under', 960, 400, 56, 'serif_i', 'mm', ts + 0.2)])
 
-        def cover(u):        # the water in front of the gods' legs before they turn
-            if u >= tt:
+        def cover(u):        # the water in front of the gods' legs before they turn (fades out after they sink)
+            a = 1.0 - max(0.0, min(1.0, (u - tt - tm) / 0.5))
+            if a <= 0.0:
                 return []
-            return [('f', _rect(-160, wl + 6, 2080, BOT - 30), 1.0, 35),
-                    ('w', _rect(-160, wl + 6, 2080, BOT - 30), tuple(PAPYRUS), 0.8, 35),
-                    ('w', _rect(-160, wl + 6, 2080, BOT - 30), (130, 140, 130), 0.45, 35.1)] + \
-                   [('s', P, 1.4, 0.6, 35.3) for P in WL.water(-150, 2070, wl + 10, BOT - 32, amp=6, per=26, gap=13)]
+            return [('f', _rect(-160, wl + 6, 2080, BOT - 30), a, 35),
+                    ('w', _rect(-160, wl + 6, 2080, BOT - 30), tuple(PAPYRUS), 0.8 * a, 35),
+                    ('w', _rect(-160, wl + 6, 2080, BOT - 30), (130, 140, 130), 0.45 * a, 35.1)] + \
+                   [('s', P, 1.4, 0.6 * a, 35.3) for P in WL.water(-150, 2070, wl + 10, BOT - 32, amp=6, per=26, gap=13)]
         _finish(S, hud, ho, se, cover)
     add(T.ps(61) - 0.25, d524, '524 two hippopotamuses, three months under', 75)
 

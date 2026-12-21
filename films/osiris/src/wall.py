@@ -107,11 +107,16 @@ def _sm(P, closed=True):
     return smooth(*P)
 
 
+ARM_OPEN = 140.0        # fix (build 1 review, Gemini): every bent arm opens to at least this elbow angle (deg)
+ARM_OPEN_WRITE = 128.0  # a scribe's arms (palette and pen) and a king's (crook and flail) stay a little closer
+
+
 def _arm(S, Hd, l1, l2, w0, w1, tight=False):
-    """a soft curved arm: shoulder S to hand Hd, elbow bending down (never square). Returns (poly, hand_pt)."""
+    """a soft curved arm: shoulder S to hand Hd, elbow bending down (never square). Returns (poly, hand_pt).
+    tight: False (open to ARM_OPEN), 'write' (open to ARM_OPEN_WRITE) or True (bound / carrying: left as posed)"""
     S, Hd = _A(S), _A(Hd)
-    if not tight:
-        Hd = open_hand(S, Hd, l1, l2, 118.0, raised_only=False)
+    if tight is not True:
+        Hd = open_hand(S, Hd, l1, l2, ARM_OPEN_WRITE if tight == 'write' else ARM_OPEN, raised_only=False)
     E = ik_elbow(S, Hd, l1, l2)
     path = smooth(S, E, Hd, n=8)
     d = Hd - E
@@ -358,7 +363,8 @@ def eg_figure(x, yb, H, face=1, head='human', crown=None, sex='m', pose='stand',
             S = (0.0, 0.8) if nm == 'b' else (0.02, 0.8)
             g = z - 0.5 - (0.1 if nm == 'b' else 0)
         Sw, Hw = L([S], dv)[0], L([Hd_], dv)[0]
-        tight = pose in ('bound', 'carry', 'write')
+        tight = True if pose in ('bound', 'carry') else ('write' if (pose == 'write' or hold == 'crook_flail')
+                                                         else False)
         A, Hp, hand = _arm(Sw, Hw, 0.165 * H, 0.15 * H, 0.042 * H, 0.026 * H, tight)
         parts.append(_part(A, g, skin, 'arm_' + nm))
         parts.append(_part(hand, g, skin, 'arm_' + nm))

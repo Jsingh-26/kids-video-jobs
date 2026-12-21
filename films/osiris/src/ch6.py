@@ -608,7 +608,22 @@ def shots(TM):
                                       b['prow'][1] + 2, s=1.2, face=1, layer=60, period=1.6)
         storm = an['dyn']['storm']
         tw = an['dyn']['twinkle']
-        st = lambda u: storm(u) if u > tt - 0.1 else []
+        bolts = an.get('bolts', [])
+
+        def st(u):
+            # fix (build 1 QC pops 1158.5-1159.9): the rain comes in over 0.6 s and the lightning is a soft, brief
+            # glow that swells and fades (about half a second) instead of a hard on/off flash
+            if u <= tt - 0.1:
+                return []
+            k = min(1.0, (u - tt + 0.1) / 0.6)
+            out = [it[:3] + (it[3] * k,) + it[4:] for it in storm(u) if it[0] == 's']
+            fl = max(0.0, (math.sin(u * 3.1) - 0.7) / 0.3)
+            fl = fl * fl * (3 - 2 * fl) * k
+            if fl > 0.01:
+                L_ = storm.__defaults__[0] if storm.__defaults__ else 9
+                for (bx_, by_) in bolts:
+                    out.append(('w', ellpoly(bx_, by_ + 160, 380, 260, 20), ink2.GLOW, 0.4 * fl, L_))
+            return out
         S.cam = _cam([(0.0, (1.3, 960, 820)), (S.t(W_(70, 'into the sky')) + 0.6, (1.22, 990, 560)),
                       (S.dur, (1.15, 990, 540))])
         S.night = 0.74
@@ -813,7 +828,8 @@ def shots(TM):
         i0 = len(sk.items)
         WL.wall_slab(sk, rect, -6, 0.7, seed=14)
         _pre(sk, i0)
-        WL.text_columns(sk, 340, 190, 1580, 560, 22, 'dash', tk - 0.3, 1.2, seed=3)
+        # fix (build 1 QC: frozen 4 s): the columns of spells fill in one after another through the whole hold
+        WL.text_columns(sk, 340, 190, 1580, 560, 22, 'dash', tk - 0.3, max(1.2, to - 2.4 - tk), seed=3)
         sk.on(10)
         ch6_sarcophagus(sk, 960, 860, 760, tk + 0.4, 1.0)
         _txt(sk, "a king's burial chamber, c. 2350 BCE", 960, 970, 44, tk + 0.6, font='serif_i', L=12)
@@ -825,7 +841,7 @@ def shots(TM):
         sk.on(30)
         bx0, bx1, yl = ch6_roll(sk, 3240, 220, 4300, 820, tp - 1.0, 1.4, tn, tb)
         _txt(sk, 'a Book of the Dead, from c. 1550 BCE', 3770, 910, 44, tp - 0.2, font='serif_i', L=32)
-        S.cam = _cam([(0.0, (1.0, 960, 540)), (to - 2.2, (1.0, 960, 540)), (to - 1.2, (1.0, 2320, 540)),
+        S.cam = _cam([(0.0, (1.0, 960, 540)), (to - 2.2, (1.09, 960, 520)), (to - 1.2, (1.0, 2320, 540)),
                       (tp - 1.8, (1.0, 2320, 540)), (tp - 0.8, (1.0, 3720, 520)), (tn, (1.05, 3740, 520)),
                       (S.dur, (1.22, 3600, 600))])
         hud = ch6_hud(None)

@@ -237,6 +237,12 @@ def soften_fades(items):
             need = 0.6 if area > 150000 else 0.3 if area > 20000 else 0.0
             if it[-1] < need:
                 it = it[:-1] + (need,)
+        elif it[0] == 'f' and it[-1] < 0.4 and len(it[1]) > 2:
+            # fix (build 1 QC pops): a big paper panel (an inset's mount, a page) squeezed into a frame or two
+            # popped in; it fades in over 0.4 s. Figure-sized fills keep their timing (no see-through figures).
+            P = np.asarray(it[1], float)
+            if float(np.ptp(P[:, 0]) * np.ptp(P[:, 1])) > 300000:
+                it = it[:-1] + (0.4,)
         elif it[0] == 't' and it[-1] > (0.6 if it[1].get('size', 60) < 52 else 0.9):
             # small lettering (references, subtitles, labels) letters itself in 0.6 s at most: a slow wipe of a small
             # line reads as a cut-off word to anyone who looks mid-way

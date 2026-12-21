@@ -931,9 +931,9 @@ def shots(TM):
                         WL.offering_table(cx - 150, base, (base - y0) * 0.3, z=10)]
             WL.sink(sk, figs, t + 0.3, 1.5)
         pts = [S.t(W_(27, nm)) for nm in names]
-        S.cam = _cam([(0.0, (1.3, 780, 545)), (pts[1] - 0.2, (1.3, 780, 545)), (pts[1] + 0.6, (1.3, 960, 545)),
-                      (pts[2] - 0.2, (1.3, 960, 545)), (pts[2] + 0.6, (1.3, 1140, 545)),
-                      (S.dur, (1.02, 960, 545))])
+        # fix (build 1 QC pop at 428.96): the three names come within 1.7 s, so the stepped pans squeezed into a
+        # 0.08 s jump; now one continuous eased move from the first wall across to the third
+        S.cam = _cam([(0.0, (1.3, 780, 545)), (pts[1] - 0.3, (1.3, 800, 545)), (S.dur, (1.12, 1060, 545))])
         S.night = 0.0
         hud = ch2_hud(None)
         _finish(S, hud)

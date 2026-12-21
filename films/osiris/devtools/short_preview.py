@@ -48,6 +48,7 @@ def short_img(args):
     S = next(x for x in shorts.SHORTS if x['name'] == name)
     if name not in _P:
         P = shorts.plan(S)
+        P['fin_src'] = film_frame        # a 'finished' shot's last picture, drawn here instead of read from film.mp4
         _P[name] = (P, film_frame(P['t_cov']) if P['t_cov'] is not None else None)
     P, cov = _P[name]
     t = film_time(S, tc)

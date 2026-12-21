@@ -829,8 +829,8 @@ def _common_pose(sp, p, t=1.0, stride=0.0, lift=(0.0, 0.0)):
         sp.update(legs=_seated_legs(sp), dy=28.0, block_seat=-84.0, arm_n=_A((34, -142), 'grip'),
                   arm_f=_A((28, -150), 'grip'))
     elif p == 'kneel':
-        sp.update(legs=_legs_kneel(sp.gx or 1.0), dy=56.0, bow=0.12, tilt=0.12, arm_n=_A((56, -100), 'open', wrist=0.3),
-                  arm_f=_A((44, -96), 'open'))
+        sp.update(legs=_legs_kneel(sp.gx or 1.0), dy=56.0, bow=0.12, tilt=0.12, arm_n=_A((74, -86), 'open', wrist=0.3),
+                  arm_f=_A((62, -82), 'open'))   # fix (build 1, shot 122): hands lower and out, elbows ~140 deg
     elif p == 'bend':
         sp.update(stride=0.35, lift=(0, 0), bow=0.2 + 0.45 * tt, tilt=0.2 + 0.15 * tt,
                   arm_n=_A((70 + 10 * tt, -126 + 30 * tt), 'open', wrist=0.4), arm_f=_A((56 + 8 * tt, -120 + 28 * tt), 'open'),

@@ -54,9 +54,14 @@ SHORTS = [
     # hook = the cold open (the murder, and the silence); payoff = p77 (why the Egyptians would not write it down)
     dict(name='short1', hook=['THE MURDER EGYPT', 'NEVER WROTE DOWN'], sub=None,
          segs=[(T.ps(1) - 0.3, T.pe(3) + 0.5), (T.ps(77) - 0.2, T.pe(77) + 0.6)], last_part=77,
-         title='The Murder Ancient Egypt Refused to Write Down'),
+         title='The Murder Ancient Egypt Refused to Write Down',
+         # fix (Gemini, build 1): 006 starts on near-blank stone as its columns are ruled; in the Short it shows its
+         # finished wall from its first frame (with a slow push in so it never freezes)
+         finished=('006',)),
 ]
 END = 3.0
+HOOK_OUT = (4.0, 4.8)  # fix (Gemini, build 1): the hook text fades out over these Short-clock seconds, then plain paper
+FIN_PUSH = 0.05        # a 'finished' shot pushes in this much over its stretch
 COVER = 1.2          # seconds the finished first picture shows before the live drawing
 WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'calendar', 'tree', 'ticks', 'lines',
               'book', 'desk', 'frieze', 'title', 'leaf', 'table', 'roundel')
@@ -194,6 +199,7 @@ def plan(S):
         off += b - a
     fh, fsub = font('EBGaramond[wght].ttf', 72, True), font('EBGaramond-Italic[wght].ttf', 34)
     base = Image.new('RGB', (W, H), PAPER)
+    plain = np.asarray(base, np.float32).copy()
     d = ImageDraw.Draw(base)
     centered(d, 245, S['hook'][0], fh, INK)
     centered(d, 325, S['hook'][1], fh, INK)
@@ -209,25 +215,45 @@ def plan(S):
     if layout(first)[0] == 'wide':
         # a card or table that builds up is the point of its opening: no finished cover (Gemini read it as a flash)
         t_cov = None
-    return dict(segs=segs, caps=caps, base_arr=np.asarray(base, np.float32), pic_top=500 if S['sub'] else 470,
+    fin = {}
+    for sid in S.get('finished', ()):
+        sh = next((x for x in F if x.name.startswith(sid + ' ')), None)
+        if sh is not None:
+            fin[sid] = (sh.end - 0.12, sh.start, sh.end)     # the shot's last moment = its finished picture
+    return dict(segs=segs, caps=caps, base_arr=np.asarray(base, np.float32), plain_arr=plain, fin=fin, fin_fr={},
+                fin_src=None, pic_top=500 if S['sub'] else 470,
                 fcap=font('EBGaramond[wght].ttf', 74, True), t_cov=t_cov, cover=S.get('cover', COVER),
                 dissolve=S.get('dissolve', 0.25), push=S.get('push', 0.0), facts={})
 
 
 def short_frame(P, t, tc, fr, cover_fr=None):
     """one 1080x1920 frame of a Short: t is the film time of fr, tc the Short's own clock (captions follow it)"""
+    h0, h1 = HOOK_OUT
+    ha = 1.0 - min(1.0, max(0.0, (tc - h0) / (h1 - h0)))          # the hook text's strength
+    base = P['base_arr'] if ha >= 1.0 else P['plain_arr'] if ha <= 0.0 else \
+        P['plain_arr'] + (P['base_arr'] - P['plain_arr']) * ha
+
     def placed(frame, ft, zoom=1.0):
         pic, y0, kind = picture(frame, myth.shot_at(ft), ft, P['pic_top'], zoom)
         P['facts'][kind] = (y0, y0 + pic.shape[0])
-        return place(P['base_arr'], pic, y0)
+        return place(base, pic, y0)
+    sid = myth.shot_at(t).name[:3]
+    fz = 1.0
+    if sid in P.get('fin', {}):
+        t_fin, s0, s1 = P['fin'][sid]
+        if sid not in P['fin_fr'] and P.get('fin_src') is not None:
+            P['fin_fr'][sid] = P['fin_src'](t_fin)
+        if sid in P['fin_fr']:
+            fr = P['fin_fr'][sid]
+            fz = 1.0 + FIN_PUSH * min(1.0, max(0.0, (t - s0) / max(1e-6, s1 - s0)))
     if cover_fr is not None and tc < P['cover']:
         a = min(1.0, max(0.0, (tc - (P['cover'] - P['dissolve'])) / max(1e-6, P['dissolve'])))
         zoom = 1.0 + P['push'] * (1.0 - tc / P['cover'])           # a slow pull back to the film's own framing
         img = placed(cover_fr, P['t_cov'], zoom)
         if a > 0:
-            img = img * (1 - a) + placed(fr, t) * a
+            img = img * (1 - a) + placed(fr, t, fz) * a
     else:
-        img = placed(fr, t)
+        img = placed(fr, t, fz)
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     dd = ImageDraw.Draw(im)
     for txt, a, b in P['caps']:
@@ -267,6 +293,7 @@ def make(S):
                            stdin=subprocess.PIPE)
     t_cov = P['t_cov']
     cover = next(frames(os.path.join(D, 'film.mp4'), t_cov, 0.2)) if t_cov is not None else None
+    P['fin_src'] = lambda tf: next(frames(os.path.join(D, 'film.mp4'), tf, 0.2))
     def seg_frames():
         off = 0.0
         for a, b in segs:

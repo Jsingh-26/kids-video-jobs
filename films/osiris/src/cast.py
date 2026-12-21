@@ -772,6 +772,8 @@ def _is_square(th, phi):
 # holds something close against the chest, with the elbow low and in.
 BAND_LO, BAND_HI = 70.0, 124.0
 NEAR_PHI = 50.0            # a hand on the body is allowed a folded elbow only with the upper arm hanging this low
+NEAR_TH = 76.0             # film 3 fix round (Gemini, ch1 122): ... and only when truly folded in against the body;
+                           # a hanging upper arm with the forearm held out level (about 90 deg) is the banned L
 ELBOW_LOG = None           # a list to append (theta, phi, near) of every arm drawn (the film-wide elbow scan)
 
 
@@ -779,7 +781,7 @@ def _elbow_bad(th, phi, near):
     if _is_square(th, phi) and not near:
         return True
     if BAND_LO <= th <= BAND_HI:
-        return not (near and phi >= NEAR_PHI)
+        return not (near and phi >= NEAR_PHI and th < NEAR_TH)
     return False
 
 

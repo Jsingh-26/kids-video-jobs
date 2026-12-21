@@ -1017,7 +1017,7 @@ def d123_chest(TM):
         sk.on(20)
         sk.at(0.0)
         sk.glow(ellpoly(cx, cy - 140, 760, 300), a=0.5, dur=0.6)
-        _place(sk, 'man', 'bow', cx - 400, fl_ + 20, 1.05, 1, t0=0.2, dur=1.0, layer=30, variant=1)
+        _place(sk, 'man', 'teach', cx - 400, fl_ + 20, 1.05, 1, t0=0.2, dur=1.0, layer=30, variant=1)  # fix: open gesture, not the stiff bow
         _place(sk, 'man', 'stand', cx + 400, fl_ + 20, 1.05, -1, t0=0.5, dur=1.0, layer=32, variant=2)
         B = PE.chest(sk, cx, cy + 30, 1.0, 1, t0=max(1.0, t_c), dur=1.6, layer=50,
                      state='closed')

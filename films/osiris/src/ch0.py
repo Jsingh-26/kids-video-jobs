@@ -369,7 +369,7 @@ def shots(TM):
     # ---------------------------------------------------------------- 005 the desk, Plutarch's page
     def s005(S):
         sk = S.sk
-        an = SE.set_desk_eg(sk, 'desk', t0=0.0, dur=0.7)
+        an = SE.set_desk_eg(sk, 'desk', t0=0.0, pre=True)   # fix (QC pop at the page's arrival): opens on the finished page
         page = an['pages'][1]
         times = (S.t(TM.w(3, 'banquet,')), S.t(TM.w(3, 'the chest,')) + 0.15, S.t(TM.w(3, 'the nails:')) + 0.15)
         ch0_page_pics(sk, page, times, layer=30)
