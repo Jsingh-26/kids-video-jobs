@@ -1,4 +1,5 @@
-"""Build everything and render. usage: scene.py OUT W H SPP FRAMES [key=value ...]   FRAMES: 24 or 1,5,9 or 1-192:4"""
+"""Build everything and render. usage: scene.py OUT W H SPP FRAMES [key=value ...]   FRAMES: 24 or 1,5,9 or 1-192:4
+serve=DIR deadline=EPOCH: ignore SPP and FRAMES order, take jobs from DIR instead (see final.py), so several cards can share one shot"""
 import bpy, sys, math, time, json, numpy as np, os
 from mathutils import Euler
 from util import *; from cfg import *; import motion, hull, rig, crew, sea, sky, spray
@@ -18,7 +19,7 @@ def main(argv):
     spar=hull.build(ship); R=rig.Rig(ship,spar)
     if O.get('crew','1')=='1': crew.build(ship,spar)
     if crew.MEN: [crew.key(f,mo) for f in todo]
-    S=sea.Sea(mo,int(820*q),int(3300*q)); S.prepare(fr); SP=spray.Spray(mo,S.F); sky.world(float(O.get('sky',.12))); sky.coast()
+    S=sea.Sea(mo,int(820*q),int(3300*q)); SP=spray.Spray(mo,S.F); sky.world(float(O.get('sky',.12))); sky.coast()
     sc.render.engine='CYCLES'; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=O.get('dn','1')=='1'; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=8; c.diffuse_bounces=3; c.glossy_bounces=4; c.transmission_bounces=6; c.transparent_max_bounces=24; c.sample_clamp_indirect=6; c.sample_clamp_direct=0; c.blur_glossy=.6; c.caustics_reflective=False
     r=sc.render; r.use_motion_blur=O.get('mb','1')=='1'; r.motion_blur_shutter=.4; r.resolution_x,r.resolution_y=w,h; r.resolution_percentage=100; r.use_persistent_data=False; r.film_transparent=False
     if 'crop' in O: a=[float(v) for v in O['crop'].split('/')]; r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=a[0],a[1],1-a[3],1-a[2]
@@ -28,16 +29,33 @@ def main(argv):
         p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type=dev; p.get_devices(); g=[x for x in p.devices if x.type==dev]
         for x in p.devices: x.use=False
         for k,x in enumerate(g): x.use=k==int(O.get('gpu',0))
-        c.device='GPU'
+        c.device='GPU'; c.denoising_use_gpu=O.get('dngpu','1')=='1'
     if O.get('exr')=='2': sc.view_layers[0].cycles.denoising_store_passes=True
     print('BUILT %.1fs'%(time.time()-t0),flush=True)
-    for f in fr:
-        t=time.time(); S.set(f); R.set(f); SP.set(f); crew.set(f); sc.frame_set(f); t1=time.time(); r.filepath=f'{out}_{f:04d}.png'
+    def one(f,path):
+        t=time.time(); S.fm.clear(); S.prepare([f]); S.set(f); R.set(f); SP.set(f); crew.set(f); sc.frame_set(f); c.seed=f; t1=time.time(); r.filepath=path+'.png'
         if exr:
-            r.filepath=f'{out}_{f:04d}.exr'
+            r.filepath=path+'.exr'
             if exr=='2': r.image_settings.media_type='MULTI_LAYER_IMAGE'; r.image_settings.file_format='OPEN_EXR_MULTILAYER'
             else: r.image_settings.file_format='OPEN_EXR'
             r.image_settings.color_depth='16'
-        bpy.ops.render.render(write_still=True); print('FRAME',f,'set %.1fs render %.1fs'%(t1-t,time.time()-t1),flush=True)
-        S.fm.pop(f,None)
+        bpy.ops.render.render(write_still=True)
+        if not os.path.exists(r.filepath): raise RuntimeError('no picture written for frame %d'%f)
+        print('FRAME',f,'set %.1fs render %.1fs'%(t1-t,time.time()-t1),flush=True); return t1-t,time.time()-t1
+    if 'serve' not in O:
+        for f in fr: one(f,f'{out}_{f:04d}')
+        return
+    D=O['serve']; end=float(O['deadline']); slow=0.; tag=O.get('gpu','0')     # DIR/jobs: lines "id frame samples"; claim one with an exclusive file
+    while time.time()+slow<end and not os.path.exists(D+'/stop'):
+        got=None
+        for l in open(D+'/jobs').read().splitlines():
+            i,f,n=l.split()
+            if os.path.exists(f'{D}/{i}.claim'): continue
+            try: h_=os.open(f'{D}/{i}.claim',os.O_CREAT|os.O_EXCL|os.O_WRONLY); os.write(h_,tag.encode()); os.close(h_)
+            except FileExistsError: continue
+            got=(i,int(f),int(n)); break
+        if not got:
+            if os.path.exists(D+'/closed'): break
+            time.sleep(.5); continue
+        i,f,n=got; c.samples=n; a_,b_=one(f,f'{D}/{i}'); slow=max(slow*.9,(a_+b_)*1.1); json.dump(dict(id=i,frame=f,spp=n,set=round(a_,1),render=round(b_,1),card=tag,at=round(time.time())),open(f'{D}/{i}.tmp','w')); os.replace(f'{D}/{i}.tmp',f'{D}/{i}.done')
 main(sys.argv[1:])

@@ -74,8 +74,12 @@ class Sea:
         s.F=Foam(mo) if mo else None; s.fm={}; s.last=None; s.o=None; s.mat=seamat()
     def prepare(s,frames):
         if not s.F: return
+        def grid(k): z=np.load(f'foam/{k:04d}.npz'); return z['F'].astype(np.float32)/200,z['O'].astype(np.float32)/250
         for f in frames:
-            z=np.load(f'foam/{max(1,f)//2*2:04d}.npz'); s.fm[f]=(z['F'].astype(np.float32)/200,z['O'].astype(np.float32)/250)
+            k=max(1,f)
+            if k%2==0 or k>=NF: s.fm[f]=grid(k//2*2); continue
+            # foam is saved every second frame: meet in the middle, carried along with the water, or it would stutter
+            A,B=grid(k-1),grid(k+1); d=V/FPS/s.F.R; i,j=np.meshgrid(np.arange(s.F.nx),np.arange(s.F.ny),indexing='ij'); s.fm[f]=tuple(np.clip(.5*map_coordinates(a,[i+d[0],j+d[1]],order=3)+.5*map_coordinates(b,[i-d[0],j-d[1]],order=3),0,1.3).astype(np.float32) for a,b in zip(A,B))
     def disp(s,f):
         d,_=ocean.at(t_of(f),s.x,s.y,fade=s.fade,chop=ocean.CHOP); 
         if not s.F: return d
