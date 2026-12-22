@@ -1,0 +1,141 @@
+According        ðˌA spˈQk ɒv əkˈɔːdɪŋ əɡˈɛn.
+Alexander        ðˌA spˈQk ɒv ˌalɪɡzˈɑːndə əɡˈɛn.
+American         ðˌA spˈQk ɒv əmˈɛɹɪkᵊn əɡˈɛn.
+An               ðˌA spˈQk ɒv ɐn əɡˈɛn.
+And              ðˌA spˈQk ɒv ˌand əɡˈɛn.
+Ankara           ðˌA spˈQk ɒv ˈaŋkəɹə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈaŋkəɹə əɡˈɛn.
+Anyone           ðˌA spˈQk ɒv ˈɛnɪwʌn əɡˈɛn.
+Apollo           ðˌA spˈQk ɒv əpˈɒlQ əɡˈɛn.
+Aristobulus      ðˌA spˈQk ɒv ˌaɹɪstˈɒbjʊləs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˌaɹɪstˈɒbjʊləs əɡˈɛn.
+Aristophanes     ðˌA spˈQk ɒv ˌaɹɪstˈɒfəniːz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˌaɹɪstˈɒfəniːz əɡˈɛn.
+Aristotle        ðˌA spˈQk ɒv ˈaɹɪstɒtᵊl əɡˈɛn.
+Arrian           ðˌA spˈQk ɒv əɹˈɪən əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈaɹiən əɡˈɛn.
+Asia             ðˌA spˈQk ɒv ˈAʒə əɡˈɛn.
+Ass              ðˌA spˈQk ɒv ˈas əɡˈɛn.
+Assyria          ðˌA spˈQk ɒv əsˈɪɹɪə əɡˈɛn.
+At               ðˌA spˈQk ɒv ˌat əɡˈɛn.
+Athens           ðˌA spˈQk ɒv ˈaθɪnz əɡˈɛn.
+Bath             ðˌA spˈQk ɒv bˈɑːθ əɡˈɛn.
+Behind           ðˌA spˈQk ɒv bɪhˈInd əɡˈɛn.
+Black            ðˌA spˈQk ɒv blˈak əɡˈɛn.
+British          ðˌA spˈQk ɒv bɹˈɪtɪʃ əɡˈɛn.
+But              ðˌA spˈQk ɒv bˌʌt əɡˈɛn.
+Byzantine        ðˌA spˈQk ɒv bɪzˈantIn əɡˈɛn.
+Canterbury       ðˌA spˈQk ɒv kˈantəbəɹi əɡˈɛn.
+Cause            ðˌA spˈQk ɒv kˈɔːz əɡˈɛn.
+Chaucer          ðˌA spˈQk ɒv ʧˈɔːsə əɡˈɛn.
+Christ           ðˌA spˈQk ɒv kɹˈIst əɡˈɛn.
+Christmas        ðˌA spˈQk ɒv kɹˈɪsməs əɡˈɛn.
+Delphi           ðˌA spˈQk ɒv dˈɛlfI əɡˈɛn.
+Did              ðˌA spˈQk ɒv dˈɪd əɡˈɛn.
+Dionysus         ðˌA spˈQk ɒv dˌIənˈIsəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv dˌIənˈIsəs əɡˈɛn.
+Do               ðˌA spˈQk ɒv dˈuː əɡˈɛn.
+Ears             ðˌA spˈQk ɒv ˈɪəz əɡˈɛn.
+Either           ðˌA spˈQk ɒv ˈIðə əɡˈɛn.
+Empire           ðˌA spˈQk ɒv ˈɛmpIə əɡˈɛn.
+Even             ðˌA spˈQk ɒv ˈiːvᵊn əɡˈɛn.
+Everything       ðˌA spˈQk ɒv ˈɛvɹɪθɪŋ əɡˈɛn.
+Follow           ðˌA spˈQk ɒv fˈɒlQ əɡˈɛn.
+For              ðˌA spˈQk ɒv fˌɔː əɡˈɛn.
+From             ðˌA spˈQk ɒv fɹˌɒm əɡˈɛn.
+Geoffrey         ðˌA spˈQk ɒv ʤˈɛfɹi əɡˈɛn.
+Go               ðˌA spˈQk ɒv ɡˌQ əɡˈɛn.
+Gold             ðˌA spˈQk ɒv ɡˈQld əɡˈɛn.
+Gordian          ðˌA spˈQk ɒv ɡˈɔːdiən əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɡˈɔːdiən əɡˈɛn.
+Gordion          ðˌA spˈQk ɒv ɡˈɔːdiən əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɡˈɔːdiən əɡˈɛn.
+Gordius          ðˌA spˈQk ɒv ɡˈɔːdɪəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ɡˈɔːdiəs əɡˈɛn.
+Great            ðˌA spˈQk ɒv ɡɹˈAt əɡˈɛn.
+Greeks           ðˌA spˈQk ɒv ɡɹˈiːks əɡˈɛn.
+Hawthorne        ðˌA spˈQk ɒv hˈɔːθɔːn əɡˈɛn.
+He               ðˌA spˈQk ɒv hˌiː əɡˈɛn.
+Here             ðˌA spˈQk ɒv hˈɪə əɡˈɛn.
+Herodotus        ðˌA spˈQk ɒv hɪɹˈɒdətəs əɡˈɛn.
+His              ðˌA spˈQk ɒv hˌɪz əɡˈɛn.
+Hot              ðˌA spˈQk ɒv hˈɒt əɡˈɛn.
+How              ðˌA spˈQk ɒv hˌW əɡˈɛn.
+If               ðˌA spˈQk ɒv ˌɪf əɡˈɛn.
+In               ðˌA spˈQk ɒv ɪn əɡˈɛn.
+India            ðˌA spˈQk ɒv ˈɪndɪə əɡˈɛn.
+Ireland          ðˌA spˈQk ɒv ˈIələnd əɡˈɛn.
+It               ðˌA spˈQk ɒv ˌɪt əɡˈɛn.
+King             ðˌA spˈQk ɒv kˈɪŋ əɡˈɛn.
+Korea            ðˌA spˈQk ɒv kəɹˈɪə əɡˈɛn.
+Later            ðˌA spˈQk ɒv lˈAtə əɡˈɛn.
+Listen           ðˌA spˈQk ɒv lˈɪsᵊn əɡˈɛn.
+Look             ðˌA spˈQk ɒv lˈʊk əɡˈɛn.
+Loose            ðˌA spˈQk ɒv lˈuːs əɡˈɛn.
+Macedonia        ðˌA spˈQk ɒv mˌasɪdˈQnɪə əɡˈɛn.
+Make             ðˌA spˈQk ɒv mˌAk əɡˈɛn.
+Marygold         ðˌA spˈQk ɒv mˈAəɹɪɡˌQld əɡˈɛn.    FIX -> ðˌA spˈQk ɒv mˈaɹɪɡQld əɡˈɛn.
+Meanwhile        ðˌA spˈQk ɒv mˈiːnwIl əɡˈɛn.
+Midas            ðˌA spˈQk ɒv mˈIdəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv mˈIdəs əɡˈɛn.
+Midases          ðˌA spˈQk ɒv mˈIdəsɪz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv mˈIdəsɪz əɡˈɛn.
+Mita             ðˌA spˈQk ɒv mˈiːtə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv mˈiːtə əɡˈɛn.
+Most             ðˌA spˈQk ɒv mˈQst əɡˈɛn.
+Mound            ðˌA spˈQk ɒv mˈWnd əɡˈɛn.
+Museum           ðˌA spˈQk ɒv mjuːzˈiːəm əɡˈɛn.
+Nathaniel        ðˌA spˈQk ɒv nəθˈanjᵊl əɡˈɛn.
+No               ðˌA spˈQk ɒv nˈQ əɡˈɛn.
+Nobody           ðˌA spˈQk ɒv nˈQbədi əɡˈɛn.
+Now              ðˌA spˈQk ɒv nˈW əɡˈɛn.
+Of               ðˌA spˈQk ɒv ˌɒv əɡˈɛn.
+Old              ðˌA spˈQk ɒv ˈQld əɡˈɛn.
+Older            ðˌA spˈQk ɒv ˈQldə əɡˈɛn.
+On               ðˌA spˈQk ɒv ˌɒn əɡˈɛn.
+One              ðˌA spˈQk ɒv wˈʌn əɡˈɛn.
+Only             ðˌA spˈQk ɒv ˈQnli əɡˈɛn.
+Or               ðˌA spˈQk ɒv ˌɔː əɡˈɛn.
+Other            ðˌA spˈQk ɒv ˈʌðə əɡˈɛn.
+Others           ðˌA spˈQk ɒv ˈʌðəz əɡˈɛn.
+Ovid             ðˌA spˈQk ɒv ˈɒvɪd əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈɒvɪd əɡˈɛn.
+Pan              ðˌA spˈQk ɒv pˈan əɡˈɛn.
+Peel             ðˌA spˈQk ɒv pˈiːl əɡˈɛn.
+Pennsylvania     ðˌA spˈQk ɒv pˌɛnsɪlvˈAnɪə əɡˈɛn.
+People           ðˌA spˈQk ɒv pˈiːpᵊl əɡˈɛn.
+Persian          ðˌA spˈQk ɒv pˈɜːʃᵊn əɡˈɛn.
+Philadelphia     ðˌA spˈQk ɒv fˌɪlədˈɛlfɪə əɡˈɛn.
+Phrygia          ðˌA spˈQk ɒv fɹˈɪʤɪə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv fɹˈɪʤiə əɡˈɛn.
+Phrygian         ðˌA spˈQk ɒv fɹˈɪʤɪən əɡˈɛn.    FIX -> ðˌA spˈQk ɒv fɹˈɪʤiən əɡˈɛn.
+Phrygians        ðˌA spˈQk ɒv fɹˈɪʤɪənz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv fɹˈɪʤiənz əɡˈɛn.
+Picture          ðˌA spˈQk ɒv pˈɪkʧə əɡˈɛn.
+Prophecies       ðˌA spˈQk ɒv pɹˈɒfɪsiz əɡˈɛn.
+Remember         ðˌA spˈQk ɒv ɹɪmˈɛmbə əɡˈɛn.
+Rodney           ðˌA spˈQk ɒv ɹˈɒdni əɡˈɛn.
+Roman            ðˌA spˈQk ɒv ɹˈQmən əɡˈɛn.
+Santal           ðˌA spˈQk ɒv sˈantal əɡˈɛn.    FIX -> ðˌA spˈQk ɒv sʌntˈɑːl əɡˈɛn.
+Sardis           ðˌA spˈQk ɒv sˈɑːdɪs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv sˈɑːdɪs əɡˈɛn.
+Sargon           ðˌA spˈQk ɒv sˈɑːɡɒn əɡˈɛn.    FIX -> ðˌA spˈQk ɒv sˈɑːɡɒn əɡˈɛn.
+Sea              ðˌA spˈQk ɒv sˈiː əɡˈɛn.
+She              ðˌA spˈQk ɒv ʃˌiː əɡˈɛn.
+Silenus          ðˌA spˈQk ɒv sIlˈiːnəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv sIlˈiːnəs əɡˈɛn.
+So               ðˌA spˈQk ɒv sˌQ əɡˈɛn.
+Some             ðˌA spˈQk ɒv sˌʌm əɡˈɛn.
+Somebody         ðˌA spˈQk ɒv sˈʌmbədi əɡˈɛn.
+Surely           ðˌA spˈQk ɒv ʃˈʊəli əɡˈɛn.
+Tales            ðˌA spˈQk ɒv tˈAlz əɡˈɛn.
+That             ðˌA spˈQk ɒv ðˈat əɡˈɛn.
+The              ðˌA spˈQk ɒv ði əɡˈɛn.
+Then             ðˌA spˈQk ɒv ðˈɛn əɡˈɛn.
+There            ðˌA spˈQk ɒv ðˌɛː əɡˈɛn.
+These            ðˌA spˈQk ɒv ðˌiːz əɡˈɛn.
+They             ðˌA spˈQk ɒv ðˌA əɡˈɛn.
+This             ðˌA spˈQk ɒv ðˌɪs əɡˈɛn.
+Three            ðˌA spˈQk ɒv θɹˈiː əɡˈɛn.
+Tmolus           ðˌA spˈQk ɒv tˈiːmˈQləs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv təmˈQləs əɡˈɛn.
+Tree             ðˌA spˈQk ɒv tɹˈiː əɡˈɛn.
+Try              ðˌA spˈQk ɒv tɹˈI əɡˈɛn.
+Turkey           ðˌA spˈQk ɒv tˈɜːki əɡˈɛn.
+Unfortunately    ðˌA spˈQk ɒv ʌnfˈɔːʧənətli əɡˈɛn.
+University       ðˌA spˈQk ɒv jˌuːnɪvˈɜːsɪti əɡˈɛn.
+Watch            ðˌA spˈQk ɒv wˈɒʧ əɡˈɛn.
+We               ðˌA spˈQk ɒv wˌiː əɡˈɛn.
+What             ðˌA spˈQk ɒv wˌɒt əɡˈɛn.
+Whatsoever       ðˌA spˈQk ɒv wˌɒtsQˈɛvə əɡˈɛn.
+When             ðˌA spˈQk ɒv wˌɛn əɡˈɛn.
+Which            ðˌA spˈQk ɒv wˌɪʧ əɡˈɛn.
+Whoever          ðˌA spˈQk ɒv huːˈɛvə əɡˈɛn.
+Wife             ðˌA spˈQk ɒv wˈIf əɡˈɛn.
+Xenophon         ðˌA spˈQk ɒv zˈɛnəfᵊn əɡˈɛn.    FIX -> ðˌA spˈQk ɒv zˈɛnəfən əɡˈɛn.
+You              ðˌA spˈQk ɒv jˌuː əɡˈɛn.
+Young            ðˌA spˈQk ɒv jˈʌŋ əɡˈɛn.
+Zeus             ðˌA spˈQk ɒv zjˈuːs əɡˈɛn.
