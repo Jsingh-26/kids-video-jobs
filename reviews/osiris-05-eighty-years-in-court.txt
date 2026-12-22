@@ -1,6 +1,10 @@
-Model: gemini-3.5-flash-lite
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
+NOTES:
+1. 2:27: The harpoon line is blue, which is not one of the two permitted uses of blue (flood water and the Eye of Horus).
+2. 3:16: Set's right arm is in the forbidden stiff right-angle pose (upper arm horizontal, forearm hanging down).
+3. 3:25: Set's right arm is in the forbidden stiff right-angle pose.
+4. 3:44: The tally marks are blue, which is not one of the two permitted uses of blue.
 
-VERDICT: PASS
+VERDICT: FIX

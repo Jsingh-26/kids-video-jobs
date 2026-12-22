@@ -1,6 +1,8 @@
-Model: gemini-3.5-flash-lite
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:15, 1:28, 2:01, 2:20, 2:54 Isis has stiff right-angle arms (upper arm raised horizontal, forearm hanging vertical). Change these to more natural reaching or holding poses.
+
+VERDICT: FIX

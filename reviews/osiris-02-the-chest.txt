@@ -1,6 +1,8 @@
-Model: gemini-3.5-flash-lite
+Model: gemini-3.6-flash
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 01:16 - Audio/Script mismatch: the narrator speaks "the seventeenth day of Athyr" instead of "the seventeenth day of the month" as written in the script.
+
+VERDICT: FIX
