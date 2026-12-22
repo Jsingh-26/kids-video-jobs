@@ -13,10 +13,10 @@ const stamp = (g, txt, x, y, px, k) => { if (k <= 0) return; const s = lerp(1.14
 
 function s1(g, t) { const z = lerp(1.0, 1.13, ss(t / 3.5)); cam(g, 960 - 60 * ss(t / 3), 560, z);
   const e = arr(t, .55, .62), out = Math.pow(clamp((t - 2.95) / .6), 2.2), lift = arr(t, 2.05, .7), touch = 1.18, press = t > touch ? 10 * Math.exp(-(t - touch) * 7) : 0;
-  const hx = lerp(2300, 1125, e) + 40 * lift + 1500 * out + wob(t, 1, 5), hy = lerp(330, 470, e) - 62 * lift - 34 * bump(t, .82, 1.18) + press - 200 * out + wob(t, 2, 4);
+  const e2 = arr(t, .6, .66), sw = swing(1765 + 560 * (1 - e) + 1000 * out + wob(t, 1, 5), 260 - 120 * out + wob(t, 2, 4), 674, 161.8 + 46 * (1 - e2) + 7 * lift + 4 * bump(t, .84, 1.18) - .8 * press + 34 * out), hx = sw.x, hy = sw.y;
   g.save(); g.translate(700, 700); g.scale(1.25, 1.25); g.fillStyle = 'rgba(6,10,36,.5)'; g.beginPath(); g.ellipse(6, 104, 170 * clamp(t * 3 - .6), 20, 0, 0, TAU); g.fill();
   T.pebble(g, { k: seg(t, .08, .72), org: [[58, -92, touch]], t, band: seg(t, 2.0, 3.3) * 1.7 - .2 }); g.restore();
-  K.hand(g, hx, hy, 235, { pose: K.mixPose(K.POSE.reach, K.POSE.open, clamp((t - 1.5) / .6)), ang: -20 + 14 * lift - 6 * e + 7 * bump(t, .82, 1.18) + 16 * out, arm: [640, -210], sleeve: TY }); }
+  K.hand(g, hx, hy, 235, { pose: K.mixPose(K.mixPose(K.POSE.curl, K.POSE.reach, seg(t, .62, 1.12)), K.POSE.open, clamp((t - 1.5) / .6)), ang: -26 + 16 * lift + 34 * (1 - arr(t, .72, .7)) + 8 * bump(t, .84, 1.2) + 40 * out, arm: sw.arm, sleeve: TY }); }
 
 function s2(g, t) { const a = t - 3.5, sl = 1 - arr(a, -.12, .5); cam(g, 960 + 460 * sl, 540, lerp(1.0, 1.07, ss(a / 3.6)));
   T.ivy(g, ss(seg(t, 4.2, 6.6)), t);
@@ -60,9 +60,10 @@ function s5(g, t) { const up = arr(t, 13.97, .75), near = ss(seg(t, 14.8, 16.0))
 // the hand cradles the loaf: fingers and palm below, loaf, then the thumb over it
 function held(g, t, x, y, s, p, tg, band, dur, elbow) { const H0 = K.handParts(p, 'hold'); K.hand(g, x + 1.02 * p, y + .52 * p, p, { pose: 'hold', ang: 2, fy: -1, arm: elbow ? [elbow[0] - x - 1.02 * p, elbow[1] - y - .52 * p] : [560, 260], sleeve: TY, mid: h => { g.save(); g.translate(x, y); g.scale(s, s); T.loaf(g, { t, dur, org: tg == null ? null : [[120, 40, tg], [-150, 60, tg + .16], [10, 84, tg + .08]], band }); g.restore(); } }); }
 
-function s6(g, t) { const a = t - 18.2; cam(g, 1000, 545, lerp(1.1, 1.0, arr(a, 0, .5)) + .012 * a);
-  K.face(g, 1475 + wob(t, 1, 3), 468 + wob(t, 2, 3), 49, { e: 1, blink: blink(t, 19.55), tilt: -4 + wob(t, 3, .8), lx: -.04 });
-  held(g, t, 880 + 2.2 * Math.sin(t * 50), 760 + wob(t, 5, 4), 1.02, 225, 10, seg(t, 18.4, 19.9) * 1.7 - .3);
+function s6(g, t) { const a = t - 18.2, look = ss(seg(t, 18.55, 18.75)) - ss(seg(t, 19.15, 19.35)), sh = seg(t, 18.9, 19.9), shake = Math.sin(sh * TAU * 1.5) * Math.sin(Math.PI * sh), low = eio(seg(t, 18.7, 19.8));
+  cam(g, 1000 + 40 * ss(a / 1.8), 545 + 8 * a, lerp(1.1, 1.0, arr(a, 0, .5)) + .07 * ss(a / 1.8));
+  K.face(g, 1475 + 26 * shake + wob(t, 1, 3), 468 + 8 * look + wob(t, 2, 3), 49, { e: 1, em: 1 - .45 * low, blink: blink(t, 18.42, 19.62), tilt: -4 + 4 * look + 3.5 * shake + wob(t, 3, .8), lx: -.04 - .1 * look, ly: .26 * look });
+  held(g, t, 880 + 2.2 * Math.sin(t * 50) * (1 - low), 760 + 44 * low + wob(t, 5, 4), 1.02, 225, 10, seg(t, 18.4, 19.9) * 1.7 - .3, undefined, [1625, 1130]);
 }
 
 function render(g, t) { g.resetTransform(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const i = CUT.filter(c => t >= c).length; K.ground(g, i * 90 + t * 8, 0); B(g, ['hills', 'vine', 'grove', 'hall', 'hall', 'hall'][i], t, [-60 * ss(t / 3) - 14 * t, -330 * (1 - arr(t, 3.38, .5)) - 16 * (t - 3.5), -70 * ss(seg(t, 9.6, 10.5)) - 22 * (t - 7.1), -180 * (1 - arr(t, 10.75, .5)) - 16 * (t - 10.85), -120 - 18 * (t - 14), -190 - 12 * (t - 18.2)][i], [1 + .03 * t / 3.5, 1.02, 1.04, 1.02, 1.02 + .07 * ss(seg(t, 14, 18.3)), 1.05][i]); g.save(); [s1, s2, s3, s4, s5, s6][i](g, t); g.restore(); K.vignette(g); if (i == 5 && process.env.WORDS) { /* words only for the thumbnail still */ stamp(g, 'CAN’T', 104, 372, 296, t - 18.5); stamp(g, 'EAT', 104, 624, 296, t - 18.72); } T.border(g, i ? 1 : ss(seg(t, 0, 2.3)), ((t + 1) % 5) / 5); }
