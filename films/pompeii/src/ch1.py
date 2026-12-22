@@ -1075,7 +1075,7 @@ def d056_strip(TM):
         strip.on(300)
         st = cards.clock_strip(strip, 'top', t0=0.0, dur=1.0, hour=13.0, upto=12.6)
         its = myth.soften_fades(strip.items)
-        lab = ch0_hud(lambda s_: cards.margin_note(s_, 'hora VII \u00b7 about 1 pm', 1580, 215, size=46, t0=t_7 - 0.2,
+        lab = ch0_hud(lambda s_: cards.margin_note(s_, 'HORA VII \u00b7 the hour after noon', 1580, 215, size=46, t0=t_7 - 0.2,
                                                    dur=0.4, anchor='mm'))
 
         def strip_dyn(u):

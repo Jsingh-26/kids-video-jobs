@@ -1,2 +1,2 @@
-full build 5 (fix round 2: arms, p27 re-voice, 5302 camera, 5602 knock, Short label + captions) 2026-12-21T15:57:29Z
+full build 6 (fix round 3: ch1 hora caption; ch4 reaching arms softer) 2026-12-22T00:23:27Z
 chunks: 20
