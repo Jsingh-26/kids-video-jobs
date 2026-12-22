@@ -322,6 +322,9 @@ def validate(meta):
                         'for children before Nov 30, 2026), false for new all-ages Wisdom Tales.')
     elif made_for_kids is False and 'jelly' in (str(meta.get('playlist_name') or '') + ' ' + title).lower():
         problems.append('made_for_kids must be true for Jelly and Beam films.')
+    if meta.get('contains_synthetic_media', False) not in (True, False):
+        # a quoted "false" or "no" would read as yes, so only a bare YAML true or false is taken
+        problems.append('contains_synthetic_media must be true or false (no quotes), or left out for false.')
     privacy = str(meta.get('privacy') or '').strip()
     if str(meta.get('publish_at') or '').strip():
         privacy = 'private'   # a scheduled video waits as private; YouTube makes it public at publish_at
@@ -376,15 +379,16 @@ def validate(meta):
     if problems:
         die('The details file needs fixing: ' + ' '.join(problems))
 
-    # YouTube's "altered or synthetic content" question: No for these drawn and animated films (owner's
-    # yes, Nov 30). Set contains_synthetic_media: true only for a realistic AI likeness of a real person
-    # or photo-real AI footage. It is a setting on the video, never a line in the description.
+    # YouTube's "altered or synthetic content" question (videos resource, status.containsSyntheticMedia):
+    # No for these drawn and animated films (owner's yes, Nov 30), sent as an explicit false. A film whose
+    # details say contains_synthetic_media: true is sent as yes; leaving the line out keeps it no. Use true
+    # for realistic altered or AI-made footage (a real person, place or event that looks real). It is a
+    # setting on the video, never a line in the description. Set at upload only: changing it on a video
+    # already uploaded is done in YouTube Studio (Details, Altered content).
     status = {'privacyStatus': privacy, 'selfDeclaredMadeForKids': meta.get('made_for_kids') is True,
               'embeddable': True, 'containsSyntheticMedia': meta.get('contains_synthetic_media') is True}
     if publish_at:
         status['publishAt'] = publish_at
-    if 'contains_synthetic_media' in meta:
-        status['containsSyntheticMedia'] = bool(meta['contains_synthetic_media'])
     snippet = {'title': title, 'description': desc, 'tags': tags,
                'categoryId': str(meta.get('category_id') or '1')}
     lang = str(meta.get('language') or 'en')
@@ -747,6 +751,9 @@ def send():
     result = {'video_id': vid, 'url': f'https://youtu.be/{vid}', 'title': body['snippet']['title'],
               'privacy': video.get('status', {}).get('privacyStatus'),
               'publish_at': when,
+              # videos.list doesn't return this field, so keep what the upload's own answer echoed
+              'altered_or_synthetic': (video.get('status') or {}).get('containsSyntheticMedia',
+                                                                     st.get('containsSyntheticMedia')),
               'uploaded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
               'sha256': sha256(OUT), 'steps': {}}
     save_result(name, result)

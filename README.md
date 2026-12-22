@@ -36,8 +36,8 @@ repository settings.
   (template: `uploads/_example.yml`), gets the video from the Kaggle notebooks named there (and
   runs the film's build script if there is one) or from a branch of this repo (`video.repo_branch`
   and `video.repo_path`, for films finished outside Kaggle), checks the file and details, and uploads to
-  Glow Films with title, description, tags, privacy or scheduled time, Made for kids, playlist,
-  thumbnail and captions. Tick **Check only** to do everything except the upload. After an upload,
+  Glow Films with title, description, tags, privacy or scheduled time, Made for kids, the altered or
+  synthetic content answer, playlist, thumbnail and captions. Tick **Check only** to do everything except the upload. After an upload,
   `uploads/<name>.result.json` holds the link and stops a second upload of the same video. The video
   is never stored as a download on the run. The playlist can be given by ID (`playlist_id`) or by
   title (`playlist_name`). Secrets: `KAGGLE_KEY`, `YT_CLIENT_ID`,
@@ -45,6 +45,13 @@ repository settings.
   - A build script (`video.build`) gets `PARTS`, the notebooks' download folders in order, and must
     write the finished film to `OUT`. It can use ffmpeg, Python, numpy and Pillow, and files
     committed next to it (titles, fonts, the sound mix).
+  - **Altered or synthetic content** (YouTube's AI-use question): every film is sent as **No** unless its
+    `uploads/<name>.yml` has the line `contains_synthetic_media: true`, which sends **Yes**
+    (`status.containsSyntheticMedia`). Leaving the line out, or `false`, keeps No, so films already queued
+    don't change. Only a bare `true` or `false` is taken; anything else stops the run before upload. The
+    answer is set at upload only; YouTube doesn't return it when read back, so the run keeps the value the
+    upload echoed in `uploads/<name>.result.json` (`altered_or_synthetic`). For a video already uploaded or
+    scheduled, change it in YouTube Studio (the video's Details, Altered content).
   - Each upload uses 1 unit of YouTube's separate 100-a-day upload quota, plus about 200 of the
     10,000 daily API units (thumbnail, playlist, captions) of the Glow Films Google Cloud project.
 
