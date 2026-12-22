@@ -1,0 +1,11 @@
+{
+ "video": "lw-pompeii-short1",
+ "run_id": 50934499210,
+ "artifact": "pompeii-for-review",
+ "built_at": "2026-12-22 00:23:31 UTC",
+ "source": "Build + Gemini review: pompeii (Gemini passed every chapter and the Short)",
+ "film": "out/short1.mp4",
+ "files": {
+  "out/short1.mp4": "27b27bfa2adfe82b2a355973aeabedd5ef070cabea18a1acb3b32674a1582647"
+ }
+}
