@@ -43,11 +43,12 @@ function s3(g, t) { const a = t - 7.1, snap = 7.92, sn = t > snap ? arr(t, snap,
 function s4(g, t) { const a = t - 10.85; cam(g, 960 + 200 * (1 - arr(a, -.1, .5)), 540 - 10 * ss(a / 3), lerp(1.0, 1.05, ss(a / 3.1)));
   const eyesDown = seg(t, 13.0, 13.12), lean = eio(seg(t, 13.1, 14.1)); K.face(g, 1435 - 40 * lean + wob(t, 0, 5), 450 + 10 * lean + wob(t, 2, 5) - 14 * Math.abs(Math.sin((t - 11.75) * 7)) * (t > 11.75 && t < 12.65 ? 1 : 0), 43, { e: 0, blink: blink(t, 11.5, 12.96), ly: .22 * Math.max(eyesDown, .8 * bump(t, 11.0, 11.7), .8 * bump(t, 11.9, 12.7)), lx: -.12 * eyesDown - .1 * bump(t, 11.0, 12.7), tilt: 7 - 9 * bump(t, 10.95, 11.7) - 6 * seg(t, 12.6, 13.2) - 5 * lean + wob(t, 3, 1) });
   const ts = arr(t, 11.35, .55), ox = -1250 * (1 - ts); g.save(); g.translate(ox, 0); T.table(g, 60, 1130, 850); g.restore();
-  const put = (x, y, t0, f, s = 1) => { g.save(); g.translate(x, y); const d = arr(t, t0, .4); g.translate(0, -26 * (1 - d)); g.scale(s, s); f(clamp((t - t0) / .42)); g.restore(); };
+  const put = (x, y, t0, f, s = 1) => { g.save(); g.translate(x, y); const d = arr(t, t0, .6); g.translate(0, -70 * (1 - d)); g.scale(s, s); f(clamp((t - t0) / .6)); g.restore(); };
   put(590, 806, 11.9, k => T.grapes(g, { k }), 1.25); put(910, 758, 12.35, k => T.loaf(g, { k }), .92);
   // the gold twig, laid down as he calls for the feast
   const tw = arr(t, 10.8, .85); g.save(); g.translate(lerp(860, 462, tw), lerp(640, 838, clamp(tw)) - 90 * Math.sin(Math.PI * clamp(tw))); { const k = lerp(1, .62, clamp(tw)); g.scale(k, k); } g.rotate(lerp(.5, .06, tw)); T.twig(g, { t, t0: 0, band: ((t - 11.2) % 2.6) / 2.6 * 2.2 - .4 }); g.restore();
-  const h = eio(seg(t, 12.95, 14.2)), s = swing(1650, 1110 + 420 * (1 - h), 630, lerp(128, 222, h)); if (h > 0) K.hand(g, s.x, s.y, 215, { pose: K.mixPose(K.POSE.curl, K.POSE.open, seg(t, 13.25, 13.8)), ang: lerp(-52, 10, h), arm: s.arm, sleeve: TY }); }
+  // the same near hand that lifts the loaf in the next shot: palm up, thumb in front, coming in from his own sleeve
+  const h = eio(seg(t, 12.8, 13.95)), s = swing(1960 - 0 * h, 1010 + 330 * (1 - h), 540, lerp(150, 202, h)); if (h > 0) K.hand(g, s.x, s.y, 225, { pose: K.mixPose(K.POSE.curl, K.POSE.hold, seg(t, 13.05, 13.6)), ang: lerp(-34, 6, h), fy: -1, arm: s.arm, sleeve: TY }); }
 
 function s5(g, t) { const up = arr(t, 13.97, .75), near = ss(seg(t, 14.8, 16.0)), tg = 16.12, dread = ss(seg(t, 16.75, 17.4)), rec = arr(t, 17.45, .6);
   cam(g, 960 + 30 * near, 540, lerp(1.0, 1.1, ss(seg(t, 14, 18.3))));
