@@ -48,14 +48,15 @@ jobs:
         run: |
           set +e
           D=films/gilded-test/review
-          export REVIEW_MODELS="gemini-3-flash-preview gemini-3.5-flash gemini-3.6-flash gemini-3.8-flash"
-          python3 tools/review_video.py films/gilded-test/out/midas-gilded-test.mp4 $D/prompt.txt reviews/gilded-review.txt $D/script.txt; echo rc=$?
-          for n in 1 2 3; do
-            python3 tools/review_video.py $RUNNER_TEMP/passage.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-$n.txt; echo rc=$?
-            python3 tools/review_video.py $RUNNER_TEMP/today.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-today-$n.txt; echo rc=$?
-          done
+          rm -f reviews/gilded-*.txt
+          one() { for m in gemini-3-flash-preview gemini-3.5-flash gemini-3.6-flash gemini-3.8-flash; do REVIEW_MODELS=$m timeout 150 python3 tools/review_video.py "$@" && [ -s "$3" ] && return; done; }
+          one films/gilded-test/out/midas-gilded-test.mp4 $D/prompt.txt reviews/gilded-review.txt $D/script.txt &
+          one $RUNNER_TEMP/passage.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-1.txt &
+          one $RUNNER_TEMP/passage.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-2.txt &
+          one $RUNNER_TEMP/today.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-today-1.txt &
+          wait
           exit 0
       - name: Commit the answers
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reviews/gilded-*.txt; git commit -q -m "Gilded test: review answers" && git push -q origin HEAD:${{ github.ref_name }}
+          git add -A reviews; git commit -q -m "Gilded test: review answers" && git push -q origin HEAD:${{ github.ref_name }}
