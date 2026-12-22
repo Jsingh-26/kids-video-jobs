@@ -1,7 +1,8 @@
 import json,subprocess,numpy as np,soundfile as sf
 from kokoro_onnx import Kokoro
 k=Kokoro('/tmp/kk/kokoro-v1.0.onnx','/tmp/kk/voices-v1.0.bin')
-L=["Everything King Midas touched turned to gold.","He had asked the god Bacchus for exactly that.","He broke an oak twig, and it shone gold.","Delighted, he called for a feast.","Then he lifted the bread. It hardened in his hand."]
+# 'Mydus' is a respelling: Kokoro reads Midas as MEE-dus
+L=["Everything King Mydus touched turned to gold.","He had asked the god Bacchus for exactly that.","He broke an oak twig, and it shone gold.","Delighted, he called for a feast.","Then he lifted the bread. It hardened in his hand."]
 o=[]
 for i,t in enumerate(L):
     a,sr=k.create(t,voice='bm_george',speed=0.9,lang='en-gb')
