@@ -51,13 +51,12 @@ def font(name, size, bold=False):
 
 
 SHORTS = [
-    # hook = the cold open (the murder, and the silence); payoff = p77 (why the Egyptians would not write it down)
-    dict(name='short1', hook=['THE MYTH EGYPT', 'NEVER WROTE DOWN'], sub=None,
-         segs=[(T.ps(1) - 0.3, T.pe(3) + 0.5), (T.ps(77) - 0.2, T.pe(77) + 0.6)], last_part=77,
-         title='The Myth Ancient Egypt Refused to Write Down',
-         # fix (Gemini, build 1): 006 starts on near-blank stone as its columns are ruled; in the Short it shows its
-         # finished wall from its first frame (with a slow push in so it never freezes)
-         finished=('006',)),
+    # Dec 22, his ask: keep it light, no death lines or shots. Hidden baby Horus (p44), the island that was said to float
+    # (p45, Herodotus), and the finger to the mouth that Greeks and Romans misread as hush (p47); p46 (the sting) left out
+    dict(name='short1', hook=['THE GOD OF SILENCE', 'WAS A MISTAKE'], sub=None,
+         segs=[(T.ps(44) - 0.3, T.pe(45) + 0.5), (T.ps(47) - 0.2, T.pe(47) + 0.6)], last_part=47,
+         title='The Egyptian Baby Who Became a God of Silence by Mistake',
+         finished=()),
 ]
 END = 3.0
 HOOK_OUT = (4.0, 4.8)  # fix (Gemini, build 1): the hook text fades out over these Short-clock seconds, then plain paper

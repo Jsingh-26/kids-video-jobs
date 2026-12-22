@@ -1,3 +1,5 @@
+> Dec 22: replaced at Jaspreet's ask (keep it light, no death lines or shots). The Short is now "The Egyptian Baby Who Became a God of Silence by Mistake": parts 44-45 and 47 (baby Horus hidden in the marsh, the island said to float, the finger to the mouth read as hush); hook THE GOD OF SILENCE / WAS A MISTAKE. The plan below is the old one.
+
 # Short (and Instagram Reel): The Myth Ancient Egypt Refused to Write Down
 
 Vertical 1080x1920, under 60 s. Its own narration, re-voiced with the film's voice (bm_george, 2.72 words/s) and the

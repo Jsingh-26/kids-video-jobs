@@ -100,10 +100,11 @@ assert len(description) <= 5000, f'description is {len(description)} characters;
 open(os.path.join(OUT, 'description.txt'), 'w').write(description)
 
 SHORTS = [
-    ('The Myth Ancient Egypt Refused to Write Down',
-     'A king is killed by his brother at a banquet, shut in a chest and thrown in the Nile. For three thousand years '
-     'the Egyptians told this story everywhere, and never once wrote down how the killing was done. Why? '
-     f'From our film "{TITLE}". Sources: Plutarch, On Isis and Osiris 13 (tr. Babbitt, 1936); Pyramid Texts (tr. Breasted, 1912). '
+    ('The Egyptian Baby Who Became a God of Silence by Mistake',
+     'Isis hid her baby son Horus in the papyrus marshes of the Nile Delta. Herodotus was shown the island said to float '
+     'to hide him, and noted drily that it never moved. And the child\'s finger to his mouth, the Egyptian sign for a child, '
+     'was read by Greeks and Romans as hush: so he became a god of silence. '
+     f'From our film "{TITLE}". Sources: Herodotus, Histories 2.156; the Great Hymn to Osiris (tr. Budge, 1912). '
      '#Osiris #EgyptianMythology #MythsInInk'),
 ]
 tail = '\n\nMusic: ' + '; '.join(f'"{music_title(s)}" Kevin MacLeod (incompetech.com)' for s in MUSIC) + \
