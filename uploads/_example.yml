@@ -19,6 +19,11 @@ made_for_kids: true                        # Jelly and Beam: true. New Wisdom Ta
                                            # Not made for kids = comments on. YouTube's API has no per-video comment
                                            # setting, so the channel's upload default must allow comments; the button
                                            # checks after upload and fails the run if comments are off.
+contains_synthetic_media: false            # Optional; leave it out for false. YouTube's "altered or synthetic content"
+                                           # question (status.containsSyntheticMedia). false = No, the default for drawn
+                                           # and animated films. true = Yes, for realistic altered or AI-made footage of
+                                           # a real person, place or event. Bare true or false only, no quotes. Read at
+                                           # upload only: for a video already on YouTube, change it in YouTube Studio.
 playlist_id: ""                            # e.g. PLxxxx, the series' playlist
 playlist_name: ""                          # or the playlist's exact title, e.g. Wisdom Tales (looked up on Glow Films)
 thumbnail: uploads/example.jpg             # .jpg or .png under 2 MB, committed here
