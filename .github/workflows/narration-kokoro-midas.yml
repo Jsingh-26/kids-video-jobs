@@ -1,8 +1,8 @@
 name: Narration (Kokoro George) - Myths in Ink (Midas)
 run-name: "Kokoro narration: midas (${{ github.sha }})"
-# Dec 17: he picked the free Kokoro voice George for Myths in Ink and asked to switch Midas too.
+# Free Kokoro voice George for Myths in Ink.
 # films/midas/review/kokoro-request.txt, last line: "names" (phoneme check, writes review/kokoro-names.txt)
-# or "parts: A-B" (voices parts A..B into audio/midas/, replacing the Gemini parts, then checks and joins).
+# or "parts: A-B" (voices parts A..B into audio/midas/, then checks, joins and listens back).
 on:
   push:
     branches: [claude/project-thread-pt4eeq]
@@ -33,7 +33,7 @@ jobs:
             *parts:*) python kokoro_voice.py parts "$(echo ${req#*parts:} | tr -d ' ')" ;;
           esac
       - name: Check and join
-        if: always() && startsWith(hashFiles('audio/midas/p1.wav'), '')
+        if: hashFiles('audio/midas/p1.wav') != ''
         run: |
           pip install -q numpy
           python3 - <<'PY'
@@ -82,6 +82,12 @@ jobs:
           print('joined p1..p%d into %s, %.1f s' % (k, name, t))
           PY
           echo kokoro-0.9.4 bm_george speed0.9 > audio/midas/model.txt
+      - name: Listen back
+        if: hashFiles('audio/midas/p1.wav') != ''
+        continue-on-error: true
+        run: |
+          pip install -q faster-whisper
+          python films/midas/voice/listen_back.py
       - name: Commit
         if: always()
         run: |

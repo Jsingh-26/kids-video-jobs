@@ -6,7 +6,8 @@ PLAIN = {}
 FIX = {'Midas': 'mˈIdəs', 'Midases': 'mˈIdəsɪz', 'Silenus': 'sIlˈiːnəs', 'Phrygia': 'fɹˈɪʤiə', 'Phrygian': 'fɹˈɪʤiən', 'Phrygians': 'fɹˈɪʤiənz',
        'Tmolus': 'təmˈQləs', 'Dionysus': 'dˌIənˈIsəs', 'Ovid': 'ˈɒvɪd', 'Xenophon': 'zˈɛnəfən', 'Marygold': 'mˈaɹɪɡQld', 'Santal': 'sʌntˈɑːl',
        'goethite': 'ɡˈɜːtIt', 'Arrian': 'ˈaɹiən', 'Aristobulus': 'ˌaɹɪstˈɒbjʊləs', 'Aristophanes': 'ˌaɹɪstˈɒfəniːz', 'Sargon': 'sˈɑːɡɒn',
-       'Gordius': 'ɡˈɔːdiəs', 'Gordion': 'ɡˈɔːdiən', 'Gordian': 'ɡˈɔːdiən', 'Mita': 'mˈiːtə', 'Sardis': 'sˈɑːdɪs', 'Ankara': 'ˈaŋkəɹə', 'cornel': 'kˈɔːnəl'}
+       'Gordius': 'ɡˈɔːdiəs', 'Gordion': 'ɡˈɔːdiən', 'Gordian': 'ɡˈɔːdiən', 'Mita': 'mˈiːtə', 'Sardis': 'sˈɑːdɪs', 'Ankara': 'ˈaŋkəɹə', 'cornel': 'kˈɔːnəl',
+       'Pactolus': 'paktˈQləs', 'Herodotus': 'həɹˈɒdətəs'}
 
 
 def n_parts():
