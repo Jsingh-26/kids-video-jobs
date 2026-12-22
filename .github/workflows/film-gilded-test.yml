@@ -28,9 +28,11 @@ jobs:
           cd films/gilded-test && npm install --ignore-scripts --no-audit --no-fund && mkdir -p out && bash src/build.sh
       - name: Speech check
         run: |
+          ffmpeg -v error -i films/gilded-test/out/midas-gilded-test.mp4 -ac 1 -ar 16000 /tmp/a.wav
           python3 - <<'P' | tee reviews/gilded-speech.txt
+          import soundfile as sf
           from faster_whisper import WhisperModel
-          s,_=WhisperModel("small.en",compute_type="int8").transcribe("films/gilded-test/out/midas-gilded-test.mp4")
+          s,_=WhisperModel("small.en",compute_type="int8").transcribe(sf.read("/tmp/a.wav",dtype="float32")[0])
           for x in s: print(f"{x.start:.2f}-{x.end:.2f} {x.text}")
           P
       - name: Today's look, for comparison (published film, 10:33 to 10:54)
@@ -46,9 +48,12 @@ jobs:
         run: |
           set +e
           D=films/gilded-test/review
+          export REVIEW_MODELS="gemini-3-flash-preview gemini-3.5-flash gemini-3.6-flash gemini-3.8-flash"
           python3 tools/review_video.py films/gilded-test/out/midas-gilded-test.mp4 $D/prompt.txt reviews/gilded-review.txt $D/script.txt; echo rc=$?
-          python3 tools/review_video.py $RUNNER_TEMP/passage.mp4 $D/viewer-prompt.txt reviews/gilded-viewer.txt; echo rc=$?
-          python3 tools/review_video.py $RUNNER_TEMP/today.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-today.txt; echo rc=$?
+          for n in 1 2 3; do
+            python3 tools/review_video.py $RUNNER_TEMP/passage.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-$n.txt; echo rc=$?
+            python3 tools/review_video.py $RUNNER_TEMP/today.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-today-$n.txt; echo rc=$?
+          done
           exit 0
       - name: Commit the answers
         run: |
