@@ -1,0 +1,87 @@
+p1: same
+p2: tunnelled => tunneled
+p3: same
+p4: same
+p5: same
+p6: same
+p7: same
+p8: recognises => recognizes
+p9: silenus => salinas
+p10: eleventh => th | ten => -
+p11: same
+p12: same
+p13: clod => clot
+p14: same
+p15: same
+p16: same
+p17: same
+p18: same
+p19: same
+p20: same
+p21: same
+p22: same
+p23: eighteen fifty one => -
+p24: marygold => marigold | hot cakes => hotcakes
+p25: marygold => marigold
+p26: same
+p27: same
+p28: tmolus => timolus
+p29: same
+p30: grey => gray
+p31: same
+p32: same
+p33: same
+p34: same
+p35: same
+p36: fourteen hundred => -
+p37: ass's => asses | ovid => of it
+p38: same
+p39: same
+p40: same
+p41: eight hundreds => s
+p42: same
+p43: same
+p44: three eighty eight => -
+p45: midases => midas's
+p46: four forty => -
+p47: same
+p48: same
+p49: same
+p50: same
+p51: plough => plow
+p52: same
+p53: arrian => arian | quarrelling => quarreling
+p54: same
+p55: same
+p56: cornel => cornal
+p57: three thirty three => - | arrian => arian
+p58: same
+p59: arrian => arian
+p60: same
+p61: same
+p62: arrian => arian | cord => chord
+p63: same
+p64: same
+p65: same
+p66: fifty three metres => meters | a hundred and seventy five => -
+p67: nineteen fifties => s
+p68: nineteen fifty seven => -
+p69: same
+p70: seven forty => -
+p71: twenty seven => -
+p72: same
+p73: work => worked
+p74: fourteen => - | nineteen eighty one => - | two thousand and seven => -
+p75: two thousand seven hundred => - | past => passed
+p76: same
+p77: two thousand => -
+p78: two thousand seven hundred => -
+p79: seven hundred and ten => -
+p80: same
+p81: same
+p82: two hundred => - | gordion => gordian
+p83: coloured => colored | goethite => gertite
+p84: archaeologists => archeologists | traveller's => traveler's
+p85: goethite => gertite
+p86: same
+p87: same
