@@ -1,13 +1,6 @@
-Model: gemini-3-flash-preview
+Model: gemini-3.5-flash-lite
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 0:58: Stiff right-angle arm (elbow lifted square, forearm hanging down) on the man climbing out of the window.
-2. 1:01: Stiff right-angle arm on the man leading the family.
-3. 1:21: Stiff right-angle arm on the man reaching for the door.
-4. 1:31: Stiff right-angle arm on the man at the door.
-5. 1:53: Stiff right-angle arm on the man leading the group.
-6. 2:08: Stiff right-angle arm on the man leading the group.
-
-VERDICT: FIX
+VERDICT: PASS

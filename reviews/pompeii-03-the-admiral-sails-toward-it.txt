@@ -1,15 +1,6 @@
-Model: gemini-3-flash-preview
-
-This chapter of the documentary has been reviewed against the provided script and the five quality criteria.
-
-1. **Pictures match words**: All visual elements, including the introduction of Pliny the Elder, the map of the Bay of Naples, the depiction of the fleet, and the transition to night, align perfectly with the narration. The on-screen clocks and evidence seals correctly reflect the source material and timing described.
-2. **Picture quality**: The drawing style is consistent and high-quality. There are no glitches, flickering, or floating figures. Real historical figures are shown only in silhouette or from behind, and no dead bodies are depicted, adhering to the style guide. The "stiff right-angle arm" animation error is not present.
-3. **Pacing**: The pacing is appropriate for a documentary. The 4-second title card and the 4-second pause at the midnight transition are correctly implemented. Cuts occur at natural pauses in the narration.
-4. **Sound**: The narration is clear and well-balanced with the background music. All names (Misenum, Stabiae, Pomponianus, Herculaneum) are pronounced correctly. The script is followed exactly.
-5. **Accuracy and tone**: The tone is scholarly and serious. The historical details, such as the design of the quadriremes and the geography of the eruption's impact, are accurate for the period.
+Model: gemini-3.5-flash-lite
 
 VERDICT: PASS
-
 NOTES: none
 
 VERDICT: PASS
