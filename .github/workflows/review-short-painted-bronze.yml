@@ -27,7 +27,7 @@ jobs:
           read _ repo ref path <<< "$(grep '^private:' films/bronze/short-painted/review-request.txt | tail -1)"
           mkdir -p /tmp/in
           gh api -H "Accept: application/vnd.github.raw" "repos/$repo/contents/$path?ref=$ref" > /tmp/in/short.mp4
-          ls -la /tmp/in; echo "SHORT=/tmp/in/short.mp4" >> "$GITHUB_ENV"
+          ls -la /tmp/in; sha256sum /tmp/in/short.mp4; echo "SHORT=/tmp/in/short.mp4" >> "$GITHUB_ENV"
       - name: Gemini watches
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
