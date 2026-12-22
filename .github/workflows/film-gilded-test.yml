@@ -1,0 +1,56 @@
+name: Build and Gemini review - gilded look test
+run-name: "Build + Gemini review: gilded test (${{ github.sha }})"
+# 20-second look test for Myths in Ink. Builds from source in the runner, has Gemini watch it, and commits only the
+# written answers to reviews/. No video is committed, kept as an artifact or uploaded to YouTube.
+on:
+  push:
+    branches: [claude/project-thread-oweutp]
+    paths: [films/gilded-test/review/build-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: film-gilded-test
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q numpy scipy soundfile faster-whisper
+      - name: Build
+        run: |
+          cd films/gilded-test && npm install --ignore-scripts --no-audit --no-fund && mkdir -p out && bash src/build.sh
+      - name: Speech check
+        run: |
+          python3 - <<'P' | tee reviews/gilded-speech.txt
+          from faster_whisper import WhisperModel
+          s,_=WhisperModel("small.en",compute_type="int8").transcribe("films/gilded-test/out/midas-gilded-test.mp4")
+          for x in s: print(f"{x.start:.2f}-{x.end:.2f} {x.text}")
+          P
+      - name: Today's look, for comparison (published film, 10:33 to 10:54)
+        run: |
+          git fetch -q --depth 1 origin review/persephone-files
+          for i in 0 1 2 3 4 5 6 7 8; do git show FETCH_HEAD:film.mp4.part0$i; done > $RUNNER_TEMP/p.mp4
+          ffmpeg -v error -ss 633 -t 20 -i $RUNNER_TEMP/p.mp4 -c:v libx264 -crf 17 -c:a aac $RUNNER_TEMP/today.mp4
+          cp films/gilded-test/out/midas-gilded-test.mp4 $RUNNER_TEMP/passage.mp4
+      - name: Gemini watches
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          FORCE: "true"
+        run: |
+          set +e
+          D=films/gilded-test/review
+          python3 tools/review_video.py films/gilded-test/out/midas-gilded-test.mp4 $D/prompt.txt reviews/gilded-review.txt $D/script.txt; echo rc=$?
+          python3 tools/review_video.py $RUNNER_TEMP/passage.mp4 $D/viewer-prompt.txt reviews/gilded-viewer.txt; echo rc=$?
+          python3 tools/review_video.py $RUNNER_TEMP/today.mp4 $D/viewer-prompt.txt reviews/gilded-viewer-today.txt; echo rc=$?
+          exit 0
+      - name: Commit the answers
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/gilded-*.txt; git commit -q -m "Gilded test: review answers" && git push -q origin HEAD:${{ github.ref_name }}
