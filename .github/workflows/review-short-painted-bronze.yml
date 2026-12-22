@@ -28,6 +28,12 @@ jobs:
           mkdir -p /tmp/in
           gh api -H "Accept: application/vnd.github.raw" "repos/$repo/contents/$path?ref=$ref" > /tmp/in/short.mp4
           ls -la /tmp/in; sha256sum /tmp/in/short.mp4; echo "SHORT=/tmp/in/short.mp4" >> "$GITHUB_ENV"
+      - name: Keep the exact file for the Upload button
+        uses: actions/upload-artifact@v4
+        with:
+          name: bronze-short-painted
+          path: /tmp/in/short.mp4
+          retention-days: 30
       - name: Gemini watches
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
