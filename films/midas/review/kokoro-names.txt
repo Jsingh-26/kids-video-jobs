@@ -1,9 +1,9 @@
 According        ðˌA spˈQk ɒv əkˈɔːdɪŋ əɡˈɛn.
 Alexander        ðˌA spˈQk ɒv ˌalɪɡzˈɑːndə əɡˈɛn.
 American         ðˌA spˈQk ɒv əmˈɛɹɪkᵊn əɡˈɛn.
-An               ðˌA spˈQk ɒv ɐn əɡˈɛn.
 And              ðˌA spˈQk ɒv ˌand əɡˈɛn.
 Ankara           ðˌA spˈQk ɒv ˈaŋkəɹə əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈaŋkəɹə əɡˈɛn.
+Another          ðˌA spˈQk ɒv ənˈʌðə əɡˈɛn.
 Anyone           ðˌA spˈQk ɒv ˈɛnɪwʌn əɡˈɛn.
 Apollo           ðˌA spˈQk ɒv əpˈɒlQ əɡˈɛn.
 Aristobulus      ðˌA spˈQk ɒv ˌaɹɪstˈɒbjʊləs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˌaɹɪstˈɒbjʊləs əɡˈɛn.
@@ -15,6 +15,7 @@ Ass              ðˌA spˈQk ɒv ˈas əɡˈɛn.
 Assyria          ðˌA spˈQk ɒv əsˈɪɹɪə əɡˈɛn.
 At               ðˌA spˈQk ɒv ˌat əɡˈɛn.
 Athens           ðˌA spˈQk ɒv ˈaθɪnz əɡˈɛn.
+BC               ðˌA spˈQk ɒv bˌiːsˈiː əɡˈɛn.
 Bath             ðˌA spˈQk ɒv bˈɑːθ əɡˈɛn.
 Behind           ðˌA spˈQk ɒv bɪhˈInd əɡˈɛn.
 Black            ðˌA spˈQk ɒv blˈak əɡˈɛn.
@@ -24,8 +25,6 @@ Byzantine        ðˌA spˈQk ɒv bɪzˈantIn əɡˈɛn.
 Canterbury       ðˌA spˈQk ɒv kˈantəbəɹi əɡˈɛn.
 Cause            ðˌA spˈQk ɒv kˈɔːz əɡˈɛn.
 Chaucer          ðˌA spˈQk ɒv ʧˈɔːsə əɡˈɛn.
-Christ           ðˌA spˈQk ɒv kɹˈIst əɡˈɛn.
-Christmas        ðˌA spˈQk ɒv kɹˈɪsməs əɡˈɛn.
 Delphi           ðˌA spˈQk ɒv dˈɛlfI əɡˈɛn.
 Did              ðˌA spˈQk ɒv dˈɪd əɡˈɛn.
 Dionysus         ðˌA spˈQk ɒv dˌIənˈIsəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv dˌIənˈIsəs əɡˈɛn.
@@ -33,7 +32,7 @@ Do               ðˌA spˈQk ɒv dˈuː əɡˈɛn.
 Ears             ðˌA spˈQk ɒv ˈɪəz əɡˈɛn.
 Either           ðˌA spˈQk ɒv ˈIðə əɡˈɛn.
 Empire           ðˌA spˈQk ɒv ˈɛmpIə əɡˈɛn.
-Even             ðˌA spˈQk ɒv ˈiːvᵊn əɡˈɛn.
+Everyone         ðˌA spˈQk ɒv ˈɛvɹɪwʌn əɡˈɛn.
 Everything       ðˌA spˈQk ɒv ˈɛvɹɪθɪŋ əɡˈɛn.
 Follow           ðˌA spˈQk ɒv fˈɒlQ əɡˈɛn.
 For              ðˌA spˈQk ɒv fˌɔː əɡˈɛn.
@@ -49,8 +48,9 @@ Greeks           ðˌA spˈQk ɒv ɡɹˈiːks əɡˈɛn.
 Hawthorne        ðˌA spˈQk ɒv hˈɔːθɔːn əɡˈɛn.
 He               ðˌA spˈQk ɒv hˌiː əɡˈɛn.
 Here             ðˌA spˈQk ɒv hˈɪə əɡˈɛn.
-Herodotus        ðˌA spˈQk ɒv hɪɹˈɒdətəs əɡˈɛn.
+Herodotus        ðˌA spˈQk ɒv hɪɹˈɒdətəs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv həɹˈɒdətəs əɡˈɛn.
 His              ðˌA spˈQk ɒv hˌɪz əɡˈɛn.
+Hold             ðˌA spˈQk ɒv hˈQld əɡˈɛn.
 Hot              ðˌA spˈQk ɒv hˈɒt əɡˈɛn.
 How              ðˌA spˈQk ɒv hˌW əɡˈɛn.
 If               ðˌA spˈQk ɒv ˌɪf əɡˈɛn.
@@ -88,6 +88,7 @@ Or               ðˌA spˈQk ɒv ˌɔː əɡˈɛn.
 Other            ðˌA spˈQk ɒv ˈʌðə əɡˈɛn.
 Others           ðˌA spˈQk ɒv ˈʌðəz əɡˈɛn.
 Ovid             ðˌA spˈQk ɒv ˈɒvɪd əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈɒvɪd əɡˈɛn.
+Pactolus         ðˌA spˈQk ɒv pˈaktɒləs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv paktˈQləs əɡˈɛn.
 Pan              ðˌA spˈQk ɒv pˈan əɡˈɛn.
 Peel             ðˌA spˈQk ɒv pˈiːl əɡˈɛn.
 Pennsylvania     ðˌA spˈQk ɒv pˌɛnsɪlvˈAnɪə əɡˈɛn.
@@ -99,6 +100,7 @@ Phrygian         ðˌA spˈQk ɒv fɹˈɪʤɪən əɡˈɛn.    FIX -> ðˌA spˈ
 Phrygians        ðˌA spˈQk ɒv fɹˈɪʤɪənz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv fɹˈɪʤiənz əɡˈɛn.
 Picture          ðˌA spˈQk ɒv pˈɪkʧə əɡˈɛn.
 Prophecies       ðˌA spˈQk ɒv pɹˈɒfɪsiz əɡˈɛn.
+Read             ðˌA spˈQk ɒv ɹˈiːd əɡˈɛn.
 Remember         ðˌA spˈQk ɒv ɹɪmˈɛmbə əɡˈɛn.
 Rodney           ðˌA spˈQk ɒv ɹˈɒdni əɡˈɛn.
 Roman            ðˌA spˈQk ɒv ɹˈQmən əɡˈɛn.
@@ -122,10 +124,11 @@ They             ðˌA spˈQk ɒv ðˌA əɡˈɛn.
 This             ðˌA spˈQk ɒv ðˌɪs əɡˈɛn.
 Three            ðˌA spˈQk ɒv θɹˈiː əɡˈɛn.
 Tmolus           ðˌA spˈQk ɒv tˈiːmˈQləs əɡˈɛn.    FIX -> ðˌA spˈQk ɒv təmˈQləs əɡˈɛn.
+To               ðˌA spˈQk ɒv tʊ əɡˈɛn.
 Tree             ðˌA spˈQk ɒv tɹˈiː əɡˈɛn.
 Try              ðˌA spˈQk ɒv tɹˈI əɡˈɛn.
 Turkey           ðˌA spˈQk ɒv tˈɜːki əɡˈɛn.
-Unfortunately    ðˌA spˈQk ɒv ʌnfˈɔːʧənətli əɡˈɛn.
+Two              ðˌA spˈQk ɒv tˈuː əɡˈɛn.
 University       ðˌA spˈQk ɒv jˌuːnɪvˈɜːsɪti əɡˈɛn.
 Watch            ðˌA spˈQk ɒv wˈɒʧ əɡˈɛn.
 We               ðˌA spˈQk ɒv wˌiː əɡˈɛn.
@@ -135,7 +138,6 @@ When             ðˌA spˈQk ɒv wˌɛn əɡˈɛn.
 Which            ðˌA spˈQk ɒv wˌɪʧ əɡˈɛn.
 Whoever          ðˌA spˈQk ɒv huːˈɛvə əɡˈɛn.
 Wife             ðˌA spˈQk ɒv wˈIf əɡˈɛn.
-Xenophon         ðˌA spˈQk ɒv zˈɛnəfᵊn əɡˈɛn.    FIX -> ðˌA spˈQk ɒv zˈɛnəfən əɡˈɛn.
 You              ðˌA spˈQk ɒv jˌuː əɡˈɛn.
 Young            ðˌA spˈQk ɒv jˈʌŋ əɡˈɛn.
 Zeus             ðˌA spˈQk ɒv zjˈuːs əɡˈɛn.
