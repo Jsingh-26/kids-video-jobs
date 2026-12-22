@@ -2,10 +2,8 @@ Model: gemini-3-flash-preview
 
 VERDICT: FIX
 NOTES:
-1. 0:01 Hand drawing: The thumb is on the bottom of the hand, which is anatomically incorrect for a right arm.
-2. 0:07 Hand drawing: The thumb is again on the wrong side of the hand.
-3. 0:11 Motion: The grapes and bread pop into the frame instantly; add a transition or have them placed by a servant.
-4. 0:14 Hand drawing: The thumb is on the wrong side of the hand.
-5. 0:17-0:20 Motion: The character and scene are completely static for 3 seconds, which exceeds the 1.5-second limit for no movement.
+1. 0:11 - Grapes and bread pop into the frame instantly; add a fade or slide-in transition.
+2. 0:14 - The arm reaching for the bread is disconnected from the character's body and floats in from the left edge of the frame.
+3. 0:15 - The hand reaching for the bread is a right hand being used for a left arm (the thumb is on the top/wrong side for the angle).
 
 VERDICT: FIX

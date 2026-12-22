@@ -37,3 +37,5 @@
 {"sha256": "23c5b565ca90b884e80c3e0285413524fb516e042fd41da3f9fcd208940b93b3", "out": "reviews/aiwa-deck-v5.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-12 03:24 UTC"}
 {"sha256": "46ab4464306c5fea821dae01bac7557eddc9dea600c22e87277346f48cc83b41", "out": "reviews/aiwa-deck-v5b.txt", "model": "gemini-3.8-flash", "verdict": "FIX", "at": "2026-12-12 03:36 UTC"}
 {"sha256": "dd7ebc11fbf7e482a9824bd60da8b0a3423cb2b5e7e0f2e7405bad0254f40ef9", "out": "reviews/aiwa-deck-v5c.txt", "model": "gemini-3.6-flash", "verdict": "PASS", "at": "2026-12-12 03:47 UTC"}
+{"sha256": "35f9fbd5d63f445e42e20dea63b81f3f92ebbed92495ab3a1044aa246139a00c", "out": "reviews/gilded-viewer-2.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-22 14:14 UTC"}
+{"sha256": "35f9fbd5d63f445e42e20dea63b81f3f92ebbed92495ab3a1044aa246139a00c", "out": "reviews/gilded-review.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-22 14:14 UTC"}
