@@ -1,0 +1,24 @@
+{
+ "video_id": "JC9qrkZAWUc",
+ "url": "https://youtu.be/JC9qrkZAWUc",
+ "title": "The Bronze Age Collapse: Who Were the Sea Peoples?",
+ "privacy": "private",
+ "publish_at": "2027-01-02T21:30:00+05:30",
+ "uploaded_at": "2026-12-22T13:20:57+00:00",
+ "sha256": "c4331341e8c8c7cc8bde6599b87c1f38eef54107adcd4ec85040eb5afd79e990",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/lw-bronze.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2027-01-02T16:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2027-01-02T16:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
