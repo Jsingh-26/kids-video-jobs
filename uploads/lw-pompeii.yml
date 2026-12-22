@@ -83,6 +83,8 @@ publish_at: "2026-12-26T21:30:00+05:30"
 made_for_kids: false
 playlist_id: ""
 playlist_name: "Lost Worlds: Ancient Civilizations"
+playlist_create: true   # first Lost Worlds film: the upload makes the playlist if it is not on the channel yet
+playlist_description: "Lost Worlds: ancient places and the last days we can still trace, hour by hour, from what the ground and the oldest sources record."
 thumbnail: uploads/lw-pompeii.jpg
 captions:
   - {file: uploads/lw-pompeii.en.srt, language: en, name: English}
