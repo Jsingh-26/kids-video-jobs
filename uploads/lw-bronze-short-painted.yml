@@ -1,0 +1,27 @@
+# Lost Worlds, painted Short for film 2 (The Bronze Age Collapse). Painted images (Codex) moved in WebGL, rendered in the cloud Dec 23;
+# the exact file Gemini passed in run 51243638278 stays in the private repo (pinned commit), checked by sha256. One Short only (his ask, Dec 22).
+# Slot 2027-01-05T21:30:00+05:30 (Tue Jan 5, 9:30 PM IST). Captions are in the picture. Also posted as an Instagram Reel (weekly one-tap approval).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The \"invaders\" brought their children #shorts"
+description: |
+  An Egyptian temple wall of about 1177 BCE shows the "Sea Peoples" as invaders. But in a corner of the land battle, ox carts carry women and children, and at Ashkelon, where newcomers settled, ancient DNA shows that the families living in its homes just after they arrived had ancestry from southern Europe. Were they villains, or refugees? From our film "The Bronze Age Collapse: Who Were the Sea Peoples?" (Lost Worlds, Glow Films). Sources: the Medinet Habu reliefs; M. Feldman et al., Science Advances (2019). #BronzeAge #SeaPeoples #History
+
+  Narration: Kokoro-82M text-to-speech by hexgrad (Apache 2.0), voice "bm_george".
+tags: [bronze age collapse, sea peoples, ancient history, history, lost worlds, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2027-01-05T21:30:00+05:30"
+made_for_kids: false
+contains_synthetic_media: false
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+captions: []
+video:
+  build_once: uploads/lw-bronze-short-painted.built.json
+expect:
+  duration_s: 78.3
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 50e981a94d44d370bad000dfbdf2755c8bd328890d94f46f31e6a6f22eef78ee

@@ -23,11 +23,21 @@ def main():
     b = json.load(open(os.path.join(ROOT, 'uploads', f'{video}.built.json')))
     d = os.path.join(ROOT, 'work', 'checked')
     shutil.rmtree(d, ignore_errors=True)
-    r = subprocess.run(['gh', 'run', 'download', str(b['run_id']), '-n', b['artifact'], '-D', d,
-                        '-R', os.environ['GITHUB_REPOSITORY']])
-    if r.returncode:
-        sys.exit(f"::error::The checked film from Check only run {b['run_id']} could not be downloaded "
-                 '(artifacts are kept 14 days). Run Check only again, then Upload.')
+    src = b.get('private')   # {"repo", "ref", "path"}: the checked file stays in his private repo, never an artifact here
+    if src:
+        os.makedirs(d, exist_ok=True)
+        env = dict(os.environ, GH_TOKEN=os.environ.get('PRIVATE_READ_TOKEN', ''))
+        with open(os.path.join(d, b.get('film', 'short.mp4')), 'wb') as f:
+            r = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
+                                f"repos/{src['repo']}/contents/{src['path']}?ref={src['ref']}"], stdout=f, env=env)
+        if r.returncode:
+            sys.exit(f"::error::The checked film could not be read from {src['repo']} ({src['ref']}). Nothing uploaded.")
+    else:
+        r = subprocess.run(['gh', 'run', 'download', str(b['run_id']), '-n', b['artifact'], '-D', d,
+                            '-R', os.environ['GITHUB_REPOSITORY']])
+        if r.returncode:
+            sys.exit(f"::error::The checked film from Check only run {b['run_id']} could not be downloaded "
+                     '(artifacts are kept 14 days). Run Check only again, then Upload.')
     film = b.get('film', 'out/final.mp4')     # which kept file is the video (a Short's teaser, for one)
     for rel, want in b['files'].items():
         p = os.path.join(d, rel)

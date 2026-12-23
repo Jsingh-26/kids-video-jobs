@@ -3,3 +3,4 @@
 lw-pompeii-short1
 myths-osiris
 myths-osiris-short1
+lw-bronze-short-painted

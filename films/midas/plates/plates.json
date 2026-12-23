@@ -1,0 +1,826 @@
+[
+{
+"id": "gold-loaf-g0",
+"set": "gold",
+"camera": "loaf",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-loaf-g1",
+"set": "gold",
+"camera": "loaf",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-loaf-lit",
+"set": "gold",
+"camera": "loaf",
+"args": [
+"clothlit=1"
+]
+},
+{
+"id": "gold-clothmacro-shade",
+"set": "gold",
+"camera": "clothmacro",
+"args": [
+"ev=.4"
+]
+},
+{
+"id": "gold-clothmacro-lit",
+"set": "gold",
+"camera": "clothmacro",
+"args": [
+"clothlit=1"
+]
+},
+{
+"id": "gordion-cloth-dark",
+"set": "gordion",
+"camera": "cloth",
+"args": [
+"state=a"
+]
+},
+{
+"id": "gordion-cloth-lamp",
+"set": "gordion",
+"camera": "cloth",
+"args": [
+"state=b"
+]
+},
+{
+"id": "gordion-weave-l",
+"set": "gordion",
+"camera": "weave",
+"args": [
+"key=-.6"
+]
+},
+{
+"id": "gordion-weave-m",
+"set": "gordion",
+"camera": "weave",
+"args": [
+"key=0"
+]
+},
+{
+"id": "gordion-weave-r",
+"set": "gordion",
+"camera": "weave",
+"args": [
+"key=.6"
+]
+},
+{
+"id": "gold-cap-g0",
+"set": "gold",
+"camera": "cap",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-cap-g1",
+"set": "gold",
+"camera": "cap",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-cap-evening",
+"set": "gold",
+"camera": "cap",
+"args": [
+"time=evening"
+]
+},
+{
+"id": "gordion-mound-dawn",
+"set": "gordion",
+"camera": "mound",
+"args": [
+"state=dawn"
+]
+},
+{
+"id": "gordion-mound-dusk",
+"set": "gordion",
+"camera": "mound",
+"args": [
+"state=dusk"
+]
+},
+{
+"id": "gordion-mound-afternoon",
+"set": "gordion",
+"camera": "mound",
+"args": [
+"state=afternoon"
+]
+},
+{
+"id": "gordion-room-1957",
+"set": "gordion",
+"camera": "room",
+"args": [
+"era=1957"
+]
+},
+{
+"id": "gordion-room-lamps",
+"set": "gordion",
+"camera": "room",
+"args": [
+"era=1957",
+"lamps=1"
+]
+},
+{
+"id": "gordion-room-ancient",
+"set": "gordion",
+"camera": "room",
+"args": [
+"era=ancient"
+]
+},
+{
+"id": "gordion-plan-a",
+"set": "gordion",
+"camera": "plan",
+"args": []
+},
+{
+"id": "gordion-lampin-a",
+"set": "gordion",
+"camera": "lampin",
+"args": []
+},
+{
+"id": "river-reeds-t0",
+"set": "river",
+"camera": "reeds",
+"args": [
+"wind=1.5"
+]
+},
+{
+"id": "river-reedtops-a",
+"set": "river",
+"camera": "reedtops",
+"args": [
+"wind=1"
+]
+},
+{
+"id": "river-tmolus-cloud",
+"set": "river",
+"camera": "tmolus",
+"args": [
+"cloud=on"
+]
+},
+{
+"id": "river-tmolus-lifted",
+"set": "river",
+"camera": "tmolus",
+"args": [
+"cloud=lifted"
+]
+},
+{
+"id": "river-hillside-a",
+"set": "river",
+"camera": "hillside",
+"args": []
+},
+{
+"id": "river-dusk-a",
+"set": "river",
+"camera": "dusk",
+"args": []
+},
+{
+"id": "knot-knot-c0",
+"set": "knot",
+"camera": "knot",
+"args": [
+"cut=0"
+]
+},
+{
+"id": "knot-knot-c35",
+"set": "knot",
+"camera": "knot",
+"args": [
+"cut=.35"
+]
+},
+{
+"id": "knot-knot-c70",
+"set": "knot",
+"camera": "knot",
+"args": [
+"cut=.7"
+]
+},
+{
+"id": "knot-knot-c100",
+"set": "knot",
+"camera": "knot",
+"args": [
+"cut=1"
+]
+},
+{
+"id": "knot-peg-p0",
+"set": "knot",
+"camera": "peg",
+"args": [
+"pull=0"
+]
+},
+{
+"id": "knot-peg-p50",
+"set": "knot",
+"camera": "peg",
+"args": [
+"pull=.5"
+]
+},
+{
+"id": "knot-peg-p100",
+"set": "knot",
+"camera": "peg",
+"args": [
+"pull=1"
+]
+},
+{
+"id": "knot-peg-p130",
+"set": "knot",
+"camera": "peg",
+"args": [
+"pull=1.3"
+]
+},
+{
+"id": "knot-loose-a",
+"set": "knot",
+"camera": "loose",
+"args": []
+},
+{
+"id": "knot-pole-a",
+"set": "knot",
+"camera": "pole",
+"args": []
+},
+{
+"id": "gold-cuptop-g0",
+"set": "gold",
+"camera": "cuptop",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-cuptop-g1",
+"set": "gold",
+"camera": "cuptop",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-cuptop-evening",
+"set": "gold",
+"camera": "cuptop",
+"args": [
+"time=evening"
+]
+},
+{
+"id": "gold-cup-g0",
+"set": "gold",
+"camera": "cup",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-table-g0",
+"set": "gold",
+"camera": "table",
+"args": [
+"gild=0",
+"cloth=0"
+]
+},
+{
+"id": "gold-table-g1",
+"set": "gold",
+"camera": "table",
+"args": [
+"gild=1",
+"cloth=0"
+]
+},
+{
+"id": "gold-seat-morning",
+"set": "gold",
+"camera": "seat",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-seat-evening",
+"set": "gold",
+"camera": "seat",
+"args": [
+"gild=1",
+"time=evening"
+]
+},
+{
+"id": "gold-seat-gold",
+"set": "gold",
+"camera": "seat",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-crumbs-g0",
+"set": "gold",
+"camera": "crumbs",
+"args": [
+"gild=0",
+"mesh=1"
+]
+},
+{
+"id": "gold-crumbs-g1",
+"set": "gold",
+"camera": "crumbs",
+"args": [
+"gild=1",
+"mesh=1"
+]
+},
+{
+"id": "gold-coin-a",
+"set": "gold",
+"camera": "coin",
+"args": []
+},
+{
+"id": "gold-coin-evening",
+"set": "gold",
+"camera": "coin",
+"args": [
+"time=evening"
+]
+},
+{
+"id": "gold-shears-cool",
+"set": "gold",
+"camera": "shears",
+"args": []
+},
+{
+"id": "gold-shears-warm",
+"set": "gold",
+"camera": "shears",
+"args": [
+"warm=1"
+]
+},
+{
+"id": "gold-rose-g0",
+"set": "gold",
+"camera": "rose",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-rose-g1",
+"set": "gold",
+"camera": "rose",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-reed-g0",
+"set": "gold",
+"camera": "reed",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-reed-g1",
+"set": "gold",
+"camera": "reed",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gordion-bowls-green",
+"set": "gordion",
+"camera": "bowls",
+"args": [
+"patina=.88"
+]
+},
+{
+"id": "gordion-bowls-half",
+"set": "gordion",
+"camera": "bowls",
+"args": [
+"patina=.6"
+]
+},
+{
+"id": "gordion-bowls-golden",
+"set": "gordion",
+"camera": "bowls",
+"args": [
+"patina=.03"
+]
+},
+{
+"id": "gordion-leftovers-1957",
+"set": "gordion",
+"camera": "leftovers",
+"args": [
+"era=1957"
+]
+},
+{
+"id": "gordion-leftovers-stew",
+"set": "gordion",
+"camera": "leftovers",
+"args": [
+"era=ancient"
+]
+},
+{
+"id": "gordion-brooch-a",
+"set": "gordion",
+"camera": "brooch",
+"args": []
+},
+{
+"id": "gordion-bag-a",
+"set": "gordion",
+"camera": "bag",
+"args": []
+},
+{
+"id": "gordion-table-a",
+"set": "gordion",
+"camera": "table",
+"args": []
+},
+{
+"id": "gordion-table-b",
+"set": "gordion",
+"camera": "table",
+"args": [
+"yaw=1.35"
+]
+},
+{
+"id": "gordion-parts-a",
+"set": "gordion",
+"camera": "parts",
+"args": []
+},
+{
+"id": "gordion-floor-1957",
+"set": "gordion",
+"camera": "floor",
+"args": [
+"era=1957"
+]
+},
+{
+"id": "gordion-floor-ancient",
+"set": "gordion",
+"camera": "floor",
+"args": [
+"era=ancient"
+]
+},
+{
+"id": "gordion-cauldrons-night",
+"set": "gordion",
+"camera": "cauldrons",
+"args": [
+"era=ancient",
+"state=night"
+]
+},
+{
+"id": "gordion-cauldrons-day",
+"set": "gordion",
+"camera": "cauldrons",
+"args": [
+"era=ancient",
+"state=day"
+]
+},
+{
+"id": "gordion-stonemacro-a",
+"set": "gordion",
+"camera": "stonemacro",
+"args": []
+},
+{
+"id": "gordion-logs-full",
+"set": "gordion",
+"camera": "logs",
+"args": [
+"stones=1500"
+]
+},
+{
+"id": "gordion-logs-half",
+"set": "gordion",
+"camera": "logs",
+"args": [
+"stones=800"
+]
+},
+{
+"id": "gordion-logs-low",
+"set": "gordion",
+"camera": "logs",
+"args": [
+"stones=350"
+]
+},
+{
+"id": "gordion-beams-a",
+"set": "gordion",
+"camera": "beams",
+"args": []
+},
+{
+"id": "gordion-rings-a",
+"set": "gordion",
+"camera": "rings",
+"args": []
+},
+{
+"id": "gordion-roof-a",
+"set": "gordion",
+"camera": "roof",
+"args": []
+},
+{
+"id": "knot-cart-day",
+"set": "knot",
+"camera": "cart",
+"args": []
+},
+{
+"id": "knot-cart-night",
+"set": "knot",
+"camera": "cart",
+"args": [
+"sky=night"
+]
+},
+{
+"id": "knot-cart-flash",
+"set": "knot",
+"camera": "cart",
+"args": [
+"sky=flash"
+]
+},
+{
+"id": "knot-yoke-a",
+"set": "knot",
+"camera": "yoke",
+"args": []
+},
+{
+"id": "knot-road-a",
+"set": "knot",
+"camera": "road",
+"args": []
+},
+{
+"id": "knot-wheel-a",
+"set": "knot",
+"camera": "wheel",
+"args": []
+},
+{
+"id": "knot-ruts-a",
+"set": "knot",
+"camera": "ruts",
+"args": []
+},
+{
+"id": "knot-macro-a",
+"set": "knot",
+"camera": "macro",
+"args": []
+},
+{
+"id": "knot-orbit-45",
+"set": "knot",
+"camera": "orbit",
+"args": [
+"ang=45"
+]
+},
+{
+"id": "knot-orbit-135",
+"set": "knot",
+"camera": "orbit",
+"args": [
+"ang=135"
+]
+},
+{
+"id": "knot-orbit-225",
+"set": "knot",
+"camera": "orbit",
+"args": [
+"ang=225"
+]
+},
+{
+"id": "knot-orbit-315",
+"set": "knot",
+"camera": "orbit",
+"args": [
+"ang=315"
+]
+},
+{
+"id": "knot-top-c0",
+"set": "knot",
+"camera": "top",
+"args": [
+"cut=0"
+]
+},
+{
+"id": "knot-top-c100",
+"set": "knot",
+"camera": "top",
+"args": [
+"cut=1"
+]
+},
+{
+"id": "knot-cutlow-a",
+"set": "knot",
+"camera": "cutlow",
+"args": [
+"cut=1"
+]
+},
+{
+"id": "knot-pegfloor-a",
+"set": "knot",
+"camera": "pegfloor",
+"args": []
+},
+{
+"id": "river-ground-g0",
+"set": "river",
+"camera": "ground",
+"args": [
+"gold=none"
+]
+},
+{
+"id": "river-ground-pebble",
+"set": "river",
+"camera": "ground",
+"args": [
+"gold=pebble"
+]
+},
+{
+"id": "river-ground-clod",
+"set": "river",
+"camera": "ground",
+"args": [
+"gold=clod"
+]
+},
+{
+"id": "river-source-a",
+"set": "river",
+"camera": "source",
+"args": []
+},
+{
+"id": "river-meadow-a",
+"set": "river",
+"camera": "meadow",
+"args": [
+"wind=1"
+]
+},
+{
+"id": "river-goldsand-a",
+"set": "river",
+"camera": "goldsand",
+"args": []
+},
+{
+"id": "river-goldmacro-a",
+"set": "river",
+"camera": "goldmacro",
+"args": []
+},
+{
+"id": "river-hole-a",
+"set": "river",
+"camera": "hole",
+"args": []
+},
+{
+"id": "river-sprouts-shoots",
+"set": "river",
+"camera": "sprouts",
+"args": [
+"stage=shoots"
+]
+},
+{
+"id": "river-sprouts-young",
+"set": "river",
+"camera": "sprouts",
+"args": [
+"stage=young"
+]
+},
+{
+"id": "gold-door-g0",
+"set": "gold",
+"camera": "door",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-door-g1",
+"set": "gold",
+"camera": "door",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-apple-g0",
+"set": "gold",
+"camera": "apple",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-apple-g1",
+"set": "gold",
+"camera": "apple",
+"args": [
+"gild=1"
+]
+},
+{
+"id": "gold-grapes-g0",
+"set": "gold",
+"camera": "grapes",
+"args": [
+"gild=0"
+]
+},
+{
+"id": "gold-potato-a",
+"set": "gold",
+"camera": "potato",
+"args": []
+}
+]
