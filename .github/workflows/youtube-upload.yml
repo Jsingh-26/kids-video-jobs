@@ -161,6 +161,7 @@ jobs:
         # Only a film with no Check only build is fetched and built here.
         env:
           GH_TOKEN: ${{ github.token }}
+          PRIVATE_READ_TOKEN: ${{ secrets.PRIVATE_READ_TOKEN }}
         run: |
           if [ "$CHECK_ONLY" != "true" ] && [ -f "uploads/${VIDEO}.built.json" ]; then
             python3 tools/use_checked_film.py
