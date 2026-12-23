@@ -1,2 +1,2 @@
-# Dec 23 cloud render 9ba1601 (new shots 1, 4, 6, Dec 23 voice)
+# Dec 23 cloud render 9ba1601 (new shots 1, 4, 6, Dec 23 voice); text review only, no artifact
 private: Jsingh-26/glow-films-muse-render shorts/bronze-age bronze-short/bronze_short_painted.mp4
