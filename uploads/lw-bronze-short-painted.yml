@@ -1,5 +1,5 @@
 # Lost Worlds, painted Short for film 2 (The Bronze Age Collapse). Painted images (Codex) moved in WebGL, rendered in the cloud Dec 23;
-# v4 (okayed by Jaspreet Dec 23) stays in the private repo (pinned commit), checked by sha256. One Short only (his ask, Dec 22).
+# v5 = v4 (okayed by Jaspreet Dec 23) with a gentle ending (Dec 23), in the private repo (pinned commit), checked by sha256. One Short only (his ask, Dec 22).
 # Slot 2027-01-05T21:30:00+05:30 (Tue Jan 5, 9:30 PM IST). Captions are in the picture. Also posted as an Instagram Reel (weekly one-tap approval).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The \"invaders\" brought their children #shorts"
@@ -20,8 +20,8 @@ captions: []
 video:
   build_once: uploads/lw-bronze-short-painted.built.json
 expect:
-  duration_s: 78.3
+  duration_s: 81.3
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: 0e685a3f9357b2fa5054f5a6356c1ef303e39469cd5069be2d6e4521e01877be
+  sha256: 9fb465a60b4a4dcd4f40cd611bbbedafad9a0348e6f021294f9b4a0ece61e6fa
