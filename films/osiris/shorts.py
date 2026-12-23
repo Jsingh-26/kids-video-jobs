@@ -57,6 +57,12 @@ SHORTS = [
          segs=[(T.ps(44) - 0.3, T.pe(45) + 0.5), (T.ps(47) - 0.2, T.pe(47) + 0.6)], last_part=47,
          title='The Egyptian Baby Who Became a God of Silence by Mistake',
          finished=()),
+    # Short 2 (Dec 23, for Tue Jan 19, before the Minoans film): light and comic. The gods' lawsuit, eighty years old
+    # (p54), the boat race in ships of stone (p65), and still no crown, so Thoth suggests asking his father (p66)
+    dict(name='short2', hook=['THE GODS SPENT', '80 YEARS IN COURT'], sub=None,
+         segs=[(T.ps(54) - 0.15, T.pe(54) + 0.5), (T.ps(65) - 0.2, T.pe(66) + 0.6)], last_part=66,
+         title="Egypt's Gods Spent 80 Years in Court, Then Raced Stone Boats",
+         finished=()),
 ]
 END = 3.0
 HOOK_OUT = (4.0, 4.8)  # fix (Gemini, build 1): the hook text fades out over these Short-clock seconds, then plain paper
@@ -68,18 +74,19 @@ WIDE_WORDS = ('card', 'quote', 'map', 'table', 'count', 'timeline', 'wheel', 'ca
 
 # shots whose drawing spreads across the whole frame (roundels in a row, a procession), and every shot with a quote
 # line, a table or labels near the frame's edges: show them whole (fix 2: 065 table, 066/103/614 quote lines)
-WIDE_SHOTS = ('619 ',)   # film 3: the 'felled' words sit low in the film frame: show the whole width so they stay above the phone's bottom 22%
+WIDE_SHOTS = ('619 ',)   # film 3: the 'felled' words sit low in the film frame: show the whole width so they stay above the phone's bottom 22%   # film 3: the 'felled' words sit low in the film frame: show the whole width so they stay above the phone's bottom 22%
 
 # Crop table (fix 2), by shot number: (cw, cx). The tall window shows a cw x 1080 piece of the 1920x1080 frame centred
 # on film x = cx. cw 933 fills the 1080x1250 window; a wider cw (a 'mid' crop) is scaled to 1080 wide and so is shorter,
 # for a pair of subjects that 933 px cannot hold. cx may be a list of (fraction of the shot, cx) keys: the window then
 # follows the subject with an eased pan (fractions, not seconds, so the keys survive the real-voice retiming).
 # Subject spans were read off film frames (films/osiris/devtools/short_preview.py --raw).
-CROP = {  # film 3: filled from the first build's Short stills (devtools/short_preview.py --raw)
-}
 TALL_W = 933
-
-
+CROP = {  # film 3: filled from the first build's Short stills (devtools/short_preview.py --raw)
+    # Short 2 (papyrus shots, read off --raw frames): mid crops that keep each label and the score strip whole
+    '503': (TALL_W, 960), '504': (1700, 1050), '505': (1700, 1000), '536': (1350, 950), '537': (1800, 960),
+    '538': (1700, 960), '539': (1700, 1000), '540': (1350, 960),
+}
 def _ease(keys, f):
     if not isinstance(keys, (list, tuple)):
         return float(keys)

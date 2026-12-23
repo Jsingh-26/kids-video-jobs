@@ -106,6 +106,12 @@ SHORTS = [
      'was read by Greeks and Romans as hush: so he became a god of silence. '
      f'From our film "{TITLE}". Sources: Herodotus, Histories 2.156; the Great Hymn to Osiris (tr. Budge, 1912). '
      '#Osiris #EgyptianMythology #MythsInInk'),
+    ("Egypt's Gods Spent 80 Years in Court, Then Raced Stone Boats",
+     'In the Contendings of Horus and Set, an Egyptian papyrus from about 1147 BCE, the gods hear a lawsuit over who '
+     'should be king, and when the story opens it is already eighty years old. Next comes a boat race in ships of stone: '
+     'Horus plasters a cedar boat to look like stone, Set carves the top off a mountain, and it sinks in front of all the gods. '
+     f'From our film "{TITLE}". Source: Papyrus Chester Beatty I (the Contendings of Horus and Set). '
+     '#Horus #EgyptianMythology #MythsInInk'),
 ]
 tail = '\n\nMusic: ' + '; '.join(f'"{music_title(s)}" Kevin MacLeod (incompetech.com)' for s in MUSIC) + \
     ', licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/'
