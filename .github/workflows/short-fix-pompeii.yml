@@ -1,0 +1,43 @@
+name: Pompeii Short fix lines
+run-name: "Pompeii Short fix voice (${{ github.sha }})"
+# Runs when films/bronze/short-painted/narration.txt or voice.py changes: Kokoro George voices the Short's lines,
+# Whisper times every word, and audio/pompeii-short/ (narration.wav, lines.json, words.json) is committed.
+on:
+  push:
+    branches: [claude/project-thread-58av0b]
+    paths: [films/pompeii/short-fix/lines.txt, films/pompeii/short-fix/voice.py]
+permissions:
+  contents: write
+concurrency:
+  group: short-fix-pompeii
+  cancel-in-progress: true
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Kokoro
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+          pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy "transformers<4.50" faster-whisper
+          python films/pompeii/short-fix/voice.py
+      - name: Whisper
+        run: |
+          cd tools && python - <<'PY'
+          import json
+          from whisper_stt import words_chunked as words
+          ws = words('../audio/pompeii-short/narration.wav')
+          json.dump({'source': 'narration.wav', 'words': ws}, open('../audio/pompeii-short/words.json', 'w'))
+          print(len(ws), 'words')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/pompeii-short
+          git commit -m "Pompeii Short fix lines voiced" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done
