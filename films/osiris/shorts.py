@@ -53,10 +53,12 @@ def font(name, size, bold=False):
 SHORTS = [
     # Dec 22, his ask: keep it light, no death lines or shots. Hidden baby Horus (p44), the island that was said to float
     # (p45, Herodotus), and the finger to the mouth that Greeks and Romans misread as hush (p47); p46 (the sting) left out
-    dict(name='short1', hook=['THE GOD OF SILENCE', 'WAS A MISTAKE'], sub=None,
+    # Astra fix (Dec 23): no 'mistake' (to some Greeks and Romans it meant hush); the first picture is the child's
+    # face with the finger on his lips (the close-up from shot 408), under a question
+    dict(name='short1', hook=['WHY DOES HE', 'LOOK LIKE \u2018SHH\u2019?'], sub=None,
          segs=[(T.ps(44) - 0.3, T.pe(45) + 0.5), (T.ps(47) - 0.2, T.pe(47) + 0.6)], last_part=47,
-         title='The Egyptian Baby Who Became a God of Silence by Mistake',
-         finished=()),
+         title="Why Does This Egyptian Baby God Look Like He's Saying Shh?",
+         cover_shot='408', cover=1.8, finished=()),
     # Short 2 (Dec 23, for Tue Jan 19, before the Minoans film): light and comic. The gods' lawsuit, eighty years old
     # (p54), the boat race in ships of stone (p65), and still no crown, so Thoth suggests asking his father (p66)
     dict(name='short2', hook=['THE GODS SPENT', '80 YEARS IN COURT'], sub=None,
@@ -86,6 +88,8 @@ CROP = {  # film 3: filled from the first build's Short stills (devtools/short_p
     # Short 2 (papyrus shots, read off --raw frames): mid crops that keep each label and the score strip whole
     '503': (TALL_W, 995), '504': (1700, 1050), '505': (1700, 1000), '536': (1350, 950), '537': (1800, 960),
     '538': (1700, 960), '539': (1700, 1000), '540': (1350, 960),
+    # Short 1 (Astra fix, Dec 23): follow Isis into the reeds, so she and the 'Chemmis' label stay whole
+    '401': (TALL_W, [(0.0, 1250), (0.45, 1120), (1.0, 1120)]),
 }
 def _ease(keys, f):
     if not isinstance(keys, (list, tuple)):
@@ -218,7 +222,10 @@ def plan(S):
     # drawing takes over at S['cover'] (default COVER), through a short dissolve
     first = myth.shot_at(t0 + 0.4)
     t_cov = min(segs[0][1] - 0.5, (first.end or t0 + 6) - 0.25)
-    if layout(first)[0] == 'wide':
+    if S.get('cover_shot'):                  # a chosen shot's finished picture opens the Short instead
+        cs = next(x for x in F if x.name.startswith(S['cover_shot'] + ' '))
+        first, t_cov = cs, (cs.end or cs.start + 5) - 0.3
+    elif layout(first)[0] == 'wide':
         # a card or table that builds up is the point of its opening: no finished cover (Gemini read it as a flash)
         t_cov = None
     fin = {}

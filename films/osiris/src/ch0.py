@@ -355,7 +355,7 @@ def shots(TM):
         S.cam = drift(2.05, (560, 238), 2.05, (1100, 232), S.dur)
     out.append(Shot(TM.ps(2) - 0.25, s003, name='003 HARD CUT: the wall, the king enthroned (carved)', seed=103))
 
-    t_how = TM.w(2, 'how the killing')
+    t_how = TM.w(2, 'his brother felled')
 
     def s004(S):
         ch0_wall(S.sk, pre=True)
@@ -363,7 +363,7 @@ def shots(TM):
         keys = [(0.0, (2.0, 1010.0, 850.0)), (1.2, (2.0, 1010.0, 850.0)), (u1, (1.0, 960.0, 540.0)),
                 (S.dur, (1.04, 960.0, 545.0))]
         S.cam = lambda u: env(u, keys)
-    out.append(Shot(TM.w(2, 'Yet not one') - 0.25, s004,
+    out.append(Shot(TM.w(2, 'Yet their spells') - 0.25, s004,
                     name='004 the kites over the bier, up to THE EMPTY REGISTER (first seen)', seed=104))
 
     # ---------------------------------------------------------------- 005 the desk, Plutarch's page
@@ -395,7 +395,7 @@ def shots(TM):
         myth.predrawn(sk, i0)
         WL.text_columns(sk, 260, 170, 1660, 900, 18, 'empty', t0=0.4, dur=2.4, seed=11)
         S.cam = drift(1.12, (960, 540), 1.32, (960, 530), S.dur)
-    out.append(Shot(TM.w(3, 'So why would') - 0.25, s006, name='006 a limestone face, the text columns ruled and empty',
+    out.append(Shot(TM.w(3, 'So where did') - 0.25, s006, name='006 a limestone face, the text columns ruled and empty',
                     seed=106))
 
     # ---------------------------------------------------------------- 007 the story timeline

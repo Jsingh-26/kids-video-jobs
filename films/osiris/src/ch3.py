@@ -694,7 +694,8 @@ def shots(TM):
         PR.chest(sk, bx - 34, by + 4, s=0.12, f=1, t0=tb, dur=0.4, layer=80, state='closed')
         sk.items.append(('r', ink2.wave(bx - 62, bx - 4, by + 5, 1.4, 30), 2.2, 1.0, 85, tb + 0.2, 0.4))
         _txt(sk, '(Lebanon today)', bx + 22, by + 46, S.t(W_(33, 'what is now')), size=40, anchor='lm', L=90)
-        S.cam = _cam([(0.0, (1.0, 960, 540)), (tb, (1.25, 1180, 470)), (S.dur, (1.6, bx - 170, by - 70))])
+        # Astra fix (Dec 23): the whole map stays in frame (a push cut the title and the Delta labels in half)
+        S.cam = _cam([(0.0, (1.0, 960, 540)), (S.dur, (1.05, 990, 540))])
         S.night = 0.0
         hud = ch3_hud('PLU', key=True, halo=True)
         _finish(S, hud)

@@ -54,7 +54,7 @@ chapters = open(os.path.join(OUT, 'chapters.txt')).read().strip()
 assert chapters.startswith('0:00'), 'the first chapter must start at 0:00'
 
 description = f"""The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the death at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
-And the question at its centre: why did the Egyptians never write down how Osiris died, so that the only full telling is by a Greek?
+And the question at its centre: the Egyptian spells hurry past the blow, so where did the banquet, the chest and the nails come from, and why is the only full telling by a Greek?
 
 This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
 
@@ -88,7 +88,7 @@ George Hart, The Routledge Dictionary of Egyptian Gods and Goddesses (2nd ed., 2
 Herman te Velde, Seth, God of Confusion (1967).
 Miriam Lichtheim, Ancient Egyptian Literature, vols. I-II.
 
-A note on certainty: the Egyptians allude to Osiris's death constantly; what they never do is describe it. The idea that they avoided writing it because writing made things real and lasting is one explanation scholars give, not a fact. No surviving Egyptian text has the banquet, the chest or Byblos; Plutarch's own sources are unknown. The number of pieces varies by source. The closing of Philae in the 530s is the traditional date, from Procopius. If you can correct anything here, please tell us in the comments.
+A note on certainty: Egyptian spells do say that Set felled Osiris, or that he drowned, but they pass over it in a line and never describe how it was done. The idea that they avoided writing it because writing made things real and lasting is one explanation scholars give, not a fact. No surviving Egyptian text has the banquet, the chest or Byblos; Plutarch's own sources are unknown. The number of pieces varies by source. The closing of Philae in the 530s is the traditional date, from Procopius. If you can correct anything here, please tell us in the comments.
 
 Myths in Ink tells the great myths whole, in order, and says at each point who is telling them. Also in the series: Persephone and Hades; Ragnarok. Every picture in this film is drawn by code, stroke by stroke, in ink and wash; no AI-generated images.
 {voice_credit()}
@@ -100,11 +100,12 @@ assert len(description) <= 5000, f'description is {len(description)} characters;
 open(os.path.join(OUT, 'description.txt'), 'w').write(description)
 
 SHORTS = [
-    ('The Egyptian Baby Who Became a God of Silence by Mistake',
-     'Isis hid her baby son Horus in the papyrus marshes of the Nile Delta. Herodotus was shown the island said to float '
-     'to hide him, and noted drily that it never moved. And the child\'s finger to his mouth, the Egyptian sign for a child, '
-     'was read by Greeks and Romans as hush: so he became a god of silence. '
-     f'From our film "{TITLE}". Sources: Herodotus, Histories 2.156; the Great Hymn to Osiris (tr. Budge, 1912). '
+    ("Why Does This Egyptian Baby God Look Like He's Saying Shh?",
+     'Isis hid her baby son Horus in the papyrus marshes of the Nile Delta. Herodotus was shown Chemmis, an island near '
+     'Buto said to float, where the child was hidden, and noted drily that it never moved. In Egypt, a finger to the mouth '
+     'marked a child. To some Greeks and Romans it meant hush, and Harpocrates, Horus the Child, became a god of silence. '
+     f'From our film "{TITLE}". Sources: Herodotus, Histories 2.156; Plutarch, On Isis and Osiris 68; '
+     'the Great Hymn to Osiris (tr. Budge, 1912). '
      '#Osiris #EgyptianMythology #MythsInInk'),
     ("Egypt's Gods Spent 80 Years in Court, Then Raced Stone Boats",
      'In the Contendings of Horus and Set, an Egyptian papyrus from about 1147 BCE, the gods hear a lawsuit over who '

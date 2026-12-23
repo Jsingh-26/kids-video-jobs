@@ -199,8 +199,11 @@ def ch4_label(sk, txt, x, y, tx, ty, t0, size=44, layer=90, anchor='lm'):
                      layer, t0, 0.25))
     sk.items.append(('k', ellpoly(x, y, 4, 4, 10), 0.9, layer, t0 + 0.2, 0.05))
     dx = -12 if anchor == 'rm' else 12
-    sk.items.append(('t', dict(txt=txt, x=tx + dx, y=ty, size=size, font='serif_i', anchor=anchor, red=False,
-                               track=0), 1.0, layer + 0.5, t0, 0.3))
+    pay = dict(txt=txt, x=tx + dx, y=ty, size=size, font='serif_i', anchor=anchor, red=False, track=0)
+    x0, y0, x1, y1 = ink2.text_box(pay)       # Astra fix (Dec 23): a paper halo, so reeds never run through a label
+    sk.items.append(('f', ellpoly((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + size * 0.3, (y1 - y0) / 2 + size * 0.22,
+                                  28), 0.8, layer + 0.4, t0, 0.3))
+    sk.items.append(('t', pay, 1.0, layer + 0.5, t0, 0.3))
 
 
 def ch4_fragment(sk, cx, cy, r, t0, dur=0.8, seed=4, carve=None):
@@ -450,15 +453,23 @@ def shots(TM):
         sk = S.sk
         A = SE.set_marsh(sk, 'island', pre=True, seed=ISL_SEED)
         x, y = A['seat']
-        CA.place(sk, 'horus_child', 'seated', x, y, s=1.25, face=1, t0=-30, layer=40)
+        CS = 2.0     # Astra fix (Dec 23): the child larger, so his face and finger read at phone size
+        CA.place(sk, 'horus_child', 'seated', x, y, s=CS, face=1, t0=-30, layer=40)
         F = CA.figure('horus_child', 'seated')
-        hx, hy = CA.anchor(F, 'head', x, y, 1.25, 1) if 'head' in getattr(F, 'anchors', {}) else (x + 14, y - 260)
+        hx, hy = CA.anchor(F, 'head', x, y, CS, 1) if 'head' in getattr(F, 'anchors', {}) else (x + 14, y - 260)
+        fx, fy = hx + 24, hy + 13          # the lips (the hand anchor keeps the old rest pose)
         sk.on(90)
-        ch4_label(sk, 'side-lock', hx - 22, hy + 10, hx - 190, hy - 60, S.t(W_(47, 'side-lock')), anchor='rm')
-        ch4_label(sk, 'finger to the mouth', hx + 22, hy + 14, hx + 170, hy - 50, S.t(W_(47, 'a finger')))
-        sk.items.append(('t', dict(txt='= \u2018child\u2019', x=hx + 182, y=hy + 30, size=48, font='serif_i',
-                                   anchor='lm', red=False, track=0), 1.0, 90.5, S.t(W_(47, 'the Egyptian sign')), 0.3))
-        S.cam = _cam([(0.0, (1.6, x, y - 160)), (S.dur, (2.1, x + 20, y - 200))])
+        # short labels beside the face, on paper halos, no pointers: whole in the film and in the vertical Short
+        def lab(txt, lx, ly, anchor, t_):
+            pay = dict(txt=txt, x=lx, y=ly, size=20, font='serif_i', anchor=anchor, red=False, track=0)
+            q0, r0, q1, r1 = ink2.text_box(pay)
+            sk.items.append(('f', ellpoly((q0 + q1) / 2, (r0 + r1) / 2, (q1 - q0) / 2 + 6, (r1 - r0) / 2 + 4, 28), 0.8,
+                             90.4, t_, 0.3))
+            sk.items.append(('t', pay, 1.0, 90.5, t_, 0.3))
+        lab('side-lock', hx - 30, hy + 8, 'rm', S.t(W_(47, 'side-lock')))
+        lab('finger', hx + 44, hy - 2, 'lm', S.t(W_(47, 'a finger')))
+        lab('= \u2018child\u2019', hx + 44, hy + 24, 'lm', S.t(W_(47, 'the Egyptian sign')))
+        S.cam = _cam([(0.0, (2.8, hx + 10, hy + 70)), (S.dur, (3.3, hx + 10, hy + 50))])
         S.night = 0.0
         wd = A['dyn'].get('water')
         hud = ch4_hud(None)
@@ -481,13 +492,13 @@ def shots(TM):
         _pre(sk, i0)
         tr = S.t(W_(47, 'Greeks and Romans'))
         CA.place(sk, 'horus_child', 'finger_lips', bx, by - 40, s=1.9, face=-1, t0=tr - 0.1, dur=1.1, layer=90)
-        sk.items.append(('t', dict(txt='Roman bronze', x=bx, y=by + 70, size=42, font='serif_i', anchor='mm',
+        # Astra fix (Dec 23): the label above the statue, whole in the film and in the vertical Short
+        sk.items.append(('t', dict(txt='Roman bronze', x=bx, y=by - 400, size=34, font='serif_i', anchor='mm',
                                    red=False, track=0), 1.0, 95, tr + 0.8, 0.3))
-        th = S.t(W_(47, 'as hush'))
-        sk.items.append(('t', dict(txt='\u2018hush\u2019', x=bx + 260, y=by - 420, size=72, font='serif_i',
+        th = S.t(W_(47, 'meant hush'))
+        sk.items.append(('t', dict(txt='\u2018hush\u2019', x=bx + 95, y=by - 300, size=60, font='serif_i',
                                    anchor='mm', red=False, track=0), 1.0, 95, th + 0.1, 0.3))
-        S.cam = _cam([(0.0, (1.25, 1450, 620)), (S.t(W_(47, 'An accidental')), (1.4, 1520, 600)),
-                      (S.dur, (1.75, 1520, 600))])
+        S.cam = _cam([(0.0, (1.9, bx, by - 190)), (S.dur, (2.2, bx, by - 205))])   # close on the bronze (Astra)
         S.night = 0.0
         hud = ch4_hud(None)
         _finish(S, hud)

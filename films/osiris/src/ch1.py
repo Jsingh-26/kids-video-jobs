@@ -299,7 +299,7 @@ def d101_black_land(TM):
         t_fl = S.t(TM.w(7, 'yearly flood'))
         t_lb = S.t(TM.we(7, 'leaves behind,'))
         t_gr = S.t(TM.w(7, 'everything grows.'))
-        _lbl(sk, 'black land', 470, gy - 250, t_bl)
+        _lbl(sk, 'black land', 700, gy - 250, t_bl)
         # the flood: an olive-grey sheet rising over the field and drawing back (no blue: not the god's flood)
         X0, X1 = x0f - 20, xr1 + 20
 
@@ -339,12 +339,12 @@ def d102_red_land(TM):
         x0f, x1f = A['field_l']
         dx, dy = A['desert_r']
         gy = g((x0f + x1f) / 2)
-        _lbl(sk, 'black land', 470, gy - 250, -50)
+        _lbl(sk, 'black land', 700, gy - 250, -50)
         t_rl = S.t(TM.w(7, 'the red land'))
         t_wh = S.t(ch1_sent_start(TM, 7, 4))
         _lbl(sk, 'red land', 1640, dy - 150, t_rl)
         S.night = 0.0
-        S.cam = _cam_keys([(0.0, (1.3, 1000, 625)), (t_rl + 0.3, (1.4, 1230, 500)), (t_wh, (1.3, 1180, 520)),
+        S.cam = _cam_keys([(0.0, (1.3, 1000, 625)), (t_rl + 0.3, (1.4, 1200, 500)), (t_wh, (1.3, 1180, 520)),
                            (S.dur, (1.0, 960, 540))])
         _finish(S)
     return draw
@@ -774,7 +774,7 @@ def d115_prow(TM):
         B = PE.sun_boat(sk, bx - 60, by, 1.15, 1, t0=-50, dur=0.01, layer=20)
         t_sp = S.t(TM.w(14, 'and spears'))
         t_ph = S.t(TM.w(14, 'Pharaohs were'))
-        px, py = B['prow']
+        px, py = B['prow'][0], B['deck'][1]   # Astra fix (Dec 23): his feet on the deck, not above it
         _place(sk, 'set', 'spear', px - 40, py, 1.0, 1, t0=0.25, dur=1.2, layer=40)
         sk.on(30)
         sk.at(0.0)

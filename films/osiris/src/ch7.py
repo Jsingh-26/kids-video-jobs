@@ -162,13 +162,13 @@ def shots(TM):
         sk.add(seg((150, 702), (860, 702)), w=2.0, dur=0.1)
         myth.predrawn(sk, 0)
         sk.on(50)
-        sk.at(S.t(TM.w(80, 'the murder;')) + 0.3)
-        C._text(sk, 'the murder', 500, 820, size=56, font='serif_i', dur=0.3)
+        sk.at(S.t(TM.w(80, 'the chest;')) + 0.3)
+        C._text(sk, 'the banquet', 500, 820, size=56, font='serif_i', dur=0.3)
         sk.at(S.t(TM.w(80, 'the meaning.')) + 0.3)
         C._text(sk, 'the meaning', 1430, 860, size=56, font='serif_i', dur=0.3)
         S.cam = drift(1.06, (960, 560), 1.16, (960, 580), S.dur)
     out.append(Shot(TM.w(80, 'The Greek has') - 0.25, s704,
-                    name='704 the join: the shut chest on paper / Osiris enthroned in stone; the murder, the meaning',
+                    name='704 the join: the shut chest on paper / Osiris enthroned in stone; the banquet, the meaning',
                     seed=704))
 
     # ---------------------------------------------------------------- 705 Philae
@@ -210,7 +210,7 @@ def shots(TM):
     def s708(S):
         ch0_wall(S.sk, pre=True)
         S.cam = drift(2.0, (965, 850), 1.7, (965, 760), S.dur)
-    out.append(Shot(TM.w(82, 'It was the one') - 0.25, s708, name='708 the two kites over the bier, up to the band',
+    out.append(Shot(TM.w(82, 'The spells hurry') - 0.25, s708, name='708 the two kites over the bier, up to the band',
                     seed=708))
 
     def s709(S):
@@ -219,6 +219,6 @@ def shots(TM):
         t_eye = S.t(TM.w(82, 'the eye'))
         ch7_eye(sk, t0=t_eye - 0.1, dur=1.6, layer=20)
         S.cam = drift(1.18, (1000, 560), END_CAM[0], END_CAM[1:], S.dur)
-    out.append(Shot(TM.w(82, 'So they left') - 0.25, s709,
+    out.append(Shot(TM.w(82, 'And beneath the') - 0.25, s709,
                     name='709 the whole wall: the band left empty; the blue eye inks beneath it', seed=709))
     return out

@@ -212,7 +212,7 @@ def ch5_bench(x0, H, base=BASE, n=8, ra=True, face=1):
         hd, cr, sx = TRIB[k]
         gx = xb0 + sp * k
         b = WL.rig(x=gx, yb=base, H=H * 0.94, face=face, head=hd, crown=cr, sex=sx, seat='bench',
-                   beard=(sx == 'm' and hd == 'human'), hands=((0.2, 0.42), (0.1, 0.4)), z=10 * k)
+                   beard=(sx == 'm' and hd == 'human'), hands=((0.26, 0.56), (0.18, 0.55)), z=10 * k)
         f = b()
         figs.append(f)
         info['gods'].append((gx, f['head'][1]))
@@ -367,6 +367,7 @@ def ch5_hud(tag='CB', score=None, ticks=(), note_t=None, caps=(), seed=3):
                                        font='serif_i', anchor='rm', red=False, track=0), 0.95, HUD_L + 0.5,
                              note_t, 0.3))
     for (txt, x, y, size, font, anchor, t) in caps:
+        y = max(y, 338)     # Astra fix (Dec 23): clear of the strip's torn top border
         if font == 'caps':
             pay = dict(txt=txt.upper(), x=x, y=y, size=size, font='serif', anchor=anchor, red=False,
                        track=size * 0.16)
@@ -461,7 +462,7 @@ def shots(TM):
 
     # score ticks for Horus (film times), shared by every shot that shows the strip
     TK = [W_(55, 'say the son inherits'), W_(56, 'Give Horus the throne'), W_(60, 'Even Ra agrees'),
-          W_(64, 'it is Set who'), W_(65, 'it sinks')]
+          W_(64, 'with Set shamed'), W_(65, 'it sinks')]
     t66 = [W_(66, 'found in the right') + 0.3 * k for k in range(6)]
 
     def score_hud(S, tag='CB', caps=(), note=False):
@@ -470,8 +471,8 @@ def shots(TM):
         allt = TK + t66
         n0 = sum(1 for t in allt if t < t0)
         new = [S.t(t) for t in allt if t0 <= t < t1]
-        nt = S.t(W_(66, 'still no crown')) if note else None
-        if W_(66, 'still no crown') < t0:
+        nt = S.t(W_(66, 'still Set will')) if note else None
+        if W_(66, 'still Set will') < t0:
             nt = -1.0
         return ch5_hud(tag, score=n0, ticks=new, note_t=nt, caps=caps)
 
@@ -656,7 +657,8 @@ def shots(TM):
         bt = PR.sun_boat(sk, 900, wy, s=1.35, f=1, t0=0.1, dur=1.4, layer=10, glow=False)
         ch5_tint(sk, i1)
         pr = bt['prow']
-        _, seb = ch5_god('set', pr[0] - 40, 300, 1, 'spear', base=pr[1] + 4, hold='spear',
+        _, seb = ch5_god('set', pr[0] - 40, 300, 1, 'spear', base=bt['deck'][1] + 4, hold='spear',   # feet on the deck (Astra, Dec 23)
+                        
                          hands=((0.36, 0.44), (0.12, 0.78)))
         te = S.t(W_(55, 'kills the serpent'))
         se = ch5_paint_then(seb, 30, 1.0, 0.9, _puppet(seb, 30, 'lean', te, 0.9, 1.6))
@@ -776,7 +778,8 @@ def shots(TM):
         H = 300
         figs, info = ch5_bench(60, H, base=b, n=5, ra=False)
         i0 = len(sk.items)
-        ch5_paint(sk, figs, -5, 0.8, 10)
+        # Astra fix (Dec 23): the gods move as puppets, so the still copies are not painted under them (doubled figures)
+        ch5_paint(sk, figs[:1] + figs[1 + len(info['builders']):], -5, 0.8, 10)
         _pre(sk, i0)
         tr = S.t(W_(57, 'refuses to plead'))
         sx = info['x1'] + 340
@@ -1122,11 +1125,24 @@ def shots(TM):
         _, hob = ch5_god('horus', hx, H * 1.05, -1, 'stand', base=b)
         hof = lambda u: WL.fig_items(hob(), 22)
         ccx = (info['x0'] + hx) / 2
-        S.cam = _cam([(0.0, (1.1, info['ra_x'] + 100, 560)), (S.t(W_(60, 'And still')), (0.85, ccx + 60, 560)),
+        S.cam = _cam([(0.0, (1.1, info['ra_x'] + 100, 560)), (S.t(W_(60, 'they crown')), (0.85, ccx + 60, 560)),
                       (S.dur, (0.8, ccx + 60, 560))])
+        # Astra fix (Dec 23): Horus is crowned once, then Set demands another contest and the crown comes off again
+        tcr, toff = S.t(W_(60, 'they crown')), S.t(W_(60, 'off comes'))
+        htop = hob()['top']
+
+        def crown(u):
+            if u < tcr - 0.3:
+                return []
+            k_in = ss(min(1.0, (u - tcr + 0.3) / 0.9))
+            k_off = ss(min(1.0, max(0.0, (u - toff) / 1.1)))
+            y = htop + 6 - 140 * (1 - k_in) - 190 * k_off
+            if k_off >= 0.999:
+                return []
+            return PR.dyn(PR.white_crown_fig(), hx + 4, y, 0.42, -1, 0.0, 40)
         hud = score_hud(S)
-        _finish(S, hud, ra, hof)
-    add(W_(60, 'Even Ra agrees') - 0.25, d523, '523 even Ra agrees; still the case does not end', 74)
+        _finish(S, hud, ra, hof, crown)
+    add(W_(60, 'Even Ra agrees') - 0.25, d523, '523 even Ra agrees; Horus crowned, then the crown comes off', 74)
 
     # ------------------------------------------------------------------ p61 the hippopotamus contest
     def d524(S):
@@ -1468,7 +1484,7 @@ def shots(TM):
         S.cam = drift(0.98, (1000, 560), 1.04, (1040, 560), S.dur)
         hud = score_hud(S, caps=[('boasting in court', 1500, 290, 54, 'serif_i', 'mm', S.t(W_(64, 'to boast')))])
         _finish(S, hud, se, hof)
-    add(W_(64, 'Set tries to') - 0.25, d533, '533 Set tries to humiliate Horus and boasts in court', 84)
+    # Astra fix (Dec 23): the rude episode is skipped in a line; shots 533 and 534 are out
 
     # ------------------------------------------------------------------ p64 the lettuce bed
     def d534(S):
@@ -1485,7 +1501,6 @@ def shots(TM):
         S.cam = drift(1.0, (960, 560), 1.1, (1000, 560), S.dur)
         hud = score_hud(S)
         _finish(S, hud, isp)
-    add(W_(64, 'Isis turns the') - 0.25, d534, '534 Isis and the lettuce bed', 85)
 
     # ------------------------------------------------------------------ p64 the gold disc over Set's head
     def d535(S):
@@ -1494,10 +1509,11 @@ def shots(TM):
         H = 280
         figs, info = ch5_bench(60, H, base=b, n=6, ra=False)
         i0 = len(sk.items)
-        ch5_paint(sk, figs, -5, 0.8, 10)
+        # Astra fix (Dec 23): the gods move as puppets, so the still copies are not painted under them (doubled figures)
+        ch5_paint(sk, figs[:1] + figs[1 + len(info['builders']):], -5, 0.8, 10)
         _pre(sk, i0)
         sx = info['x1'] + 300
-        ts = S.t(W_(64, 'it is Set'))
+        ts = S.t(W_(64, 'with Set shamed'))
         se_b = WL.rig(x=sx, yb=b, H=400, face=-1, head='set', pose='point', z=70)
         se_s = WL.rig(x=sx, yb=b, H=400, face=-1, head='set', z=70, head_tilt=0.4, hands=((0.2, 0.7), (0.1, 0.7)))
         setf = lambda u: WL.fig_items(se_b() if u < ts else se_s(), 30)
@@ -1512,11 +1528,11 @@ def shots(TM):
                 for k, bb in enumerate(info['builders'])]
         _, hob = ch5_god('horus', 1780, 430, -1, 'stand', base=b)
         hof = lambda u: WL.fig_items(hob(), 32)
-        tp = S.t(W_(64, 'ask for proof'))
+        tp = S.t(W_(64, 'It ends,'))
         S.cam = _cam([(0.0, (0.98, 1000, 560)), (tp, (0.98, 1000, 560)), (S.dur, (1.1, sx - 120, 560))])
-        hud = score_hud(S, caps=[('proof?', 1560, 300, 60, 'serif_i', 'mm', tp + 0.3)])
-        _finish(S, hud, setf, disc, hof, *lean)
-    add(W_(64, 'and when the') - 0.25, d535, "535 the proof: Set shamed before them all", 86)
+        hud = score_hud(S)
+        _finish(S, hud, setf, hof, *lean)
+    add(W_(64, 'It ends,') - 0.25, d535, "535 Set shamed in front of the whole court", 86)
 
     # ------------------------------------------------------------------ p65 Horus's cedar boat, plastered
     def d536(S):
@@ -1619,7 +1635,7 @@ def shots(TM):
         _, hob = ch5_god('horus', hx, H * 1.05, -1, 'stand', base=b)
         hof = lambda u: WL.fig_items(hob(), 22)
         ccx = (info['x0'] + hx) / 2
-        tn = S.t(W_(66, 'still no crown'))
+        tn = S.t(W_(66, 'still Set will'))
         S.cam = _cam([(0.0, (0.8, ccx + 60, 560)), (tn, (0.8, ccx + 60, 560)), (S.dur, (1.05, hx - 100, 600))])
 
         hud = score_hud(S, note=True)
@@ -1743,7 +1759,8 @@ def shots(TM):
         H = 330
         figs, info = ch5_bench(120, H, base=b)
         i0 = len(sk.items)
-        ch5_paint(sk, figs, -5, 1.0, 10)
+        # Astra fix (Dec 23): the gods move as puppets, so the still copies are not painted under them (doubled figures)
+        ch5_paint(sk, figs[:1] + figs[1 + len(info['builders']):], -5, 1.0, 10)
         _pre(sk, i0)
         tx = info['x1'] + 300
         _, thb = ch5_god('thoth', tx, H * 1.05, -1, 'offer', base=b, hands=((0.36, 0.7), (0.3, 0.66)))
@@ -1755,13 +1772,13 @@ def shots(TM):
         lean = [_puppet(bb, 20 + k * 0.0 + k, 'lean', 0.5 + 0.08 * k, 4.0, -0.9, 2.0 + 0.08 * k)
                 for k, bb in enumerate(info['builders'])]
         ccx = (info['x0'] + tx) / 2
-        td = S.t(W_(68, 'The court decides'))
+        td = S.t(W_(68, 'The court meets'))
         S.cam = _cam([(0.0, (0.8, ccx + 40, 560)), (td, (0.95, info['ra_x'] + 40, 560)),
                       (S.dur, (1.0, info['ra_x'] + 80, 560))])
         hud = score_hud(S, caps=[('come to rest in the end', 1500, 300, 50, 'serif_i', 'mm',
                                   S.t(W_(68, 'come to rest')))])
         _finish(S, hud, thf, sheet, *lean)
-    add(W_(68, 'And remember') - 0.25, d544, '544 the silent hall: the court decides that day', 95)
+    add(W_(68, 'And remember') - 0.25, d544, '544 the silent hall: the court meets one last time', 95)
 
     return out
 

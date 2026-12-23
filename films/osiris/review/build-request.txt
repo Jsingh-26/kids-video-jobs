@@ -1,2 +1,3 @@
 2026-12-23T07:22:59Z full build 8 (Short 2 for Tue Jan 19, first shot nudged so no stray label letter; film and Short 1 stay queued from builds 5 and 6)
+2026-12-23T10:27:16Z full build 9: Astra fix round (honest ending, crowning in court, labels, chest, judges, Set on deck; Short 1 new hook, face close-up, finger on lips)
 chunks: 20

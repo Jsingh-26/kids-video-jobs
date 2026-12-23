@@ -182,7 +182,7 @@ def _pre(sk, i0, i1):
         sk.items[k] = sk.items[k][:-2] + (-1.0, 0.0)
 
 
-TAGS = {'PLU': 'PLUTARCH, c. 100 CE', 'PT': 'PYRAMID TEXTS, c. 2350 BCE', 'HYMN': 'HYMN TO OSIRIS, c. 1400 BCE',
+TAGS = {'PLU': 'PLUTARCH, c. 100 CE', 'PT': 'PYRAMID TEXTS, c. 2350 BCE', 'HYMN': 'HYMN TO OSIRIS, c. 1450 BCE',
         'HDT': 'HERODOTUS, c. 430 BCE', 'CB': 'PAPYRUS CHESTER BEATTY I, c. 1147 BCE',
         'BD': 'BOOK OF THE DEAD, c. 1250 BCE'}
 
@@ -207,7 +207,7 @@ def ink_tag(sk, text, t0=None, x=104, y=1000, rule=True, dur=0.04, a=1.0):
     while k > 0.02 and max(tw(l, size, 'serif', size * k) for l, _ in lines) > TAG_W:
         k -= 0.02
     if rule:
-        sk.items.append(('s', seg((x, y - 34), (x + 54, y - 34)), 1.5, 0.9 * a, sk.layer, T0, dur))
+        sk.items.append(('s', seg((x, y - 34), (x + 54, y - 34)), 1.5, 0.9 * a, math.floor(sk.layer) + 0.949, T0, dur))
     L = sk.layer
     sk.on(math.floor(L) + 0.5 + 0.449)
     bs = []
@@ -216,6 +216,15 @@ def ink_tag(sk, text, t0=None, x=104, y=1000, rule=True, dur=0.04, a=1.0):
         sk.items.append(('t', pay, a, sk.layer, T0, dur))
         bs.append(text_box(pay))
         _TAGGED.add(l)
+    # Astra fix (Dec 23): a clear strip of paper under the tag, so legs, rules and borders never run through it
+    x0_, y0_ = min(q[0] for q in bs) - 16, min(q[1] for q in bs) - 10
+    x1_, y1_ = max(q[2] for q in bs) + 16, max(q[3] for q in bs) + 10
+    if rule:
+        y0_ = min(y0_, y - 44)
+        x0_ = min(x0_, x - 16)
+    patch = ellpoly((x0_ + x1_) / 2, (y0_ + y1_) / 2, (x1_ - x0_) / 2 + 10, (y1_ - y0_) / 2 + 8, 40)
+    patch = np.clip(patch, [x0_ - 6, y0_ - 4], [x1_ + 6, y1_ + 4])     # a rounded strip, not an oval
+    sk.items.append(('f', patch, 0.85 * a, math.floor(L) + 0.5 + 0.44, T0, dur))
     sk.on(L)
     sk.t = T0 + dur
     b = (min(q[0] for q in bs), min(q[1] for q in bs), max(q[2] for q in bs), max(q[3] for q in bs))
@@ -676,7 +685,7 @@ def _strip(P, hw):
 _LABELS = {
     'egypt': [
         ('delta', 'Delta', (31.12, 30.80), 0, 0, 'mm', False, 46, False),
-        ('buto', 'Buto (Chemmis)', 'buto', -26, -30, 'rm', True, 42, True),
+        ('buto', 'Buto', 'buto', -26, -8, 'rm', True, 42, True),   # Astra fix (Dec 23): Chemmis is an island by Buto, not Buto
         ('sais', 'Sais', 'sais', -30, 26, 'rm', True, 42, True),
         ('heliopolis', 'Heliopolis', 'heliopolis', 30, -22, 'lm', True, 42, True),
         ('memphis', 'Memphis, Saqqara', 'memphis', -28, 26, 'rm', True, 42, True),
@@ -853,7 +862,7 @@ def TL_X(year):
 TL_MARKS = [   # key, year, name, date
     ('pt', -2350, 'Pyramid Texts', 'c. 2350 BCE'),
     ('abydos', -1850, 'Abydos festival', 'c. 1850 BCE'),
-    ('hymn', -1400, 'Hymn to Osiris', 'c. 1400 BCE'),
+    ('hymn', -1450, 'Hymn to Osiris', 'c. 1450 BCE'),
     ('ani', -1250, 'Book of the Dead of Ani', 'c. 1250 BCE'),
     ('cb', -1147, 'Chester Beatty papyrus', 'c. 1147 BCE'),
     ('shabaka', -710, 'Shabaka Stone', 'c. 710 BCE'),

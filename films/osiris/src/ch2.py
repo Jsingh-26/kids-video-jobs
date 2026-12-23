@@ -577,9 +577,9 @@ def shots(TM):
                 return _relayer(ch2_move(g_st, 760 - 180 * q, 905 + 20 * q - 60 * math.sin(math.pi * q)), 170)
             return CA.place_dyn(u, 'guest', 'walk', 580 - 420 * (u - t_out - 0.6), 925, s=0.86, face=-1, layer=170,
                                 variant=3)
-        low = {k: ch2_static(lambda s_, k=k: CA.place(s_, 'osiris', 'lower', x=0, y=0, s=0.9, face=-1, layer=0,
+        low = {k: ch2_static(lambda s_, k=k: CA.place(s_, 'osiris', 'lower', x=0, y=0, s=0.9 + 0.27 * k / 6.0, face=-1, layer=0,
                                                       t=k / 6.0)) for k in range(7)}
-        lie = ch2_static(lambda s_: CA.place(s_, 'osiris', 'lie', x=0, y=0, s=0.9, face=-1, layer=0))
+        lie = ch2_static(lambda s_: CA.place(s_, 'osiris', 'lie', x=0, y=0, s=1.17, face=-1, layer=0))   # fills the chest
         stand = ch2_static(lambda s_: CA.place(s_, 'osiris', 'stand', x=0, y=0, s=0.9, face=-1, layer=0))
         xw0, xw1 = 1480, 1190
 
@@ -594,7 +594,7 @@ def shots(TM):
                 k = min(6, int(q * 7))
                 its = ch2_move(low[k], xw1 - 120 * ss(q), 935 - 40 * ss(q))
                 return IN(its) if q > 0.25 else _relayer(its, 110)
-            return IN(ch2_move(lie, cx + 20, 862))
+            return IN(ch2_move(lie, cx + 10, cy - 88))
         S.cam = _cam([(0.0, (1.12, 900, 640)), (t_os, (1.18, 940, 660)), (S.dur, (1.32, 900, 700))])
         S.night = 0.6
         hud = ch2_hud('PLU', key=True, night=True)
@@ -614,8 +614,9 @@ def shots(TM):
         tl1 = S.dur - 0.06
         tl0 = tl1 - 0.55
         chestd = lambda u: PR.chest_dyn(u, cx, cy, s=cs, f=1, t0=tl0, dur=tl1 - tl0, layer=150)
-        lie = ch2_static(lambda s_: CA.place(s_, 'osiris', 'lie', x=0, y=0, s=0.9 * cs / 1.25, face=-1, layer=0))
-        inside = lambda u: ch2_squash(ch2_move(lie, cx + 20 * cs / 1.25, cy - 113 * cs / 1.25), 151.2, 151.9) \
+        lie = ch2_static(lambda s_: CA.place(s_, 'osiris', 'lie', x=0, y=0, s=1.3 * cs / 1.25, face=-1, layer=0))
+        # Astra fix (Dec 23): the chest is made to his measure, so he fills it head to foot
+        inside = lambda u: ch2_squash(ch2_move(lie, cx + 10 * cs / 1.25, cy - 88 * cs / 1.25), 151.2, 151.9) \
             if u < tl0 + 0.22 else []
         runners = []
         for k, (xa, xb, f, y, s) in enumerate(((-300, 520, 1, 1010, 1.1), (-520, 330, 1, 1060, 1.25),

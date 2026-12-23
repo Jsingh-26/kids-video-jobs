@@ -605,7 +605,7 @@ def shots(TM):
         _pre(sk, i0)
         tt = S.t(W_(70, 'becomes the thunder'))
         setd = lambda u: CA.place_dyn(u, 'set', 'stand' if u < tt - 0.3 else 'argue', b['prow'][0] - 40,
-                                      b['prow'][1] + 2, s=1.2, face=1, layer=60, period=1.6)
+                                      b['deck'][1] + 2, s=1.2, face=1, layer=60, period=1.6)   # on the deck
         storm = an['dyn']['storm']
         tw = an['dyn']['twinkle']
         bolts = an.get('bolts', [])
@@ -652,7 +652,7 @@ def shots(TM):
             sk.items.append(('s', sk.wobble(seg((xa, ya + 14), (xb, yb_ + 14)), 0.8), 3.0, 0.9, 61, ts_ - 0.2, 0.5))
         S.cam = _cam([(0.0, (1.12, 960, 560)), (th, (1.08, 960, 560)), (ts_, (1.0, 960, 540)),
                       (S.dur, (0.98, 960, 535))])
-        hud = ch6_hud(SHAB)
+        hud = ch6_hud(None)    # Astra fix (Dec 23): the Shabaka Stone splits Upper and Lower Egypt, not this
         _finish(S, hud)
     add(W_(70, 'Other Egyptian versions') - 0.25, d604, '604 the two lands split: Horus, Set', 64)
 
@@ -1029,8 +1029,8 @@ def shots(TM):
 
     def d620(S):
         sk = S.sk
-        tc = S.t(W_(78, 'every dead Egyptian'))
-        to = S.t(W_(78, 'became Osiris'))
+        tc = S.t(W_(78, 'the dead hoped'))
+        to = S.t(W_(78, 'become Osiris'))
         tw = S.t(W_(78, 'to write his'))
         an, fl = tomb_world(sk, tc - 0.2, to, tw, False)
         S.cam = _cam([(0.0, (1.0, 960, 540)), (tc, (1.05, 860, 600)), (to + 0.4, (2.0, 595, 790)),

@@ -1223,9 +1223,9 @@ def horus_child(pose='stand', t=1.0, expr=None, **kw):
     post = None
     ex = []
     if pose == 'finger_lips':
-        sp.update(arm_n=_A((34, -214), 'point', aim=(30, -236)), arm_f=_A((2, -118)))
+        sp.update(arm_n=_A((38, -202), 'point', aim=(31, -219)), arm_f=_A((2, -118)))
     elif pose == 'seated':
-        sp.update(legs=_seated_legs(sp, sy=-84.0, knee_dx=-6), dy=28.0, arm_n=_A((32, -214), 'point', aim=(28, -236)),
+        sp.update(legs=_seated_legs(sp, sy=-84.0, knee_dx=-6), dy=28.0, arm_n=_A((38, -175), 'point', aim=(34, -190)),
                   arm_f=_A((36, -92)), under=lambda F: _papyrus_clump(F, h=84.0, w=86.0))
         ex.append(lambda F, X: F.anchors.__setitem__('seat', (0.0, -84.0)))
     elif pose == 'lie':
