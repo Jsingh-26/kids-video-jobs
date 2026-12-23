@@ -1,23 +1,23 @@
-# Myths in Ink, film 3: Isis and Osiris. Built and checked by "Build + Gemini review: osiris" run 50920828783 (films/osiris on branch claude/project-thread-b1a4qe); deterministic checks pass and Gemini passed every chapter and the Short.
+# Myths in Ink, film 3: Isis and Osiris. Built and checked by "Build + Gemini review: osiris" run 51324069129 (films/osiris on branch claude/project-thread-b1a4qe); deterministic checks pass and Gemini passed every chapter and the Short.
 # Slot Sun 3 Jan 2027, 9:30 PM IST (weekly film run of Dec 21).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "Isis and Osiris: The Whole Story of Egypt's Greatest Myth"
 description: |
   The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the death at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
-  And the question at its centre: why did the Egyptians never write down how Osiris died, so that the only full telling is by a Greek?
+  And the question at its centre: the Egyptian spells hurry past the blow, so where did the banquet, the chest and the nails come from, and why is the only full telling by a Greek?
 
   This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
 
   CHAPTERS
-  0:00 The death no one wrote down
-  0:37 What this film does, and who tells it
-  1:23 The King of the Black Land
-  4:34 The Chest
-  7:52 The Pillar at Byblos
-  11:49 The Child in the Marsh
-  14:28 Eighty Years in Court
-  18:54 The Judge of the Dead
-  21:44 What was left out
+  0:00 The death the spells hurry past
+  0:39 What this film does, and who tells it
+  1:25 The King of the Black Land
+  4:37 The Chest
+  7:55 The Pillar at Byblos
+  11:52 The Child in the Marsh
+  14:30 Eighty Years in Court
+  18:50 The Judge of the Dead
+  21:40 What was left out
 
   SOURCES (quoted in these public-domain translations)
   Plutarch, On Isis and Osiris (De Iside et Osiride), c. 100 CE, chapters 12-20. Translated by Frank Cole Babbitt, Loeb Classical Library, Moralia vol. V (1936).
@@ -46,7 +46,7 @@ description: |
   Herman te Velde, Seth, God of Confusion (1967).
   Miriam Lichtheim, Ancient Egyptian Literature, vols. I-II.
 
-  A note on certainty: the Egyptians allude to Osiris's death constantly; what they never do is describe it. The idea that they avoided writing it because writing made things real and lasting is one explanation scholars give, not a fact. No surviving Egyptian text has the banquet, the chest or Byblos; Plutarch's own sources are unknown. The number of pieces varies by source. The closing of Philae in the 530s is the traditional date, from Procopius. If you can correct anything here, please tell us in the comments.
+  A note on certainty: Egyptian spells do say that Set felled Osiris, or that he drowned, but they pass over it in a line and never describe how it was done. The idea that they avoided writing it because writing made things real and lasting is one explanation scholars give, not a fact. No surviving Egyptian text has the banquet, the chest or Byblos; Plutarch's own sources are unknown. The number of pieces varies by source. The closing of Philae in the 530s is the traditional date, from Procopius. If you can correct anything here, please tell us in the comments.
 
   Myths in Ink tells the great myths whole, in order, and says at each point who is telling them. Also in the series: Persephone and Hades; Ragnarok. Every picture in this film is drawn by code, stroke by stroke, in ink and wash; no AI-generated images.
   Narration: a synthetic voice (Kokoro-82M, open-source text-to-speech, voice "George"), reading a script written and fact-checked for this film.
@@ -69,8 +69,8 @@ captions:
 video:
   build_once: uploads/myths-osiris.built.json   # no rebuild; the Upload downloads the reviewed build
 expect:
-  duration_s: 1377.8
+  duration_s: 1371.7
   tolerance_s: 1
   min_height: 1080
   has_audio: true
-  sha256: dbb5f1ba0e964b04c06bf354b252f754f7dacd02bcfebed0a453a881155837bb
+  sha256: 1c87acfd0cdacada32e4163daaa8309442eb8f075cea6c601e4855909181a07f
