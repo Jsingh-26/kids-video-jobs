@@ -31,6 +31,7 @@ jobs:
       - name: Gemini watches
         env:
           GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          REVIEW_MODELS: gemini-3.6-flash gemini-3-flash-preview   # same model as the earlier passes first, so results compare
         run: |
           sed -E 's/\[([^]]+)\]\(\/[^)]*\/\)/\1/g' films/bronze/short-painted/narration.txt > /tmp/narration.txt
           { echo "Narration, as read:"; echo; cat /tmp/narration.txt; } > /tmp/ctx.txt
