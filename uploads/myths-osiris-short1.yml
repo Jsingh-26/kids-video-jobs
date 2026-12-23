@@ -1,0 +1,25 @@
+# Myths in Ink, Short 1 from film 3 (Isis and Osiris). Built and checked by "Build + Gemini review: osiris" run 51077875527 (films/osiris on branch claude/project-thread-b1a4qe); the Short passed its checks and Gemini (the film itself is queued from build 5, run 50920828783).
+# Slot Thu 7 Jan 2027, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Egyptian Baby Who Became a God of Silence by Mistake #shorts"
+description: |
+  Isis hid her baby son Horus in the papyrus marshes of the Nile Delta. Herodotus was shown the island said to float to hide him, and noted drily that it never moved. And the child's finger to his mouth, the Egyptian sign for a child, was read by Greeks and Romans as hush: so he became a god of silence. From our film "Isis and Osiris: The Whole Story of Egypt's Greatest Myth". Sources: Herodotus, Histories 2.156; the Great Hymn to Osiris (tr. Budge, 1912). #Osiris #EgyptianMythology #MythsInInk
+
+  Music: "Night Vigil" Kevin MacLeod (incompetech.com); "Ibn Al-Noor" Kevin MacLeod (incompetech.com); "Lost Time" Kevin MacLeod (incompetech.com); "Heart of Nowhere" Kevin MacLeod (incompetech.com); "Desert City" Kevin MacLeod (incompetech.com); "Angevin" Kevin MacLeod (incompetech.com); "Suonatore di Liuto" Kevin MacLeod (incompetech.com); "Teller of the Tales" Kevin MacLeod (incompetech.com); "Long Note Four" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [osiris, egyptian mythology, myths in ink, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2027-01-07T21:30:00+05:30"    # Thu 7 Jan 2027, 9:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Myths in Ink: World Mythology Stories"
+captions: []
+video:
+  build_once: uploads/myths-osiris-short1.built.json
+expect:
+  duration_s: 49.6
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 6621f54c1fbcfc439866e85845b21513b9db7722ec6e58384f40ac8d79c9fe13
