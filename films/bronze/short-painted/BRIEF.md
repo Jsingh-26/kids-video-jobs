@@ -24,7 +24,7 @@ Line numbers refer to narration.txt. One image per shot. Every move must read cl
 6. Line 4, rest: heavy ox carts with solid wheels pulled by humped oxen, women and children sitting in them, warriors on foot around. Push in to the faces.
 7. Line 5: a child in the cart looking back over a shoulder at the road behind; dust; the column trailing off. Parallax.
 8. Line 6, first sentence: excavation at Ashkelon on the Canaan coast, mudbrick house walls in a trench, the Mediterranean behind. Descending move.
-9. Line 6, second sentence: handle with care, no bones or bodies: the floor of a simple house at night, a small oil lamp, a mother's hand resting on the floor. Very slow push, quiet.
+9. Line 6, second sentence (families living in its homes; no burials since Dec 23): no bones, bodies or graves: the floor of a simple house at night, a small oil lamp, a mother's hand resting on the floor. Very slow push, quiet.
 10. Line 7: painted map of the Mediterranean, a faint path of small ships from southern Europe to the Canaan coast. Move along the route.
 11. Line 8: a newcomer family building their new home in a coastal town, parents and children carrying mudbricks and painted pots. Gentle push.
 12. Line 9: back to the carved ox cart on the wall, the carved figures warming into painted living people. Slow pull out, then hold.

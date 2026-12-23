@@ -11,7 +11,7 @@ yml = f'''# Lost Worlds, painted Short for film 2 (The Bronze Age Collapse). Pai
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The \\"invaders\\" brought their children #shorts"
 description: |
-  An Egyptian temple wall of about 1177 BCE shows the "Sea Peoples" as invaders. But in a corner of the land battle, ox carts carry women and children, and at Ashkelon, where newcomers settled, four infants were found beneath the floors of their homes, with ancestry from southern Europe. Were they villains, or refugees? From our film "The Bronze Age Collapse: Who Were the Sea Peoples?" (Lost Worlds, Glow Films). Sources: the Medinet Habu reliefs; M. Feldman et al., Science Advances (2019). #BronzeAge #SeaPeoples #History
+  An Egyptian temple wall of about 1177 BCE shows the "Sea Peoples" as invaders. But in a corner of the land battle, ox carts carry women and children, and at Ashkelon, where newcomers settled, ancient DNA shows that the families living in its homes just after they arrived had ancestry from southern Europe. Were they villains, or refugees? From our film "The Bronze Age Collapse: Who Were the Sea Peoples?" (Lost Worlds, Glow Films). Sources: the Medinet Habu reliefs; M. Feldman et al., Science Advances (2019). #BronzeAge #SeaPeoples #History
 
   Narration: Kokoro-82M text-to-speech by hexgrad (Apache 2.0), voice "bm_george".
 tags: [bronze age collapse, sea peoples, ancient history, history, lost worlds, shorts]
