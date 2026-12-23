@@ -1,6 +1,6 @@
 p1 dur 13.30 speech_end 12.75 words 36 longest_gap 0.55 
-p2 dur 11.65 speech_end 11.10 words 30 longest_gap 0.60 
-p3 dur 10.03 speech_end 9.50 words 34 longest_gap 0.45 CHECK
+p2 dur 11.80 speech_end 11.25 words 30 longest_gap 0.65 
+p3 dur 11.97 speech_end 11.45 words 34 longest_gap 0.45 
 p4 dur 14.75 speech_end 14.15 words 41 longest_gap 0.50 
 p5 dur 16.68 speech_end 16.05 words 37 longest_gap 0.45 
 p6 dur 13.80 speech_end 13.20 words 40 longest_gap 0.50 
@@ -22,13 +22,13 @@ p21 dur 15.10 speech_end 14.55 words 40 longest_gap 0.50
 p22 dur 14.68 speech_end 14.15 words 41 longest_gap 0.55 
 p23 dur 15.38 speech_end 14.80 words 39 longest_gap 0.45 
 p24 dur 15.80 speech_end 15.25 words 40 longest_gap 0.45 
-p25 dur 15.32 speech_end 14.75 words 48 longest_gap 0.45 CHECK
+p25 dur 15.85 speech_end 15.25 words 48 longest_gap 0.45 
 p26 dur 17.62 speech_end 17.05 words 46 longest_gap 0.55 
 p27 dur 16.68 speech_end 16.10 words 46 longest_gap 0.45 
 p28 dur 17.60 speech_end 17.05 words 40 longest_gap 0.55 
 p29 dur 14.28 speech_end 13.70 words 38 longest_gap 0.60 
 p30 dur 14.20 speech_end 13.60 words 40 longest_gap 0.50 
-p31 dur 18.12 speech_end 17.55 words 43 longest_gap 0.50 
+p31 dur 18.20 speech_end 17.60 words 43 longest_gap 0.50 
 p32 dur 16.55 speech_end 16.00 words 43 longest_gap 0.55 
 p33 dur 15.93 speech_end 15.35 words 43 longest_gap 0.55 
 p34 dur 15.18 speech_end 14.60 words 42 longest_gap 0.60 
@@ -42,9 +42,9 @@ p41 dur 16.68 speech_end 16.10 words 41 longest_gap 0.55
 p42 dur 12.65 speech_end 12.05 words 38 longest_gap 0.45 
 p43 dur 16.02 speech_end 15.45 words 41 longest_gap 0.45 
 p44 dur 15.20 speech_end 14.60 words 40 longest_gap 0.50 
-p45 dur 14.68 speech_end 14.15 words 41 longest_gap 0.50 
+p45 dur 15.47 speech_end 14.95 words 41 longest_gap 0.55 
 p46 dur 17.55 speech_end 16.95 words 45 longest_gap 0.55 
-p47 dur 16.52 speech_end 15.95 words 38 longest_gap 0.55 
+p47 dur 15.30 speech_end 14.75 words 38 longest_gap 0.55 
 p48 dur 15.95 speech_end 15.35 words 42 longest_gap 0.55 
 p49 dur 16.15 speech_end 15.55 words 41 longest_gap 0.55 
 p50 dur 17.52 speech_end 17.00 words 48 longest_gap 0.55 
@@ -57,15 +57,15 @@ p56 dur 18.02 speech_end 17.45 words 46 longest_gap 0.55
 p57 dur 16.55 speech_end 16.00 words 42 longest_gap 0.55 
 p58 dur 14.43 speech_end 13.85 words 42 longest_gap 0.45 
 p59 dur 16.73 speech_end 16.20 words 46 longest_gap 0.55 
-p60 dur 16.02 speech_end 15.40 words 48 longest_gap 0.55 
+p60 dur 18.98 speech_end 18.40 words 48 longest_gap 0.55 
 p61 dur 16.20 speech_end 15.65 words 41 longest_gap 0.60 
 p62 dur 15.85 speech_end 15.25 words 44 longest_gap 0.50 
 p63 dur 15.95 speech_end 15.35 words 43 longest_gap 0.60 
-p64 dur 18.95 speech_end 18.35 words 23 longest_gap 0.60 
+p64 dur 8.93 speech_end 8.35 words 23 longest_gap 0.50 
 p65 dur 14.28 speech_end 13.75 words 43 longest_gap 0.50 
-p66 dur 12.05 speech_end 11.45 words 33 longest_gap 0.55 
+p66 dur 12.78 speech_end 12.20 words 33 longest_gap 0.60 
 p67 dur 13.40 speech_end 12.85 words 37 longest_gap 0.55 
-p68 dur 16.52 speech_end 15.95 words 47 longest_gap 0.50 
+p68 dur 16.75 speech_end 16.15 words 47 longest_gap 0.55 
 p69 dur 14.30 speech_end 13.75 words 39 longest_gap 0.45 
 p70 dur 17.65 speech_end 17.10 words 44 longest_gap 0.50 
 p71 dur 14.62 speech_end 14.05 words 38 longest_gap 0.55 
@@ -75,8 +75,8 @@ p74 dur 14.55 speech_end 13.95 words 42 longest_gap 0.55
 p75 dur 19.80 speech_end 19.25 words 49 longest_gap 0.45 
 p76 dur 14.68 speech_end 14.10 words 37 longest_gap 0.55 
 p77 dur 15.20 speech_end 14.60 words 45 longest_gap 0.50 
-p78 dur 15.93 speech_end 15.30 words 45 longest_gap 0.55 
-p79 dur 17.20 speech_end 16.65 words 43 longest_gap 0.45 
-p80 dur 14.88 speech_end 14.30 words 39 longest_gap 0.50 
+p78 dur 15.43 speech_end 14.85 words 45 longest_gap 0.55 
+p79 dur 17.38 speech_end 16.80 words 43 longest_gap 0.50 
+p80 dur 15.88 speech_end 15.30 words 39 longest_gap 0.50 
 p81 dur 16.80 speech_end 16.25 words 42 longest_gap 0.50 
-p82 dur 14.15 speech_end 13.60 words 30 longest_gap 0.50 
+p82 dur 11.20 speech_end 10.65 words 30 longest_gap 0.45 
