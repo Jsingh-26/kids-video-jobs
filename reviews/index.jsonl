@@ -36,3 +36,4 @@
 {"sha256": "13fb79c4725fc713f052e9ea4f70c278cee65f0371f6cbf8b6e4b5e490d97ede", "out": "reviews/bronze-short-painted.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-23 05:06 UTC"}
 {"sha256": "733a7c8fd91fbdc7c4fe41d715850ccf66e4718f604314c4a7caffe88939df9a", "out": "reviews/bronze-short-painted.txt", "model": "gemini-3-flash-preview", "verdict": "FIX", "at": "2026-12-23 05:30 UTC"}
 {"sha256": "eee3fa4effafb274b3feb6d56cc979caa0c4f185547e2e8399e8130e7c0cb8d9", "out": "reviews/bronze-short2.txt", "model": "gemini-3.8-flash", "verdict": "PASS", "at": "2026-12-23 07:39 UTC"}
+{"sha256": "99405e7f6b48fcdfe612bde88c494f2a0dcb83be1c812f3ed34abd5c5be071c3", "out": "reviews/pompeii-short-fix.txt", "model": "gemini-3-flash-preview", "verdict": "PASS", "at": "2026-12-23 10:21 UTC"}
