@@ -3,13 +3,13 @@
  "run_id": 51243638278,
  "private": {
   "repo": "Jsingh-26/glow-films-muse-render",
-  "ref": "9ba16010cf0f5bb040da4ea9226712b2c1820c76",
+  "ref": "4167fac8af0b4f8c6f4e556c4013208b72ae34d7",
   "path": "bronze-short/bronze_short_painted.mp4"
  },
- "built_at": "2026-12-23 04:09:03 UTC",
- "source": "Gemini review - painted Short (Bronze): the exact reviewed file, from the private repo",
+ "built_at": "2026-12-23 07:48:00 UTC",
+ "source": "v4 (lower captions, hook lowered, shade fades out), cloud render; okayed by Jaspreet Dec 23",
  "film": "short.mp4",
  "files": {
-  "short.mp4": "50e981a94d44d370bad000dfbdf2755c8bd328890d94f46f31e6a6f22eef78ee"
+  "short.mp4": "0e685a3f9357b2fa5054f5a6356c1ef303e39469cd5069be2d6e4521e01877be"
  }
 }
