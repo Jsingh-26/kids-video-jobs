@@ -50,23 +50,26 @@ def font(name, size, bold=False):
     return f
 
 
+END = 4.5            # Dec 23 (his note on the Pompeii Short: the card came too suddenly): the end card's share
+END_XF = 0.9         # the last picture eases out over this, while the card's lines come in one after another
+END_HOLD = 1.0       # the last picture holds this long after the last word
+
 SHORTS = [
     # Dec 22, his ask: keep it light, no death lines or shots. Hidden baby Horus (p44), the island that was said to float
     # (p45, Herodotus), and the finger to the mouth that Greeks and Romans misread as hush (p47); p46 (the sting) left out
     # Astra fix (Dec 23): no 'mistake' (to some Greeks and Romans it meant hush); the first picture is the child's
     # face with the finger on his lips (the close-up from shot 408), under a question
     dict(name='short1', hook=['WHY IS THIS GOD', 'SAYING \u2018SHH\u2019?'], sub=None,
-         segs=[(T.ps(44) - 0.3, T.pe(45) + 0.5), (T.ps(47) - 0.2, T.pe(47) + 0.6)], last_part=47,
+         segs=[(T.ps(44) - 0.3, T.pe(45) + 0.5), (T.ps(47) - 0.2, T.pe(47) + END_HOLD)], last_part=47,
          title="Why Is This Egyptian Baby God Saying Shh?",
          cover_shot='408', cover=1.8, finished=()),
     # Short 2 (Dec 23, for Tue Jan 19, before the Minoans film): light and comic. The gods' lawsuit, eighty years old
     # (p54), the boat race in ships of stone (p65), and still no crown, so Thoth suggests asking his father (p66)
     dict(name='short2', hook=['THE GODS SPENT', '80 YEARS IN COURT'], sub=None,
-         segs=[(T.ps(54) - 0.15, T.pe(54) + 0.5), (T.ps(65) - 0.2, T.pe(66) + 0.6)], last_part=66,
+         segs=[(T.ps(54) - 0.15, T.pe(54) + 0.5), (T.ps(65) - 0.2, T.pe(66) + END_HOLD)], last_part=66,
          title="Egypt's Gods Spent 80 Years in Court, Then Raced Stone Boats",
          finished=()),
 ]
-END = 3.0
 HOOK_OUT = (4.0, 4.8)  # fix (Gemini, build 1): the hook text fades out over these Short-clock seconds, then plain paper
 FIN_PUSH = 0.05        # a 'finished' shot pushes in this much over its stretch
 COVER = 1.2          # seconds the finished first picture shows before the live drawing
@@ -282,17 +285,47 @@ def short_frame(P, t, tc, fr, cover_fr=None):
     return im
 
 
-def end_card():
+def end_card(stages=False):
+    """the end card; stages=True: (plain paper, [layer arrays of each line group, in the order they come in])"""
     fend1, fend2 = font('EBGaramond-Italic[wght].ttf', 46), font('EBGaramond[wght].ttf', 80, True)
-    end = Image.new('RGB', (W, H), PAPER)
-    de = ImageDraw.Draw(end)
-    centered(de, 700, 'Full film:', fend1, INK)
-    centered(de, 770, 'Isis and Osiris,', fend1, INK)
-    centered(de, 830, 'the whole story', fend1, INK)
-    de.line([(W / 2 - 60, 930), (W / 2 + 60, 930)], fill=RED, width=4)
-    centered(de, 975, 'Myths in Ink', fend2, INK)
-    centered(de, 1085, 'Subscribe for more', fend1, INK)
-    return end
+    groups = [[('t', 700, 'Full film:', fend1)], [('t', 770, 'Isis and Osiris,', fend1), ('t', 830, 'the whole story', fend1)],
+              [('l', 930), ('t', 975, 'Myths in Ink', fend2)], [('t', 1085, 'Subscribe for more', fend1)]]
+    paper = Image.new('RGB', (W, H), PAPER)
+    full = paper.copy()
+    layers = []
+    for g in groups:
+        im = paper.copy()
+        for im_ in (im, full):
+            de = ImageDraw.Draw(im_)
+            for it in g:
+                if it[0] == 'l':
+                    de.line([(W / 2 - 60, it[1]), (W / 2 + 60, it[1])], fill=RED, width=4)
+                else:
+                    centered(de, it[1], it[2], it[3], INK)
+        layers.append(np.asarray(im, np.float32))
+    if stages:
+        return np.asarray(paper, np.float32), layers
+    return full
+
+
+def end_frames(last):
+    """the ending (Dec 23): the last picture eases out to paper over END_XF while the card's lines come in one after
+    another (from 0.45 s, 0.35 s apart, each fading in over 0.45 s); then the whole card holds (2.5 s and more). -> list of uint8 frames, END long"""
+    paper, layers = end_card(stages=True)
+    last = np.asarray(last, np.float32)
+    out = []
+    for j in range(int(round(END * FPS))):
+        u = j / FPS
+        k = min(1.0, u / END_XF)
+        k = k * k * (3 - 2 * k)
+        fr = last * (1 - k) + paper * k
+        for gi, L in enumerate(layers):
+            a = min(1.0, max(0.0, (u - 0.45 - 0.35 * gi) / 0.45))
+            if a > 0:
+                ink = paper - L                     # what the line adds on plain paper (dark lettering)
+                fr = fr - ink * a
+        out.append(np.clip(fr, 0, 255).astype(np.uint8))
+    return out
 
 
 def make(S):
@@ -313,15 +346,15 @@ def make(S):
             for j, fr in enumerate(frames(os.path.join(D, 'film.mp4'), a, b - a)):
                 yield a + j / FPS, off + j / FPS, fr
             off += b - a
+    last = None
     for t, tc, fr in seg_frames():     # t: film time; tc: the Short's clock (captions follow it)
         im = short_frame(P, t, tc, fr, cover)
-        enc.stdin.write(np.asarray(im, np.uint8).tobytes())
+        last = np.asarray(im, np.uint8)
+        enc.stdin.write(last.tobytes())
     facts = P['facts']
-    # end card
-    end = end_card()
-    e = np.asarray(end, np.uint8).tobytes()
-    for _ in range(int(END * FPS)):
-        enc.stdin.write(e)
+    # end card: eased in from the last picture, its lines one after another (not a hard cut)
+    for e in end_frames(last):
+        enc.stdin.write(e.tobytes())
     enc.stdin.close(); enc.wait()
     # sound: voice + music from the film's stems, music carries on under the end card and fades out
     import soundfile as sf
@@ -344,7 +377,11 @@ def make(S):
         mm[pos:pos + len(ms)] += ms
         pos += L
     tail = np.ones(n, np.float32)
-    tail[k:] = 10 ** (6 / 20) * np.linspace(1, 0, n - k)          # music lifts a little, then fades out on the end card
+    # music carries on under the ease-out and the card: a gentle lift over 0.8 s, a hold, then a slow fade to nothing
+    m_ = n - k
+    up = np.minimum(1.0, np.arange(m_) / (0.8 * SR))
+    down = np.clip((m_ - np.arange(m_)) / (2.2 * SR), 0, 1)
+    tail[k:] = (1 + (10 ** (4 / 20) - 1) * up) * down
     fi = int(0.6 * SR); tail[:fi] *= np.linspace(0, 1, fi)
     out = mm * tail[:, None] + vv[:, None]
     fo = int(0.12 * SR); out[k - fo:k, :] *= 1  # voice already ends in a pause

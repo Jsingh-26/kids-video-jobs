@@ -158,6 +158,8 @@ music *= gain[:, None]
 import soundfile as sf
 sf.write(os.path.join(OUT, 'music_stem.wav'), music, SR, subtype='FLOAT')   # stems for the Shorts
 sf.write(os.path.join(OUT, 'voice_stem.wav'), voice, SR, subtype='FLOAT')
+if CH == '--stems':          # Shorts-only runs (shorts-osiris.yml): the stems are all they need from here
+    raise SystemExit(0)
 
 mix = music + voice[:, None]
 mixw = os.path.join(OUT, 'mix_raw.wav')

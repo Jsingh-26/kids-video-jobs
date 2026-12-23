@@ -1,0 +1,4 @@
+# Shorts-only rebuild on the film of a passed build (shorts-osiris.yml). Last film-run / review lines count.
+2026-12-23T13:39:32Z Shorts with the gentle ending (his note Dec 23): film unchanged from build 10
+film-run: 51324069129
+review: short1
