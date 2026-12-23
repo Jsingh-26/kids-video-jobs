@@ -1,3 +1,4 @@
 # Films waiting for "Start Kaggle render", next first: <folder under kaggle/> <parts>
 # A press with the film box empty renders the first line, then the workflow removes it.
 midas-plates all
+glow-trials-press3 all
