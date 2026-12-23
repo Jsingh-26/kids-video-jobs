@@ -1,2 +1,2 @@
-# Dec 23 v2, captions lower (a6922bc); text review only, no artifact
+# Dec 23 v3, hook lower + captions lower; text review only, no artifact
 private: Jsingh-26/glow-films-muse-render shorts/bronze-age bronze-short/bronze_short_painted.mp4
