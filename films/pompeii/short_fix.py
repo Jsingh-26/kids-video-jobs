@@ -35,6 +35,10 @@ NEW = os.path.join(ROOT, 'audio', 'pompeii-short')
 NEW_GAIN = 10 ** (-0.7 / 20)              # new lines -16.3 LUFS, the film's voice stem -17.0
 NEW_SPANS = [(0.55, 7.8), (9.175, 14.375)]    # voiced spans of the two new lines in narration.wav
 TAIL = 0.45
+HOLD = 1.0          # the writing hand stays on screen after the last word
+FADE = 0.9          # the picture eases out
+CARD_IN = 1.0       # the card's lines finish coming in this long after the fade ends (last line fully in at ~1.9 s)
+CARD_HOLD = 2.6     # then the whole card holds
 
 # the Short's pieces: voice source, its span, and the film time the picture runs through (linear)
 PIECES = [
@@ -42,7 +46,7 @@ PIECES = [
     dict(v='film', a=13.22, b=22.75, pic=(13.22, 22.75)),      # p2, first sentence: the column climbs (as filmed)
     dict(v='new', k=0, pic=(22.75, 29.9)),                     # "Her son, Pliny the Younger, is seventeen..."
     dict(v='film', a=43.95, b=54.35, pic=(43.95, 54.35)),      # p4: the admiral, the boy stays (as filmed)
-    dict(v='new', k=1, pic=(54.95, 56.9)),                     # "His letters are..."; stops before the line runs off the tablet
+    dict(v='new', k=1, pic=(54.95, 56.65)),                     # "His letters are..."; stops before the line runs off the tablet
 ]
 CUT_MUSIC = {3}                                                 # a hard cut in time: the music crossfades here
 STOP = {'a', 'the', 'of', 'to', 'is', 'an', 'made', 'and', 'that', 'his', 'her', 'who', 'in', 'like', 'he', 'are', 'at', 'on', 'would', 'will'}
@@ -181,18 +185,57 @@ def init(base, caps):
     myth.film()
 
 
+CARD_LINES = [  # (y, text, font, size, bold); the rule is drawn with the third line
+    (640, 'Full film:', 'EBGaramond-Italic[wght].ttf', 46, False),
+    (710, 'Pompeii', 'EBGaramond[wght].ttf', 96, True),
+    (830, 'The Last Day, Hour by Hour', 'EBGaramond[wght].ttf', 58, True),
+    (975, 'Lost Worlds, on Glow Films', 'EBGaramond-Italic[wght].ttf', 46, False),
+    (1060, 'Subscribe for more', 'EBGaramond-Italic[wght].ttf', 46, False),
+]
+
+
+def card_layers():
+    """each line of the end card as its own (alpha mask, ink) layer, so the lines can come in one after another"""
+    out = []
+    for i, (y, txt, f, sz, b) in enumerate(CARD_LINES):
+        m = Image.new('L', (W, H), 0)
+        d = ImageDraw.Draw(m)
+        fo = SH.font(f, sz, b)
+        d.text(((W - d.textlength(txt, font=fo)) / 2, y), txt, font=fo, fill=255)
+        col = INK
+        if i == 2:
+            rl = Image.new('L', (W, H), 0)
+            ImageDraw.Draw(rl).line([(W / 2 - 60, 940), (W / 2 + 60, 940)], fill=255, width=4)
+            out.append((np.asarray(m, np.float32)[..., None] / 255, INK))
+            out.append((np.asarray(rl, np.float32)[..., None] / 255, RED))
+            continue
+        out.append((np.asarray(m, np.float32)[..., None] / 255, col))
+    return out
+
+
 def end_card():
-    f_it, f_big, f_sub = (SH.font('EBGaramond-Italic[wght].ttf', 46), SH.font('EBGaramond[wght].ttf', 96, True),
-                          SH.font('EBGaramond[wght].ttf', 58, True))
-    end = Image.new('RGB', (W, H), PAPER)
-    de = ImageDraw.Draw(end)
-    SH.centered(de, 640, 'Full film:', f_it, INK)
-    SH.centered(de, 710, 'Pompeii', f_big, INK)
-    SH.centered(de, 830, 'The Last Day, Hour by Hour', f_sub, INK)
-    de.line([(W / 2 - 60, 940), (W / 2 + 60, 940)], fill=RED, width=4)
-    SH.centered(de, 975, 'Lost Worlds, on Glow Films', f_it, INK)
-    SH.centered(de, 1060, 'Subscribe for more', f_it, INK)
-    return end
+    img = np.zeros((H, W, 3), np.float32) + np.array(PAPER, np.float32)
+    for m, col in card_layers():
+        img = img * (1 - m) + np.array(col, np.float32) * m
+    return Image.fromarray(img.astype(np.uint8))
+
+
+def ending_frames(last, fps=FPS):
+    """the smooth ending (Dec 23, his note: the card came too suddenly): the picture (and hook) ease out to plain paper
+    over FADE s while the card's lines come in one after another, then the whole card holds"""
+    layers = card_layers()
+    paper = np.zeros((H, W, 3), np.float32) + np.array(PAPER, np.float32)
+    lastf = last.astype(np.float32)
+    nfr = int(round((FADE + CARD_IN + CARD_HOLD) * fps))
+    ease = lambda x: 0.0 if x <= 0 else 1.0 if x >= 1 else x * x * (3 - 2 * x)
+    for j in range(nfr):
+        t = j / fps
+        img = lastf * (1 - ease(t / FADE)) + paper * ease(t / FADE)
+        for i, (m, col) in enumerate(layers):
+            a = ease((t - (0.35 + 0.22 * i)) / 0.45)          # first line starts as the picture is half gone
+            if a > 0:
+                img = img * (1 - m * a) + np.array(col, np.float32) * (m * a)
+        yield np.clip(img, 0, 255).astype(np.uint8)
 
 
 def main():
@@ -201,16 +244,20 @@ def main():
     for pc in pcs:
         caps += [(t, a + pc['t0'], b + pc['t0']) for t, a, b in caption_groups(pc['words'])]
         said += [w[0] for w in pc['words']]
-    END = 3.0
+    END = HOLD + FADE + CARD_IN + CARD_HOLD
     total = dur + END
-    assert total < 59.5, total
+    assert total < 55.0, total
     base = base_frame()
-    nf = int(round(dur * FPS))
+    nv = int(round(dur * FPS))
+    nf = nv + int(round(HOLD * FPS))
     jobs = []
     for n in range(nf):
         tc = n / FPS
         pc = next(p for p in pcs if p['t0'] <= tc < p['t0'] + p['dur'] + 1e-9) if tc < dur else pcs[-1]
-        jobs.append((n, pic_time(pc, tc)))
+        ft = pic_time(pc, tc)
+        if tc >= dur:                   # the hold: the hand stays (only the ink's own shimmer moves); the line must not start running off the tablet
+            ft = pcs[-1]['pic'][1]
+        jobs.append((n, ft))
     tmp = os.path.join(OUT, 'short1.raw.mp4')
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
                             '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
@@ -219,12 +266,12 @@ def main():
     with Pool(os.cpu_count() or 2, initializer=init, initargs=(base, caps)) as pool:
         for n, b, (kind, y0, y1) in pool.imap(render, jobs, chunksize=4):
             enc.stdin.write(b)
+            last = b
             facts[kind] = (y0, y1)
             if n % 120 == 0:
                 print(f'{n}/{nf}', flush=True)
-    e = np.asarray(end_card(), np.uint8).tobytes()
-    for _ in range(int(END * FPS)):
-        enc.stdin.write(e)
+    for fr in ending_frames(np.frombuffer(last, np.uint8).reshape(H, W, 3)):
+        enc.stdin.write(fr.tobytes())
     enc.stdin.close(); enc.wait()
     # sound: voice pieces in a row; music from the film's stem, continuing where the film's voice was replaced
     mu, _ = sf.read(os.path.join(SRC_DIR, 'music_stem.wav'), dtype='float32')
@@ -245,7 +292,11 @@ def main():
             ms[-xf:] *= np.linspace(1, 0, xf)[:, None]
         mm[p0:p0 + len(ms)] += ms[:n - p0]
     tail = np.ones(n, np.float32)
-    tail[k:] = 10 ** (6 / 20) * np.linspace(1, 0, n - k)
+    # after the last word the music lifts a little (+3 dB over 1 s), carries under the fade and the card, and settles
+    # to silence with a slow cosine over the last 2.4 s (no stop)
+    up = int(1.0 * SR); tail[k:k + up] = np.linspace(1, 10 ** (3 / 20), up)
+    tail[k + up:] = 10 ** (3 / 20)
+    fo = int(2.4 * SR); tail[n - fo:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fo)))
     fi = int(0.6 * SR); tail[:fi] *= np.linspace(0, 1, fi)
     out = mm * tail[:, None] + vv[:, None]
     wav = os.path.join(OUT, 'short1.wav')
