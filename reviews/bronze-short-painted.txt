@@ -1,6 +1,12 @@
-Model: gemini-3.6-flash
+Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:00: The hook text is too high in the frame; move it down to start below the top 12% (230px) to avoid being obscured by phone UI elements.
+2. 0:10: AI-image fault; the bowstring clips through the Pharaoh's right bicep/shoulder.
+3. 0:17: AI-image fault; the falling warrior's right hand is melted and fused into the hilt of the sword.
+4. 0:27: AI-image fault; the ox on the left has an anatomically impossible third horn growing from the center of its forehead.
+5. 1:03: AI-image fault; the boy's hand on the pot has distorted, elongated fingers that appear melted.
+
+VERDICT: FIX
