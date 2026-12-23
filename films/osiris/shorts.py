@@ -55,9 +55,9 @@ SHORTS = [
     # (p45, Herodotus), and the finger to the mouth that Greeks and Romans misread as hush (p47); p46 (the sting) left out
     # Astra fix (Dec 23): no 'mistake' (to some Greeks and Romans it meant hush); the first picture is the child's
     # face with the finger on his lips (the close-up from shot 408), under a question
-    dict(name='short1', hook=['WHY DOES HE', 'LOOK LIKE \u2018SHH\u2019?'], sub=None,
+    dict(name='short1', hook=['WHY IS THIS GOD', 'SAYING \u2018SHH\u2019?'], sub=None,
          segs=[(T.ps(44) - 0.3, T.pe(45) + 0.5), (T.ps(47) - 0.2, T.pe(47) + 0.6)], last_part=47,
-         title="Why Does This Egyptian Baby God Look Like He's Saying Shh?",
+         title="Why Is This Egyptian Baby God Saying Shh?",
          cover_shot='408', cover=1.8, finished=()),
     # Short 2 (Dec 23, for Tue Jan 19, before the Minoans film): light and comic. The gods' lawsuit, eighty years old
     # (p54), the boat race in ships of stone (p65), and still no crown, so Thoth suggests asking his father (p66)

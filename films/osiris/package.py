@@ -100,7 +100,7 @@ assert len(description) <= 5000, f'description is {len(description)} characters;
 open(os.path.join(OUT, 'description.txt'), 'w').write(description)
 
 SHORTS = [
-    ("Why Does This Egyptian Baby God Look Like He's Saying Shh?",
+    ("Why Is This Egyptian Baby God Saying Shh?",
      'Isis hid her baby son Horus in the papyrus marshes of the Nile Delta. Herodotus was shown Chemmis, an island near '
      'Buto said to float, where the child was hidden, and noted drily that it never moved. In Egypt, a finger to the mouth '
      'marked a child. To some Greeks and Romans it meant hush, and Harpocrates, Horus the Child, became a god of silence. '

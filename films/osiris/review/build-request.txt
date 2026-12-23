@@ -1,3 +1,5 @@
 2026-12-23T07:22:59Z full build 8 (Short 2 for Tue Jan 19, first shot nudged so no stray label letter; film and Short 1 stay queued from builds 5 and 6)
 2026-12-23T10:27:16Z full build 9: Astra fix round (honest ending, crowning in court, labels, chest, judges, Set on deck; Short 1 new hook, face close-up, finger on lips)
+2026-12-23T11:44:53Z full build 10: Short 1 hook 'WHY IS THIS GOD / SAYING SHH?', clean cheek, fingertip on the lips; Gemini on chapters II and IV and Short 1 only
 chunks: 20
+review: 02 04 short1

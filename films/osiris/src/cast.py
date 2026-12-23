@@ -242,7 +242,7 @@ def _hp(cx, cy, r, hf, pts):
 
 
 def _head(F, cx, cy, r, hf=1, kind='woman', expr='calm', lo=2, g='head', skin=SKIN, lw=None, ear=True, detail=0,
-          eye_dir=0.0, eye=None):
+          eye_dir=0.0, eye=None, shade=True):
     """profile head; returns dict of feature points (world) for hair/headwear builders.
     kind: woman | old | man | youth ; expr: calm | grief | smile | speak | fear | stern | closed | down | sly | blank
     (film 2: sly = a narrowed eye and a half smile (Loki); blank = a plain face with no features (crowd, hall
@@ -270,9 +270,10 @@ def _head(F, cx, cy, r, hf=1, kind='woman', expr='calm', lo=2, g='head', skin=SK
     F.s(front, w=lw, g=g, lo=lo)
     F.s(back, w=lw, g=g, lo=lo)
     F.wash(np.vstack([bw, front[::-1]]), skin, 0.36, g=g, lo=lo)
-    # a soft terracotta shadow under the cheekbone and along the jaw
-    F.wash(np.array([(cx + hf * u * r, cy + v * r) for (u, v) in
-                     [(0.1, 0.2), (0.5, 0.36), (0.66, 0.6), (0.5, 0.82), (0.1, 0.66)]]), SKIN3, 0.14, g=g, lo=lo)
+    # a soft terracotta shadow under the cheekbone and along the jaw (shade=False: a clean cheek, for close-ups)
+    if shade:
+        F.wash(np.array([(cx + hf * u * r, cy + v * r) for (u, v) in
+                         [(0.1, 0.2), (0.5, 0.36), (0.66, 0.6), (0.5, 0.82), (0.1, 0.66)]]), SKIN3, 0.14, g=g, lo=lo)
     H = lambda u, v: (cx + hf * u * r, cy + v * r)
     # ear
     if ear:
@@ -281,7 +282,8 @@ def _head(F, cx, cy, r, hf=1, kind='woman', expr='calm', lo=2, g='head', skin=SK
         F.s(smooth(H(0.0, -0.02), H(-0.07, 0.04), H(-0.04, 0.16)), w=lw * 0.5, a=0.7, g=g, lo=lo)
     # nostril, jaw hint
     F.s(smooth(H(0.86, 0.24), H(0.82, 0.28), H(0.87, 0.31)), w=lw * 0.6, a=0.8, g=g, lo=lo)
-    F.s(smooth(H(0.12, 0.52), H(0.30, 0.72), H(0.48, 0.84)), w=lw * 0.5, a=0.35, g=g, lo=lo)
+    if shade:
+        F.s(smooth(H(0.12, 0.52), H(0.30, 0.72), H(0.48, 0.84)), w=lw * 0.5, a=0.35, g=g, lo=lo)
     # eye, brow, mouth by expression
     ex, ey = 0.70, -0.06
     lid_up = {'calm': 0.0, 'grief': 0.05, 'smile': 0.02, 'speak': 0.0, 'fear': -0.05, 'stern': 0.04,
@@ -1194,7 +1196,8 @@ def _head_and_hair(F, sp, X, hc, skin):
     F.s(nf, w=2.0, g='ground', lo=2)
     F.wash(neck, skin, 0.36, g='ground', lo=2)
     n0 = len(F.parts)
-    hd = _head(F, hc[0], hc[1], r, hf, kind, sp.expr or 'calm', lo=2, g='head', skin=skin, eye=sp.eye)
+    hd = _head(F, hc[0], hc[1], r, hf, kind, sp.expr or 'calm', lo=2, g='head', skin=skin, eye=sp.eye,
+               shade=sp.shade is not False)
     n_hair = len(F.parts)
     if sp.hair:
         _hair(F, hd, sp.hair, col=sp.hair_col or HAIRD, lo=3, ribbon=sp.ribbon or OCHRE)

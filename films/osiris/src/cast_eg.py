@@ -1219,13 +1219,14 @@ for _n in ('god', 'set', 'horus', 'anubis', 'thoth', 'ra', 'shu'):
 def horus_child(pose='stand', t=1.0, expr=None, **kw):
     """F5 Horus the Child: shaved head with the side-lock, a finger at the lips, small (k 0.55, a big head)"""
     sp = Spec(GOD_BASE, skin=SKIN_M, col=SKIN_M, col_a=0.45, trousers=SKIN_M, k=0.56, gx=0.95, head='youth',
-              head_k=1.3, hem=-112.0, wig='sidelock', headgear=None, collar_eg=False, kilt_a=0.6, seed=357)
+              head_k=1.3, hem=-112.0, wig='sidelock', headgear=None, collar_eg=False, kilt_a=0.6, seed=357,
+              shade=False)   # a clean cheek: the finger-on-lips close-up (Dec 23)
     post = None
     ex = []
     if pose == 'finger_lips':
         sp.update(arm_n=_A((38, -202), 'point', aim=(31, -219)), arm_f=_A((2, -118)))
     elif pose == 'seated':
-        sp.update(legs=_seated_legs(sp, sy=-84.0, knee_dx=-6), dy=28.0, arm_n=_A((38, -175), 'point', aim=(34, -190)),
+        sp.update(legs=_seated_legs(sp, sy=-84.0, knee_dx=-6), dy=28.0, arm_n=_A((40, -173), 'point', aim=(38, -191)),
                   arm_f=_A((36, -92)), under=lambda F: _papyrus_clump(F, h=84.0, w=86.0))
         ex.append(lambda F, X: F.anchors.__setitem__('seat', (0.0, -84.0)))
     elif pose == 'lie':
