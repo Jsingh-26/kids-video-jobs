@@ -1,6 +1,12 @@
 Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:36 Set's right arm is a stiff right-angle (elbow lifted square with the forearm hanging down).
+2. 0:52 The guest climbing into the chest has a stiff right-angle right arm.
+3. 1:04 The servant pouring lead has a stiff right-angle right arm.
+4. 2:02 The god on the left (Horus) has a stiff right-angle arm while pointing.
+5. 2:56 The official on the left has a stiff right-angle arm while gesturing.
+
+VERDICT: FIX
