@@ -9,7 +9,7 @@ Results stay in the private notebook's output: ship-dusk.mp4, frames/ (16-bit PN
 """
 import base64, io, json, os, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
-AIM_H, STOP_H, STEP = 2.25, 3.0, 1
+AIM_H, STOP_H, STEP = 2.25, 5.0, 1
 b = io.BytesIO()
 with zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED) as z:
     for n in sorted(os.listdir(HERE + '/src')):
