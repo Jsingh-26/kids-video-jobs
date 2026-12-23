@@ -1,9 +1,9 @@
-# Lost Worlds, Short 1 from film 1 (Pompeii). Built and checked by "Build + Gemini review: pompeii" run 50934499210 (films/pompeii on branch claude/project-thread-uyc0x9); Gemini passed every chapter and the Short.
+# Lost Worlds, Short 1 from film 1 (Pompeii). Dec 23 Astra fix round + smooth ending, built by films/pompeii/short_fix.py (branch claude/project-thread-58av0b); the MP4 stays in the private repo (see the built.json); Gemini PASS (run 51348005157); okayed by Jaspreet Dec 23.
 # Slot 2026-12-29T21:30:00+05:30 (the film's day). Captions are in the picture. Also posted as an Instagram Reel (weekly one-tap approval).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
-title: "The only eyewitness to Pompeii was 17 #shorts"
+title: "At 17, he watched Vesuvius erupt #shorts"
 description: |
-  His mother saw a strange cloud climbing out of a mountain across the bay. His uncle, the admiral, offered him a place on the ship; he said he would rather stay and study. That choice is why we know what happened next. From our film "Pompeii: The Last Day, Hour by Hour" (Lost Worlds, Glow Films). Source: Pliny the Younger, Letters 6.16, retold in our own words. #Pompeii #AncientRome #History
+  His mother saw a strange cloud climbing out of a mountain across the bay. His uncle, the admiral, offered him a place on the ship; he said he would rather stay and study. Years later, Pliny the Younger's letters became the only eyewitness account of the eruption that survives. From our film "Pompeii: The Last Day, Hour by Hour" (Lost Worlds, Glow Films). Source: Pliny the Younger, Letters 6.16 and 6.20, retold in our own words. #Pompeii #AncientRome #History
 
   Music: "Heart of Nowhere" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 tags: [pompeii, vesuvius, ancient rome, history, lost worlds, shorts]
@@ -18,8 +18,8 @@ captions: []
 video:
   build_once: uploads/lw-pompeii-short1.built.json
 expect:
-  duration_s: 45.3
+  duration_s: 51.3
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: 27b27bfa2adfe82b2a355973aeabedd5ef070cabea18a1acb3b32674a1582647
+  sha256: 9948a7b358cbb9befe72e94b4a3de21eede5e0823206393a57acb3dc5f6909c5

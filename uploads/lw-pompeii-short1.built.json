@@ -1,11 +1,15 @@
 {
  "video": "lw-pompeii-short1",
- "run_id": 50934499210,
- "artifact": "pompeii-for-review",
- "built_at": "2026-12-22 00:23:31 UTC",
- "source": "Build + Gemini review: pompeii (Gemini passed every chapter and the Short)",
- "film": "out/short1.mp4",
+ "run_id": 51348005157,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "738f3f55d283d0c0b561236d9e81e6c0aa6df665",
+  "path": "pompeii-short/fix-dec23-ending/short1.mp4"
+ },
+ "built_at": "2026-12-23 13:45:00 UTC",
+ "source": "Astra fix round (new hook and title, Pliny named, letters line, crops, seated legs, captions) + smooth ending, cloud render by films/pompeii/short_fix.py; Gemini PASS (run 51348005157); okayed by Jaspreet Dec 23",
+ "film": "short.mp4",
  "files": {
-  "out/short1.mp4": "27b27bfa2adfe82b2a355973aeabedd5ef070cabea18a1acb3b32674a1582647"
+  "short.mp4": "9948a7b358cbb9befe72e94b4a3de21eede5e0823206393a57acb3dc5f6909c5"
  }
 }
