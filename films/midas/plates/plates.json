@@ -352,6 +352,14 @@
 ]
 },
 {
+"id": "gold-seat-gold",
+"set": "gold",
+"camera": "seat",
+"args": [
+"gild=1"
+]
+},
+{
 "id": "gold-crumbs-g0",
 "set": "gold",
 "camera": "crumbs",

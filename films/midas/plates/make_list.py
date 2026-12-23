@@ -12,7 +12,7 @@ L=[  # set, camera, state name, options
 (K,'knot','c0','cut=0'),(K,'knot','c35','cut=.35'),(K,'knot','c70','cut=.7'),(K,'knot','c100','cut=1'),
 (K,'peg','p0','pull=0'),(K,'peg','p50','pull=.5'),(K,'peg','p100','pull=1'),(K,'peg','p130','pull=1.3'),(K,'loose','a',''),(K,'pole','a',''),
 (G,'cuptop','g0','gild=0'),(G,'cuptop','g1','gild=1'),(G,'cuptop','evening','time=evening'),(G,'cup','g0','gild=0'),
-(G,'table','g0','gild=0 cloth=0'),(G,'table','g1','gild=1 cloth=0'),(G,'seat','morning','gild=0'),(G,'seat','evening','gild=1 time=evening'),
+(G,'table','g0','gild=0 cloth=0'),(G,'table','g1','gild=1 cloth=0'),(G,'seat','morning','gild=0'),(G,'seat','evening','gild=1 time=evening'),(G,'seat','gold','gild=1'),
 (G,'crumbs','g0','gild=0 mesh=1'),(G,'crumbs','g1','gild=1 mesh=1'),(G,'coin','a',''),(G,'coin','evening','time=evening'),
 (G,'shears','cool',''),(G,'shears','warm','warm=1'),(G,'rose','g0','gild=0'),(G,'rose','g1','gild=1'),(G,'reed','g0','gild=0'),(G,'reed','g1','gild=1'),
 (O,'bowls','green','patina=.88'),(O,'bowls','half','patina=.6'),(O,'bowls','golden','patina=.03'),(O,'leftovers','1957','era=1957'),(O,'leftovers','stew','era=ancient'),
