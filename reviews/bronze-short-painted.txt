@@ -3,10 +3,10 @@ Model: gemini-3-flash-preview
 VERDICT: FIX
 
 NOTES:
-1. 0:00: The hook text "THE 'INVADERS' BROUGHT THEIR CHILDREN" is positioned too high; the top line is within the top 12% safety zone and will be obscured by phone UI.
-2. 0:10: AI error: The Pharaoh's bowstring passes through his neck/head, and the arrow is not properly nocked to the string.
-3. 0:17: AI error: The warrior falling into the sea in the foreground has a right arm that is detached from his shoulder.
-4. 0:27: AI error: The ox on the right has an extra leg protruding from the center of its chest.
-5. 1:03: AI error: The man's left hand (holding the brick) has fused and extra fingers.
+1. 0:00: The hook text ("THE 'INVADERS'...") is positioned in the top 12% safe zone, where it will be obscured by phone UI elements; move it lower.
+2. 0:00-1:16: The captions are positioned at approximately 79% of the frame height, which places them within the bottom 22% safe zone; move them slightly higher (e.g., to 75%) to ensure they are not covered by the platform's buttons.
+3. 0:17: AI-image fault: the warrior falling into the sea has a severely distorted and elongated right arm, and the shoulder appears detached.
+4. 0:27: AI-image fault: the front left leg of the ox on the left is malformed and lacks a proper hoof/joint.
+5. 1:03: AI-image fault: the man's left hand (holding the brick) has fused and melted fingers.
 
 VERDICT: FIX
