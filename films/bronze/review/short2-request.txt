@@ -1,2 +1,3 @@
 # Bronze Age Short 2 (shipwreck and tin), private f63e09a
 private: Jsingh-26/glow-films-muse-render shorts/bronze-age bronze-short2/short2.mp4
+# retry with the full model chain
