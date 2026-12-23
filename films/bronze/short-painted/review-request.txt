@@ -1,2 +1,2 @@
-# Dec 23 v3, hook lower + captions lower; text review only, no artifact
-private: Jsingh-26/glow-films-muse-render shorts/bronze-age bronze-short/bronze_short_painted.mp4
+# Dec 23 v5: v4 with a gentle ending (hold, fade, card line by line); text review only, no artifact
+private: Jsingh-26/glow-films-muse-render e232fb9f36ce722f8ac24a01a09650cec1921095 bronze-short/gentle-ending/bronze_short_painted_v5.mp4
