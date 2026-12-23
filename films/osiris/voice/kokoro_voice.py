@@ -53,7 +53,10 @@ if __name__ == '__main__':
     if sys.argv[1] == 'names':
         names(sys.argv[2])
     else:
-        a, b = sys.argv[2].split('-')
+        ks = []                       # "1-82" or "2,3,25" or "2-4,25"
+        for piece in sys.argv[2].split(','):
+            a, _, b = piece.partition('-')
+            ks += list(range(int(a), int(b or a) + 1))
         os.makedirs(os.path.join(KT.ROOT, 'audio', 'osiris'), exist_ok=True)
-        for k in range(int(a), int(b) + 1):
+        for k in ks:
             part(k)
