@@ -2,3 +2,4 @@
 # A press with the film box empty renders the first line, then the workflow removes it.
 ship-dusk-v2 all
 glow-trials-press4 all
+glow-minoans-press1 all
