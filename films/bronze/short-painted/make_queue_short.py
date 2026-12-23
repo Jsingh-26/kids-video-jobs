@@ -1,12 +1,15 @@
 """Write uploads/lw-bronze-short-painted.yml and .built.json for the painted Short.
 usage: python3 make_queue_short.py RUN_ID SHA256 DURATION_S
-RUN_ID is the passing "Gemini review - painted Short (Bronze)" run, which keeps the exact reviewed file as artifact
-bronze-short-painted (short.mp4). Run from the repo root; writes into ./uploads/."""
+RUN_ID is the passing "Gemini review - painted Short (Bronze)" run. The reviewed file stays in his private repo
+(PRIVATE below, pinned to a commit); the Upload run reads it with PRIVATE_READ_TOKEN and checks its sha256.
+No video is kept as an artifact on this public repo. Run from the repo root; writes into ./uploads/."""
+PRIVATE = {'repo': 'Jsingh-26/glow-films-muse-render', 'ref': '9ba16010cf0f5bb040da4ea9226712b2c1820c76',
+           'path': 'bronze-short/bronze_short_painted.mp4'}
 import json, sys, datetime
 run, sha, dur = int(sys.argv[1]), sys.argv[2], float(sys.argv[3])
 name = 'lw-bronze-short-painted'
-yml = f'''# Lost Worlds, painted Short for film 2 (The Bronze Age Collapse). Painted images (Codex) moved in WebGL on Jaspreet's laptop;
-# the exact reviewed file is kept by "Gemini review - painted Short (Bronze)" run {run} (Gemini PASS). One Short only (his ask, Dec 22).
+yml = f'''# Lost Worlds, painted Short for film 2 (The Bronze Age Collapse). Painted images (Codex) moved in WebGL, rendered in the cloud Dec 23;
+# the exact file Gemini passed in run {run} stays in the private repo (pinned commit), checked by sha256. One Short only (his ask, Dec 22).
 # Slot 2027-01-05T21:30:00+05:30 (Tue Jan 5, 9:30 PM IST). Captions are in the picture. Also posted as an Instagram Reel (weekly one-tap approval).
 channel_id: UCgCAOt1sETMx0ygwXScsYKw
 title: "The \\"invaders\\" brought their children #shorts"
@@ -33,7 +36,7 @@ expect:
   sha256: {sha}
 '''
 open(f'uploads/{name}.yml', 'w').write(yml)
-built = {'video': name, 'run_id': run, 'artifact': 'bronze-short-painted',
+built = {'video': name, 'run_id': run, 'private': PRIVATE,
          'built_at': datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC'),
          'source': 'Gemini review - painted Short (Bronze): the exact reviewed file, from the private repo',
          'film': 'short.mp4', 'files': {'short.mp4': sha}}
