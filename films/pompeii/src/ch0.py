@@ -546,7 +546,7 @@ def d010_table(TM):
             if u < t_sit:
                 k = ss(u / t_sit)
                 return boy.items(bx + 200 * (1 - k), 1062, pose='walk', phase=u * 0.9)
-            return boy.items(bx, by, pose='seated_write')
+            return boy.items(bx, by, pose='seated_write_shins')
         mo = ch0_Fig('mother', 'back', s=MOTHER['s'], L=60)
         col = ch0_column(summit, lambda u: 0.95 + 0.05 * ss(u / 5.0), L=30, glow=0.85, **TERRACE_COL)
         S.dyn = lambda u: col.items(u) + mo.items(MOTHER['x'], MOTHER['y'], pose='stand') + boy_items(u)

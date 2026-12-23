@@ -1,0 +1,46 @@
+name: Gemini review - Pompeii Short fix
+run-name: "Review Pompeii Short fix (${{ github.sha }})"
+# Runs when films/pompeii/short-fix/review-request.txt changes. Its last line is "private: OWNER/REPO BRANCH PATH": the MP4
+# stays in his private repo and is read with the read-only secret PRIVATE_READ_TOKEN (no video in this public repo). Gemini watches it
+# with films/pompeii/short-fix/review-prompt.txt and the narration, and reviews/pompeii-short-fix.txt is committed.
+on:
+  push:
+    branches: [claude/project-thread-58av0b]
+    paths: [films/pompeii/short-fix/review-request.txt]
+permissions:
+  contents: write
+concurrency:
+  group: review-short-fix-pompeii
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Short from the private repo
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_READ_TOKEN }}
+        run: |
+          set -e
+          # request line: "private: OWNER/REPO BRANCH PATH" (the MP4 stays in his private repo; only this run sees it)
+          read _ repo ref path <<< "$(grep '^private:' films/pompeii/short-fix/review-request.txt | tail -1)"
+          mkdir -p /tmp/in
+          gh api -H "Accept: application/vnd.github.raw" "repos/$repo/contents/$path?ref=$ref" > /tmp/in/short.mp4
+          ls -la /tmp/in; sha256sum /tmp/in/short.mp4; echo "SHORT=/tmp/in/short.mp4" >> "$GITHUB_ENV"
+      - name: Gemini watches
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: |
+          sed -E 's/\[([^]]+)\]\(\/[^)]*\/\)/\1/g' films/pompeii/short-fix/narration.txt > /tmp/narration.txt
+          { echo "Narration, as read:"; echo; cat /tmp/narration.txt; } > /tmp/ctx.txt
+          FORCE=true python3 tools/review_video.py "$SHORT" films/pompeii/short-fix/review-prompt.txt reviews/pompeii-short-fix.txt /tmp/ctx.txt || true
+          cat reviews/pompeii-short-fix.txt
+      - name: Commit the review
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/pompeii-short-fix.txt reviews/index.jsonl 2>/dev/null || true
+          git commit -m "Review: Pompeii Short fix" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*5)); done

@@ -194,6 +194,8 @@ P_BACK = {
     'walk': dict(ra=(10, 10), la=(6, 6), rl=(2, 6), ll=(2, 0), step=True),
     'seated': dict(ra=(14, -30), la=(14, -30), rl=(8, 0), ll=(8, 0), seated=True),
     'seated_write': dict(ra=(26, -60), la=(24, -58), rl=(8, 0), ll=(8, 0), seated=True, bow=12),
+    # the same, with the shins hanging below the seat (Astra, Dec 23: a seated back view must show legs and feet)
+    'seated_write_shins': dict(ra=(26, -60), la=(24, -58), rl=(8, 0), ll=(8, 0), seated=True, bow=12, shins=0.14),
     'climb': dict(ra=(14, 10), la=(10, 10), rl=(4, 40), ll=(2, 0), step=True),
     'gesture': dict(ra=(55, 25), la=(8, 6), rl=(4, 0), ll=(3, 0)),
     'turn': dict(ra=(60, 20), la=(8, 6), rl=(4, 0), ll=(3, 0), turn=True),
@@ -560,6 +562,15 @@ def _back(F, P, Hh, hr, build, dress, hem, hair, veil, child, held, pillow, who,
                                 phase=hash(who) % 5)
     if seated:
         legs = []
+        if P.get('shins'):
+            bl = sc * build ** 0.5
+            for side in (1, -1):
+                hp = np.array([side * hw * 0.55, hip_y + 0.02 * sc])
+                knee = hp + np.array([side * 0.01 * sc, 0.04 * sc])
+                ank = knee + np.array([side * 0.004 * sc, P['shins'] * sc])
+                foot = ank + np.array([side * 0.006 * sc, 0.024 * sc])
+                legs.append(_limb([hp, knee, ank, foot], np.array([0.05, 0.036, 0.024, 0.028]) * bl,
+                                  [(0.4, 0.045 * bl), (0.3, 0.04 * bl), None]))
     F.parts += [('far', g, None, 0) for g in legs] + [('body', torso, None, 2), ('garment', garment, None, 3)]
     for g in arms:
         F.parts.append(('near', g, None, 5))
