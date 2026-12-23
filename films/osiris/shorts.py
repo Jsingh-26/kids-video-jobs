@@ -84,7 +84,7 @@ WIDE_SHOTS = ('619 ',)   # film 3: the 'felled' words sit low in the film frame:
 TALL_W = 933
 CROP = {  # film 3: filled from the first build's Short stills (devtools/short_preview.py --raw)
     # Short 2 (papyrus shots, read off --raw frames): mid crops that keep each label and the score strip whole
-    '503': (TALL_W, 960), '504': (1700, 1050), '505': (1700, 1000), '536': (1350, 950), '537': (1800, 960),
+    '503': (TALL_W, 995), '504': (1700, 1050), '505': (1700, 1000), '536': (1350, 950), '537': (1800, 960),
     '538': (1700, 960), '539': (1700, 1000), '540': (1350, 960),
 }
 def _ease(keys, f):
