@@ -1,0 +1,42 @@
+[
+ {
+  "name": "short1",
+  "title": "Why Is This Egyptian Baby God Saying Shh?",
+  "voiced": true,
+  "film_from": 717.6,
+  "film_to": 782.46,
+  "seconds": 50.51,
+  "hook": [
+   "WHY IS THIS GOD",
+   "SAYING \u2018SHH\u2019?"
+  ],
+  "layout": {
+   "tall": [
+    470,
+    1720
+   ]
+  }
+ },
+ {
+  "name": "short2",
+  "title": "Egypt's Gods Spent 80 Years in Court, Then Raced Stone Boats",
+  "voiced": true,
+  "film_from": 895.2,
+  "film_to": 1099.57,
+  "seconds": 47.44,
+  "hook": [
+   "THE GODS SPENT",
+   "80 YEARS IN COURT"
+  ],
+  "layout": {
+   "tall": [
+    470,
+    1720
+   ],
+   "mid": [
+    482,
+    1346
+   ]
+  }
+ }
+]

@@ -1,0 +1,13 @@
+[PASS] loudness film: -14.0 LUFS, true peak -1.5 dBTP (want -14 +/-1, <= -1.0)
+[PASS] loudness short1: -16.0 LUFS, true peak -2.4 dBTP (want -16 +/-1)
+[PASS] loudness short2: -16.0 LUFS, true peak -2.8 dBTP (want -16 +/-1)
+[PASS] black frames: none
+[PASS] frozen picture: only the end card holds
+[PASS] pops: none outside planned cuts
+[NOTE] hard cuts: 195 cuts; 58 change more than 20 grey levels in one frame (each needs a reason you can say in five words; see cuts_NN.jpg)
+[NOTE] cut sheets: 33 sheets written (two frames per cut)
+[NOTE] mix vs script: 1 stretches Whisper missed on the mix but the voice-only transcript has and the mix is loud there: delete: script "for three thousand years the egyptians carved this story" / heard ""
+[FAIL] mix vs script: parts 1-82: 2.0% of words differ; 2 stretches of 3+ words: insert: script "" / heard "king became osiris at death" | replace: script "five hundred and thirtyfive" / heard "535" (details in transcript.txt)
+[PASS] captions: 365 captions, all clean
+[FAIL] voice gaps: p72-p73 0.12 s
+[NOTE] not checked: how the voice sounds to a listener, playback on a phone, and whether each cut has a reason (the critique and Gemini look at those)
