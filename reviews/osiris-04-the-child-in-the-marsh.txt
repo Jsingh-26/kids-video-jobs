@@ -1,15 +1,35 @@
 Model: gemini-3-flash-preview
 
-The documentary chapter "The Child in the Marsh" has been reviewed according to your instructions.
+This review covers Chapter IV: "The Child in the Marsh" (parts 44-52 of the full film).
 
-1. **Pictures match words**: All visuals align perfectly with the narration. Figures (Isis, Horus, Set, Herodotus, Thoth, Osiris), locations (Chemmis, the marsh), and artifacts (Metternich Stela, Eye of Horus, papyrus) appear exactly when mentioned. Labels and dates are accurate.
-2. **Picture quality**: The drawing style is consistent and high-quality. There are no glitches, flickers, or floating figures. The ghostly appearance of Osiris at 01:13 is appropriate for his return from the "other world." While several figures in the Plutarch and Hymn sections (e.g., Set at 00:18, Osiris at 01:13, Horus at 02:11, Set at 02:18) have arms bent at 90-degree angles with the upper arm horizontal, in every case the forearm is pointing upwards (gesturing or pointing) rather than "hanging down," so they do not violate the specific "stiff right-angle arm" rule provided.
-3. **Pacing**: The pacing is excellent. Shots hold long enough to be absorbed, and cuts are well-timed with the narration. The 4-second title card at the start is correctly placed.
-4. **Sound**: The narration is clear and professional. The music is well-balanced and does not interfere with the voice. There are no audio artifacts. The script is followed exactly.
-5. **Accuracy and tone**: The film maintains a sophisticated, scholarly tone suitable for an adult audience. Egyptological details and iconographic shifts (like the side-lock and the Eye of Horus) are handled accurately.
+**1. Pictures match words:**
+- The visuals accurately reflect the narration. Isis is shown in the papyrus thickets (0:05), the label for Chemmis appears as mentioned (0:09), and Horus is shown as a baby (0:11).
+- The Herodotus section (0:21) correctly identifies the source and depicts the "floating" island concept.
+- The Metternich Stela animation (0:49) perfectly illustrates the practice of pouring water over the magical texts.
+- The transition to the "older and rougher" Egyptian feud (1:27) is marked by the correct source label (Pyramid Texts) and a shift in artistic style to sunk relief.
+- The Eye of Horus is consistently shown in Egyptian blue (1:33, 1:45, 1:51, 1:59).
+
+**2. Picture quality:**
+- The drawing style is consistent with the series' aesthetic (ink and wash on cream paper).
+- No glitches, flickers, or broken frames were observed.
+- Figures are well-grounded and animations are smooth.
+- Regarding "stiff right-angle arms": While some figures in the Plutarch style (e.g., Horus at 2:12 and 2:22) have bent arms, they do not meet the specific criteria for a problem (upper arm raised horizontal with the forearm hanging down). In these instances, the forearms are either angled or pointing upward, which is acceptable for reaching or gesturing.
+
+**3. Pacing:**
+- The pacing is excellent. The 4-second opening title card provides a good buffer.
+- Cuts are well-timed with the narration, allowing enough time to read the quote cards and labels.
+
+**4. Sound:**
+- The narration is clear and matches the provided script exactly.
+- The background music is appropriate and does not interfere with the voiceover.
+- There are no audio artifacts or abrupt cuts.
+
+**5. Accuracy and tone:**
+- The tone is scholarly and appropriate for an adult audience.
+- Historical dates and source citations (Herodotus, Plutarch, Pyramid Texts) are accurate and clearly displayed.
+- The use of Egyptian blue is strictly limited to the Eye of Horus and water, as per the style guide.
 
 VERDICT: PASS
-
 NOTES: none
 
 VERDICT: PASS

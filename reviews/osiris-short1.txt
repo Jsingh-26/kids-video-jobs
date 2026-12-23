@@ -1,6 +1,10 @@
 Model: gemini-3-flash-preview
 
-VERDICT: PASS
-NOTES: none
+VERDICT: FIX
 
-VERDICT: PASS
+NOTES:
+1. 0:05 The label "Chemmis" is cut off on the right edge of the frame.
+2. 0:32 The label "finger" is cut off on the right edge of the frame.
+3. 0:38 The label "Roman bronze" is cut off on the right edge of the frame.
+
+VERDICT: FIX
