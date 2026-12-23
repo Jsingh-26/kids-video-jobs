@@ -1,11 +1,6 @@
 Model: gemini-3-flash-preview
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 01:13: Osiris has a stiff right-angle arm (upper arm raised, elbow bent 90 degrees).
-2. 01:21: Horus has a stiff right-angle arm (upper arm raised, elbow bent 90 degrees).
-3. 02:11: Horus has a stiff right-angle arm (upper arm raised, elbow bent 90 degrees).
-4. 02:18: Set has a stiff right-angle arm (upper arm raised, elbow bent 90 degrees).
-
-VERDICT: FIX
+VERDICT: PASS

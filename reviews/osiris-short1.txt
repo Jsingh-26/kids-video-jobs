@@ -1,8 +1,6 @@
 Model: gemini-3-flash-preview
 
-VERDICT: FIX
+VERDICT: PASS
+NOTES: none
 
-NOTES:
-1. 0:46 End card: the text "Subscribe for more" is located in the bottom 22% of the frame (centered around y 1700), where it will be obscured by the YouTube user interface elements (channel name, subscribe button, and description). It should be moved higher, above y 1498.
-
-VERDICT: FIX
+VERDICT: PASS
