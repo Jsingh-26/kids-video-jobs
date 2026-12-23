@@ -1,9 +1,13 @@
 """Make the Glow Films upload files for Myths in Ink film 3 (Osiris) from a passed film-osiris run.
 Reads the run's hand-back on branch review/osiris-stills (SHA256SUMS, description, tags, captions, thumbnail,
 shorts.json, shorts-descriptions.txt; no video), so nothing has to be downloaded.
-usage: python3 make_queue.py RUN_ID REPO_DIR PLAYLIST_NAME_OR_ID"""
+usage: python3 make_queue.py RUN_ID REPO_DIR PLAYLIST_NAME_OR_ID [SHORTS_RUN_ID [N_SHORTS]]
+SHORTS_RUN_ID: a later "Shorts rebuild + Gemini review: osiris" run (shorts-osiris.yml) that cut the Shorts from RUN_ID's
+film unchanged; the film entry keeps RUN_ID, the Shorts come from that run. N_SHORTS: how many Shorts to queue (default 1)."""
 import json, os, subprocess, sys
 run_id, repo, pl = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+shorts_run = int(sys.argv[4]) if len(sys.argv) > 4 else run_id
+n_shorts = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 CH = 'UCgCAOt1sETMx0ygwXScsYKw'           # Glow Films (never UCmFg7Fl_y1umOrv4Q94gjEA, now Glow Toons)
 NAME = 'myths-osiris'
 REF = 'origin/review/osiris-stills'
@@ -11,7 +15,9 @@ def show(p, binary=False):
     r = subprocess.run(['git', '-C', repo, 'show', f'{REF}:{p}'], capture_output=True, check=True)
     return r.stdout if binary else r.stdout.decode()
 src_line = show('SOURCE').strip()
-assert src_line.startswith(f'run {run_id} '), f'hand-back is from {src_line}, not run {run_id}'
+assert src_line.startswith(f'run {shorts_run} '), f'hand-back is from {src_line}, not run {shorts_run}'
+if shorts_run != run_id:
+    assert f'unchanged from run {run_id}' in src_line, src_line
 sums = {l.split()[1]: l.split()[0] for l in show('SHA256SUMS').splitlines() if l.strip()}
 # REST only (gh run view is not available here): the plan job's log holds render.py info's frame count
 _jobs = json.loads(subprocess.run(['gh', 'api', f'repos/Jsingh-26/kids-video-jobs/actions/runs/{run_id}/jobs?per_page=50'],
@@ -36,8 +42,8 @@ desc = show('description.txt').strip()
 tags = [t.strip() for t in show('tags.txt').split(',') if t.strip()]
 src = (f'Built and checked by "Build + Gemini review: osiris" run {run_id} (films/osiris on branch '
        f'claude/project-thread-b1a4qe); deterministic checks pass and Gemini passed every chapter and the Short.')
-def built(name, key):
-    rec = {'video': name, 'run_id': run_id, 'artifact': 'osiris-for-review', 'built_at': created,
+def built(name, key, rid=run_id):
+    rec = {'video': name, 'run_id': rid, 'artifact': 'osiris-for-review', 'built_at': created,
            'source': 'Build + Gemini review: osiris (checks passed; Gemini passed every chapter and Short)',
            'film': key, 'files': {key: sums[os.path.basename(key)]}}
     json.dump(rec, open(os.path.join(up, name + '.built.json'), 'w'), indent=1)
@@ -71,14 +77,16 @@ expect:
 shorts = json.load(open(os.devnull)) if False else json.loads(show('shorts.json'))
 sd = show('shorts-descriptions.txt').split('== ')[1:]
 slots = [('2027-01-07T21:30:00+05:30', 'Thu 7 Jan 2027')]
-for k, (S, blk) in enumerate(zip(shorts, sd), 1):
+for k, (S, blk) in enumerate(list(zip(shorts, sd))[:n_shorts], 1):
     lines = blk.strip().split('\n')
     title = lines[1].replace('Title: ', '').strip()
     body = '\n'.join(lines[2:]).strip()
     nm = f'{NAME}-short{k}'
-    hk = built(nm, f'out/short{k}.mp4')
+    hk = built(nm, f'out/short{k}.mp4', shorts_run)
     at, day = slots[k - 1]
-    open(os.path.join(up, nm + '.yml'), 'w').write(f"""# Myths in Ink, Short {k} from film 3 (Isis and Osiris). {src}
+    ssrc = src if shorts_run == run_id else (f'Cut from the film of run {run_id} (unchanged, sha256 checked) by "Shorts rebuild + Gemini review: osiris" '
+            f'run {shorts_run} (films/osiris on branch claude/project-thread-b1a4qe); Gemini passed the Short.')
+    open(os.path.join(up, nm + '.yml'), 'w').write(f"""# Myths in Ink, Short {k} from film 3 (Isis and Osiris). {ssrc}
 # Slot {day}, 9:30 PM IST (also goes out as an Instagram Reel on glowfilmsstudio at the same time). Captions are in the picture.
 channel_id: {CH}
 title: {q(title + ' #shorts')}
