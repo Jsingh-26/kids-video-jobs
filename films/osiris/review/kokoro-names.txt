@@ -15,9 +15,11 @@ Beyond           ðˌA spˈQk ɒv bɪjˈɒnd əɡˈɛn.
 Breasted         ðˌA spˈQk ɒv bɹˈɛstɪd əɡˈɛn.
 Budge            ðˌA spˈQk ɒv bˈʌʤ əɡˈɛn.
 But              ðˌA spˈQk ɒv bˌʌt əɡˈɛn.
+Buto             ðˌA spˈQk ɒv bjˈuːtQ əɡˈɛn.    FIX -> ðˌA spˈQk ɒv bˈuːtQ əɡˈɛn.
 By               ðˌA spˈQk ɒv bˌI əɡˈɛn.
 Byblos           ðˌA spˈQk ɒv bˈɪblɒs əɡˈɛn.
 Chemmis          ðˌA spˈQk ɒv kˈɛmiz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv kˈɛmɪs əɡˈɛn.
+Child            ðˌA spˈQk ɒv ʧˈIld əɡˈɛn.
 Christ           ðˌA spˈQk ɒv kɹˈIst əɡˈɛn.
 Clea             ðˌA spˈQk ɒv klˈiː əɡˈɛn.    FIX -> ðˌA spˈQk ɒv klˈiːə əɡˈɛn.
 Contendings      ðˌA spˈQk ɒv kəntˈɛndɪŋz əɡˈɛn.
@@ -46,6 +48,7 @@ Geb              ðˌA spˈQk ɒv ʤˈɛb əɡˈɛn.    FIX -> ðˌA spˈQk ɒv 
 Give             ðˌA spˈQk ɒv ɡˈɪv əɡˈɛn.
 Greek            ðˌA spˈQk ɒv ɡɹˈiːk əɡˈɛn.
 Greeks           ðˌA spˈQk ɒv ɡɹˈiːks əɡˈɛn.
+Harpocrates      ðˌA spˈQk ɒv hɑːpˈɒkɹətiːz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv hɑːpˈɒkɹətiːz əɡˈɛn.
 Hathor           ðˌA spˈQk ɒv hˈaθɔː əɡˈɛn.
 He               ðˌA spˈQk ɒv hˌiː əɡˈɛn.
 Her              ðˌA spˈQk ɒv hˌɜː əɡˈɛn.
@@ -72,6 +75,7 @@ Next             ðˌA spˈQk ɒv nˈɛkst əɡˈɛn.
 Nile             ðˌA spˈQk ɒv nˈIl əɡˈɛn.
 No               ðˌA spˈQk ɒv nˈQ əɡˈɛn.
 Nobody           ðˌA spˈQk ɒv nˈQbədi əɡˈɛn.
+None             ðˌA spˈQk ɒv nˈʌn əɡˈɛn.
 Not              ðˌA spˈQk ɒv nˌɒt əɡˈɛn.
 Nut              ðˌA spˈQk ɒv nˈʌt əɡˈɛn.    FIX -> ðˌA spˈQk ɒv nˈuːt əɡˈɛn.
 Of               ðˌA spˈQk ɒv ˌɒv əɡˈɛn.
@@ -114,8 +118,10 @@ They             ðˌA spˈQk ɒv ðˌA əɡˈɛn.
 This             ðˌA spˈQk ɒv ðˌɪs əɡˈɛn.
 Those            ðˌA spˈQk ɒv ðˌQz əɡˈɛn.
 Thoth            ðˌA spˈQk ɒv θˈQθ əɡˈɛn.
+To               ðˌA spˈQk ɒv tʊ əɡˈɛn.
 Typhon           ðˌA spˈQk ɒv tˈIfɒn əɡˈɛn.
 Unas             ðˌA spˈQk ɒv jˈuːnəz əɡˈɛn.    FIX -> ðˌA spˈQk ɒv ˈuːnas əɡˈɛn.
+We               ðˌA spˈQk ɒv wˌiː əɡˈɛn.
 When             ðˌA spˈQk ɒv wˌɛn əɡˈɛn.
 Which            ðˌA spˈQk ɒv wˌɪʧ əɡˈɛn.
 While            ðˌA spˈQk ɒv wˌIl əɡˈɛn.
