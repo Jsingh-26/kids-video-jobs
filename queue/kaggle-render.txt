@@ -1,5 +1,5 @@
 # Films waiting for "Start Kaggle render", next first: <folder under kaggle/> <parts>
 # A press with the film box empty renders the first line, then the workflow removes it.
+glow-minoans-press1 all
 ship-dusk-v2 all
 glow-trials-press4 all
-glow-minoans-press1 all
