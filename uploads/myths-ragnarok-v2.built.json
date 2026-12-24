@@ -1,0 +1,11 @@
+{
+ "video": "myths-ragnarok-v2",
+ "run_id": 51525152846,
+ "artifact": "revoiced-rag",
+ "built_at": "2026-12-24 06:25:53 UTC",
+ "source": "myths-ragnarok (its exact uploaded build) with corrected narration lines; picture copied unchanged; checks passed (voicefix/reports/rag.txt on branch claude/project-thread-yxhm23)",
+ "film": "film.mp4",
+ "files": {
+  "film.mp4": "dc92f4d91c8e22f7be579a695ade6bbeac4df81a15182a6c35f7bbbf6a7f35ef"
+ }
+}
