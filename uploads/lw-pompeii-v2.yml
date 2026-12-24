@@ -1,0 +1,53 @@
+# Lost Worlds, film 1: Pompeii, with three corrected narration lines (12:43, 17:50, 25:15); replaces the upload B6iI01Y3LG0. Same picture; sound swapped and checked by "Films with corrected narration lines" run 51523144926 (branch claude/project-thread-yxhm23, voicefix/).
+# Slot 2026-12-26T21:30:00+05:30 (Sat, 9:30 PM IST). Take the old upload off the schedule before then.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Pompeii: The Last Day, Hour by Hour"
+description: |
+  On one day in the year 79, Mount Vesuvius buried Pompeii and Herculaneum. It took about eighteen hours, and for most of that time the people of Pompeii were alive and making choices. This film rebuilds those hours from the only eyewitness account that survives, two letters by Pliny the Younger, who was seventeen and watching from across the bay, and from what the layers of pumice and ash record. It also says plainly what is not known, including which month it happened.
+
+  Chapters
+  0:00 The cloud
+  1:11 The Day Before
+  5:20 The Seventh Hour
+  9:05 The Admiral Sails Toward It
+  13:04 The Night of Stones
+  15:50 Dawn
+  19:59 The Boy on the Road
+  23:15 Which Day Was It?
+  25:34 Next: the Bronze Age Collapse
+
+  Sources: Pliny the Younger, Letters 6.16 and 6.20 (three short lines quoted from William Melmoth's translation of 1746, public domain; everything else retold in our own words). Seneca, Natural Questions 6; Strabo, Geography 5.4.8; Suetonius, Titus 8; Cassius Dio 66.21-24. H. Sigurdsson, S. Carey, W. Cornell and T. Pescatore, "The eruption of Vesuvius in A.D. 79", National Geographic Research 1 (1985), for the phases and their times. T. Thompson and others, Antiquity 94 (2020), on Herculaneum. G. Luongo and others, Journal of Volcanology and Geothermal Research 126 (2003), on where the victims were found. S. Tuck on the survivors. The Getty and the Archaeological Park of Pompeii on the date. The Archaeological Park (August 2025) on the people who lived in the ruins until about the 5th century.
+
+  Clock times are modern reconstructions and are approximate. The drawings are reconstructions too, and no one in this film is drawn from a portrait.
+
+  Written and sourced by Glow Films. The illustrations in the film are drawn in our own code, stroke by stroke.
+  Narration: a synthetic voice (Kokoro-82M text-to-speech by hexgrad, Apache 2.0 licence, voice "bm_george"), reading a script written and fact-checked for this film.
+
+  Next in Lost Worlds: The Bronze Age Collapse: Who Were the Sea Peoples?
+
+  Music
+  "Heart of Nowhere"; "Teller of the Tales"; "Suonatore di Liuto"; "Ossuary 6 - Air"; "Echoes of Time v2"; "Dark Times"; "Lost Time"; "Long Note Four"; "Lightless Dawn"; "Night Vigil"; "Decline"; "Angevin" by Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #Pompeii #AncientRome #History
+tags: [Pompeii, Pompeii documentary, Mount Vesuvius, Vesuvius eruption, Pliny the Younger, Pliny the Elder, Herculaneum, last day of Pompeii, Pompeii hour by hour, ancient Rome, Roman history, history documentary, lost cities, lost worlds, archaeology, volcano, 79 AD]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-26T21:30:00+05:30"
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+playlist_description: "Lost Worlds: ancient places and the last days we can still trace, hour by hour, from what the ground and the oldest sources record."
+thumbnail: uploads/lw-pompeii.jpg
+captions:
+  - {file: uploads/lw-pompeii-v2.en.srt, language: en, name: English}
+video:
+  build_once: uploads/lw-pompeii-v2.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 1590.2
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 4beef0d408d5080f07944c4baa321b79ab65e6ba1458f94f6eedeaf62a941fca

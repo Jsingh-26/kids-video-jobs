@@ -1,0 +1,11 @@
+{
+ "video": "lw-pompeii-v2",
+ "run_id": 51523144926,
+ "artifact": "revoiced-pom",
+ "built_at": "2026-12-24 06:24:35 UTC",
+ "source": "lw-pompeii (its exact uploaded build) with corrected narration lines; picture copied unchanged; checks passed (voicefix/reports/pom.txt on branch claude/project-thread-yxhm23)",
+ "film": "film.mp4",
+ "files": {
+  "film.mp4": "4beef0d408d5080f07944c4baa321b79ab65e6ba1458f94f6eedeaf62a941fca"
+ }
+}

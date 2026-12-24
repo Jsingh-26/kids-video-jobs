@@ -1,0 +1,76 @@
+# Myths in Ink, film 3: Isis and Osiris, with two corrected narration lines (2:57, 20:01); replaces the upload IyTBHdoL7uc. Same picture; sound swapped and checked by "Films with corrected narration lines" run 51524549034 (branch claude/project-thread-yxhm23, voicefix/).
+# Slot 2026-12-27T21:30:00+05:30 (Sun, 9:30 PM IST). Take the old upload off the schedule before Sun 3 Jan.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Isis and Osiris: The Whole Story of Egypt's Greatest Myth"
+description: |
+  The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the death at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
+  And the question at its centre: the Egyptian spells hurry past the blow, so where did the banquet, the chest and the nails come from, and why is the only full telling by a Greek?
+
+  This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
+
+  CHAPTERS
+  0:00 The death the spells hurry past
+  0:39 What this film does, and who tells it
+  1:25 The King of the Black Land
+  4:37 The Chest
+  7:55 The Pillar at Byblos
+  11:52 The Child in the Marsh
+  14:30 Eighty Years in Court
+  18:50 The Judge of the Dead
+  21:40 What was left out
+
+  SOURCES (quoted in these public-domain translations)
+  Plutarch, On Isis and Osiris (De Iside et Osiride), c. 100 CE, chapters 12-20. Translated by Frank Cole Babbitt, Loeb Classical Library, Moralia vol. V (1936).
+  https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/A.html
+  https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/B.html
+  Pyramid Texts (pyramid of Unas and later, from c. 2350 BCE), §§575-582, 956-960, 1255-1256; and the Shabaka Stone (British Museum EA 498, c. 710 BCE). Translated by James Henry Breasted, Development of Religion and Thought in Ancient Egypt (1912), Lecture I.
+  https://www.sacred-texts.com/egy/rtae/rtae05.htm
+  https://archive.org/details/developmentofrel00breauoft
+  Great Hymn to Osiris, stela of Amenmose (Louvre C 286), c. 1450 BCE. Translated by E. A. Wallis Budge, Legends of the Gods (1912).
+  https://sacred-texts.com/egy/leg/leg22.htm
+  https://www.gutenberg.org/cache/epub/9411/pg9411.html
+  Book of the Dead, Papyrus of Ani (British Museum EA 10470), c. 1250 BCE. Translated by E. A. Wallis Budge, The Papyrus of Ani (1895; 1913 edition).
+  https://www.africa.upenn.edu/Books/Papyrus_Ani.html
+  https://archive.org/details/papyrusanireprod02budg
+  Herodotus, Histories 2.156 and 2.170-171, c. 430 BCE. Translated by G. C. Macaulay (1890).
+  https://lexundria.com/hdt/2.170/mcly
+  https://lexundria.com/hdt/2.171/mcly
+  The Contendings of Horus and Seth, Papyrus Chester Beatty I (Chester Beatty Library, Dublin), c. 1147 BCE: retold in our own words, not quoted.
+  Also used, not quoted: Diodorus Siculus 1.21; the Metternich Stela (Metropolitan Museum of Art 50.85); the stela of Ikhernofret (Berlin).
+
+  FURTHER READING
+  Geraldine Pinch, Egyptian Mythology: A Guide to the Gods, Goddesses, and Traditions of Ancient Egypt (2002).
+  J. Gwyn Griffiths, Plutarch's De Iside et Osiride (1970) and The Conflict of Horus and Seth (1960).
+  Jan Assmann, Death and Salvation in Ancient Egypt (2005); The Search for God in Ancient Egypt (2001).
+  George Hart, The Routledge Dictionary of Egyptian Gods and Goddesses (2nd ed., 2005).
+  Herman te Velde, Seth, God of Confusion (1967).
+  Miriam Lichtheim, Ancient Egyptian Literature, vols. I-II.
+
+  A note on certainty: Egyptian spells do say that Set felled Osiris, or that he drowned, but they pass over it in a line and never describe how it was done. The idea that they avoided writing it because writing made things real and lasting is one explanation scholars give, not a fact. No surviving Egyptian text has the banquet, the chest or Byblos; Plutarch's own sources are unknown. The number of pieces varies by source. The closing of Philae in the 530s is the traditional date, from Procopius. The Eye of Horus was one of Egypt's commonest amulets, not provably the commonest. Plutarch counts five children of Nut, including an elder Horus; we follow the four of the Egyptian family of nine gods. Corrections are welcome.
+
+  Myths in Ink tells the great myths whole, in order, and says at each point who is telling them. Also in the series: Persephone and Hades; Ragnarok. Every picture in this film is drawn by code, stroke by stroke, in ink and wash.
+  Narration: a synthetic voice (Kokoro-82M, open-source text-to-speech, voice "George"), reading a script written and fact-checked for this film.
+
+  MUSIC
+  "Night Vigil"; "Ibn Al-Noor"; "Lost Time"; "Heart of Nowhere"; "Desert City"; "Angevin"; "Suonatore di Liuto"; "Teller of the Tales"; "Long Note Four" by Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [osiris, isis and osiris, osiris myth, egyptian mythology, isis, set and horus, horus and set, eye of horus, egyptian gods explained, weighing of the heart, book of the dead, plutarch isis and osiris, ancient egypt documentary, mythology explained, myths in ink]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-27T21:30:00+05:30"
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Myths in Ink: World Mythology Stories"
+thumbnail: uploads/myths-osiris.jpg
+captions:
+  - {file: uploads/myths-osiris-v2.en.srt, language: en, name: English}
+video:
+  build_once: uploads/myths-osiris-v2.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 1371.7
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 87c73fc162559052a6c3b8cb2a1a9362468c8f4440306fa8e4e39c5d50390f52
