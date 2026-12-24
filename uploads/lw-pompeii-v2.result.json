@@ -1,0 +1,25 @@
+{
+ "video_id": "iXo0QuFUfPY",
+ "url": "https://youtu.be/iXo0QuFUfPY",
+ "title": "Pompeii: The Last Day, Hour by Hour",
+ "privacy": "private",
+ "publish_at": "2026-12-26T21:30:00+05:30",
+ "altered_or_synthetic": false,
+ "uploaded_at": "2026-12-24T10:01:35+00:00",
+ "sha256": "4beef0d408d5080f07944c4baa321b79ab65e6ba1458f94f6eedeaf62a941fca",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/lw-pompeii-v2.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-26T16:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-26T16:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
