@@ -1,0 +1,26 @@
+run 51523144926
+PASS the old film is the exact uploaded build
+PASS rebuilt sound matches the old film (-37.8 dB difference, all of it AAC coding)
+PASS picture stream identical, byte for byte: eca9c90c4f7bbb8b
+{"programs": [], "stream_groups": [], "streams": [{"codec_name": "h264", "width": 1920, "height": 1080, "duration": "1590.208333", "nb_frames": "38165"}, {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "1590.210000", "nb_frames": "74543"}], "format": {"duration": "1590.210000"}}
+{"programs": [], "stream_groups": [], "streams": [{"codec_name": "h264", "width": 1920, "height": 1080, "duration": "1590.208333", "nb_frames": "38165"}, {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "1590.208000", "nb_frames": "74542"}], "format": {"duration": "1590.208333"}}
+PASS length unchanged: 1590.210000 -> 1590.208333 s
+PASS sound decodes without errors 
+PASS sound samples 76331008 -> 76329984
+PASS outside the corrected stretches the two films differ by -52.6 dB (inaudible coding noise; -240 = identical)
+     samples exactly equal outside: 95.22 %
+PASS no click at 763.05 s (largest step 8390, usual 4182)
+PASS no click at 769.85 s (largest step 3297, usual 1909)
+     763.05-769.85 s: level old -17.9 dB, new -17.7 dB
+PASS no click at 1068.45 s (largest step 77, usual 678)
+PASS no click at 1073.57 s (largest step 4630, usual 2997)
+     1068.45-1073.57 s: level old -17.0 dB, new -17.3 dB
+PASS no click at 1514.15 s (largest step 34, usual 2186)
+PASS no click at 1522.55 s (largest step 6407, usual 3387)
+     1514.15-1522.55 s: level old -17.5 dB, new -17.4 dB
+PASS loudness (LUFS, range, peak) (-14.0, 2.5, -1.5) -> (-14.0, 2.6, -1.3)
+HEARD 763.0 s: 11 hours, and most of those who will be found in the ash at Pompeii are still alive. Herculaneum
+HEARD 1068.4 s: at their dinner. Many of the people the ash kept were on their feet and moving, carrying keys
+HEARD 1514.2 s: never rebuilt. For centuries, people lived in Pompeii's ruins, then came fields and vineyards on new soil. Digging began at...
+sha256 4beef0d408d5080f07944c4baa321b79ab65e6ba1458f94f6eedeaf62a941fca  duration 1590.208333  size 365345975
+RESULT PASS
