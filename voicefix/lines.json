@@ -1,27 +1,32 @@
 [
  {
-  "id": "pom94c",
-  "text": "For centuries, people lived in Pompeii's ruins; then came fields and vineyards on new soil. Digging began at Herculaneum in seventeen thirty-eight and at Pompeii ten years later, and it is not finished: a third of Pompeii is still under the ash.",
-  "speeds": [
-   0.85,
-   0.89
-  ]
- },
- {
-  "id": "pom94d",
-  "text": "People lived in Pompeii's ruins for centuries, until both sites lay lost under fields and vineyards on new soil. Digging began at Herculaneum in seventeen thirty-eight and at Pompeii ten years later, and it is not finished: a third of Pompeii is still under the ash.",
-  "speeds": [
-   0.89,
-   0.93
-  ]
- },
- {
-  "id": "osi73c",
-  "text": "The oldest spells for becoming Osiris were carved for kings. By about two thousand before Christ, the same spells were painted on officials' coffins, and later anyone who could buy a papyrus was named in it as the Osiris, followed by their own name.",
+  "id": "rag2a",
+  "text": "She told him how Balder would die, and gave one hint of the end. Another seeress, in another poem, told him the rest: the fire, the wolf, and knowing it will change nothing at all.",
   "speeds": [
    0.9,
-   0.94,
-   0.98
+   0.94
+  ]
+ },
+ {
+  "id": "rag2b",
+  "text": "She told him how Balder would die, with only a hint of the end. Another seeress, in another poem, tells him the rest: the fire, the wolf, and that knowing will change nothing at all.",
+  "speeds": [
+   0.9,
+   0.94
+  ]
+ },
+ {
+  "id": "rag78a",
+  "text": "Even the green earth is not left clean, for the last stanza brings a dragon flying up from the dark hills with corpses on its wings, and the last words belong to the seeress: but now must I sink.",
+  "speeds": [
+   0.9
+  ]
+ },
+ {
+  "id": "rag79a",
+  "text": "She has told Odin everything he asked for, and it has saved no one; she sinks from sight, he is left with the knowledge, and the story of the end is over before any of it has begun.",
+  "speeds": [
+   0.9
   ]
  }
 ]
