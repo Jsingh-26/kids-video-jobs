@@ -1,18 +1,17 @@
 [
  {
-  "id": "rag2a",
-  "text": "She told him how Balder would die, and gave one hint of the end. Another seeress, in another poem, told him the rest: the fire, the wolf, and knowing it will change nothing at all.",
+  "id": "rag2c",
+  "text": "She told him how Balder would die, and gave one hint of the end. In another poem, a seeress tells him the rest: the fire, the wolf, and nothing he can change.",
   "speeds": [
    0.9,
    0.94
   ]
  },
  {
-  "id": "rag2b",
-  "text": "She told him how Balder would die, with only a hint of the end. Another seeress, in another poem, tells him the rest: the fire, the wolf, and that knowing will change nothing at all.",
+  "id": "rag2d",
+  "text": "She told him how Balder would die, and only hinted at the end. In another poem, a seeress tells him all of it: the fire, the wolf, and nothing he can change.",
   "speeds": [
-   0.9,
-   0.94
+   0.9
   ]
  },
  {
