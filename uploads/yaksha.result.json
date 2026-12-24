@@ -1,0 +1,24 @@
+{
+ "video_id": "WOBXDCxAHmY",
+ "url": "https://youtu.be/WOBXDCxAHmY",
+ "title": "Which Brother Would You Save? | Wisdom Tales | A Story from the Mahabharata",
+ "privacy": "private",
+ "publish_at": "2026-12-21T18:30:00+05:30",
+ "uploaded_at": "2026-12-06T10:39:40+00:00",
+ "sha256": "dcccd0a207c5c5951d7942299431add48a8af609b237b8abc55b336c961585e7",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/yaksha.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-21T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-21T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}

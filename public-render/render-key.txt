@@ -1,0 +1,2 @@
+# age public key; the private half is derived inside the private production repo (tools/render_key.py) and never stored here
+age1mc36fpdnptmhzeru7y0lm6qy3etruwzvh3syk98xn3ujal6wn38qu7fjms

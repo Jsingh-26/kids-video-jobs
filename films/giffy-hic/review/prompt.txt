@@ -1,0 +1,33 @@
+You are reviewing a vertical (9:16) YouTube Short / Instagram Reel for young children (ages about 3-8): "Giffy in HIC!", episode 1 of the Giffy series by Glow Films. This is the 3D version (Blender, soft toy-like look with thick outlines) of a 2D film the owner already approved. This file is the FINISHED cut that will be uploaded: 1080x1920, 30 fps, rendered in four parts and joined. A low-res proxy of the same film already passed your review; now check the full-quality render itself: render noise or grain, flicker, any jump or repeated or missing frame at the joins (about 00:13.5, 00:27, 00:40.5), colour shifts between parts, and anything the low resolution could have hidden. The audio is the final mix. It is wordless cartoon comedy with a synthesized music-box score and sound effects. The owner has approved the story and the look; your job is to catch anything unclear, broken, or not as cute and polished as it should be before it goes to the owner for the final okay.
+
+Story, in order (approximate times):
+- 00:00-00:04 Hook: Giffy, a cute baby giraffe, greedily munches and gulps a leaf; the lump slides down his neck; his tummy rumbles; a bump climbs his neck and the first "hic" pops out of his mouth (about 3.5 s).
+- 00:04-00:08 He has a second leaf in his lips; a hiccup (about 7 s) blows it away.
+- 00:08-00:16 The knot: he stretches his neck up long, wraps his head round his own neck, pokes it through and pulls it tight into a knot (done by about 10.8 s), looks smug. Three hiccup bumps queue up under the knot and push against it (small "blocked" lines where they hit). Then three hiccups untie the knot step by step (about 14.75, 15.0, 15.25 s): the loop loosens, unwinds halfway, then fully; his long neck eases back to normal.
+- 00:16-00:26 The sneaky one: false calm, he hums with eyes shut; a small bump tiptoes up his neck; when he glances down it goes flat and freezes (like "red light"); he looks away, it creeps on; the camera pushes in on his face (about 19.5 s); a big HIC (about 20 s) whose recoil squashes his neck down into an accordion where he stands (his feet stay on the ground; he does not fly). He is dazed; two more hiccups (about 24.5 and 25.5 s) spring the neck straight again.
+- 00:26-00:38 Holding his breath: puffed cheeks; the hiccup bump hits his closed mouth (blocked lines), turns round, goes down and pops out of his bottom with a puff (about 33.5 s); then it ping-pongs up and down faster and faster.
+- 00:38-00:46 The giant: a huge hiccup climbs; a short hush; HIIIC (about 42 s): three white rings fly out of his mouth and knock the sun out of the sky; the sky turns sunset pink. He listens at tummy, neck and throat: the hiccups are gone; happy sigh.
+- 00:46-00:50 Button: he dozes on a pink cloud; one tiny hic pops the sun straight back up; the sky turns blue; sheepish smile.
+- 00:50-00:54 Series logo: G, I, F drawn as his spotted neck with his face on the G, then "FY" bounces in to read GIFFY, then "Subscribe for more".
+
+Fixed rules from the owner (check every one):
+- Giffy is always cute: no teeth, no anger, no frowning or angry eyebrows, no red angry face.
+- Funny faces come from big natural expressions (eyes going wide); NEVER spiral or circling eyes.
+- No water anywhere (no puddle, no drinking).
+- He never flies up and down in the air.
+- The knot must be clearly tied on screen and clearly untied by the hiccups.
+- Hiccups are consistent: every hiccup that comes out of his mouth gets the same burst lines.
+- His head and neck never pass through the tree; nothing clips through anything.
+- "Glow Films" appears only at the very start; the end is the GIFFY logo then "Subscribe for more".
+- Sound must be comfortable on a phone and on earphones: no sudden loud bursts.
+
+Imagine it on a phone. Answer each point with mm:ss timestamps:
+1. Hook: is the first 2 seconds instantly engaging and clear? Is it clear WHY the hiccups start?
+2. Story clarity for a 4-year-old with the sound off: does each gag read (second leaf, knot tied, knot untied by hiccups, sneaky freezing bump, accordion neck, holding breath, bottom pop, ping-pong, giant hiccup knocking the sun, tiny hic popping the sun back)? Anything confusing, too fast, or that drags?
+3. Is it funny? Where would a child laugh, and where does a gag fall flat? Be honest.
+4. Cuteness and expression rules: any teeth, anger, scary or creepy expression, or spiral eyes?
+5. 3D errors: parts popping in or out, clipping (neck or head through the tree, body, ground or itself), the head or neck detaching or bending wrongly, the knot loop looking broken or confusing, flicker, jumps between shots, camera moves that feel wrong, props in the wrong place, anything cut off by the frame edge or hidden behind the tree. Check the important action stays clear of the Shorts UI (top ~12%, bottom ~22%, right edge).
+6. The ending: does the last story beat land before the logo? Does the GIFFY logo read clearly as GIFFY on a phone, and does "Subscribe for more" read?
+7. Sound: anything harsh, too loud, too quiet, out of sync with a hit, or a silence that feels like a mistake? Does the music feel finished?
+8. Anything else that looks or sounds wrong.
+Be specific and honest; do not praise what is not there. Start your answer with one line "VERDICT: PASS" or "VERDICT: FIX", then the points, then the fixes in priority order.

@@ -1,0 +1,34 @@
+# The Loyal Mongoose, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it
+# from its YouTube link and post it to Instagram (glowfilmsstudio) at Wed 30 Dec 2026, 7:30 PM IST (weekly cadence).
+# Same build as uploads/mongoose.yml (run 47790629791, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Loyal Mongoose | Wisdom Tales (Instagram Reel 1)"
+description: |
+  A mother raised a mongoose pup beside her baby son. It slept by the cradle and followed the boy everywhere.
+
+  But it was a wild thing, with sharp teeth. She never quite trusted it.
+
+  One morning she went to fetch water. While she was gone, a black cobra slid in through a gap in the wall, and moved toward the cradle.
+
+  The mongoose rose. It was small. The snake was not.
+
+  It fought anyway.
+
+  From the Panchatantra, Book 5, retold in ink and watercolour in our own words.
+
+  Music: "Promises to Keep" Kevin MacLeod (incompetech.com), CC BY 4.0
+  More films on YouTube: Glow Films
+
+  #wisdomtales #panchatantra #loyalmongoose #indianstories #ancientwisdom #storytelling #handdrawnanimation #shortfilm
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/mongoose-reel1.built.json
+expect:
+  duration_s: 57.2
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 035fbe76adb2d6582fbb2126e4d86c06a03e07050205bcd105ac782b5e863ee8

@@ -1,0 +1,35 @@
+# The Empty Boat, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at Wed 16 Dec 2026, 7:30 PM IST (weekly cadence from Dec 14).
+# Same build as uploads/empty-boat.yml (run 47502142651, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Empty Boat | Wisdom Tales (Instagram Reel 1)"
+description: |
+  An old boatman was crossing a river in the mist. Another boat came out of the white and struck his, hard.
+
+  He jumped to his feet. "Fool! Are you blind? Steer your boat!"
+
+  No one answered. He shouted again, louder.
+
+  Then the mist thinned. No oars. No rower. Only a broken rope, trailing in the water.
+
+  The boat was empty.
+
+  His anger had nowhere to go. And then, alone on the river, he laughed.
+
+  Most of what strikes us was never aimed at us.
+
+  The parable of the empty boat from the Zhuangzi, a Taoist book from old China, retold in ink and watercolour in our own words.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com), CC BY 4.0
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/empty-boat-reel1.built.json
+expect:
+  duration_s: 56.8
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: e72e020580850a6ec29fd78a4b31a9845a499c9c1a39c0f0a94dfcf03de91290

@@ -1,0 +1,63 @@
+Model: gemini-3.8-flash
+
+Here is the detailed editorial review of the final cut for **AI Workflows Academy**:
+
+---
+
+### 1. VOICE
+* **Consistency:** The voice ("Charon") sounds consistent in tone, mic presence, timbre, and pacing throughout all chapters (both 0:00–1:31 and chapters 3 onward).
+* **Audio Cut-offs / Glitches:**
+  * **09:33:** The final word "Claude" in beat `b58` (*"...so if they change, tell Claude."*) is cut off mid-word (*"tell Cl—"*) right as Chapter 08 transitions in.
+  * **10:10:** At the end of beat `b60` (*"That's what the next videos cover..."*), there is a clipped audio artifact/false-start syllable (*"s—"*) right before the cut to beat `b61`.
+
+---
+
+### 2. Chapter Cards
+* **Pacing & Transitions:** The "Ledger" chapter cards (01 through 09) are clean, consistent, hold for ~4.5–5 seconds each, and provide a clear visual breather between sections.
+* **Readability:** Typography and contrast are strong; high readability even when viewed scaled down on mobile.
+
+---
+
+### 3. Motion Graphics
+* **Relevance & Sync:** 
+  * **01:50–01:55:** The "4 ways to fill a sheet" diagram clearly introduces each method in sync with the spoken points.
+  * **08:33–08:52:** The slide count progression (6 → 8 → 9 → 12 → 14 slides) and the "Ask for it" sheet-to-deck mapping sync accurately with narration.
+  * **09:54–10:09:** The Apps Script deployment flow and file type transitions (Word, Excel, PDF) are visually clear.
+* **Mobile Readability:** Text sizes, icons, and contrast levels are large and legible on phone viewports.
+
+---
+
+### 4. Smoothness & Edits
+* Screen zooms and transitions across Google Sheets, Claude UI, and DeckCraft are smooth and natural.
+* Cursor appears cleanly around interaction points without erratic jumps.
+* No black frames or unintentional freezes detected.
+
+---
+
+### 5. Audio/Visual Sync
+* Prompt submissions, Apps Script code replacements, modal dialogues, and resulting charts in DeckCraft match the voiceover beats precisely.
+
+---
+
+### 6. The Ending & End-Screen Hold
+* **Teaser:** Communicates future content clearly and smoothly.
+* **Call to Action:** Narrator delivers *"subscribe"* cleanly at ~10:16.
+* **End-Screen Hold Issue:** The video cuts to black at ~10:17 immediately after *"subscribe"*. There is **no 5–8 second static/animated hold screen** for YouTube end-screen elements (Subscribe circular button and "Next" video card), meaning any end-screen cards would have zero display time.
+
+---
+
+### 7. Accuracy & Privacy
+* **Privacy/PII:** Names used (Priya, Marcus, Elena, Aisha) are generic demo items; company name ("Quillmoor Outfitters") is fictional; Google OAuth prompt shows an obfuscated placeholder account ("Q - Your Google account"). No sensitive emails, tokens, or proprietary data are exposed.
+* **Instructional Accuracy:** Apps Script project creation, HTML modal file naming (`DeckBuilder`), and authorization bypass ("Advanced" → "Go to your project") accurately reflect Google Apps Script workflows.
+
+---
+
+### Prioritized Must-Fix List
+
+1. **[09:33] Restore cut-off word:** Extend/re-splice the audio tail on beat `b58` so *"tell Claude"* is fully articulated before the Chapter 08 card wipes in.
+2. **[10:10] Remove clipped audio artifact:** Trim the brief stray syllable/breath (*"s—"*) between *"cover"* and the transition to beat `b61`.
+3. **[10:16–10:24] Add 5–8 second end-screen hold:** Extend the final graphic background (*"Build once. Run every week."*) for 6–8 seconds after *"subscribe"* so YouTube interactive end-screen elements have time to display.
+
+---
+
+VERDICT: FIX

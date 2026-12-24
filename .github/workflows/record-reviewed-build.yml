@@ -1,0 +1,80 @@
+name: Record a reviewed build
+run-name: "Record reviewed build: ${{ inputs.video }} (run ${{ inputs.run_id }})"
+
+# Build once for Kaggle films: after Jaspreet okays a film that a "Review a Kaggle film" run built and
+# Gemini passed, this records that exact build in uploads/<video>.built.json, so "Upload to YouTube"
+# ships those very files (tools/use_checked_film.py checks every sha256) instead of building again.
+# The film never leaves GitHub: this run only reads the review run's artifact to take its sha256.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Film (the name of uploads/<video>.yml)"
+        type: string
+        required: true
+      run_id:
+        description: "The Review a Kaggle film run that Gemini passed"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    env:
+      VIDEO: ${{ inputs.video }}
+      RUN_ID: ${{ inputs.run_id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the review run
+        run: |
+          case "$VIDEO" in ''|*[!a-z0-9-]*) echo "::error::Film name must be lower-case letters, digits and dashes."; exit 1;; esac
+          case "$RUN_ID" in ''|*[!0-9]*) echo "::error::Run id must be a number."; exit 1;; esac
+          read -r path conclusion < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '[.path, .conclusion] | @tsv')
+          [ "$path" = ".github/workflows/kaggle-film-review.yml" ] || { echo "::error::Run $RUN_ID is not a Review a Kaggle film run ($path)."; exit 1; }
+          [ "$conclusion" = "success" ] || { echo "::error::Run $RUN_ID did not succeed ($conclusion)."; exit 1; }
+          grep -q '^VERDICT: PASS' "reviews/$VIDEO-kaggle.txt" || { echo "::error::reviews/$VIDEO-kaggle.txt does not say VERDICT: PASS."; exit 1; }
+      - name: Read the reviewed build and record it
+        run: |
+          gh run download "$RUN_ID" -n "$VIDEO-for-review" -D work/reviewed -R "$GITHUB_REPOSITORY"
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, subprocess, sys
+          video, run_id = os.environ['VIDEO'], int(os.environ['RUN_ID'])
+          d = 'work/reviewed'
+          def sha(p):
+              h = hashlib.sha256()
+              with open(p, 'rb') as f:
+                  for b in iter(lambda: f.read(1 << 20), b''):
+                      h.update(b)
+              return h.hexdigest()
+          want = ['out/final.mp4', f'uploads/{video}.jpg', f'uploads/{video}.en.srt']
+          files = {}
+          for rel in want:
+              p = os.path.join(d, rel)
+              if not os.path.isfile(p):
+                  p = os.path.join(d, os.path.basename(rel))
+              if os.path.isfile(p):
+                  files[rel] = sha(p)
+          if 'out/final.mp4' not in files:
+              sys.exit('::error::The review run kept no film (out/final.mp4).')
+          created = subprocess.run(['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}", '--jq', '.created_at'],
+                                   capture_output=True, text=True).stdout.strip()
+          rec = {'video': video, 'run_id': run_id, 'artifact': f'{video}-for-review',
+                 'built_at': created.replace('T', ' ').replace('Z', ' UTC') or datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
+                 'source': 'Review a Kaggle film (Gemini passed, okayed by Jaspreet)',
+                 'files': files}
+          json.dump(rec, open(f'uploads/{video}.built.json', 'w'), indent=1)
+          print(json.dumps(rec, indent=1))
+          lines = '\n'.join(f'- {k}: {v[:12]}' for k, v in files.items())
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(f'Recorded the reviewed build of {video} from run {run_id}:\n\n{lines}\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "uploads/$VIDEO.built.json"
+          git commit -q -m "Reviewed build: $VIDEO (run $RUN_ID)" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1

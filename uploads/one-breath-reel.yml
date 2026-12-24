@@ -1,0 +1,22 @@
+# One Breath Apart, Instagram Reel copy of one-breath-short: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Wed 9 Dec 2026, 7:30 PM IST, an hour after the film.
+# Okayed by Jaspreet Dec 4, 2026 ("Looks good, schedule it"; "After the fix"). Same build as uploads/one-breath-short.yml (run 47270867237).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "One Breath Apart | Wisdom Tales (Instagram Reel)"
+description: |
+  A sword. A question. And one breath between hell and heaven. A samurai asks an old Zen master whether heaven and hell are real, and the master laughs at him until the sword comes out.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+  Wind in the trees: "03 - Trees In The Wind" by Daniel Birch (Wikimedia Commons), CC BY 4.0
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/one-breath-reel.built.json
+expect:
+  duration_s: 56.5
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 64a599a12dd2116c3663f979459cad6091c41b41a01cd7b7680c1ee4dfa890b2

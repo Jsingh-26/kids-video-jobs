@@ -1,0 +1,37 @@
+# One Breath Apart (Wisdom Tales). Read by the Upload to YouTube button (video: one-breath).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: one-breath" (films/one-breath on branch
+# claude/project-thread-9s6rgv), run 47270867237; Gemini passed the film. The Upload ships that exact build
+# (uploads/one-breath.built.json, every sha256 checked). Okayed by Jaspreet Dec 4, 2026 ("Looks good, schedule it"; "After the fix") for Wed Dec 9, 6:30 PM IST.
+# All ages, not made for kids, comments on.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "One Breath Apart | Wisdom Tales | A Zen Story"
+description: |
+  A samurai who is afraid of no living man climbs to a small mountain temple with one question: is there really a heaven, and is there really a hell? The old master sweeping the garden does not answer. He laughs at him instead. The sword comes out, and the answer arrives while it is still in the air.
+
+  A Wisdom Tale for all ages about where heaven and hell are actually found, and how short the distance is between them.
+
+  About the story: this is a traditional Zen tale, usually told about Hakuin Ekaku, the great Rinzai Zen master of 18th-century Japan (1686 to 1769). It has been passed on in many versions; in some the soldier is given a name, in others he is simply "a samurai". This film is a retelling in our own words, drawn in ink and watercolour.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Mahabharata and beyond.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+  Wind in the trees: "03 - Trees In The Wind" by Daniel Birch (Wikimedia Commons), CC BY 4.0
+tags: [wisdom tales, zen story, heaven and hell zen story, hakuin, samurai and the zen master, gates of heaven, zen stories with meaning, zen parable, short moral story, anger, mindfulness, animated short story, stories with meaning]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-09T18:30:00+05:30"    # Wed 9 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids, so comments can be on
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/one-breath.jpg          # from the reviewed build
+captions:
+  - {file: uploads/one-breath.en.srt, language: en, name: English}
+video:
+  build_once: uploads/one-breath.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 190.04
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 1ed8ac97b274db2505c23c2ff1021538054d3c3c3bd9bcbfd7104b9c5554abc4

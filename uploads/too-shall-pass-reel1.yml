@@ -1,0 +1,23 @@
+# This Too Shall Pass, Instagram Reel copy of too-shall-pass-short1: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Fri 11 Dec 2026, 7:30 PM IST, an hour after the film.
+# okayed by Jaspreet Dec 4, 2026 ("Schedule all"). Same build as uploads/too-shall-pass-short1.yml (run 47270502060).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "This Too Shall Pass | Wisdom Tales (Instagram Reel 1)"
+description: |
+  On the night his city burned, a king sat alone on a hill with nothing left but a ring of plain iron. Inside the band were four words: "This too shall pass." He read them, stood up, and walked back down.
+
+  Sorrow passes. That is a comfort.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/too-shall-pass-reel1.built.json
+expect:
+  duration_s: 57.9
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: bd473d68d87d9eae308ef604766cd5fe624b25224eb1562e6b5889204915ac35

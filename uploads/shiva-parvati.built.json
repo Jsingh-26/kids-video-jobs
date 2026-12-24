@@ -1,0 +1,12 @@
+{
+ "video": "shiva-parvati",
+ "run_id": 46380891059,
+ "artifact": "shiva-parvati-for-review",
+ "built_at": "2026-11-30 08:20:46 UTC",
+ "source": "Review a Kaggle film (Gemini passed, okayed by Jaspreet)",
+ "files": {
+  "out/final.mp4": "0c1dc20f4acf509489e58b4afd62a52fd5d201142c588963c7087ab3f22f8cb1",
+  "uploads/shiva-parvati.jpg": "d476b95abd4b9db994469280b1d86b81fa2176db24882e30652a7544d96420e9",
+  "uploads/shiva-parvati.en.srt": "1639b297237dbfab911ebc03954535546f1f6fc6614c180ee58494a2adaa82c5"
+ }
+}

@@ -1,0 +1,6 @@
+[
+ {"name": "giffy-test", "model": "klein", "width": 1024, "height": 1024, "seed": 11,
+  "prompt": "Cute baby giraffe cartoon character, big round glossy eyes, pink cheeks, short neck spots, soft 3D Pixar-like render, bright savanna afternoon, clean simple background, children's animated film concept art"},
+ {"name": "giffy-test", "model": "lucid", "width": 1024, "height": 1024, "seed": 11,
+  "prompt": "Cute baby giraffe cartoon character, big round glossy eyes, pink cheeks, short neck spots, soft 3D Pixar-like render, bright savanna afternoon, clean simple background, children's animated film concept art"}
+]

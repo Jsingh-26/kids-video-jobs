@@ -1,0 +1,44 @@
+# Which Brother Would You Save? (Wisdom Tales). Read by the Upload to YouTube button (video: yaksha).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: yaksha" (films/yaksha on branch
+# claude/project-thread-zmg7vx), run 47557598352; Gemini passed the film and both Shorts (round 2). The Upload ships that exact
+# build (uploads/yaksha.built.json, every sha256 checked). Made for the week of Dec 21 on Jaspreet's weekly ask ("Start video
+# creation for one more week", Dec 5, 2026), for Mon Dec 21, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Which Brother Would You Save? | Wisdom Tales | A Story from the Mahabharata"
+description: |
+  Five princes have lost their kingdom and live in exile in a forest. One burning day there is no water anywhere. One brother finds a clear lake, and as he bends to drink a voice says: "This lake is mine. Answer my questions first." He sees only a white crane. He drinks, and falls still on the bank.
+
+  Three more brothers come, one by one. Each sees the ones lying there. Each drinks anyway.
+
+  The eldest comes last, and does not drink. He answers the riddles: what is faster than the wind, what is heavier than the earth, what is the greatest wonder in the world. Then the voice offers him the life of one brother. Only one. He has the strongest man alive and the finest archer alive lying in front of him, and he needs them both.
+
+  He chooses neither. Whom he chooses, and why, is where the story really ends.
+
+  A Wisdom Tale for all ages about being fair when it costs you something.
+
+  About the story: this is the Yaksha Prashna, "the questions of the Yaksha", from the Mahabharata, Aranyaka Parva (the book of the forest). The eldest brother is Yudhishthira; his brothers are Bhima, Arjuna and the twins Nakula and Sahadeva. Their father had two queens, Kunti and Madri; the twins are Madri's sons. In the old text the Yaksha asks many more questions than the four we kept. This film is a retelling in our own words, and its last two sentences are ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, mahabharata story, mahabharata stories in english, yaksha prashna, yaksha questions, yudhishthira and the yaksha, yudhishthira story, the greatest wonder, pandavas in exile, nakula, dharma story, indian wisdom story, animated short story, stories with meaning, moral stories for adults, riddle story]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-21T18:30:00+05:30"    # Mon 21 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/yaksha.jpg          # from the reviewed build
+captions:
+  - {file: uploads/yaksha.en.srt, language: en, name: English}
+video:
+  build_once: uploads/yaksha.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 234.1
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: dcccd0a207c5c5951d7942299431add48a8af609b237b8abc55b336c961585e7

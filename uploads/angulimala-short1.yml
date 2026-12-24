@@ -1,0 +1,30 @@
+# Angulimala, YouTube Short 1 (teaser.mp4, ending "Subscribe for more"). Same reviewed build as the film (run 47304739555).
+# Queued Dec 5, 2026 on Jaspreet's go-ahead; slot Mon 14 Dec 2026, 7:30 PM IST, an hour after the film. The same file goes to Instagram (glowfilmsstudio) as a Reel at the same time.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "He could outrun a horse. He could not catch this monk. #Shorts"
+description: |
+  A bandit who could outrun a horse once chased a monk who was only walking. He never caught him.
+
+  At last he stood still and shouted, "Stop, monk!" "I have stopped, Angulimala," said the Buddha. "Now you stop. I stopped harming anyone, long ago. You are the one still running."
+
+  The sword fell into the grass.
+
+  A story from the Pali Canon (the Angulimala Sutta), told in many versions, retold in ink and watercolour. The full film is on the Glow Films channel.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, angulimala, buddha story, buddhist story, buddhist wisdom, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-14T19:30:00+05:30"    # Mon 14 Dec 2026, 7:30 PM IST, an hour after the film
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/angulimala-short1.built.json
+expect:
+  duration_s: 54.5
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 6fa330e8312c45267c0a585f353bb8abd8950ba0be624163fa83d6507cb974c9

@@ -1,0 +1,12 @@
+{
+ "video": "honi",
+ "run_id": 48259337059,
+ "artifact": "honi-for-review",
+ "built_at": "2026-12-09 08:54 UTC",
+ "source": "Build + Gemini review: honi (film, Short 1 and Short 2 passed, round 1; made for the week of Jan 4 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "files": {
+  "out/final.mp4": "123920518daa2484ca67d9d8d25cb0781145cd17ecf304df8f5658b4d44a56cf",
+  "uploads/honi.jpg": "346cd36ea059de0c9fc0e672325f21a9af575193934f0a773a91dddee08e81b3",
+  "uploads/honi.en.srt": "9506c5f1b4c090cfe6cb3a902f4f184a60b47eb932350968c03b7d624780cabf"
+ }
+}

@@ -1,0 +1,44 @@
+Model: gemini-3.8-flash
+
+Here is the editorial review of the finished cut:
+
+### 1. Chapter Cards
+* **Duration & Readability:** Each chapter card appears for ~2.4 seconds, which is the sweet spot for business viewers on mobile devices. The text is concise and immediately readable.
+* **Transitions & Styling:** The bottom progress bar smoothly indicates chapter progression across all 8 chapters. Fade transitions in and out are crisp and do not stutter.
+
+### 2. On-Screen Text & Captions
+* **No Narration Duplication:** Caption pills repeating spoken words have been completely removed.
+* **Clarity:** Lower-left contextual tags (`Google Sheets • Sales tab`, `Apps Script • Code.gs`, `Claude • chat`, `LibreOffice Impress`) provide clear navigation without cluttering the screen.
+* **Highlighting:** Yellow highlight overlays on the prompt and data tables follow the spoken words accurately and keep mobile viewers oriented.
+
+### 3. Visual Smoothness
+* **Pacing & Cuts:** Transitions between Google Sheets, Apps Script, Claude, and LibreOffice Impress are well-timed.
+* **Cursor & Window Actions:** Cursor actions (opening menus, clicking dialogs, editing cells) are fluid without erratic teleporting or jarring snap zooms.
+
+### 4. Sync
+* Everything spoken matches what appears on screen simultaneously (e.g., pasting files, script authorization flow, table generation, and scorecard color updates).
+
+### 5. Narration & Audio Glitches
+* **Stray Audio at 01:17–01:18:** There is an audio artifact/stray word fragment (*"all."*) right before the narrator begins beat `b11` (*"You need a free Google account..."*). This appears to be an un-trimmed tail from an alternate take or an echo of *"install"*.
+* **Limits Section (08:35–09:08):** The narration around next week's update and the two limits (requiring an internet connection for the CDN library, and strict matching of column names) is articulate, well-paced, and ungarbled.
+* **Pacing throughout:** Voice tone is natural, clear, and well-mixed against the silent background.
+
+### 6. Ending & End Screen
+* The narration finishes cleanly on *"For more workflows like this, subscribe."* at ~09:44.
+* The visual holds from 09:44 to 09:50 (~6 seconds) with the scorecard card anchored on the left and the right half kept clear for YouTube's subscribe button and video end cards. No trailing outro logo.
+
+### 7. Accuracy & Privacy
+* **Privacy/Confidentiality:** Fictional company name (*Quillmoor Outfitters*) and generic sample names (*Priya, Marcus, Elena, Aisha*). The Google Sheet URLs and Cloud project IDs in Apps Script are appropriately blurred or generic placeholders (`your-cloud-project-id`).
+* **Technical Flow:** A viewer following step-by-step will succeed; the authorization warning explanation (`Advanced` -> `Go to project (unsafe)`) is correctly handled and reassuring for non-technical users.
+
+---
+
+### Prioritized Must-Fix List
+
+1. **[01:17–01:18] Audio Artifact Trim:** 
+   * **Issue:** Stray audio syllable/cut-off word (*"all."*) heard immediately before *"You need a free Google account..."*.
+   * **Fix:** Trim or mute the audio track between 01:17.5 and 01:18.5 prior to the start of *"You need..."*.
+
+---
+
+VERDICT: FIX

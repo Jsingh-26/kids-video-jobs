@@ -1,0 +1,12 @@
+You are reviewing a finished 60-second wordless 3D animated short for a YouTube kids channel (Glow Films, playlist "Jelly and Beam", made for kids, ages 3 to 8 and their families). Watch the whole video with sound. A short story outline is attached after the video.
+
+The film: "Moon Puddle". At night in a backyard, a small orange egg-shaped character with a two-leaf sprout tries to touch the full moon: tiptoes, jumps, then climbs a stack of crates with help from a glowing firefly. The tower topples into a puddle. Sad and soaked, the character looks down and finds the moon reflected in the puddle, touches it, ripples spread, and it ends in joy with the firefly on its nose. The film ends on a "Moon Puddle" title.
+
+Check, with timestamps for anything you find:
+1. Picture: anything broken, flickering, frozen, cut off at the frame edge, characters passing through objects, or shots too dark to read on a phone.
+2. Story: is it easy for a small child to follow without words, and does the ending land?
+3. Sound: clicks, cuts, silent gaps, clipping or sudden loudness jumps; do the effects land on the actions (jumps, wobble, crash, splash, ripple)?
+4. Kid safety: nothing frightening or unsafe to copy that is shown as fun without consequence.
+5. Title card: readable, spelled right, on screen long enough.
+
+List only real problems, most serious first, each with its timestamp and a one-line fix. End with one line: VERDICT: PASS (fine to publish as it is) or VERDICT: FAIL (something must be fixed first).

@@ -1,0 +1,13 @@
+Model: none. PARTIAL CHECK: every free Gemini model is out of its daily limit until midnight Pacific (1:30 PM IST).
+Gemini watch still owed: queued in reviews/pending.jsonl; review-catchup runs it after the reset and replaces this file.
+Frame contact sheets for a look by eye: reviews/quota-test-fallback2-frames/
+
+## video.mp4
+- Format: 540x960, 24/1 fps, 51.2 s, with audio track
+- Black frames: none
+- Still for 3 s or more (fine if it's a hold, a problem if it's a stall): none
+- Contact sheets: one frame every 2.0 s, saved in reviews/quota-test-fallback2-frames/ for Claude to look at
+- Silent gaps of 1.5 s or more: none
+- Loudness: -14.0 LUFS, true peak -3.2 dB (ok for YouTube)
+- Spoken words: Whisper not available (open() got an unexpected keyword argument 'metadata_errors')
+Not checked without Gemini: motion and animation smoothness, voice tone and pronunciation, how the music sits under the voice, and fine sound-to-picture sync.

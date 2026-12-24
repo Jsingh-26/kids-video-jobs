@@ -1,0 +1,11 @@
+{
+ "video": "angulimala-reel2",
+ "run_id": 47304739555,
+ "artifact": "angulimala-for-review",
+ "built_at": "2026-12-04 10:05 UTC",
+ "source": "Build + Gemini review: angulimala (film, Short 1 and Short 2 passed, round 2; queued on Jaspreet's go-ahead Dec 5, 2026: \"Once all is done give me the upload link. I'll click on upload\")",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "a66e5c4da9686b1c84fdf0f45828b0b2bd72dd4fb1284a03586bab5155e3e5aa"
+ }
+}

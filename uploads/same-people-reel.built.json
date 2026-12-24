@@ -1,0 +1,11 @@
+{
+ "video": "same-people-reel",
+ "run_id": 46825724597,
+ "artifact": "same-people-for-review",
+ "built_at": "2026-12-02 06:34 UTC",
+ "source": "Build and Gemini review - You Get How You See (film passed; okayed by Jaspreet Dec 2)",
+ "film": "out/teaser-reel.mp4",
+ "files": {
+  "out/teaser-reel.mp4": "d994ef5e62654d12a65f8f1dc2b42e2734a7dd1945e19ccee1ec849a394b2cbc"
+ }
+}

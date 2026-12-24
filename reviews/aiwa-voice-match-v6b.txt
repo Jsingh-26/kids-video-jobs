@@ -1,0 +1,17 @@
+Model: gemini-3.8-flash
+
+| file | score | difference |
+| --- | --- | --- |
+| ch03.mp3 | 5 | Slightly higher pitch and faster pace than reference. |
+| ch03_old.mp3 | 4 | Noticeably thinner timbre and more rushed delivery. |
+| ch04.mp3 | 5 | Slightly higher pitch with less vocal warmth. |
+| ch05.mp3 | 5 | Brighter tone and faster cadence than reference. |
+| ch06.mp3 | 5 | Less low-end resonance and slightly quicker delivery. |
+| ch07.mp3 | 5 | Slightly higher pitch and lighter vocal weight. |
+| ch08.mp3 | 5 | Faster pace and lacks the relaxed warmth of reference. |
+| ch09.mp3 | 5 | Noticeably higher pitch and more hurried pacing. |
+
+KEEP: None
+REDO: ch03.mp3, ch03_old.mp3, ch04.mp3, ch05.mp3, ch06.mp3, ch07.mp3, ch08.mp3, ch09.mp3
+
+VERDICT: FIX

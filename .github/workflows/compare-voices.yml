@@ -1,0 +1,76 @@
+name: Compare voices (Whisper timings, Gemini listens)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: Script every take reads (paragraphs split by blank lines)
+        required: true
+      takes:
+        description: Space-separated label=audio/file.wav pairs
+        required: true
+      out_name:
+        description: Saved as audio/<out_name>.compare.txt, with audio/<take>.timings.jsonl per take
+        required: true
+      brief:
+        description: What to judge
+        required: true
+      model:
+        description: Gemini models to try in turn for the comparison (blank = the free Flash list)
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small.en
+      - name: Install ffmpeg and Whisper
+        run: |
+          command -v ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg)
+          pip install -q faster-whisper
+      - name: Line timings per take
+        env:
+          STT_ENGINE: whisper
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          TAKES: ${{ inputs.takes }}
+        run: |
+          for t in $TAKES; do
+            wav="${t#*=}"
+            [ -s "${wav%.wav}.timings.jsonl" ] && { echo "timings exist for $wav"; continue; }
+            python tools/transcribe.py "$wav" "${wav%.wav}.timings.jsonl" "$SCRIPT_PATH" || echo "::warning::timings failed for $wav"
+          done
+      - name: Compare
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          TAKES: ${{ inputs.takes }}
+          OUT_NAME: ${{ inputs.out_name }}
+          COMPARE_BRIEF: ${{ inputs.brief }}
+          COMPARE_MODEL: ${{ inputs.model }}
+        run: python tools/compare_voices.py "$SCRIPT_PATH" "audio/$OUT_NAME.compare.txt" $TAKES
+      - name: Commit
+        if: always()
+        env:
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git commit -m "Voice comparison: $OUT_NAME" || exit 0
+          git pull --rebase
+          git push

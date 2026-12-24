@@ -1,0 +1,8 @@
+[
+ {"name": "h-wide-lookup", "model": "klein9", "width": 720, "height": 1280, "seed": 411,
+  "refs": ["films/achoo/frames/c-wide-start.jpg"],
+  "prompt": "Keep the same baby giraffe, savanna, acacia tree, light and style. Change only: there is no meerkat on his head any more, and he tilts his head back to gaze up at the blue sky with big round curious eyes, ears gently lowered, mouth closed. Camera a little lower, looking slightly up at him. Cute, gentle, children's animated film."},
+ {"name": "i-sky-closeup", "model": "klein9", "width": 720, "height": 1280, "seed": 412,
+  "refs": ["films/achoo/frames/a-6s3.jpg"],
+  "prompt": "Keep the same baby giraffe face, fur, colours and style. Change only: the background is now a bright blue sky with soft white clouds, his face is tilted up toward the sky with big hopeful eyes and a closed smile, and the little meerkat is no longer on his head but is a small fluffy sleeping ball drifting down from the clouds at the top of the picture. Cute, gentle, children's animated film."}
+]

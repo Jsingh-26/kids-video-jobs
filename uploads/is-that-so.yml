@@ -1,0 +1,42 @@
+# Is That So? (Wisdom Tales). Read by the Upload to YouTube button (video: is-that-so).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: is-that-so" (films/is-that-so on branch
+# claude/project-thread-zmg7vx), run 47634526153; Gemini passed the film and both Shorts (round 4). The Upload ships that exact build
+# (uploads/is-that-so.built.json, every sha256 checked). Made for the week of Dec 21 on Jaspreet's go-ahead Dec 5, 2026
+# ("Start video creation for one more week"), for Wed Dec 23, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Is That So? | Wisdom Tales | A Zen Story"
+description: |
+  A village in old Japan honours its Zen master, Hakuin. Then a young woman of the village is going to have a baby, and when her parents demand to know who the father is, she is frightened, and she says his name.
+
+  Her parents carry the baby up to the temple and shout every hard word they know. The old master listens. "Is that so?" he says, and he takes the child in his arms.
+
+  For a year his good name is gone, and he goes from door to door asking for milk. Then the truth comes out, and the same people come back to him on their knees. What he says to them is what he said the first time.
+
+  A Wisdom Tale for all ages about blame, praise, and staying the same person through both.
+
+  About the story: this is a traditional Zen story about the master Hakuin Ekaku (Japan, 18th century), passed on in many versions. This film is a retelling in our own words, drawn in ink and watercolour. The closing lines are ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, zen story, is that so, is that so zen story, hakuin, zen master hakuin, hakuin and the baby, zen stories with meaning, zen parable, japanese wisdom story, praise and blame, equanimity, what people think of you, animated short story, stories with meaning, moral stories for adults]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-23T18:30:00+05:30"    # Wed 23 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/is-that-so.jpg          # from the reviewed build
+captions:
+  - {file: uploads/is-that-so.en.srt, language: en, name: English}
+video:
+  build_once: uploads/is-that-so.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 215.4
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: cd919a260fd00cfce6bc4d734334e1e1a406f02d498bc12e8bb8dcdf81e143e4

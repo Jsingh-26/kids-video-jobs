@@ -1,0 +1,28 @@
+{
+ "task_id": "fb565131bd6e972ab13910a0527597ef",
+ "request": {
+  "model": "V6",
+  "customMode": true,
+  "instrumental": true,
+  "style": "Gentle playful cartoon chase underscore for a preschool animated short. Soft pizzicato strings, warm wooden marimba, mellow clarinet and bassoon melody, felt piano, light brushed snare and soft woodblock, upright bass. Bouncy and mischievous, 132 bpm, tiptoe sneaking sections, quick playful runs, but always soft, round and warm, mellow dynamics, cosy, kind on small ears. Ends with a warm cheeky final chord.",
+  "title": "Jelly and Beam Chase",
+  "negativeTags": "vocals, choir, harsh, distorted, loud drums, cymbal crashes, shrill, high-pitched whistle, piercing flute, screeching, synth lead, electric guitar, heavy bass, EDM, aggressive, scary",
+  "duration": 95.0
+ },
+ "tracks": [
+  {
+   "file": "jelly-beam-chase-suno-1.mp3",
+   "title": "Jelly and Beam Chase",
+   "duration": 93.16,
+   "tags": "Gentle playful cartoon chase underscore for a preschool animated short. Soft pizzicato strings, warm wooden marimba, mellow clarinet and bassoon melody, felt piano, light brushed snare and soft woodblock, upright bass. Bouncy and mischievous, 132 bpm, tiptoe sneaking sections, quick playful runs, but always soft, round and warm, mellow dynamics, cosy, kind on small ears. Ends with a warm cheeky final chord.",
+   "id": "7c8d873f-0307-42ca-82ef-2d43b33a6620"
+  },
+  {
+   "file": "jelly-beam-chase-suno-2.mp3",
+   "title": "Jelly and Beam Chase",
+   "duration": 94.0,
+   "tags": "Gentle playful cartoon chase underscore for a preschool animated short. Soft pizzicato strings, warm wooden marimba, mellow clarinet and bassoon melody, felt piano, light brushed snare and soft woodblock, upright bass. Bouncy and mischievous, 132 bpm, tiptoe sneaking sections, quick playful runs, but always soft, round and warm, mellow dynamics, cosy, kind on small ears. Ends with a warm cheeky final chord.",
+   "id": "fb6707b4-0b7d-43c9-91da-85108cbdac56"
+  }
+ ]
+}

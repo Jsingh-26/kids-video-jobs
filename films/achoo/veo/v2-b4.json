@@ -1,0 +1,73 @@
+[
+ {
+  "name": "E-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/K1.jpg"
+  ],
+  "prompt": "Close-up, locked camera, his head stays upright. The fluffy tail tip rests on the giraffe's nose. He glances up at the sleeping meerkat, then gives the camera a tiny nod. His cheeks puff out bigger in three pumps, each one larger, his eyes wider each time, until he trembles and freezes. Then his lips make a tiny round o and one tiny puff of air comes out; the tail tip on his nose flutters. His cheeks go back to normal, he blinks twice and closes his eyes in a proud little smile. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. The giraffe's lips stay pressed together except for one tiny round o no bigger than his nostril; never any teeth. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "F-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/A2-5s8.jpg"
+  ],
+  "prompt": "Close-up. The giraffe rests with eyes closed, content, the fluffy tail tip on his nose. The tail tip wags once. His eyes pop wide open and he sneezes hard: his whole head snaps forward toward the camera with his lips in a tiny round o, and a big puff of golden dust bursts out and fills the picture. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. The giraffe's lips stay pressed together except for one tiny round o no bigger than his nostril; never any teeth. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "G-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/G0.jpg",
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/G1b.jpg"
+  ],
+  "prompt": "Medium shot, locked camera, blue sky. The giraffe holds still with eyes squeezed shut right after a big sneeze. The brown spots on his neck peel off one row at a time, starting at the bottom of his neck and moving up to his face, like stickers, and float up into a little cloud above his head, leaving plain cream fur behind. The cloud of spots hovers for a moment, then the spots drop one by one onto the sleeping meerkat and stick to her fur. Her tail flops down. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "H-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/H0.jpg"
+  ],
+  "prompt": "Close-up, locked camera, blue sky. The plain cream giraffe with no spots slowly opens one eye and looks up at the sleeping spotted meerkat on his head, then opens the other eye, lets out a slow relieved breath through his nose and gives the camera a small proud closed-mouth smile. Then his eyes drift slowly down toward his own neck. He stays plain cream with no spots the whole time. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "I-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/I0.jpg"
+  ],
+  "prompt": "Wide shot, locked camera. The plain cream giraffe with no spots looks down along his own bare neck and legs. His eyes pop wide and his ears shoot up. His knees bend softly together and he shrinks a little, blushing. He peeks up toward the sleeping meerkat on his head, and his ears droop. He stays plain cream with no spots the whole time. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "J-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/H0.jpg"
+  ],
+  "prompt": "Close-up, locked camera, blue sky. The plain cream giraffe looks a little sad, ears drooping. The sleeping spotted meerkat on his head reaches out one little paw and hugs his horn knob like a teddy bear, patting it twice, still asleep. The giraffe's ears lift and he smiles softly with eyes warm. Then the meerkat's own fluffy tail tip tickles her own nose; her nose scrunches and she gives one tiny sneeze, still asleep. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ },
+ {
+  "name": "K-take1",
+  "images": [
+   "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/main/films/achoo/frames/H0.jpg"
+  ],
+  "prompt": "Close-up, locked camera, blue sky. One small round brown spot pops off the sleeping meerkat's back, arcs down and lands on the very tip of the plain cream giraffe's nose with a tiny bump. His eyes cross to stare at the brown spot on his nose. His nostril twitches. He slowly looks at the camera with worried raised brows and his head tips back in two tiny jerks. High-end 3D animated feature film look, realistic soft fur, warm golden afternoon light. Smooth cartoon acting. Both animals keep exactly the same look. The meerkat stays lying asleep on top of his head the whole time. Throughout the whole shot the giraffe's lips stay pressed softly together; his mouth never opens. No new animals or objects, no text, no dialogue.",
+  "model": "veo3_lite",
+  "resolution": "1080p",
+  "aspect": "9:16"
+ }
+]

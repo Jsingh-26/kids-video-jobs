@@ -1,0 +1,8 @@
+[
+ {"name": "G1d", "model": "klein9", "width": 720, "height": 1280, "seed": 531,
+  "refs": ["films/achoo/frames/G1b.jpg"],
+  "prompt": "Keep exactly the same picture, pose, framing, sky, giraffe face and meerkat. Change only two things: remove the brown patches on the giraffe's shoulders at the bottom of the picture so all his fur is plain smooth cream-yellow; and give the little sleeping meerkat's back and sides about ten small brown giraffe-pattern patches. Cute, gentle, children's animated film."},
+ {"name": "G1e", "model": "klein9", "width": 720, "height": 1280, "seed": 532,
+  "refs": ["films/achoo/frames/G1b.jpg"],
+  "prompt": "Keep exactly the same picture, pose, framing, sky, giraffe face and meerkat. Change only: the giraffe's whole body including his shoulders is plain smooth cream-yellow with no brown patches anywhere; the tiny meerkat on his head is spotted with brown giraffe patches. Cute, gentle, children's animated film."}
+]

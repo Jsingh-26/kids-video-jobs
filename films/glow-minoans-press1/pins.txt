@@ -1,0 +1,6 @@
+bpy==5.3.0
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+OpenEXR==3.5.5
+opencv-python-headless==5.1.0.95

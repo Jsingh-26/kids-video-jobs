@@ -1,0 +1,21 @@
+# You Are My World, Instagram Reel copy of ganesha-short: the same finished file, uploaded UNLISTED (never public) only so
+# vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot, Mon 7 Dec 2026, 7:30 PM IST.
+# Okayed by Jaspreet Dec 4, 2026 ("Schedule all"). Same build as uploads/ganesha-short.yml (run 47270922665).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Are My World | Wisdom Tales (Instagram Reel)"
+description: |
+  Their father's test: go once around the world, and the golden fruit is yours. One brother flew around the whole world. The other walked once around his mother and father. "You are my world."
+
+  Music: "Ishikari Lore" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/ganesha-reel.built.json
+expect:
+  duration_s: 51.79
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: c8254e9904b0eed48c9b2bf8c4bc1bb8e7b7ae1cadb4d1a81a7a5b8eaf5e94c5

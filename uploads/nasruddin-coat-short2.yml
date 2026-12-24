@@ -1,0 +1,30 @@
+# Eat, My Coat!, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Sat 9 Jan 2027, 6:30 PM IST
+# (YouTube only under the weekly cadence). Same build as uploads/nasruddin-coat.yml (run 48265676778, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Same man, same feast, two very different welcomes #Shorts"
+description: |
+  Nasruddin comes to a wedding feast in his dusty work clothes and is shown to the far end of the table, by the door. He goes home, puts on his finest coat, and walks back to a very different welcome.
+
+  One of the old tales of Nasreddin Hodja, from Turkish and Sufi folk tradition, retold in our own words. Watch the full film, "Eat, My Coat!", on Glow Films to see what he does next.
+
+  Music: "Morning" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #Shorts #wisdomtales #nasruddin
+tags: [wisdom tales, shorts, nasruddin, nasreddin hodja, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2027-01-09T18:30:00+05:30"    # Sat 9 Jan 2027, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/nasruddin-coat-short2.built.json
+expect:
+  duration_s: 55.4
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 8cd762c0d2c55771423a70e8f955a63cbd5dcf8374b225af053a543a3520c884

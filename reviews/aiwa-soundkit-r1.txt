@@ -1,0 +1,54 @@
+Model: gemini-3.8-flash
+
+Here is an audio and motion review of the brand sound kit:
+
+---
+
+### **File-by-File Breakdown**
+
+#### **1. `intro-A-felt.mp4`**
+* **Impression:** **Cheap / Lightweight.**
+* **Timbre & Quality:** The celesta and bell tones (0:00.2–0:00.8) sound plinky, delicate, and almost nursery-rhyme or toy-like, which undermines the channel's business/executive positioning. The pen/paper scrape at 0:00.1 is harsh in the upper mids (~3–5 kHz) and feels raw rather than tactile.
+* **Sync & Dynamics:** The resolution hit at 0:01.0 as the red line cuts through is underpowered; it lacks low-end body and decisive finality.
+
+#### **2. `intro-B-cinematic.mp4`**
+* **Impression:** **Premium / Polished.**
+* **Timbre & Quality:** Substantially richer, heavier, and more authoritative. The reverse swell, piano octave strikes, and airy shimmer match high-end agency and tech-brand aesthetics.
+* **Specific Issues:** 
+  * **0:00.1–0:00.4:** The reverse swell has a slight low-mid frequency build-up (~400–500 Hz) that leans slightly muddy right before the hit.
+  * **0:01.0–0:02.2:** The sub-bass boom is full, but its sustain tail lingers slightly too long, masking the delicate high-frequency shimmer in the decay.
+* **Sync:** Hits and accents lock tightly with the letter drops and the red strike across the logo.
+
+#### **3. `chapter-card.mp4`**
+* **Impression:** **Raw / Unfinished.**
+* **Timbre & Quality:** 
+  * **0:00.0–0:00.3 (Paper whoosh):** Muffled and boxy; it sounds like an unmastered raw foley pass rather than a crisp transitional sweep.
+  * **0:00.4 (Felt note):** Completely dry and isolated; it lacks subtle spatial reverb to seat it in a branded audio space.
+  * **0:01.0 (Pen tick):** Sounds like a plastic mouse click or an accidental digital buffer glitch/pop, not a deliberate pen touch.
+  * **0:01.5–0:02.0 (Exit whoosh):** Far too quiet and hollow; it fails to convincingly usher the card off-screen.
+
+#### **4. `one-line-preview-with-end-screen.mp4`**
+* **Impression:** **Mixed (Music bed is premium; foley and sync need fixing).**
+* **Music Bed:** The Rhodes/electric piano progression (0:03.8–0:15.5) is warm, classy, and sets an ideal calm-business tone.
+* **Pen-on-Paper Foley (0:05.5–0:14.0):** **Unconvincing.** It sounds like a static loop of sandpaper or constant abrasive white noise. Because it runs continuously without dynamic pressure variations or pauses matching the pen strokes, it causes listening fatigue and clashes with the warm piano bed. It is also mixed ~4 dB too loud.
+* **Text Beat Sync (0:04.2, 0:05.0, 0:05.8):** Visual text pop-ins (*"Build with AI."*, *"Your workflow,"*, *"your way."*) lack micro-audio sync accents (such as a subtle felt transient, soft tap, or tonal puff), leaving the text animation feeling visually disconnected from the audio.
+
+---
+
+### **Intro Selection: Version A vs. Version B**
+
+**Intro B is significantly better.** Its deep piano octaves, warm sub-bass impact, and refined tail deliver the cinematic gravitas expected by a professional business audience, whereas Intro A’s celesta feels lightweight and juvenile. 
+
+---
+
+### **Top 5 Concrete Fixes Across the Kit**
+
+1. **Re-record and rebalance the end-screen pen foley (`one-line-preview`, 0:05.5–0:14.0):** Replace the flat, continuous sandpaper scratch with dynamic, multi-velocity stroke sounds that pause and accent with the actual drawing movement. Low-pass filter the harsh friction above 6 kHz and pull the foley level down by 4–6 dB.
+2. **Replace the chapter-card tick (`chapter-card`, 0:01.0):** Swap the glitchy, sharp digital click for a rounded, organic felt-tip tap or tactile wood/card tap with subtle stereo room reflection.
+3. **Add micro-sync accents to the 3-beat text animation (`one-line-preview`, 0:04.2, 0:05.0, 0:05.8):** Layer delicate, low-velocity organic transients under each phrase pop to give the typography weight and motion cohesion.
+4. **Clean the low-mids and tighten the sub decay in Intro B (`intro-B`, 0:00.2 & 0:01.2):** Apply a narrow notch cut at 450 Hz on the reverse swell to eliminate mud, and shorten the sub-bass tail by ~0.4s to let the shimmer tail breathe cleanly.
+5. **Re-EQ and boost the chapter card sweeps (`chapter-card`, 0:00.0 & 0:01.5):** Apply a high-shelf boost (+2 dB at 4 kHz) to the opening paper whoosh for presence, and raise the volume of the exit whoosh by 3 dB so the card exit feels intentional.
+
+---
+
+VERDICT: FIX

@@ -1,0 +1,24 @@
+{
+ "video_id": "N-NRn7gk5T4",
+ "url": "https://youtu.be/N-NRn7gk5T4",
+ "title": "The Old Man Who Moved Mountains | Wisdom Tales | A Taoist Story",
+ "privacy": "private",
+ "publish_at": "2027-01-01T18:30:00+05:30",
+ "uploaded_at": "2026-12-09T09:24:03+00:00",
+ "sha256": "bedac699aba172aa0fe5bf0ccb2567979a5f470291b387a2ef5a3df9617598fd",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/moving-mountains.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2027-01-01T13:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2027-01-01T13:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}

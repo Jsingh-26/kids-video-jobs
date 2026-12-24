@@ -1,0 +1,15 @@
+Model: gemini-3.8-flash
+
+VERDICT: FIX
+
+NAMES:
+- **Yudhishthira** (01:08, 01:44, 02:31): Spoken as "yoo-DHISH-tir-uh" across all three occurrences (acceptable).
+- **Nakula** (00:29, 02:19, 02:22, 02:35): Spoken consistently as "nuh-KOO-luh" / "na-KOO-la" with stress on the second syllable rather than "NUH-koo-luh" with stress on the first syllable; this sounds unnatural and incorrect to an Indian listener (unacceptable).
+- **Bhima** (02:08): Spoken as "BHEE-muh" (acceptable).
+- **Arjuna** (02:12): Spoken as "ar-JOO-nuh" (acceptable).
+- **Dharma** (03:04): Spoken as "DHAR-muh" (acceptable).
+
+NOTES:
+1. 0:29, 2:19, 2:22, 2:35 – "Nakula": Pronounced with second-syllable stress ("na-KOO-la") instead of initial stress ("NUH-koo-luh") in all four instances, which sounds wrong to an Indian audience.
+
+VERDICT: FIX

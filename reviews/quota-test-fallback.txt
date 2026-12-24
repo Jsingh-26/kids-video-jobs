@@ -1,0 +1,44 @@
+Model: gemini-3.8-flash
+
+Here is a detailed review of the video:
+
+1. **Background music:** 
+   - Audible, balanced, and sits comfortably underneath the narrator's voice from 00:00 to 00:50.
+   - It is soft, calm, meditative, and not distracting or too loud through a phone speaker.
+
+2. **On-screen text:**
+   - The write-on effect looks like natural handwriting without any distracting cursor, slash, or leading stroke.
+   - Text is clear and legible for mobile screens.
+   - Text matches the spoken dialogue closely, with one minor shortening: at 00:33–00:35, the on-screen text reads *"Only the eye."* while the narrator says *"I see only the bird's eye."*
+
+3. **The opening:**
+   - It opens immediately with a conceptual title graphic (00:00–00:03) matching the hook question (*"What do you see, when you take aim?"*), then cuts cleanly into the narrative scene at 00:03.
+   - The opening frame (00:00) works well as a vertical thumbnail.
+
+4. **Branding:**
+   - **Start:** Small *"Glow Films"* logo with the sun icon appears neatly at the bottom (00:01–00:03).
+   - **End:** Shows *"Wisdom Tales"* inside an enso circle with a bird icon, followed by *"Subscribe for more"* and a bell (00:46–00:50). There is no *"Glow Films"* branding at the end. Confirmed.
+
+5. **Story clarity (5–8 year olds):**
+   - Very clear. Drona and Arjuna are clearly named on screen, the test with the wooden bird is easy to follow, the contrasting responses from the first two princes explain why Drona commands *"Lower your bow"*, and the zoom into the bird's eye visually demonstrates Arjuna’s singular focus. The moral at 00:41 (*"Look only at what matters, and the rest goes quiet"*) is straightforward and effective.
+
+6. **Drawings / Visual glitches:**
+   - **00:00:** A stray line/scribble fragment (`~ Gl`) is visible next to the arrow before *"Glow Films"* begins drawing.
+   - **00:08–00:10:** Faint ghost lines of Drona and a duplicate bird branch show through the background during the scene transition.
+   - **00:28:** A broken black scribble/wireframe asset briefly appears on the lower-left ground and disappears abruptly as Arjuna appears.
+   - **00:31–00:32:** A faint ghost sketch of a giant bird body is visible in the background tree leaves before the close-up cut.
+
+7. **Audio:**
+   - Narration audio is clean, crisp, and warm with no clicks, clipping, or harsh splices.
+   - Pronunciation of *"Drona"* and *"Arjuna"* is clear and accurate.
+   - Audio and visuals are tightly synchronized, and the singing bowl/chime resolves the ending naturally.
+
+8. **Captions:**
+   - `captions.srt` perfectly matches the spoken narration and sync timings across all 16 subtitle blocks.
+
+9. **Summary of fixes needed:**
+   - **High priority:** Remove the glitched black line artifact appearing on the ground at **00:28**.
+   - **Medium priority:** Clean up the stray `~ Gl` visual artifact at **00:00**.
+   - **Low priority:** Remove ghost sketch layers lingering at **00:08–00:10** and **00:31–00:32**.
+
+VERDICT: FIX

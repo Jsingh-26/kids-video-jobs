@@ -1,0 +1,77 @@
+# AI Workflows Academy, video 1 (pilot). The checked v6 file is on branch claude/project-thread-cz6bdr (video.repo_path).
+# v6 cut (Dec 12): Ledger chapter cards, DeckCraft screens, One Line intro and end screen, no sound effects, quiet music only where nobody speaks. Okayed by Jaspreet Dec 12 ("Looks good. Please upload it"). Rendered in the cloud session, Gemini PASS (reviews/aiwa-v1-v6b.txt + aiwa-v1-v6c-end.txt).
+channel_id: UCmX3JNyhsnruBFRfSEl28gA       # AI Workflows Academy (its own key, YT_AIWA_*)
+title: "One Click PowerPoint Deck with Claude ($0)"
+description: |
+  Did you know Claude can build a workflow that makes your PowerPoint decks without Claude? Write it once with AI, then one click in your Google Sheet makes an editable deck every week, with no AI running and $0 after setup. Works for any report you repeat: weekly, monthly, whatever you rebuild on a schedule.
+
+  Every chart is a real PowerPoint chart you can edit. In this video we build it from scratch in Google Apps Script, then customize it one sentence at a time: a 4-week average line, a new editable bar chart, a scorecard picture drawn from your numbers, a slide from your own Actions tab, and a whole Region deep dive section.
+
+  FREE TEMPLATE
+  Make your own copy in one click. You get the sample sheet with both script files (Code.gs and DeckBuilder.html) already inside, and every prompt from this video on the Start here tab. No sign-up, no form:
+  https://aiworkflowsacademy.vercel.app/deck
+  All the files (both scripts, the prompts, sample data) on GitHub, free under the MIT license:
+  https://github.com/Jsingh-26/ai-workflows-academy-templates
+
+  CHAPTERS
+  0:00 The finished deck
+  0:48 How it works: build once, run free
+  1:29 Four ways to get data into the Sheet
+  3:11 Tell Claude what you want
+  4:14 Paste two files and run it
+  5:29 You get what you asked for
+  6:30 Customize it, one sentence at a time
+  8:51 Next week: one click, no AI
+  9:31 Free template
+  9:47 What's coming next
+
+  FOUR WAYS TO GET DATA INTO YOUR SHEET
+  1. Paste it in, or File, then Import, for a CSV or Excel export
+  2. =IMPORTRANGE from another Google Sheet
+  3. A short Apps Script that runs your BigQuery query (needs a Google Cloud project)
+  4. A script that picks up the newest CSV from a Drive folder, on a daily timer
+  Data somewhere else? Ask Claude once how to bring it into a Google Sheet automatically.
+
+  UP NEXT
+  Word, Excel and PDF in One Click: the same idea makes a Word file, an Excel file and a PDF. We'll also set up clasp, so code goes from your computer straight into Apps Script with no copy and paste. Coming Friday, December 18. Subscribe so you don't miss it.
+  Full series playlist: Office Files From Your Sheets
+
+  TOOLS (ALL FREE)
+  Google Sheets
+  Google Apps Script (built into Google Sheets)
+  PptxGenJS, open source, MIT license
+  PowerPoint, or any app that opens .pptx files, to open the deck
+  Claude, used to write and change the script
+
+  GOOD TO KNOW
+  The first time you run it, Google asks you to authorize the script. It's your own script in your own account; only do this for code you put there yourself.
+  It needs an internet connection, because the slide library loads from the web.
+  It follows your column names: if they change, tell Claude.
+  The scorecard is a picture: you can move and resize it, not edit the numbers inside.
+  Quillmoor Outfitters is a made-up company and all the data in this video is made up.
+
+  CONTACT
+  Collaboration, sponsorship or a question about a video: https://forms.gle/zyCzix3ppVnd4iUE8
+
+  #googlesheets #powerpoint #claude
+tags: [google sheets to powerpoint, weekly report, monthly report, automate powerpoint reports, claude ai, google apps script, pptxgenjs, weekly report automation, editable powerpoint charts, ai workflow]
+category_id: "27"                           # Education
+language: en
+privacy: public
+publish_at: ""                             # his Dec 12 pick: public as soon as it uploads
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Office Files From Your Sheets"
+playlist_create: true                       # first video of the series makes the playlist
+playlist_description: "Build Office files (PowerPoint, Word, Excel, PDF) from a Google Sheet with Google Apps Script. Claude writes the script once; after that it runs for $0."
+thumbnail: uploads/aiwa-one-click-powerpoint-deck.jpg   # his ChatGPT version, "Stop building decks by hand" (his pick, Dec 12); A/B alternate for Studio Test & compare: uploads/aiwa-one-click-powerpoint-deck-ab.jpg (Kie 3D tiles)
+captions:
+  - {file: uploads/aiwa-one-click-powerpoint-deck.en.srt, language: en, name: English}
+video:
+  repo_branch: claude/project-thread-cz6bdr
+  repo_path: films/aiwa-one-click-powerpoint-deck/v6/one-click-powerpoint-deck-v6.mp4
+expect:
+  duration_s: 621.2
+  tolerance_s: 2
+  min_height: 1080
+  has_audio: true

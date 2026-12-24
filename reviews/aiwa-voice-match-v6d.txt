@@ -1,0 +1,15 @@
+Model: gemini-3.8-flash
+
+| file | score | difference |
+| :--- | :---: | :--- |
+| take1.mp3 | 6 | Consistent timbre and pace with slight audio clipping at the start. |
+| take2.mp3 | 7 | Closely matches the reference warmth, pitch, and relaxed delivery. |
+| take3.mp3 | 5 | Slightly higher pitch with a faster, rushed pace near the end. |
+| take4.mp3 | 6 | Matches pitch and pacing well, but sounds slightly drier in warmth. |
+| take5.mp3 | 5 | Noticeably flatter and more monotone delivery than the reference. |
+| take6.mp3 | 7 | Strong match in pitch, conversational energy, and presenter style. |
+
+KEEP: None
+REDO: take1.mp3, take2.mp3, take3.mp3, take4.mp3, take5.mp3, take6.mp3
+
+VERDICT: FIX

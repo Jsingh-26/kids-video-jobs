@@ -1,0 +1,40 @@
+# Angulimala and the Buddha (Wisdom Tales). Read by the Upload to YouTube button (video: angulimala).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: angulimala" (films/angulimala on branch
+# claude/project-thread-ke7to5), run 47304739555; Gemini passed the film (round 1) and both Shorts (round 2). The Upload
+# ships that exact build (uploads/angulimala.built.json, every sha256 checked). Queued Dec 5, 2026 on Jaspreet's go-ahead for the week of Dec 14 ("Once all is done give me the upload link. I'll click on upload"), for Mon Dec 14, 6:30 PM IST.
+# All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Angulimala and the Buddha | Wisdom Tales | A Buddhist Story"
+description: |
+  A road runs through a forest, and nobody will walk it. A bandit named Angulimala lives among the trees. One morning the Buddha walks in alone, with a robe, a bowl and bare feet.
+
+  Angulimala runs after him with all his strength. The monk never hurries, and the bandit still cannot catch him. At last he shouts, "Stop, monk!" The answer is the heart of the film: "I have stopped, Angulimala. Now you stop."
+
+  Most tellings stop when the sword falls and the bandit becomes a monk. This one follows him to the harder morning: the day he walks into a village with a begging bowl, the people know his face, and the stones come. What the Buddha tells him that evening is where the story really ends.
+
+  A Wisdom Tale for all ages about how long it takes to stop, and how much longer it takes to stay.
+
+  About the story: this is a story from the Pali Canon (the Angulimala Sutta), told in many versions; this film is a retelling in our own words. The chase, the words "I have stopped", the fallen weapon, the stones, the broken bowl and the Buddha's "Bear it" all come from the old text. The last conversation is worded in our own way.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Mahabharata and beyond.
+
+  Music: "Meditation Impromptu 02" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, angulimala, angulimala story, angulimala and buddha, buddha story, buddhist story, buddha and the bandit, stop monk, i have stopped, pali canon, gautama buddha stories, animated short story, stories with meaning, moral stories for adults, forgiveness, change]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-14T18:30:00+05:30"    # Mon 14 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/angulimala.jpg          # from the reviewed build
+captions:
+  - {file: uploads/angulimala.en.srt, language: en, name: English}
+video:
+  build_once: uploads/angulimala.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 227.0
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 1c9adb730b08067c43de7a243282611ceb4fd6d8844b12d731ab3a01feb124e3

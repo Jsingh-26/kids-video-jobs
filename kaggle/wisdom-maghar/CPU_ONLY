@@ -1,0 +1,1 @@
+The Maghar render draws every frame on the CPU, so Start Kaggle render pushes this notebook without a GPU (saves GPU hours).

@@ -1,0 +1,28 @@
+# You Get How You See, YouTube Short (the vertical teaser cut from the film, ending "Subscribe for more").
+# Same reviewed build as the film (run 46825724597, out/teaser.mp4). Its twin out/teaser-reel.mp4 ("Follow for
+# more") goes to Instagram (glowfilmsstudio) at the same time. Okayed by Jaspreet Dec 2, 2026 for Fri Dec 4,
+# 7:30 PM IST, an hour after the film.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You Get How You See | Wisdom Tales #shorts"
+description: |
+  Two travellers ask an old man the same question about the same town. He gives them two different answers. It is not the place. It is the way you look at it.
+
+  The full film is on the Glow Films channel.
+
+  Music: "Nu Flute" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, moral story, perspective, traditional tale, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-04T19:30:00+05:30"    # Fri 4 Dec 2026, 7:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/same-people-short.built.json
+expect:
+  duration_s: 55.17
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: ca651df6b6072f2290b97c1ed77d61e5fe75a0c2880913172bcab447743e17c4

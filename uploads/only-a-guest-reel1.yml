@@ -1,0 +1,33 @@
+# Only a Guest, Instagram Reel copy of Short 1 (teaser.mp4): uploaded UNLISTED (never public) only so vidIQ can take it from
+# its YouTube link and post it to Instagram (glowfilmsstudio) at Fri 18 Dec 2026, 7:30 PM IST (weekly cadence from Dec 14).
+# Same build as uploads/only-a-guest.yml (run 47510180770, Gemini passed). The description is the Instagram caption.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Only a Guest | Wisdom Tales (Instagram Reel 1)"
+description: |
+  A king named Ibrahim had a golden bed and a hundred guards. And still, he could not rest.
+
+  One night he woke to footsteps on the palace roof. "Who is there?"
+
+  "A friend. I have lost my camel. I am looking for it."
+
+  "A camel? On a palace roof? You fool."
+
+  "Is it any stranger than looking for God on a golden bed?"
+
+  Soon after, Ibrahim left his crown on the throne, and walked out with nothing.
+
+  The Sufi tale of Ibrahim ibn Adham, from Attar's Memorial of the Saints, told in many versions, retold in ink and watercolour in our own words.
+
+  Music: "Nu Flute" Kevin MacLeod (incompetech.com), CC BY 4.0
+category_id: "1"
+language: en
+privacy: unlisted
+made_for_kids: false
+video:
+  build_once: uploads/only-a-guest-reel1.built.json
+expect:
+  duration_s: 54.9
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: a506157f04e7624d88e494ab81060e629f43ffd2d2fe8f6e41003c3f8a36a838

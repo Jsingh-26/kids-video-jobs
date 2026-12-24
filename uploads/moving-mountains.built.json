@@ -1,0 +1,12 @@
+{
+ "video": "moving-mountains",
+ "run_id": 47799426716,
+ "artifact": "moving-mountains-for-review",
+ "built_at": "2026-12-07 11:01 UTC",
+ "source": "Build + Gemini review: moving-mountains (film, Short 1 and Short 2 passed, round 2; made for the week of Dec 28 on Jaspreet's ask, Dec 6, 2026: \"Create videos for 2 more weeks\")",
+ "files": {
+  "out/final.mp4": "bedac699aba172aa0fe5bf0ccb2567979a5f470291b387a2ef5a3df9617598fd",
+  "uploads/moving-mountains.jpg": "63725bebd8baf680209589c86657c64668102c3dcb52bda1751b97e60d34e815",
+  "uploads/moving-mountains.en.srt": "b133dc3c0edbb5674ffcdabe11c0a3aeeb1c3fb11a2e0a0ae0743241c0fb312b"
+ }
+}

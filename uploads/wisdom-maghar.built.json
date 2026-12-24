@@ -1,0 +1,11 @@
+{
+ "video": "wisdom-maghar",
+ "run_id": 46387222465,
+ "artifact": "checked-wisdom-maghar",
+ "built_at": "2026-11-30 09:10 UTC",
+ "files": {
+  "out/final.mp4": "42a1ae5c9262ab5c9d9e4d8ed047c2f02a95083d1980eeb9e2708897aeac977d",
+  "uploads/wisdom-maghar.jpg": "4919fb37ab11ba467d1920d465d7e994b8017e22b0ae71900dc7e888313e8246",
+  "uploads/wisdom-maghar.en.srt": "95ad6618548922e6140341a1dfb5ed37e7a1eaf6c32c965056852689d98eb76d"
+ }
+}

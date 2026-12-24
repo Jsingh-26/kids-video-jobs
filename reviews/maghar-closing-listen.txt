@@ -1,0 +1,22 @@
+Model: gemini-flash-lite-latest
+
+Here is an evaluation of `a-closing.wav`:
+
+1. **Transcript & Differences**: 
+   * "For more stories of Kabir, subscribe. Kabir gave it freely. Pass it on."
+   * No differences from the script.
+
+2. **Pronunciation of "Kabir"**: 
+   * First occurrence (0:01): KUH-beer (correct, matches reference).
+   * Second occurrence (0:06): KUH-beer (correct, matches reference).
+
+3. **Tone on "subscribe"**: 
+   * At 0:03-0:04, "subscribe" falls cleanly and finishes with a period tone. It does not rise.
+
+4. **Tone of "Pass it on."**: 
+   * At 0:09-0:10, "Pass it on" is spoken softly, kindly, and warmly. There is no rushing, clipping, or odd noise.
+
+5. **Speaker & Splicability**: 
+   * The speaker, pitch, timbre, warmth, and slow meditative pace match the reference (`b-reference-v3-Sulafat.wav`) perfectly. It would blend seamlessly as a closing splice.
+
+**Verdict**: Use it.

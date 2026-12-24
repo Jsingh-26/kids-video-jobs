@@ -1,0 +1,11 @@
+[
+ {"name": "H0b", "model": "klein9", "width": 720, "height": 1280, "seed": 521,
+  "refs": ["films/achoo/frames/K2.jpg"],
+  "prompt": "Keep exactly the same picture: the same baby giraffe face with eyes closed, pink cheeks, ears, the same sky, the same sleeping baby meerkat lying on top of his head. Change only: every brown patch on the giraffe is gone, his face and neck are plain smooth cream-yellow fur; the little meerkat's back is now covered in small brown giraffe-pattern patches; the meerkat's tail is short and tucked against her side, nothing hangs on his face or nose. Cute, gentle, children's animated film."},
+ {"name": "G1b", "model": "klein9", "width": 720, "height": 1280, "seed": 522,
+  "refs": ["films/achoo/frames/G0.jpg"],
+  "prompt": "Keep exactly the same picture, pose, framing, sky, the baby giraffe's face and the sleeping baby meerkat. Change only: every brown patch on the giraffe is gone, his face and neck are plain smooth cream-yellow fur with no spots at all; the little meerkat's back is now covered in small brown giraffe-pattern patches; her tail is tucked short against her side. Cute, gentle, children's animated film."},
+ {"name": "I0c", "model": "klein9", "width": 720, "height": 1280, "seed": 523,
+  "refs": ["films/achoo/frames/I0.jpg"],
+  "prompt": "Keep the same scene, savanna, acacia tree, light, the plain cream-yellow baby giraffe with no spots, and his pose. Change only: give him a cuter cartoon face with big round shiny brown eyes, rosy pink cheeks and a small closed mouth looking worried; the animal lying asleep on his head is a small sandy baby meerkat with a round head and small brown patches on her back. Cute, gentle, children's animated film."}
+]

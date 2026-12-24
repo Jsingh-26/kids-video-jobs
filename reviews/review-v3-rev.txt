@@ -1,0 +1,65 @@
+Model: gemini-flash-lite-latest
+
+Here are the notes and the transcript check for this Short:
+
+### 1) Misplaced drawings
+* **0:05:** As the narrator says "Maghar promised a donkey's life," the text glitches and overlaps the line art for about a second.
+* **0:48:** A cartoon heart is drawn directly over the narrator's chest area as a metaphor for his heart ("If God lives in my heart").
+
+### 2) Glitches
+* **0:00–0:09:** The title cards at the very beginning ("Kashi: heaven...", "Maghar: a donkey's life") stutter, with letters popping in out of order and text lines jittering.
+* **0:50–0:59:** Hindi text ("क्या काशी क्या उसर मगहर...") appears above the narrator while he sits; the text flickers slightly during the fade-out.
+
+### 3) On-screen text
+* **0:00–0:08:** Initial captions are cut off at the right frame edge ("he/", "M:/", "M/").
+* **0:50–0:59:** Hindi verse text is shown for about 9 seconds, which is well over the 1.5 s minimum.
+* **0:10–0:37:** On-screen titles ("The Last Journey to Maghar") match the spoken narration well.
+
+### 4) Voice
+* **0:00–2:30:** The narrator’s voice remains steady, warm, and calm throughout; no changes in voice.
+* **Pronunciations:** 
+  * *Kashi* (kah-shee) — correct.
+  * *Maghar* (muh-ghur) — correct.
+  * *Kabir* (kuh-beer) — correct.
+  * *Rahim* (ruh-heem) — correct.
+  * *Samadhi* (suh-mah-dhee) — correct.
+
+### 5) Levels
+* **0:00–2:30:** Audio levels are well balanced; the soft tanpura/flute backing music never overpowers the voiceover.
+
+### 6) Music
+* **Instruments:** A gentle sitar/tanpura drone and a soft wooden flute.
+* **Quality:** No harsh or shrill moments; warm and mellow throughout.
+
+### 7) Sync
+* **0:10–0:37:** The sketched buildings and travel lines animate naturally in time with the spoken words ("walked to Maghar").
+* **1:42–1:50:** The lifting of the sheet and the revelation of flowers match the pacing of the narration precisely.
+
+### 8) Detail
+* The brown parchment background with hand-drawn pen-and-ink sketches looks clean and stylized for mobile (Vertical 9:16). While sparse by TV standards, it fits the minimalist storytelling aesthetic of an illustrated fable.
+* **Bare scene:** The barren desert landscape with just a sun and a dead tree at **0:21–0:25** is intentionally sparse, representing Maghar's bleak reputation.
+
+### 9) Lift scene
+* **1:41–1:50:** Two followers stand at either end of the funeral bed. When the sheet is lifted at **1:43**, their drawn hands stay gripping the ends of the sheet, but their arms do not animate downward or detach when the sheet disappears to reveal flowers at **1:45**—the arms remain statically fixed in place holding empty air until the cut at **1:51**.
+
+---
+
+### Transcript check against script
+
+* **0:00 – 0:08** (Script line 0): "Kashi promised heaven. Maghar promised a donkey's life. Kabir chose Maghar." — *Match*
+* **0:10 – 0:20** (Script line 1): "In old Kashi, everyone believed one thing. Die here, in the holy city, and you go straight to heaven." — *Match*
+* **0:21 – 0:25** (Script line 2): "But die in Maghar, and you come back as a donkey." — *Match*
+* **0:26 – 0:37** (Script line 3): "So when Kabir grew very old, he did something no one could understand. He left Kashi, and walked to Maghar." — *Match*
+* **0:38 – 0:43** (Script line 4): "His friends begged him. Why would you throw heaven away?" — *Match*
+* **0:44 – 0:50** (Script line 5a): "Kabir only smiled. If God lives in my heart..." — *Match*
+* **0:50 – 1:00** (Script line 5b): "...what is Kashi, and what is Maghar? And if I die in Kashi just to win heaven, what credit is that to God?" — *Match*
+* **1:01 – 1:11** (Script line 6): "In Maghar, Kabir lay down, pulled a white sheet over himself, and quietly left this world." — *Match*
+* **1:12 – 1:25** (Script line 7): "Then his followers began to argue. The Hindus said, he was ours, we will cremate him. The Muslims said, he was ours, we will bury him." — *Match*
+* **1:26 – 1:41** (Script line 8): "Voices rose. Hands reached for the sheet. Over the man who had sung, Hindus love Ram, Muslims love Rahim, and they fight each other to death, never knowing the secret." — *Match*
+* **1:42 – 1:44** (Script line 9): "Then someone lifted the sheet." — *Match*
+* **1:45 – 1:50** (Script line 10): "There was no body. Only a heap of fresh flowers." — *Match*
+* **1:51 – 2:01** (Script line 11): "Silence. The Hindus took half the flowers. The Muslims took the other half. Each honoured him in their own way." — *Match*
+* **2:02 – 2:08** (Script line 12): "Even today in Maghar, a samadhi and a tomb for Kabir stand side by side." — *Match*
+* **2:09 – 2:16** (Script line 13): "They had come so close to fighting over his body. And he had left them flowers." — *Match*
+* **2:17 – 2:20** (Script line 14): "What is Kashi, and what is Maghar?" — *Match*
+* **2:21 – 2:30** (Script line 15): "For more stories of Kabir, subscribe to Stories Of Kabir. Kabir gave it freely. Pass it on." — *Match*

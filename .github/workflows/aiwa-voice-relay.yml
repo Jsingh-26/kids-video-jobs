@@ -1,0 +1,81 @@
+name: AIWA encrypted voice relay
+# Public repo on purpose (unlimited Actions minutes). Nothing readable goes in or comes out:
+# the job (engine, settings, script text or audio) arrives as one gpg-encrypted release asset, the
+# result leaves as an encrypted one-day artifact, and this log prints "status ..." words only.
+# Never add `set -x`, `cat`, `ls` of decrypted files, or any print of script text here, and never
+# move a setting into a workflow input (inputs are printed in the public log).
+# Engines: tools/voice_engines/<engine>.py, one file per candidate; tools/voice_relay.py picks one.
+# The run never commits; the release is deleted by whoever started the run.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that holds the encrypted bundle
+        required: true
+      asset:
+        description: Bundle file name in that release
+        default: b.gpg
+      dry_run:
+        description: Decrypt, check the bundle, re-encrypt; no engine runs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decrypt, run, encrypt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELAY_PASS: ${{ secrets.AIWA_RELAY_PASS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_AIWA }}
+          KAGGLE_SECRET: ${{ secrets.KAGGLE_KEY }}
+          KIE_API_KEY: ${{ secrets.KIE_API }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          TAG: ${{ inputs.tag }}
+          ASSET: ${{ inputs.asset }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set +e
+          set -uo pipefail
+          umask 077
+          W="$(mktemp -d)"; cd "$W"
+          printf '%s' "$RELAY_PASS" > pass.txt
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir . >/dev/null 2>&1 || { echo "status download-failed"; exit 1; }
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-file pass.txt -o in.tar -d "$ASSET" >/dev/null 2>&1 || { echo "status decrypt-failed"; exit 1; }
+          mkdir in && tar -xf in.tar -C in >/dev/null 2>&1 || { echo "status unpack-failed"; exit 1; }
+          rm -f in.tar "$ASSET"
+          mkdir out
+          RC=0
+          if [ ! -f in/job.json ]; then
+            echo "status bundle-missing-job"; RC=1
+          elif [ "$DRY" = "true" ]; then
+            python3 "$GITHUB_WORKSPACE/tools/voice_relay.py" --check in out > out/run.log 2>&1
+            RC=$?
+          else
+            python3 "$GITHUB_WORKSPACE/tools/voice_relay.py" in out > out/run.log 2>&1
+            RC=$?
+          fi
+          # Status words only. Everything else stays in the encrypted result.
+          grep -E '^status [a-z0-9-]+( [a-z0-9-]+)*$' out/run.log 2>/dev/null || true
+          echo "status exit $RC"
+          tar -cf out.tar out
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-file pass.txt --symmetric --cipher-algo AES256 -o "$GITHUB_WORKSPACE/relay-out.gpg" out.tar
+          rm -rf in out out.tar pass.txt
+          exit "$RC"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-${{ github.run_id }}
+          path: relay-out.gpg
+          retention-days: 1
+          if-no-files-found: ignore

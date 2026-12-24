@@ -1,0 +1,11 @@
+{
+ "video": "is-that-so-reel1",
+ "run_id": 47634526153,
+ "artifact": "is-that-so-for-review",
+ "built_at": "2026-12-06 10:05 UTC",
+ "source": "Build + Gemini review: is-that-so (film, Short 1 and Short 2 passed, round 4; made for the week of Dec 21 on Jaspreet's go-ahead Dec 5, 2026: \"Start video creation for one more week\")",
+ "film": "out/teaser.mp4",
+ "files": {
+  "out/teaser.mp4": "9cbf381797c7da28a372a8491885f1a4bf56f679381eb15462239a33650d8c13"
+ }
+}

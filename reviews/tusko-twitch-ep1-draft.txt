@@ -1,0 +1,30 @@
+Model: gemini-3.5-flash
+
+Here is the quality review of the **"Tusko and Twitch: The Sunny Spot"** draft preview based on the frame plan and video assessment:
+
+---
+
+### Key Issues (Ranked by Severity)
+
+1. **Major Physics & Contact Errors (Floating / Clipping)** — *Highly Noticeable to Viewers*
+   * **00:22 – 00:25 (Beat B03b):** Twitch is suspended floating in mid-air in front of Tusko rather than landing on the ice floe or in the sunbeam.
+   * **00:33 – 00:35 (Beat B04b):** Tusko slides directly over the open water cutout on the edge of the ice floe without dipping, falling, or splashing into the water.
+   * **01:33 – 01:35 (Beat B09b):** Tusko lunges over the edge into the open water gap, hovering unnaturally in mid-air before snapping back onto the ice floe.
+
+2. **Visual Glitch / Asset Swap** — *Highly Noticeable to Viewers*
+   * **01:22 – 01:25 (Beat B08d–e):** When Twitch returns after being launched, a misplaced stretched fish 3D model flies across the sky and lands on the ice before popping into Twitch's character mesh.
+
+3. **Motion & Rigging Polish** — *Moderately Noticeable*
+   * **00:26 – 00:29 (Beat B03c):** When Tusko is stuck tail-up in the ice, his body pose lacks dynamic weight and secondary motion, looking stiff and locked in space.
+   * **01:14 – 01:18 (Beat B08b):** The spinning motion when Twitch chops Tusko suffers from linear interpolation, making the spin feel weightless rather than snappy.
+
+4. **Camera, Staging, & Story Readability** — *Pass*
+   * The comedic beat timing, camera framing, gag flow, and character expressiveness match the beat list well. The opening gag, snowball roll, kung-fu standoff, and back-to-back ending shove read clearly on screen.
+
+---
+
+### Overall Judgment
+
+The animation timing, character staging, and visual humor are strong and well-paced. However, due to prominent physics breaks (characters floating over open water/air) and an asset placeholder glitch (fish model swap at 01:22), these technical errors must be fixed before final rendering.
+
+VERDICT: FIX

@@ -1,0 +1,46 @@
+# The Banyan Deer (Wisdom Tales). Read by the Upload to YouTube button (video: banyan-deer).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: banyan-deer" (films/banyan-deer on branch
+# claude/project-thread-xiou06), run 47640307335; Gemini passed the film and both Shorts (round 1). The Upload ships that exact
+# build (uploads/banyan-deer.built.json, every sha256 checked). Made for the week of Dec 28 on Jaspreet's ask ("Create videos
+# for 2 more weeks", Dec 6, 2026), for Mon Dec 28, 6:30 PM IST. All ages, not made for kids.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The Banyan Deer | Wisdom Tales | A Jataka Story"
+description: |
+  A king who loved to hunt had two herds of deer shut inside his park. Each herd had a king of its own, golden from nose to tail, and those two the human king promised never to harm.
+
+  The hunt went on, and every day the panic hurt more deer than the arrows did. So the two deer kings made a hard bargain: one deer a day, chosen by lot, would walk to the block alone.
+
+  Then the lot fell on a doe who was carrying a fawn. Her own king would not change it. "The lot is the lot."
+
+  The other king told her to go home. In the morning the cook found a golden deer waiting at the block, the one deer in the park who had nothing to fear.
+
+  What he said to the king, and what he kept asking for after his own life was safe, is where the story really ends.
+
+  A Wisdom Tale for all ages about the people our fair rules fall on.
+
+  About the story: this is the Nigrodhamiga Jataka ("the Banyan Deer"), number 12 in the Jataka tales, the old Buddhist collection of stories of the Buddha's earlier lives; in it the Banyan Deer is the Buddha-to-be. In the old text the king grants safety step by step: to the two of them, to the deer of the park, to all deer, to all four-footed creatures, to the birds and to the fish. This film is a retelling in our own words, and its last two sentences are ours.
+
+  Wisdom Tales from Glow Films: wisdom stories from Zen, the Jatakas, the Sufi masters, the Mahabharata and beyond.
+
+  Music: "Nu Flute" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, the banyan deer, banyan deer story, jataka tales, jataka tales in english, nigrodhamiga jataka, deer king story, buddhist story, buddha stories, king of benares, compassion story, leadership story, indian wisdom story, animated short story, stories with meaning, moral stories for adults]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-28T18:30:00+05:30"    # Mon 28 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/banyan-deer.jpg          # from the reviewed build
+captions:
+  - {file: uploads/banyan-deer.en.srt, language: en, name: English}
+video:
+  build_once: uploads/banyan-deer.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 233.0
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: 2e9303c1ef283fb3343756cfc883c39d14df21dd67b6651e63b7279849c27662

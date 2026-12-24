@@ -1,0 +1,14 @@
+[
+ {"name": "K2", "model": "klein9", "width": 720, "height": 1280, "seed": 511,
+  "refs": ["films/achoo/frames/K1.jpg"],
+  "prompt": "Keep the same baby giraffe face, fur, brown patches, colours and style, the same sleeping baby meerkat lying on his head and the same fluffy tail running down his forehead to the tip of his nose. Change only: the background is now a bright blue sky with soft white clouds, with just the edge of an acacia treetop at the very bottom; his eyes are closed in a proud, happy smile, mouth closed. Cute, gentle, children's animated film."},
+ {"name": "H0", "model": "klein9", "width": 720, "height": 1280, "seed": 512,
+  "refs": ["films/achoo/frames/K1.jpg"],
+  "prompt": "Keep the same baby giraffe face, eyes, ears, pink cheeks, savanna background, light and style, and the same little meerkat lying asleep on his head. Change only: the giraffe has no brown patches at all, plain smooth cream-yellow fur; the sleeping meerkat now has small brown giraffe patches on her sandy fur; her tail is curled around her own body with the fluffy tip under her nose, so nothing touches his nose; his eyes are squeezed tightly shut and his mouth is closed. Cute, gentle, children's animated film."},
+ {"name": "G1", "model": "klein9", "width": 720, "height": 1280, "seed": 513,
+  "refs": ["films/achoo/frames/G0.jpg"],
+  "prompt": "Keep exactly the same picture, pose, framing, sky, baby giraffe face and sleeping baby meerkat. Change only: the giraffe has no brown patches at all, plain smooth cream-yellow fur on his face and neck; the meerkat's sandy fur now has about ten small brown giraffe patches; her tail is curled down around her own body with the fluffy tip under her nose. Cute, gentle, children's animated film."},
+ {"name": "I0b", "model": "klein9", "width": 720, "height": 1280, "seed": 514,
+  "refs": ["films/achoo/frames/c-wide-start.jpg", "films/achoo/frames/K1.jpg"],
+  "prompt": "Use the first picture for the scene, pose and framing, and the second picture for the giraffe's cute face, big round eyes and pink cheeks. Keep the same baby giraffe, savanna, acacia tree, light and style, and the same little meerkat lying asleep on his head. Change only: the giraffe has no brown patches at all, plain smooth cream-yellow fur; the sleeping meerkat on his head has small brown giraffe patches on her sandy fur. He tips his head down a little to look at his own bare chest, big worried round eyes, mouth closed. Cute, gentle, children's animated film."}
+]

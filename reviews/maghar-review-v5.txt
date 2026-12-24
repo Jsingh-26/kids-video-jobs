@@ -1,0 +1,34 @@
+Model: gemini-flash-latest
+
+Here is the review of the proxy cut:
+
+---
+
+### 1. Background Music
+* **Audibility:** The ambient/drone music bed is present throughout the entire film (00:00–02:35) under the voiceover. 
+* **Mix level:** The level is soft, calm, and contemplative, sitting unobtrusively beneath the narration without clashing or overpowering speech. On a phone speaker, it will sound subtle but clearly perceptible.
+
+### 2. On-Screen Text
+* **00:00–00:08** (*"Kashi: heaven..."*), **00:10–00:13** (*"The Last Journey to Maghar"*), **00:50–00:54** (*Hindi couplet*), and **02:21–02:30** (*End CTA*): 
+* All on-screen text wipes/fades in cleanly as plain handwriting. There are **no** extraneous slashes, cursor lines, or pen-tip strokes traveling ahead of the lettering.
+
+### 3. The Opening
+* **Flow:** The video starts cleanly and immediately at **00:00** with the hook animation (Kabir walking toward the Maghar signpost). There is **no** static title card or frozen thumbnail before the animation begins.
+
+### 4. Branding
+* **00:00–00:08:** *"Glow Films"* is displayed in a small, discreet font at the bottom center of the opening hook.
+* **02:21–02:35:** The outro displays only *"Stories of Kabir"*, the centered Kabir illustration, the *"Subscribe for more"* button, and the line *"Kabir gave it freely. Pass it on."* **No** *"Glow Films"* watermark or credit appears at the end.
+
+### 5. Closing Narration (from ~02:21)
+* **Exact words spoken:** *"For more stories of Kabir, subscribe. Kabir gave it freely. Pass it on."*
+* **Delivery & Editing:** 
+  * The inflection on *"subscribe"* properly resolves on a falling, conclusive tone rather than an unfinished rising inflection.
+  * There are no audible splices, clicks, jumps in room tone, or tonal shifts in the narrator’s voice across the edit.
+
+### 6. Issues & Observations
+* **02:01–02:02 (Audio Clip):** The sentence corresponding to line 12 (*"Today in Maghar, a samadhi and a tomb..."*) has its first syllable clipped. The narrator audibly starts abruptly on **"...day in Maghar"** instead of *"Today"* (or *"Even today"* from the script). The leading "To-" has been cut off by an edit point.
+
+---
+
+### Verdict
+**Needs one audio fix before upload:** Restore the clipped syllable at **02:01** so the line cleanly begins with *"Today in Maghar"* (or *"Even today in Maghar"*); otherwise, the visual pacing, branding, and mix are ready.

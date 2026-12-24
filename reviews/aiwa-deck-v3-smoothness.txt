@@ -1,0 +1,81 @@
+Model: gemini-3.8-flash
+
+Here is a thorough editorial review of the video with an emphasis on visual smoothness, pacing, framing consistency, and mobile legibility.
+
+---
+
+### 1. Intro Pacing & Readability (0:00 – 0:20)
+* **0:00.8 – 0:02.0 (Logo & Channel Title Card):**
+  * *Text:* “AI Workflows Academy” and subline “Build it once with AI. Run it for free.”
+  * *Screen time:* ~1.2 seconds.
+  * *Assessment:* **Too fast.** A first-time viewer (especially on mobile) cannot parse the brand name and the two-line value proposition in 1.2s while orienting to the audio. 
+  * *Recommendation:* Hold this title card for at least **2.5 to 3.0 seconds**.
+* **0:02.0 – 0:12.0 (Rapid Slide Teaser Montages):**
+  * In the first 10 seconds of narration, the video cuts 5 times through different slides (Slide grid at 0:02, Title slide at 0:03.5, Bar chart at 0:05.5, Scorecard at 0:07.5, Actions table at 0:09.5).
+  * Each slide is shown for only ~1.5–2.0s with jumping crop windows. A viewer cannot read the column headers, numbers, or action items. 
+  * *Recommendation:* Rather than 5 rapid jump cuts of different slides, stay on the full deck grid (0:02) and smoothly zoom into the key slide, or cut between maximum 2 representative slides with 3+ second holds.
+* **0:18.5 – 0:26.9 (Claude vs Script Workflow Diagram):**
+  * The animated logic diagram (“Claude makes deck” vs “Claude builds script that runs free”) moves smoothly, but the toggle transition between Week 1 and Week 4 happens slightly fast relative to the voiceover explaining "$0 / no AI runs". Giving the final script loop an extra 1.0s hold before cutting to Sheets would let the architecture register.
+
+---
+
+### 2. Screen Switches, Framing & Visual Inconsistencies
+* **Window Frame & Crop Jumping in LibreOffice (0:02 – 0:17 and 5:00 – 5:37):**
+  * At **0:02**, LibreOffice is shown inside an OS window container with a rounded drop-shadow card.
+  * At **0:03.5**, it hard-cuts to a zoomed-in, cropped slide view without window borders.
+  * At **0:09.5**, the window title bar and toolbar suddenly reappear, shifted to the left.
+  * At **0:11.8**, an X11/Linux-style classic UI modal ("Data Table") pops up over the chart.
+  * *Issue:* The viewport scale and UI framing constantly jump back and forth between windowed, full-bleed slide, and cropped canvas.
+* **Unintended Ghost/Superimposed Text at 5:18 – 5:21:**
+  * When transitioning from the Claude prompt to the LibreOffice column chart slide, the Claude prompt text remains visible as a semi-transparent ghost/opacity overlay directly on top of the bar chart for nearly 2 seconds before snapping away. This is an editing crossfade/layer stacking error that looks unpolished.
+* **Aspect Ratio & Scale Shifts in Google Sheets (0:27, 0:46, 1:12, 1:24, 2:37, 8:17):**
+  * At **0:27**, Google Sheets is shown zoomed into the header menu.
+  * At **0:46**, Sheets is shown at a different zoom factor (showing 30+ rows, small font).
+  * At **1:12**, it cuts to an entirely different window scaling.
+  * At **1:24**, the sheet is cropped tightly around columns A–G.
+  * *Issue:* Consecutive shots of the exact same spreadsheet shift between 100%, ~125%, and custom crops, creating visual disorientation.
+* **Apps Script Editor vs Modal Jumping (3:40 – 4:05):**
+  * At **3:40**, the code editor is viewed. At **3:54**, the dropdown menu "+ HTML" opens, and when switching to `DeckBuilder.html`, the zoom level and code font size visibly shift.
+
+---
+
+### 3. Pacing & Cut Placement
+* **Cut at 0:45.9 ("Let's build it"):** The transition to the Google Sheet at 0:47 occurs while the click sound and transition audio are still playing; it feels slightly clipped.
+* **Code Walkthrough Shots (2:00 – 2:25):** The BigQuery script (2:00) and the Drive CSV script (2:15) appear for 8–10 seconds with dense code. The narrator says "I'm not running this one today, but this is all the code it takes." Showing wall-to-wall code without visual callouts or a tinted highlight box makes the eye wander aimlessly.
+* **Claude Prompt Scrolling (2:47 – 3:20):** While the narrator reads items 1, 2, and 3, yellow highlights appear, which is great. However, at **3:22**, Claude's code output flashes on screen and is scrolled past before anyone can see the file tabs or structure.
+
+---
+
+### 4. Zoom and Motion Drift
+* **0:27 – 0:34 (Menu Click & Dialog):** The zoom on the "Reports -> Build Monday deck" menu is static, but when the download modal pops up at **0:30**, the modal text ("Done: Quillmoor_Outfitters_Weekly...") is tiny and unreadable on mobile screens because there is no punch-in zoom onto the confirmation dialog.
+* **1:48 – 1:56 (IMPORTRANGE formula):** The formula bar is zoomed in, but the cursor and tooltip suddenly snap position when clicking "Allow access". A smooth push-in onto the "Allow access" button would be much cleaner.
+* **6:20 – 6:27 & 6:36 – 6:42 (Charts):** The camera remains locked in wide view while pointing out specific bars and trends. Subtly zooming into the relevant data point (e.g., South region missing target) would guide viewer focus.
+
+---
+
+### 5. Labels, Highlights & Mobile Readability
+* **Yellow Subtitle / Lower-Third Pill:**
+  * The bottom center rounded caption bar (`LibreOffice Impress · the .pptx deck`, `Google Sheets · Sales tab`, `Chapter X...`) is well-placed, but occasionally yellow narration text overlays on top of light UI elements (e.g., at 1:40 on white sheet cells), reducing contrast.
+* **Code Font Legibility on Mobile:**
+  * In the Apps Script view (3:44–4:04) and Claude code blocks (1:18, 6:11, 7:35), the font size is too small for viewers watching on a smartphone (approx. 50% of typical YouTube traffic). Only desktop viewers can read the code variables.
+* **Yellow Highlighting Sync:**
+  * At **5:39 – 5:44**, the yellow highlight on the summary bullets jumps cleanly with the voiceover, which works very well. This same treatment should be applied to the Actions table (7:40) and Data Table entries (5:29).
+
+---
+
+### 6. Prioritized Top 10 Fix List
+
+1. **0:00.8 – 0:02.5 | Extend Brand Intro:** Hold the "AI Workflows Academy" title and tagline for **2.5s – 3.0s** (instead of 1.2s) so viewers have time to read the channel name and value prop.
+2. **5:18 – 5:21 | Remove Ghosted Prompt Overlay:** Fix the timeline layer error where the Claude prompt text remains semi-transparently burned over the LibreOffice chart slide. Use a clean 0.3s cut or cross-dissolve.
+3. **0:02 – 0:12 | Unify Slide Teaser Framing:** Standardize the viewport scale across the intro slides. Either crop all of them to standard 16:9 slide-only presentation mode or keep them all in the unified desktop app frame, eliminating the jarring jumps between UI borders and raw slides.
+4. **0:27 – 0:34 & 4:46 – 4:52 | Punch In on "Building Your Deck" Modal:** Add a 1.25x digital zoom punch-in centered on the dialog box showing the generated `.pptx` download notification so mobile viewers can read the file name.
+5. **0:46 – 1:35 | Lock Google Sheets Scaling:** Maintain a consistent zoom level (e.g., 125% or 150%) throughout the Google Sheets walkthrough so row heights, header fonts, and menus remain identical across shots.
+6. **3:40 – 4:05 | Enlarge Apps Script Code Display:** Scale the code editor viewport up 15–20% or zoom into the relevant script lines (`SETTINGS`, `openDeckBuilder`) so code lines are crisp on phone screens.
+7. **5:28 – 5:34 & 6:40 – 6:43 | Zoom In on Data Table Window:** When opening the "Data Table" inside LibreOffice to edit values, zoom in on the popup table so the viewer can clearly see the numbers changing from 33,670 to 45,000.
+8. **7:05 – 7:16 | Visual Differentiation (Picture vs Chart):** When comparing the static Scorecard picture vs the editable chart, add an animated callout box or subtle border highlight showing the drag handles on the image vs the native chart data table.
+9. **7:40 – 7:46 | Action List Highlight:** Punch in slightly on the red "Dec 4" overdue date in the table when the narrator emphasizes it, rather than keeping the entire slide at wide distance.
+10. **8:17 – 8:26 | Highlight New Rows:** In the "Next week" segment, add a brief highlight or flash over rows 51–54 when the 4 new rows appear so the audience immediately catches where the new data arrived.
+
+---
+
+### VERDICT: FIX

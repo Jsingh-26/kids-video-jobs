@@ -1,0 +1,34 @@
+# Is That So?, YouTube Short 2 (teaser2.mp4, ending "Subscribe for more"), Thu 24 Dec 2026, 6:30 PM IST (YouTube only
+# under the weekly cadence from Dec 14). Same build as uploads/is-that-so.yml (run 47634526153, Gemini passed).
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "He raised a child that was not his. Then the truth came out. #Shorts"
+description: |
+  A village blamed its old Zen master for a child that was not his. His good name was gone. He did not seem troubled. He raised the little one for a year.
+
+  Then the young mother could bear it no longer, and told the truth. Her parents hurried to the temple, bowed to the ground, and begged his forgiveness. "The child is not yours. May we take the little one home?"
+
+  Hakuin laid the child gently in the young mother's arms.
+
+  "Is that so?" he said. It was all he had said a year before, when they blamed him.
+
+  The same three words carried him through disgrace, and through honour.
+
+  A traditional Zen story about the master Hakuin (Japan, 18th century), retold in ink and watercolour in our own words. The full film is on the Glow Films channel.
+
+  Music: "Ishikari Lore" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, shorts, zen story, hakuin, is that so, glow films]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-24T18:30:00+05:30"    # Thu 24 Dec 2026, 6:30 PM IST
+made_for_kids: false
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+video:
+  build_once: uploads/is-that-so-short2.built.json
+expect:
+  duration_s: 56.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 6ce506913d54193edd63881f379202fdffd991cfa451e7de75cc9c090e958a86

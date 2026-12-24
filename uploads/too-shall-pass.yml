@@ -1,0 +1,40 @@
+# This Too Shall Pass (Wisdom Tales). Read by the Upload to YouTube button (video: too-shall-pass).
+# Drawn and finished on GitHub Actions by "Build + Gemini review: too-shall-pass" (films/too-shall-pass on branch
+# claude/project-thread-pqdsrx), run 47270502060; Gemini passed the film and all three Shorts (round 4, natural arms). The Upload
+# ships that exact build (uploads/too-shall-pass.built.json, every sha256 checked). okayed by Jaspreet Dec 4, 2026 ("Schedule all") for Fri Dec 11, 6:30 PM IST.
+# All ages, not made for kids, comments on.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "This Too Shall Pass | Wisdom Tales | A Sufi Story"
+description: |
+  A king of Persia has everything except a steady heart. A good day makes him proud. A bad day breaks him. So he asks an old dervish for a ring that will make a sad man glad, and a glad man sad.
+
+  The dervish brings him a ring of plain iron with four words cut inside the band: "This too shall pass."
+
+  Most tellings stop when the words comfort him. This one follows the ring to the harder day: the morning the king rides home in triumph, with a whole city shouting his name, and the same four words catch the sun. What the old man tells him that evening is the heart of the film.
+
+  A Wisdom Tale for all ages about the one sentence that is true on the worst day and on the best.
+
+  About the story: "This too shall pass" is a traditional Sufi tale from Persia, told in many versions. The saying is known in medieval Persian Sufi writing, and the story has travelled widely since; in some tellings the king is named, in others the ring is made by a jeweller or by the king's wise men. This film is a retelling in our own words.
+
+  Wisdom Tales from Glow Films: wisdom stories from the Jatakas, the Mahabharata and beyond.
+
+  Music: "Dhaka" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+tags: [wisdom tales, this too shall pass, this too shall pass story, the king and the ring, sufi story, sufi wisdom, persian story, persian folktale, dervish, story of the ring, animated short story, stories with meaning, moral stories for adults, impermanence]
+category_id: "1"
+language: en
+privacy: private
+publish_at: "2026-12-11T18:30:00+05:30"    # Fri 11 Dec 2026, 6:30 PM IST
+made_for_kids: false   # all ages, not made for kids, so comments can be on
+playlist_id: ""
+playlist_name: "Wisdom Tales"
+thumbnail: uploads/too-shall-pass.jpg          # from the reviewed build
+captions:
+  - {file: uploads/too-shall-pass.en.srt, language: en, name: English}
+video:
+  build_once: uploads/too-shall-pass.built.json   # no rebuild; the Upload downloads the reviewed build
+expect:
+  duration_s: 192.2
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true
+  sha256: b6c880cc84261f77e9aa33de25771dca3de56aa4a7cfc76140d013e14088b42e

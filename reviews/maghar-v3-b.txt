@@ -1,0 +1,55 @@
+Model: gemini-3.8-flash
+
+Here is an evaluation of the video against your criteria:
+
+### 1. Misplaced Drawings, Floating Parts, and Overlaps
+* **Floating Heads / Stems (00:26–00:28, 00:38–00:42, 01:12–01:24):** In several scenes, character heads and torso outlines appear before their bodies or limbs draw in, momentarily appearing as detached floating circles. While consistent with the progressive sketch style, it can momentarily look like detached floating elements.
+* **Floating Trail (00:33–00:37):** The dotted path Kabir walks from Kashi to Maghar is drawn floating high across the sky above his head rather than along the ground line.
+* **All other placements:** Anatomy, icons (e.g., the heart drawn accurately on the left chest at 00:47–00:49), and props (bed, flowers, shrines) align cleanly with no clipping or improper overlaps.
+
+---
+
+### 2. Visual Glitches, Flickers, and Crop Margins
+* **None.** The animations render smoothly with clean sketch-dissolve transitions. All key elements, drawings, and texts remain comfortably within the 9:16 safe area for mobile screens without clipping at the edges.
+
+---
+
+### 3. On-Screen Text Errors & Typos
+* **None.** 
+  * English text is grammatically correct and matches the voiceover ("Kashi: heaven.", "Maghar: a donkey's life.", "Kabir chose Maghar.", "The Last Journey to Maghar").
+  * The Hindi couplet at 00:50–00:53 (*"क्या काशी क्या ऊसर मगहर, / राम हृदय बस मोरा"*) is spelled correctly in standard Devanagari script.
+
+---
+
+### 4. Pronunciation & Voice Consistency
+* **Pronunciation:** Indian names and terms (*Kāshī*, *Magahar*, *Kabīr*, *Rām*, *Rahīm*, *Samādhī*) are pronounced clearly, naturally, and accurately.
+* **Voice continuity:** The narrator’s tone is steady, warm, and uniform throughout the recording, with no audible tone shifts or splicing artifacts between cuts.
+
+---
+
+### 5. Audio Levels & Mix
+* **None.** The vocal narration is mastered cleanly above the background bed. There are no sudden volume spikes, clipping, or unnatural dips.
+
+---
+
+### 6. Music & Tone
+* **Suitability:** The acoustic Indian instrumental (bamboo flute / *bansuri*, sitar, gentle percussion) is subdued, devotional, and matches the reflective, philosophical mood of the Kabir story.
+* **Ending:** The track resolves naturally with a gentle fade-out at the subscribe prompt without harsh cutoffs.
+
+---
+
+### 7. Audio-Visual Sync
+* **Alignment:** The animation cues are tightly synchronized with the spoken narrative:
+  * 00:00–00:08: Temple, donkey, and signpost reveal on cue with the opening three lines.
+  * 00:10–00:20: Varanasi ghats and temples build as the narrator speaks of the holy city.
+  * 00:45–00:49: The heart icon animates directly on the word *"heart"*.
+  * 01:05–01:10: The sheet covers the bed on *"pulled a white sheet over himself"*.
+  * 01:43–01:46: The sheet is lifted to reveal the heap of flowers right as the narrator says *"There was no body. Only a heap of fresh flowers."*
+  * 02:02–02:08: The Hindu *samadhi* and Islamic *mazar* draw side-by-side on cue.
+
+---
+
+### 8. Hook Assessment (Opening 3 Seconds)
+* **Viewer Retention:** **Strong.** 
+  * The opening 3 seconds present a stark paradox: *"Kashi: heaven. Maghar: a donkey's life."* followed immediately by *"Kabir chose Maghar."* 
+  * The minimal, charming pencil-sketch animation and immediate central conflict provide strong intrigue, well-suited to keep a Shorts/Reels viewer from swiping away.

@@ -1,0 +1,74 @@
+name: Render a film (free public runners)
+
+# One press renders the whole film: the film's parts run side by side on free 4-core runners (up to 20 at a
+# time). Each part is encrypted with render-key.txt before it leaves the runner, so the film stays private;
+# the private kids-video-jobs repo collects and opens the parts. Nothing to type: the default is the film
+# queued in queue.txt.
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: Film folder under films/ (blank = the film in queue.txt)
+        default: ""
+      test:
+        description: Tiny test render (a few frames, small) to check the farm works
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-${{ inputs.film }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      film: ${{ steps.p.outputs.film }}
+      parts: ${{ steps.p.outputs.parts }}
+      args: ${{ steps.p.outputs.args }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          FILM: ${{ inputs.film }}
+          TEST: ${{ inputs.test }}
+        run: |
+          film="${FILM:-$(grep -v '^#' queue.txt | head -1 | awk '{print $1}')}"
+          [ -n "$film" ] && [ -f "films/$film/render.json" ] || { echo "::error::No film '$film' with films/$film/render.json"; exit 1; }
+          cfg=$(python3 -c "import json,os;d=json.load(open('films/$film/render.json'));d=d['test'] if os.environ['TEST']=='true' else d;print(d['parts'], d.get('args',''))")
+          n="${cfg%% *}"; args="${cfg#* }"
+          echo "film=$film" >> "$GITHUB_OUTPUT"
+          echo "parts=$(python3 -c "print(list(range(1, $n + 1)))")" >> "$GITHUB_OUTPUT"
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "### Rendering $film in $n parts" >> "$GITHUB_STEP_SUMMARY"
+          # old encrypted parts of this film are replaced
+          for b in $(git ls-remote --heads origin "out/$film/*" | awk '{print $2}' | sed 's#refs/heads/##'); do
+            git push -q origin --delete "$b" || true
+          done
+  part:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender (bpy 5.3) with Mesa software GL for Eevee, and age
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y age ffmpeg libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libgles2 libglvnd0 libxkbcommon0 libsm6 libxi6 libxrender1 >/dev/null
+          pip -q install uv
+          uv venv -q -p 3.13 /tmp/venv
+          uv pip install -q -p /tmp/venv/bin/python bpy==5.3.0 numpy pillow
+      - name: Render, encrypt, push part ${{ matrix.part }}
+        env:
+          BPY_PYTHON: /tmp/venv/bin/python
+          PART_ARGS: ${{ needs.plan.outputs.args }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash run_part.sh "${{ needs.plan.outputs.film }}" "${{ matrix.part }}" "${{ strategy.job-total }}"

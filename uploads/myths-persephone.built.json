@@ -1,0 +1,11 @@
+{
+ "video": "myths-persephone",
+ "run_id": 49552994178,
+ "artifact": "persephone-for-review",
+ "built_at": "2026-12-15 13:37:46 UTC",
+ "source": "Build + Gemini review: persephone (checks passed; Gemini notes cleared)",
+ "film": "out/film.mp4",
+ "files": {
+  "out/film.mp4": "09f9abeb663d3c8b24b8101736510a0b057862f2b8d6d90952c35a7ce1d4bfc8"
+ }
+}

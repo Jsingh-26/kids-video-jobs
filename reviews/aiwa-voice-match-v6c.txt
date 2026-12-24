@@ -1,0 +1,12 @@
+Model: gemini-3.8-flash
+
+| file | score | difference |
+| --- | --- | --- |
+| ch03_a.mp3 | 4 | Higher pitch, faster tempo, and flatter delivery. |
+| ch03_b.mp3 | 6 | Slightly slower cadence with less natural warmth. |
+| ch08.mp3 | 7 | Slightly brighter tone and brisker pacing. |
+
+KEEP: None  
+REDO: ch03_a.mp3, ch03_b.mp3, ch08.mp3
+
+VERDICT: FIX

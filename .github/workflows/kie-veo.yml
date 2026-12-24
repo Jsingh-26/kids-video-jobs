@@ -1,0 +1,40 @@
+name: Veo clips (kie.ai, spends credits)
+run-name: "Veo clips: ${{ inputs.jobs }}"
+# Makes the clips listed in a jobs file with Veo 3.1 on kie.ai and saves them to branch renders/<name>.
+# SPENDS kie.ai credits (Veo 3.1 Lite: about 35 credits a 1080p clip). Started by Claude only on the owner's go-ahead.
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: jobs.json in this repo
+        required: true
+      name:
+        description: Saved to branch renders/<name>
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: kie-veo
+  cancel-in-progress: false
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the clips
+        env:
+          KIE_API_KEY: ${{ secrets.KIE_API || secrets.KIE_API_KEY }}
+        run: python3 tools/kie_veo.py "${{ inputs.jobs }}" /tmp/out || echo "::warning::some clips failed"
+      - name: Describe
+        run: |
+          for f in /tmp/out/*.mp4; do [ -f "$f" ] && ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,duration -of csv=p=0 "$f" | sed "s|^|$(basename $f): |"; done || true
+      - name: Save to branch renders/${{ inputs.name }}
+        run: |
+          ls /tmp/out/* >/dev/null 2>&1 || { echo "::error::nothing made"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "renders/${{ inputs.name }}"
+          git rm -rq --cached . && git clean -fdq -e .git
+          cp /tmp/out/* . && git add -A && git commit -qm "Veo clips: ${{ inputs.name }}"
+          git push -qf origin "renders/${{ inputs.name }}"

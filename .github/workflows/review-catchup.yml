@@ -1,0 +1,38 @@
+name: Review catch-up (after Gemini's daily reset)
+
+# Runs the Gemini reviews queued in reviews/pending.jsonl while every free model was out of quota.
+# Scheduled for 08:20 UTC (1:50 PM IST), just after the free tier resets at midnight Pacific.
+
+on:
+  schedule:
+    - cron: "20 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: review
+  cancel-in-progress: false
+
+jobs:
+  catchup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run queued reviews
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+        run: python3 tools/review_catchup.py
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d reviews ] && git add reviews || exit 0
+          git commit -m "Review catch-up" || exit 0
+          git pull --rebase
+          git push

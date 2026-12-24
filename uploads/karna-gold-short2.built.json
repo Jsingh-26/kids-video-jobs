@@ -1,0 +1,11 @@
+{
+ "video": "karna-gold-short2",
+ "run_id": 48278915912,
+ "artifact": "karna-gold-short2-captions-for-review",
+ "built_at": "2026-12-09 10:21 UTC",
+ "source": "Short 2 captions + Gemini review: karna-gold (Short 2 with word-for-word captions passed, captions round 3; trial on one Short on Jaspreet's ask, Dec 9, 2026: \"Try on one Short\"; the uncaptioned Short 2 of run 48268587938, sha256 b74b2a68dde5355b182f7faa90624e7b9aa269790426c381e8db35f62c37fd62, is replaced)",
+ "film": "out/teaser2.mp4",
+ "files": {
+  "out/teaser2.mp4": "362fab2ba7a442d005b3aee3d7624c9aa0db2987166b859c8fcb8ed5f8a6f107"
+ }
+}

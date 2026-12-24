@@ -1,0 +1,38 @@
+Model: gemini-flash-lite-latest
+
+Here is the review of the Short and the complete transcript:
+
+### Notes
+
+1) **Misplaced drawings**: None.
+2) **Glitches**: None.
+3) **On-screen text**:
+   - 0:00–0:08: Title and subtitle flash on screen for under 1.5 seconds each as the voiceover starts ("Kashi: heaven. Maghar: a donkey's life. Kabir chose Maghar.").
+   - 0:10–0:19: Title text overlaps the top edge of the drawing ("The Last Journey to Maghar").
+   - 0:50–1:00: Hindi couplet text flashes by too quickly (about 5 seconds total for 4 lines of poetry).
+4) **Voice**: None. All names (Kashi, Maghar, Kabir, Rahim, samadhi) are correctly and clearly pronounced by the calm, warm narrator.
+5) **Levels**: None. The voice-to-music balance is clean and steady.
+6) **Music**: Gentle folk flute melody with a soft tambura drone. No harsh or shrill moments.
+7) **Sync**: None. The line-drawing stroke animations match the spoken pacing well.
+8) **Detail**: The minimal line-drawing sketch style on textured parchment paper is deliberate and charming, fitting the folk-tale aesthetic; no scene looks unintentionally bare.
+
+---
+
+### Full Transcript
+
+[0:00] Kashi promised heaven. Maghar promised a donkey's life. Kabir chose Maghar.
+[0:10] In old Kashi, everyone believed one thing. Die here, in the holy city, and you go straight to heaven.
+[0:21] But die in Maghar, and you come back as a donkey.
+[0:26] So when Kabir grew very old, he did something no one could understand. He left Kashi, and walked to Maghar.
+[0:38] His friends begged him. Why would you throw heaven away?
+[0:44] Kabir only smiled. If God lives in my heart, what is Kashi, and what is Maghar? And if I die in Kashi just to win heaven, what credit is that to God?
+[1:02] In Maghar, Kabir lay down, pulled a white sheet over himself, and quietly left this world.
+[1:12] Then his followers began to argue. The Hindus said, he was ours, we will cremate him. The Muslims said, he was ours, we will bury him.
+[1:26] Voices rose. Hands reached for the sheet. Over the man who had sung, Hindus love Ram, Muslims love Rahim, and they fight each other to death, never knowing the secret.
+[1:42] Then someone lifted the sheet.
+[1:45] There was no body. Only a heap of fresh flowers.
+[1:51] Silence. The Hindus took half the flowers. The Muslims took the other half. Each honoured him in their own way.
+[2:02] Even today in Maghar, a samadhi and a tomb for Kabir stand side by side.
+[2:09] They had come so close to fighting over his body. And he had left them flowers.
+[2:16] What is Kashi, and what is Maghar?
+[2:21] For more stories of Kabir, subscribe to Stories Of Kabir. Kabir gave it freely. Pass it on.

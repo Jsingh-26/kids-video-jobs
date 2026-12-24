@@ -1,0 +1,45 @@
+Model: gemini-3.8-flash
+
+Here is the editorial review of the video cut against your criteria:
+
+### 1. Chapter Cards
+* **Timings & Pacing:** Each chapter card holds for ~2.4 seconds with a subtle transition and bottom progress track. This is just right—long enough to read comfortably on mobile without dragging the video’s momentum.
+* **Wording & Consistency:** Numbering and titles (Chapters 1–8) are clear, functional, and match the content of each segment.
+
+### 2. On-Screen Text & Captions
+* **Captions:** All spoken-word caption pills have been removed as requested. 
+* **Text Overlays:** The prompt highlights in yellow during Chapter 3 and Chapter 6 guide the eye directly to what Claude is reading/generating. 
+* **Labels:** Bottom-left app labels (*LibreOffice Impress*, *Google Sheets*, *Apps Script*, *Claude*) and the single teaser pill at 05:06 (*"Next video: Word, Excel and PDF in One Click"*) are unobtrusive and provide helpful context.
+
+### 3. Smoothness (Visuals & Cuts)
+* Screen transitions, cursor movements, and UI zooms are smooth and deliberate.
+* No abrupt cursor teleporting or jarring jump cuts during data entry and script paste sequences.
+
+### 4. Audio-Visual Sync
+* Excellent 1:1 match between spoken narration and UI actions (e.g., clicking *Extensions > Apps Script*, creating `DeckBuilder.html`, authorizing permissions, and reloading the sheet).
+* Highlight overlays in Claude prompts sync precisely with the voiceover.
+
+### 5. Narration Quality
+* **00:38 Audio Clip (Must Fix):** At the cut between beat `b04` and `b05` (~00:38.2), the first word **"Weekly"** is clipped at the head, audibly cutting in as *"...ly, monthly, whatever you rebuild..."*.
+* **08:43–09:08 (Next week & limits):** The narration is clear, natural, and well-paced. The two operational limits (*internet connection required for external slide library* and *Apps Script dependence on sheet column headers*) are stated plainly without hesitation or garbled speech.
+* **Closing:** Audio levels remain balanced through the outro.
+
+### 6. Video Ending
+* **09:41–09:50:** The narration finishes cleanly on *"For more workflows like this, subscribe."* at ~09:44.
+* The video holds on the final frame (card on left, clean open space on right) for ~6 seconds (09:44 to 09:50) before ending without an outro bumper. This provides the ideal 5–8 second window for YouTube end-screen cards.
+
+### 7. Follow-Along Accuracy & Privacy
+* **Privacy/PII:** Safe. "Quillmoor Outfitters" is clearly stated as fictional. The OAuth account selector at 04:33 uses a generic placeholder (*"Your Google account / the one that owns the Sheet"*), and task owners are generic first names without real emails or domains.
+* **Technical Accuracy:** Folder paths, code snippets, and script instructions are fully functional and reproducible.
+
+---
+
+### Prioritized Must-Fix List
+
+1. **[00:38] Fix clipped audio head on "Weekly":**
+   * **Issue:** Audio transition at 00:38 cuts off the start of the word "Weekly" (sounds like *"-ly, monthly"*).
+   * **Fix:** Open the audio track at beat `b05` (00:38.28), restore the head of the audio clip ~200–300 ms earlier, or crossfade slightly with room tone so the initial *"Week-"* syllable is fully audible.
+
+---
+
+VERDICT: FIX

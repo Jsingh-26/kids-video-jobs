@@ -1,0 +1,14 @@
+[
+ {"name": "c-wide-start", "model": "klein9", "width": 720, "height": 1280, "seed": 401,
+  "refs": ["films/achoo/frames/a-2s6.jpg"],
+  "prompt": "Same characters, same film style, fur, light and colours as this picture, but a new wide shot: the whole cute baby giraffe standing on golden savanna grass next to a flat-topped acacia tree, seen from head to hooves, all four legs on the ground, short normal neck, big round head facing the camera with big shiny eyes looking up with a bright idea, closed smiling mouth. The same tiny baby meerkat lies asleep on top of his head between his horns, her long tail with its fluffy tip hanging down onto his nose. Blue sky with soft white clouds. Vertical film still, 3D animated feature film like Ice Age. No text, no teeth."},
+ {"name": "h-wide-lowangle", "model": "klein9", "width": 720, "height": 1280, "seed": 402,
+  "refs": ["films/achoo/frames/a-6s3.jpg"],
+  "prompt": "Same baby giraffe, same film style, fur, light and colours as this picture, but a new wide low-angle shot from the grass: the whole small baby giraffe standing alone on golden savanna grass, nobody on his head, looking straight up at the empty blue sky with huge worried round eyes, ears drooping down, mouth closed. A flat-topped acacia tree to one side. Vertical film still, 3D animated feature film like Ice Age. No text, no teeth."},
+ {"name": "i-sky-closeup", "model": "klein9", "width": 720, "height": 1280, "seed": 403,
+  "refs": ["films/achoo/frames/a-6s3.jpg"],
+  "prompt": "Same baby giraffe face, same film style, fur and colours as this picture, but a new shot: close-up of his face high up in a bright blue sky with soft white clouds around, face tilted upward, huge hopeful round eyes looking up, mouth closed, nothing on his head. At the very top of the frame a tiny fluffy baby meerkat curled up asleep in a little ball is falling down toward his nose. Vertical film still, 3D animated feature film like Ice Age. No text, no teeth."},
+ {"name": "j-grass-twoshot", "model": "klein9", "width": 720, "height": 1280, "seed": 404,
+  "refs": ["films/achoo/frames/a-2s6.jpg"],
+  "prompt": "Same baby giraffe and same baby meerkat, same film style, fur, light and colours as this picture, but a new eye-level shot on the savanna grass: the baby giraffe lies down on his tummy with his head low near the ground on the left, and the tiny baby meerkat is curled up asleep on a soft grassy mound on the right, their noses close together. The giraffe looks at her lovingly with soft relieved eyes and a tiny closed smile. Golden afternoon light, acacia tree softly blurred behind. Vertical film still, 3D animated feature film like Ice Age. No text, no teeth."}
+]

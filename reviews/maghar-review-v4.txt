@@ -1,0 +1,55 @@
+Model: gemini-flash-lite-latest
+
+Here is the detailed review of the YouTube Short video "The Last Journey to Maghar":
+
+### 1. Music
+*   **Tone:** The background music is calm, soft, and stays in the background as intended. It does not draw attention or compete with the voice.
+*   **Silence check:** The music drops out as intended from 01:41 to 01:44.5, creating an effective moment of silence right when the sheet is lifted.
+
+### 2. Levels
+*   **Voice clarity:** The narrator's voice is clear, warm, and well-paced throughout.
+*   **Level jumps:** No obvious level jumps, pumping, or harsh transitions in the pauses.
+
+### 3. Visuals
+*   **Drawings & Text:** The hand-drawn line art matches the narrative pacing nicely. 
+*   **Glow Films tag:** The "Glow Films" text at the bottom centre appears correctly from 0.03 to 0.089 s, is legible, and is not cut off by the frame.
+*   **End card:** The end card reads "Stories of Kabir" with "Subscribe for more" written last, exactly matching the intended design without any spelling or framing issues.
+
+### 4. Pronunciation
+*   All names and places (*Kashi*, *Maghar*, *Kabir*, *Ram*, *Rahim*, *Raheem*) are pronounced correctly and match the script.
+
+### 5. Sync
+*   Drawings consistently appear in sync with the narration. No noticeable drift between the visual elements and the spoken words.
+
+---
+
+### Overall Verdict
+**Ready to upload.** (No priority fixes required).
+
+---
+
+### Full Transcript (with mm:ss timestamps)
+
+*   00:00 - Kashi: heaven. Maghar: a donkey's life. Kabir chose Maghar.
+*   00:10 - The Last Journey to Maghar
+*   00:10 - In old Kashi, everyone believed one thing.
+*   00:15 - Die here, in the holy city, and you go straight to heaven.
+*   00:21 - But die in the town of Maghar, and you will be born again as a donkey.
+*   00:26 - So when Kabir grew very old, he did something no one could understand.
+*   00:33 - He left Kashi, and walked to Maghar.
+*   00:38 - His friends begged him. Why would you throw heaven away?
+*   00:44 - Kabir only smiled. If God lives in my heart, what is Kashi, and what is Maghar?
+*   00:54 - And if I die in Kashi just to win heaven, what credit is that to God?
+*   01:01 - In Maghar, Kabir lay down, pulled a white sheet over himself, and quietly left this world.
+*   01:12 - Then his followers began to argue. The Hindus said, he was ours, we will cremate him.
+*   01:20 - The Muslims said, he was ours, we will bury him.
+*   01:25 - Voices rose. Hands reached for the sheet.
+*   01:30 - Over the man who had sung, Hindus love Ram, Muslims love Rahim,
+*   01:37 - and they fight each other to death, never knowing the secret.
+*   01:42 - Then someone lifted the sheet.
+*   01:45 - There was no body. Only a heap of fresh flowers.
+*   01:51 - Silence. The Hindus took half the flowers. The Muslims took the other half. Each honoured him in their own way.
+*   02:02 - Even today in Maghar, a samadhi and a tomb for Kabir stand side by side.
+*   02:09 - They had come so close to fighting over his body. And he had left them flowers.
+*   02:16 - What is Kashi, and what is Maghar?
+*   02:21 - For more stories of Kabir, subscribe to Stories of Kabir. Kabir gave it freely. Pass it on.

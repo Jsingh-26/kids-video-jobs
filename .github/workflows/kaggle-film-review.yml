@@ -1,0 +1,100 @@
+name: Review a Kaggle film (Gemini watches it)
+run-name: "Gemini review: ${{ inputs.video }}"
+
+# Builds the finished film exactly as the Upload button would (Kaggle output + films/<name>/build.sh,
+# from uploads/<name>.yml), then has Gemini watch it with films/<name>/review/prompt.txt and the
+# script and captions there. Uploads nothing to YouTube. The answer is saved as
+# reviews/<name>-kaggle.txt on main, and the finished film and thumbnail are kept with the run
+# (artifact "<name>-for-review", 14 days) so the person can download and watch the same file.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Name of uploads/<name>.yml (the film's Kaggle render must have finished)"
+        type: string
+        required: true
+        default: shiva-parvati
+      force:
+        description: "Ask Gemini again even if this exact file already passed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      VIDEO: ${{ inputs.video }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the name
+        run: |
+          case "$VIDEO" in (*[!a-z0-9-]*|"") echo "::error::video must be lowercase letters, digits, dashes"; exit 1;; esac
+          [ -f "uploads/$VIDEO.yml" ] || { echo "::error::uploads/$VIDEO.yml not found"; exit 1; }
+          [ -f "films/$VIDEO/review/prompt.txt" ] || { echo "::error::films/$VIDEO/review/prompt.txt not found"; exit 1; }
+          echo "Gemini review of the Kaggle render: $VIDEO" >> "$GITHUB_STEP_SUMMARY"
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null
+          pip install -q kaggle requests pyyaml numpy pillow
+      - name: Kaggle credentials
+        env:
+          KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the repository secret KAGGLE_KEY (your Kaggle API token)"; exit 1; fi
+          echo "KAGGLE_USERNAME=jsingh2602" >> "$GITHUB_ENV"
+          case "$KEY" in
+            KGAT_*) echo "KAGGLE_API_TOKEN=$KEY" >> "$GITHUB_ENV" ;;
+            *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
+          esac
+      - name: Build the film (Kaggle output + build script)
+        run: python3 tools/youtube_upload.py fetch
+      - name: Gemini watches it
+        id: review
+        env:
+          GEMINI_API_KEY: ${{ secrets.AISTUDIO_API_KEY }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          ctx=$(ls films/$VIDEO/review/*.txt films/$VIDEO/review/*.srt 2>/dev/null | grep -v '/prompt.txt$' | paste -sd' ')
+          set +e
+          python3 tools/review_video.py out/final.mp4 "films/$VIDEO/review/prompt.txt" "reviews/$VIDEO-kaggle.txt" $ctx
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ $rc -eq 75 ]; then
+            echo "Every free Gemini model is out of its daily limit (resets 1:30 PM IST). Run this again after the reset." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [ $rc -eq 0 ] || exit $rc
+          { echo; echo '```'; cat "reviews/$VIDEO-kaggle.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the film with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.video }}-for-review
+          path: |
+            out/final.mp4
+            uploads/${{ inputs.video }}.jpg
+            uploads/${{ inputs.video }}.en.srt
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Commit the review
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d reviews ] && git add reviews || exit 0
+          git commit -m "Review of the Kaggle render: $VIDEO" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 7))
+          done
+          exit 1
