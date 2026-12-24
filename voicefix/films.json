@@ -1,0 +1,23 @@
+{
+ "pom": {
+  "film": "pompeii",
+  "run": 50934499210,
+  "artifact": "pompeii-for-review",
+  "source_sha": "642d5940ca199ca418ce1c89997c8ad95229a5c3",
+  "old_sha256": "e3ffc4864978bdb782786efdffe7012376027d80b296b2ba13a70c0e1c0f14a6"
+ },
+ "osi": {
+  "film": "osiris",
+  "run": 51324069129,
+  "artifact": "osiris-for-review",
+  "source_sha": "342747a03b3b6b95f96a2e6fd3a38e865a7c0ba3",
+  "old_sha256": "1c87acfd0cdacada32e4163daaa8309442eb8f075cea6c601e4855909181a07f"
+ },
+ "rag": {
+  "film": "ragnarok",
+  "run": 50852032772,
+  "artifact": "ragnarok-for-review",
+  "source_sha": "f0005995fddaa9b5db135840aba5a98648666f22",
+  "old_sha256": "79b8a70f717bbdad77e8fd851b5a846d01d77bb40db1cbbd0bcc9ee7cfa32ab5"
+ }
+}
