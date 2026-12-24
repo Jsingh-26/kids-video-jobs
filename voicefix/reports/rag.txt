@@ -1,0 +1,30 @@
+run 51525152846
+PASS the old film is the exact uploaded build
+PASS rebuilt sound matches the old film (-37.8 dB difference, all of it AAC coding)
+PASS picture stream identical, byte for byte: b077dfbf022b940a
+{"programs": [], "stream_groups": [], "streams": [{"codec_name": "h264", "width": 1920, "height": 1080, "duration": "1171.375000", "nb_frames": "28113"}, {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "1171.380000", "nb_frames": "54910"}], "format": {"duration": "1171.380000"}}
+{"programs": [], "stream_groups": [], "streams": [{"codec_name": "h264", "width": 1920, "height": 1080, "duration": "1171.375000", "nb_frames": "28113"}, {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "1171.380000", "nb_frames": "54910"}], "format": {"duration": "1171.380000"}}
+PASS length unchanged: 1171.380000 -> 1171.380000 s
+PASS sound decodes without errors 
+PASS sound samples 56226816 -> 56226816
+PASS outside the corrected stretches the two films differ by -44.4 dB (inaudible coding noise; -240 = identical)
+     samples exactly equal outside: 69.59 %
+PASS no click at 1143.80 s (largest step 255, usual 4333)
+PASS no click at 1149.35 s (largest step 326, usual 246)
+     1143.80-1149.35 s: level old -17.3 dB, new -17.7 dB
+PASS no click at 1154.25 s (largest step 98, usual 550)
+PASS no click at 1156.55 s (largest step 3282, usual 1845)
+     1154.25-1156.55 s: level old -17.6 dB, new -19.6 dB
+PASS no click at 1156.25 s (largest step 237, usual 101)
+PASS no click at 1158.75 s (largest step 4278, usual 3060)
+     1156.25-1158.75 s: level old -17.4 dB, new -18.4 dB
+PASS no click at 14.05 s (largest step 72, usual 150)
+PASS no click at 25.85 s (largest step 1466, usual 1727)
+     14.05-25.85 s: level old -17.4 dB, new -17.3 dB
+PASS loudness (LUFS, range, peak) (-14.0, 2.6, -1.5) -> (-14.0, 2.6, -1.5)
+HEARD 1143.8 s: is on its wings, and the last words belong to the Cirrus, but now must I sink.
+HEARD 1154.2 s: No one she sinks from sight. He is left with the
+HEARD 1156.2 s: from sight, he is left with the knowledge and the story of the end.
+HEARD 14.1 s: death. She told him how Baldr would die and gave one hint of the end. In another poem, Asiris tells him the rest, the fire, the wolf, and nothing he can change. This film tells
+sha256 dc92f4d91c8e22f7be579a695ade6bbeac4df81a15182a6c35f7bbbf6a7f35ef  duration 1171.380000  size 290581101
+RESULT PASS
