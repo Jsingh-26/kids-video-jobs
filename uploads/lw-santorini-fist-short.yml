@@ -1,0 +1,39 @@
+# Lost Worlds, look-test Short: Santorini's ash cloud seen from Crete, made from moving clips we already had (Dec 24 2026). Goes out before its film, so no film is named.
+# The MP4 stays in the private repo (see the built.json). Captions are in the picture. Also posted as an Instagram Reel at the same time.
+# TO CHANGE THE SLOT: only publish_at below, and the Reel's time in vidIQ.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "You could measure this eruption with your fist #shorts"
+description: |
+  About three and a half thousand years ago, the island we now call Santorini erupted. From a beach on Crete, about 110 kilometres to the south, you couldn't have seen the island. It was below the horizon. (From higher ground, on a clear day, you can.) But the ash cloud was so tall that, at its highest, it would have stood about a fist and a half above the sea, measured with your own arm held out straight. And at first you would have heard nothing, because sound needs more than five minutes to travel that far.
+
+  How we worked it out: the column reached about 28 kilometres. From about 110 kilometres away that is about 14 degrees of sky, and a fist at arm's length, thumb side up, covers about 10. Sound covers about 20 kilometres a minute.
+
+  Source for the height: M. Myers, T. Druitt and others, "Evolution of magma decompression and discharge during a Plinian event (Late Bronze-Age eruption, Santorini) from multiple eruption-intensity proxies", Bulletin of Volcanology 83 (2021). Older studies put it higher, at about 36 kilometres.
+
+  The bay and the small island in the picture are meant to be there: geologists think that before this eruption, Santorini already had an older crater bay, probably with an island in it.
+
+  The scenes are AI-generated reconstructions, not real footage. Created with Grok. Narration: a synthetic voice (Google Gemini, voice "Iapetus") reading our own script.
+
+  Music: "Suonatore di Liuto" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+
+  #Santorini #BronzeAge #History
+tags: [santorini, thera, minoan eruption, volcano, crete, bronze age, history, lost worlds, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-24T21:30:00+05:30"
+made_for_kids: false
+contains_synthetic_media: true
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+captions: []
+video:
+  build_once: uploads/lw-santorini-fist-short.built.json
+expect:
+  duration_s: 51.8
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 24a3d4501f42a220d98a2112570df7c676bac538cf3c2ea173dadbdbb03f5330

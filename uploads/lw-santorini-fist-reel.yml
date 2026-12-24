@@ -1,0 +1,27 @@
+# Instagram Reel copy of lw-santorini-fist-short: uploaded UNLISTED (never public) only so vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Santorini's ash cloud, seen from Crete (Instagram Reel)"
+description: |
+  How big would this look from a hundred kilometres away?
+
+  About 3,500 years ago the island we now call Santorini erupted. From a beach on Crete you couldn't have seen the island, but the cloud would have stood about a fist and a half above the sea. Hold out your arm, thumb side of the fist up, and try it.
+
+  The scenes are AI-made reconstructions, created with Grok, and the voice is synthetic. Height of the cloud (about 28 km): Myers and others, Bulletin of Volcanology, 2021.
+
+  More films on YouTube: Glow Films
+  Music: "Suonatore di Liuto" Kevin MacLeod (incompetech.com), CC BY 4.0, creativecommons.org/licenses/by/4.0
+
+  #Santorini #Minoans #BronzeAge #Volcano #History
+category_id: "27"
+language: en
+privacy: unlisted
+made_for_kids: false
+contains_synthetic_media: true
+video:
+  build_once: uploads/lw-santorini-fist-reel.built.json
+expect:
+  duration_s: 51.8
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 24a3d4501f42a220d98a2112570df7c676bac538cf3c2ea173dadbdbb03f5330

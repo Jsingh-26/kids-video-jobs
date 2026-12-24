@@ -1,0 +1,15 @@
+{
+ "video": "lw-santorini-fist-short",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "c53ea1c49b946e6b3a16e9a4e8fee84501764369",
+  "path": "santorini-fist-short/voices/2-iapetus.mp4"
+ },
+ "built_at": "2026-12-24 13:10:00 UTC",
+ "source": "Short from Grok clips; facts checked against the cited source",
+ "film": "2-iapetus.mp4",
+ "files": {
+  "2-iapetus.mp4": "24a3d4501f42a220d98a2112570df7c676bac538cf3c2ea173dadbdbb03f5330"
+ }
+}
