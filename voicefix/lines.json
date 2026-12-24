@@ -1,77 +1,23 @@
 [
  {
-  "id": "pom49a",
-  "text": "Stop here for a moment, because this is the part of the story most people get wrong. It is nearly midnight; the eruption has been going for eleven hours, and most of those who will be found in the ash at Pompeii are still alive.",
+  "id": "pom94c",
+  "text": "For centuries, people lived in Pompeii's ruins; then came fields and vineyards on new soil. Digging began at Herculaneum in seventeen thirty-eight and at Pompeii ten years later, and it is not finished: a third of Pompeii is still under the ash.",
   "speeds": [
    0.85,
+   0.89
+  ]
+ },
+ {
+  "id": "pom94d",
+  "text": "People lived in Pompeii's ruins for centuries, until both sites lay lost under fields and vineyards on new soil. Digging began at Herculaneum in seventeen thirty-eight and at Pompeii ten years later, and it is not finished: a third of Pompeii is still under the ash.",
+  "speeds": [
    0.89,
    0.93
   ]
  },
  {
-  "id": "pom68old",
-  "text": "Most of the people the ash kept were on their feet and moving, carrying keys, coins and children, an hour's walk from safety. A still larger surge follows at about eight, and it travels much further than the town.",
-  "speeds": [
-   0.85
-  ]
- },
- {
-  "id": "pom68a",
-  "text": "Many of the people the ash kept were on their feet and moving, carrying keys, coins and children, an hour's walk from safety. A still larger surge follows at about eight, and it travels much further than the town.",
-  "speeds": [
-   0.85,
-   0.89,
-   0.93
-  ]
- },
- {
-  "id": "pom94a",
-  "text": "For centuries, people lived among Pompeii's ruins; then both sites were lost, under fields and vineyards on new soil. Digging began at Herculaneum in seventeen thirty-eight and at Pompeii ten years later, and it is not finished: a third of Pompeii is still under the ash.",
-  "speeds": [
-   0.85,
-   0.89,
-   0.93
-  ]
- },
- {
-  "id": "pom94b",
-  "text": "People lived in Pompeii's ruins for centuries; then both sites were lost, under fields and vineyards on new soil. Digging began at Herculaneum in seventeen thirty-eight and at Pompeii ten years later, and it is not finished: a third of Pompeii is still under the ash.",
-  "speeds": [
-   0.85,
-   0.89,
-   0.93
-  ]
- },
- {
-  "id": "osi12a",
-  "text": "And Plutarch is late. The oldest Egyptian hints of the death of Osiris are carved inside the pyramid of King [Unas](/ˈuːnas/) at Saqqara, about twenty-three fifty before Christ. From those walls to Plutarch is some twenty-four centuries: further than from Plutarch to us.",
-  "speeds": [
-   0.9,
-   0.94,
-   0.98
-  ]
- },
- {
-  "id": "osi12b",
-  "text": "And Plutarch is late. The oldest texts we have on the death of Osiris are carved inside the pyramid of King [Unas](/ˈuːnas/) at Saqqara, about twenty-three fifty before Christ. From those walls to Plutarch is some twenty-four centuries: further than from Plutarch to us.",
-  "speeds": [
-   0.9,
-   0.94,
-   0.98
-  ]
- },
- {
-  "id": "osi73a",
-  "text": "The oldest spells we have for becoming Osiris were carved for kings. By about two thousand before Christ, the same spells were painted on officials' coffins, and later anyone who could buy a papyrus was named in it as the Osiris, followed by their own name.",
-  "speeds": [
-   0.9,
-   0.94,
-   0.98
-  ]
- },
- {
-  "id": "osi73b",
-  "text": "The oldest such spells we have were carved for kings. By about two thousand before Christ, the same spells were painted on officials' coffins, and later anyone who could buy a papyrus was named in it as the Osiris, followed by their own name.",
+  "id": "osi73c",
+  "text": "The oldest spells for becoming Osiris were carved for kings. By about two thousand before Christ, the same spells were painted on officials' coffins, and later anyone who could buy a papyrus was named in it as the Osiris, followed by their own name.",
   "speeds": [
    0.9,
    0.94,
