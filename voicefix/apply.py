@@ -26,7 +26,7 @@ for f in sorted(glob.glob(f'voicefix/windows/{key}_*.flac')):
 os.makedirs(out, exist_ok=True); wav = out + '/mix_new.wav'; sf.write(wav, new, SR, subtype='PCM_16')
 film = out + '/film.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', old, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k',
-                '-shortest', '-movflags', '+faststart', film], check=True)
+                '-movflags', '+faststart', film], check=True)   # no -shortest: with a copied picture it trims the last 0.03 s of sound
 os.remove(wav)
 vh = lambda p: sh('ffmpeg', '-v', 'error', '-i', p, '-map', '0:v', '-c', 'copy', '-f', 'streamhash', '-hash', 'sha256', '-').stdout.strip()
 need(vh(old) == vh(film) and len(vh(film)) > 60, 'picture stream identical, byte for byte: ' + vh(film)[-16:])
