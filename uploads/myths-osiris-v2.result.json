@@ -1,0 +1,25 @@
+{
+ "video_id": "rrB_y7FUySI",
+ "url": "https://youtu.be/rrB_y7FUySI",
+ "title": "Isis and Osiris: The Whole Story of Egypt's Greatest Myth",
+ "privacy": "private",
+ "publish_at": "2026-12-27T21:30:00+05:30",
+ "altered_or_synthetic": false,
+ "uploaded_at": "2026-12-24T10:08:14+00:00",
+ "sha256": "87c73fc162559052a6c3b8cb2a1a9362468c8f4440306fa8e4e39c5d50390f52",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/myths-osiris-v2.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-27T16:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-27T16:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
