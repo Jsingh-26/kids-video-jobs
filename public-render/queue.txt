@@ -1,1 +1,0 @@
-# The film that "Render a film" renders when the box is left empty: <folder under films/>

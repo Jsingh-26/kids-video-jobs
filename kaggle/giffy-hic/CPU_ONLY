@@ -1,1 +1,0 @@
-The Giffy 3D render runs Eevee on the CPU (software GL), so Start Kaggle render pushes these notebooks without a GPU (no GPU hours used).
