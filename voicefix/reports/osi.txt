@@ -1,0 +1,22 @@
+run 51523144926
+PASS the old film is the exact uploaded build
+PASS rebuilt sound matches the old film (-37.1 dB difference, all of it AAC coding)
+PASS picture stream identical, byte for byte: 9c0ee8af30ae4bff
+{"programs": [], "stream_groups": [], "streams": [{"codec_name": "h264", "width": 1920, "height": 1080, "duration": "1371.625000", "nb_frames": "32919"}, {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "1371.660000", "nb_frames": "64298"}], "format": {"duration": "1371.660000"}}
+{"programs": [], "stream_groups": [], "streams": [{"codec_name": "h264", "width": 1920, "height": 1080, "duration": "1371.625000", "nb_frames": "32919"}, {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "1371.605000", "nb_frames": "64295"}], "format": {"duration": "1371.625000"}}
+FAIL length unchanged: 1371.660000 -> 1371.625000 s
+PASS sound decodes without errors 
+FAIL sound samples 65840128 -> 65837056
+PASS outside the corrected stretches the two films differ by -47.8 dB (inaudible coding noise; -240 = identical)
+     samples exactly equal outside: 88.72 %
+PASS no click at 1200.35 s (largest step 86, usual 2824)
+PASS no click at 1205.23 s (largest step 3821, usual 2594)
+     1200.35-1205.23 s: level old -17.9 dB, new -17.7 dB
+PASS no click at 176.70 s (largest step 3136, usual 1859)
+PASS no click at 186.85 s (largest step 2938, usual 1848)
+     176.70-186.85 s: level old -16.9 dB, new -16.7 dB
+PASS loudness (LUFS, range, peak) (-14.0, 2.5, -1.5) -> (-14.0, 2.5, -1.5)
+HEARD 1200.3 s: and reigns. The oldest spells for becoming Osiris were carved for kings by about 2000
+HEARD 176.7 s: Plutarch is late. The oldest Egyptian hints of the death of Osiris are carved inside the pyramid of King Unas at Saqqara, about 2350 before Christ, from those walls to
+sha256 3c513f575950fa3f62d7977e895abcf1b96de67c33ca8a39a22647ee6dd6cfab  duration 1371.625000  size 406434501
+RESULT FAIL: length unchanged: 1371.660000 -> 1371.625000 s; sound samples 65840128 -> 65837056
