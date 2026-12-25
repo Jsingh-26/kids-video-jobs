@@ -1,0 +1,21 @@
+{
+ "video_id": "qrgXoAupEWQ",
+ "url": "https://youtu.be/qrgXoAupEWQ",
+ "title": "Seeing Crete from 100 km away (Instagram Reel)",
+ "privacy": "unlisted",
+ "publish_at": null,
+ "altered_or_synthetic": true,
+ "uploaded_at": "2026-12-25T12:51:30+00:00",
+ "sha256": "375a58b220d49e4b03ea1dfcf2dedcba03b8d49774181056fa56313a3e485d26",
+ "steps": {
+  "made for kids check": "not made for kids, as sent",
+  "comments": "on",
+  "read back": "privacy unlisted, publish time none, made for kids no, comments on"
+ },
+ "read_back": {
+  "privacy": "unlisted",
+  "publish_at": null,
+  "made_for_kids": false,
+  "comments": "on"
+ }
+}
