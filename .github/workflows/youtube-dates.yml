@@ -1,15 +1,20 @@
 name: Change YouTube dates
-run-name: "${{ inputs.really_change && 'Change dates' || 'Dry run: change dates' }}"
+run-name: "${{ inputs.really_change && (inputs.cover && 'Set cover' || 'Change dates') || (inputs.cover && 'Dry run: cover' || 'Dry run: change dates') }}"
 
 # Moves or holds scheduled Glow Films videos, with the Upload button's own key. Run only after Jaspreet's yes in
 # chat to those videos and dates; a dry run first. It can't delete, upload or publish now (tools/youtube_dates.py).
+# Cover mode: puts our own cover on one Short that is already on YouTube and changes nothing else (tools/youtube_cover.py).
 on:
   workflow_dispatch:
     inputs:
       changes:
         description: "VIDEO_ID | title part | present date or held | new date or hold (IST, 2027-01-08 18:30); ;; between videos"
         type: string
-        required: true
+        default: ""
+      cover:
+        description: "Or a cover for one Short of ours: VIDEO_ID | title part | uploads/covers/NAME.jpg"
+        type: string
+        default: ""
       really_change:
         description: "Off: dry run, only prints the plan. On: changes YouTube"
         type: boolean
@@ -31,8 +36,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q requests pyyaml
       - name: Offline test
-        run: python3 tests/youtube-dates/test_dates.py
+        run: python3 tests/youtube-dates/test_dates.py && python3 tests/youtube-cover/test_cover.py
       - name: Dates
+        if: inputs.changes != '' || inputs.cover == ''
         env:
           CHANGES: ${{ inputs.changes }}
           REALLY_CHANGE: ${{ inputs.really_change }}
@@ -40,3 +46,12 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python3 tools/youtube_dates.py
+      - name: Cover
+        if: inputs.cover != ''
+        env:
+          COVER: ${{ inputs.cover }}
+          REALLY_CHANGE: ${{ inputs.really_change }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 tools/youtube_cover.py

@@ -62,6 +62,9 @@ repository settings.
   Any mismatch and nothing is changed. It can't delete, upload or publish now. If a video's altered-content
   answer was changed in Studio, correct `contains_synthetic_media` and `altered_or_synthetic` in its `uploads/`
   files first, because the tool sends the answer it finds there.
+  Its **cover** field puts our own cover on one Short that is already on YouTube and changes nothing else
+  (`tools/youtube_cover.py`): `VIDEO_ID | title part | uploads/covers/NAME.jpg`, upright 9:16, 2 MB at most, only
+  for a video uploaded from here; dry run unless **really change** is ticked.
 
 - **60 fps** (`tools/rife60.py`): RIFE 4.25 (MIT, free) makes 60 fps from 30 fps, as an MP4 or on a
   folder of frames rendered on even 60 fps numbers. Camera cuts are held, never morphed; the report lists
