@@ -1,0 +1,30 @@
+# Instagram Reel copy of lw-sailor-script-short: uploaded UNLISTED (never public) only so vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "The script nobody can read (Instagram Reel)"
+description: |
+  Nobody alive can read what these people wrote.
+
+  About 3,600 years ago they lived in a busy harbour town on Santorini, until the volcano buried it in ash. We call it Akrotiri, but that name belongs to the village next door.
+
+  They kept records on clay, in a kind of writing we call Linear A. Six inscribed pieces were found there in 1993, and nobody can read them yet.
+
+  What do you think was on those lists?
+
+  The scenes are computer-made reconstructions, and the view of Santorini today is an illustration. The signs on the broken pieces follow the real ones from Akrotiri.
+
+  More films on YouTube: Glow Films
+
+  #Minoans #LinearA #Santorini #BronzeAge #History
+category_id: "27"
+language: en
+privacy: unlisted
+made_for_kids: false
+contains_synthetic_media: true
+video:
+  build_once: uploads/lw-sailor-script-reel.built.json
+expect:
+  duration_s: 43.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: b3b53ca5b4403bc41ba3ba448ed501277f05c197cd0c0ca1961696ff8fdba93e

@@ -1,0 +1,37 @@
+# Lost Worlds Short: the unread script (Linear A) of the people of Akrotiri. Moving clips by a video model, the clay pieces in our own 3D (Dec 2026). No film is named.
+# The MP4 stays in the private repo (see the built.json). Captions are in the picture. Also posted as an Instagram Reel at the same time.
+# TO CHANGE THE SLOT: only publish_at below, and the Reel's time in vidIQ.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Nobody alive can read what these people wrote #shorts"
+description: |
+  About 3,600 years ago, people lived in a busy harbour town on the Greek island of Santorini. Then the island's volcano buried it in ash. Today we call the town Akrotiri, but that is the name of the modern village next door. What its own people called it, we can't say.
+
+  They did keep records. In 1993, archaeologists found six inscribed pieces of clay tablets there, inside a broken bathtub. The script is Linear A, used mostly on Crete. Nobody has deciphered it, and we don't even know which language it writes. The numbers are the exception: one piece ends with 46.
+
+  And most of the town is still in the ground. One archaeologist working there estimates that only about a tenth has been uncovered.
+
+  What is real and what is ours: the sailor, the ship, the town, the falling ash and the clay pieces are computer-made reconstructions, and the evening view of Santorini today is an illustration. None of it is real footage. The signs on the broken pieces follow the ones found at Akrotiri (THE 7, 8, 9 and 10); the black and white scale beside them is 5 cm long. The half-buried tablet at the end is imagined; its signs are copied from a tablet found at Hagia Triada on Crete (HT 13).
+
+  Sources: C. Boulotis, "The Linear A tablets from Akrotiri (THE 7-12): aspects of the economic life of the settlement", in C. Doumas (ed.), Akrotiri Thera: Thirty Years of Research 1967-1997 (2008). C. Palyvou, Akrotiri Thera: An Architecture of Affluence 3,500 Years Old (2005), on the name. Faculty of Classics, University of Cambridge, on Linear A. Hellenic Ministry of Culture, Ephorate of Antiquities of the Cyclades, on the port. Smithsonian Magazine, on how much has been dug.
+
+  Narration: a synthetic voice (Google Gemini, voice "Iapetus") reading our own script. Music: our own. Wind and voices far off: U.S. National Park Service (J. Job; J. Wei). The sea close by is an AI-made sound.
+
+  #Minoans #LinearA #History
+tags: [linear a, minoans, santorini, akrotiri, bronze age, undeciphered script, ancient writing, history, lost worlds, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-26T00:30:00+05:30"
+made_for_kids: false
+contains_synthetic_media: true
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+captions: []
+video:
+  build_once: uploads/lw-sailor-script-short.built.json
+expect:
+  duration_s: 43.0
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: b3b53ca5b4403bc41ba3ba448ed501277f05c197cd0c0ca1961696ff8fdba93e

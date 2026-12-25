@@ -1,0 +1,15 @@
+{
+ "video": "lw-sailor-script-reel",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "c1bfb247cec8e3b3507ff3053c3e9435a1147d96",
+  "path": "film-review/sailor-script/sailor-script.mp4"
+ },
+ "built_at": "2026-12-25 18:04:56 UTC",
+ "source": "Five moving clips by a video model, three clay shots in our own 3D; own music, library sounds",
+ "film": "sailor-script.mp4",
+ "files": {
+  "sailor-script.mp4": "b3b53ca5b4403bc41ba3ba448ed501277f05c197cd0c0ca1961696ff8fdba93e"
+ }
+}
