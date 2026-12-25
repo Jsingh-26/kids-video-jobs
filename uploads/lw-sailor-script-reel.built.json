@@ -3,13 +3,13 @@
  "run_id": 0,
  "private": {
   "repo": "Jsingh-26/glow-films-muse-render",
-  "ref": "f252d887effd4b6eb4f8703602b51d59cb66ae2a",
+  "ref": "47d5ff8f4befc0d86889f137949818c6d864e47f",
   "path": "film-review/sailor-script/sailor-script.mp4"
  },
- "built_at": "2026-12-25 18:19:37 UTC",
+ "built_at": "2026-12-25 18:53:44 UTC",
  "source": "Five moving clips by a video model, three clay shots in our own 3D; own music, library sounds",
  "film": "sailor-script.mp4",
  "files": {
-  "sailor-script.mp4": "f39b1897b7f7433f661b8da186c4234aa3a097924a722e6a319267e62e094c7c"
+  "sailor-script.mp4": "d4a063b2979fc6c8a0409a56dfdcc347fac004b0331decb76a00e424779bedf6"
  }
 }

@@ -21,12 +21,13 @@ tags: [linear a, minoans, santorini, akrotiri, bronze age, undeciphered script, 
 category_id: "27"
 language: en
 privacy: private
-publish_at: "2026-12-26T00:45:00+05:30"
+publish_at: "2026-12-26T01:15:00+05:30"
 made_for_kids: false
 contains_synthetic_media: true
 playlist_id: ""
 playlist_name: "Lost Worlds: Ancient Civilizations"
 captions: []
+thumbnail: uploads/lw-sailor-script-short.jpg   # our cover, 9:16. First test of a cover on a Short: a refusal is only reported, the upload stands
 video:
   build_once: uploads/lw-sailor-script-short.built.json
 expect:
@@ -34,4 +35,4 @@ expect:
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: f39b1897b7f7433f661b8da186c4234aa3a097924a722e6a319267e62e094c7c
+  sha256: d4a063b2979fc6c8a0409a56dfdcc347fac004b0331decb76a00e424779bedf6
