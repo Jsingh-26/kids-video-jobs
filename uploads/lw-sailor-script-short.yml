@@ -34,4 +34,4 @@ expect:
   tolerance_s: 1
   min_height: 1920
   has_audio: true
-  sha256: b3b53ca5b4403bc41ba3ba448ed501277f05c197cd0c0ca1961696ff8fdba93e
+  sha256: 794031e3b5b3bd82bded801126466ae2893bc6912517c5294a652780ccc1a838
