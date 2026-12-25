@@ -1,0 +1,24 @@
+{
+ "video_id": "c73pijudhQw",
+ "url": "https://youtu.be/c73pijudhQw",
+ "title": "Nobody alive can read what these people wrote #shorts",
+ "privacy": "private",
+ "publish_at": "2026-12-26T01:15:00+05:30",
+ "altered_or_synthetic": true,
+ "uploaded_at": "2026-12-25T18:57:46+00:00",
+ "sha256": "d4a063b2979fc6c8a0409a56dfdcc347fac004b0331decb76a00e424779bedf6",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-25T19:45:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-25T19:45:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
