@@ -249,9 +249,12 @@ def main():
         bad = check(i, videos.get(i['id']))
         if bad:
             problems.append(f'{i["id"]}: ' + '; '.join(bad) + '.')
-        title = videos[i['id']]['snippet']['title'] if i['id'] in videos else i['title']
+        v = videos.get(i['id'])
+        title = v['snippet']['title'] if v else i['title']
+        st = v['status'] if v else {}
+        on_yt = 'not found' if not v else show(date_of(st)) if st.get('privacyStatus') == 'private' else st.get('privacyStatus')
         ai = {True: 'Yes', False: 'No'}.get(i.get('ai'), '?')
-        rows.append(f'| {i["id"]} {title.replace("|", "/")} | {show(i["old"])} | {show(i["new"])} | {ai} '
+        rows.append(f'| {i["id"]} {title.replace("|", "/")} | {on_yt} | {show(i["new"])} | {ai} '
                     f'({i.get("ai_from", "not looked up")}) | {"STOP" if bad else "ok"} |')
     table = '\n'.join(rows)
     print(table)
