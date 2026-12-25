@@ -1,0 +1,28 @@
+# Instagram Reel copy of lw-crete-horizon-short: uploaded UNLISTED (never public) only so vidIQ can take it from its YouTube link and post it to Instagram (glowfilmsstudio) at the Short's slot.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Seeing Crete from 100 km away (Instagram Reel)"
+description: |
+  How can you see land 100 km away, when the horizon is only 5 km?
+
+  Between Santorini and Crete lie about 110 km of open sea. But Crete's highest mountain is 2,456 m tall, so on a very clear day its top shows above the horizon all the way from Santorini. That gave Bronze Age sailors something to steer by.
+
+  Try it on your next beach: find a far island and look for its shore. It's hidden below the horizon.
+
+  The scenes are computer-made reconstructions. The outline of Crete is real, from NASA height data. How the Minoans really steered, nobody knows for sure.
+
+  More films on YouTube: Glow Films
+
+  #Minoans #Crete #Santorini #BronzeAge #History
+category_id: "27"
+language: en
+privacy: unlisted
+made_for_kids: false
+contains_synthetic_media: true
+video:
+  build_once: uploads/lw-crete-horizon-reel.built.json
+expect:
+  duration_s: 41.1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 375a58b220d49e4b03ea1dfcf2dedcba03b8d49774181056fa56313a3e485d26

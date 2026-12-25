@@ -1,0 +1,37 @@
+# Lost Worlds Short: how a mountain on Crete shows above the horizon from Santorini. Every moving scene made in our own code (Dec 2026). No film is named.
+# The MP4 stays in the private repo (see the built.json). Captions are in the picture. Also posted as an Instagram Reel at the same time.
+# TO CHANGE THE SLOT: only publish_at below, and the Reel's time in vidIQ.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "How can you see land 100 km away, when the horizon is only 5 km? #shorts"
+description: |
+  Bronze Age ships crossed between Santorini and Crete, about 110 kilometres of open sea, long before the compass. On a very clear day they had something else: a mountain. Crete's highest peak, Psiloritis (Mount Ida), is 2,456 metres tall, and its top stands above the horizon as seen from Santorini.
+
+  How we worked it out: with your eyes a little under two metres above the water, the horizon is about 5 kilometres away. The top of a 2,456 metre mountain clears the horizon from as far as 190 kilometres. From Santorini it is about 137 kilometres away, so the lower 1,200 metres or so are hidden and the top 1,300 show, about as high in the sky as the full moon is wide. Most days are too hazy to see that far, so this works only in very clear air.
+
+  What we don't know: no Minoan text tells us how they steered. The mountain could show the way; they may also have used the sun, the stars, the wind and the swell.
+
+  The outline of Crete in the picture is the real one, drawn from measured heights, and its size in the picture is right for its distance, seen through a long lens. The crossing is shown as one evening, one night and the next morning; how long it really took depended on the wind. The ship follows the ship painting from Akrotiri on Santorini; its size is our estimate.
+
+  Sources: S. Manning and L. Hulin, "Maritime commerce and geographies of mobility in the Late Bronze Age of the eastern Mediterranean: problematisations", on land being in sight almost everywhere in the Aegean in good weather. D. Howitt-Marshall and C. Runnels, "Middle Pleistocene sea-crossings in the eastern Mediterranean?", Journal of Anthropological Archaeology 42 (2016), on steering by landmarks and on haze. Land heights: NASA SRTM.
+
+  The scenes are computer-made reconstructions, not real footage. Narration: a synthetic voice (Google Gemini, voice "Iapetus") reading our own script. Music and boat sounds: our own. Wind: U.S. National Park Service (J. Job). The sea close by is an AI-made sound.
+
+  #Minoans #BronzeAge #History
+tags: [minoans, crete, santorini, bronze age, ancient ships, navigation, horizon, history, lost worlds, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-25T21:30:00+05:30"
+made_for_kids: false
+contains_synthetic_media: true
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+captions: []
+video:
+  build_once: uploads/lw-crete-horizon-short.built.json
+expect:
+  duration_s: 41.1
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: 375a58b220d49e4b03ea1dfcf2dedcba03b8d49774181056fa56313a3e485d26

@@ -1,0 +1,15 @@
+{
+ "video": "lw-crete-horizon-short",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "ef94099cadff41e98389c0d348bbbebec270b55b",
+  "path": "film-review/crete-horizon/crete-horizon.mp4"
+ },
+ "built_at": "2026-12-25 12:35:29 UTC",
+ "source": "Every scene made in our own code (sea, sky, ship, real outline of Crete); own music and sound; okayed by Jaspreet Dec 25",
+ "film": "crete-horizon.mp4",
+ "files": {
+  "crete-horizon.mp4": "375a58b220d49e4b03ea1dfcf2dedcba03b8d49774181056fa56313a3e485d26"
+ }
+}
