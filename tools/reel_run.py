@@ -40,13 +40,30 @@ def prepare(dry=False):
     if dry: return print('DRY: no container made')
     d=tool('INSTAGRAM_POST_IG_USER_MEDIA',{'ig_user_id':'me','media_type':'REELS','video_file':{'name':f'{NAME}.mp4','mimetype':'video/mp4','s3key':u['s3key']},'cover_url':R['cover_url'],'caption':R['caption'],'share_to_feed':True,'is_ai_generated':True},IG)
     json.dump({'id':d['id']},open(STATE,'w')); print('CONTAINER',d['id'])
-def publish():
+def publish(cid=None):
     if now()<slot: raise SystemExit(f'STOP: too early, slot {slot}, now {now()}')
     if posted(): raise SystemExit('STOP: already on Instagram: '+posted()[0]['permalink'])
-    cid=json.load(open(STATE))['id']; s=tool('INSTAGRAM_GET_POST_STATUS',{'creation_id':cid},IG)
+    if not cid:
+        if not os.path.exists(STATE): raise SystemExit('STOP: no container kept here. Give its number: publish("..."), or run prepare() again')
+        cid=json.load(open(STATE))['id']
+    s=tool('INSTAGRAM_GET_POST_STATUS',{'creation_id':cid},IG)
     if s.get('status_code')!='FINISHED': raise SystemExit('NOT READY, try publish() again in a minute: '+str(s)[:200])
-    os.rename(STATE,STATE+'.used')            # one publish call per container, whatever its answer
+    if os.path.exists(STATE): os.rename(STATE,STATE+'.used')            # one publish call per container, whatever its answer
     with contextlib.redirect_stdout(io.StringIO()): r,e=run_composio_tool('INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH',{'ig_user_id':'me','creation_id':cid,'max_wait_seconds':60},account=IG)
     print('publish answer',str(e or r)[:200]); time.sleep(15); check()
 def check():
     x=posted(); print('ON INSTAGRAM' if len(x)==1 else f'{len(x)} FOUND',[(i['permalink'],i['timestamp'],i['is_ai_generated'],i['caption'].strip()==R['caption'].strip()) for i in x])
+def public():
+    c=requests.get('https://www.youtube.com/oembed',params={'url':'https://www.youtube.com/watch?v='+R['youtube'],'format':'json'},timeout=30).status_code
+    print('Short is public' if c==200 else f'Short is NOT public yet ({c})'); return c==200
+def cover(really=False):
+    if not R['cover_entry']: return print('this Short already has its cover')
+    if really and not public(): raise SystemExit('STOP: a cover sent before the Short is public is lost')
+    W={'owner':'Jsingh-26','repo':'kids-video-jobs'}; BR='claude/project-thread-8ak3tv'
+    runs=lambda: tool('GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY',{**W,'branch':BR,'per_page':10},GH)['workflow_runs']
+    old={x['id'] for x in runs()}; n=[]
+    tool('GITHUB_CREATE_A_WORKFLOW_DISPATCH_EVENT',{**W,'workflow_id':'youtube-dates.yml','ref':BR,'inputs':json.dumps({'cover':R['cover_entry'],'really_change':'true' if really else 'false'})},GH)
+    for _ in range(30):
+        time.sleep(5); n=[x for x in runs() if x['id'] not in old]
+        if n and n[0]['status']=='completed': break
+    print([(x['display_title'],x['status'],x['conclusion'],x['html_url']) for x in n])
