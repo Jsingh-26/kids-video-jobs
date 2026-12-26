@@ -49,9 +49,8 @@ jobs:
             *) echo "No Short on $day, nothing to do."; exit 0 ;;
           esac
           echo "cover=$c" >> "$GITHUB_OUTPUT"
-          id="${c%% *}"
-          for v in "$id" CgCzasd5uPw; do echo "public check $v: $(curl -s -o /dev/null -w '%{http_code}' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$v")"; done
           [ -n "$TRY" ] && exit 0
+          id="${c%% *}"
           for i in 1 2 3 4 5 6; do   # the cover keeps its upright shape only once the Short is public
             [ "$(curl -s -o /dev/null -w '%{http_code}' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id")" = 200 ] && exit 0
             sleep 60
