@@ -1,0 +1,38 @@
+# Lost Worlds Short: the beds left outside in Akrotiri, one camera move through our own 3D town (Dec 2026). It ends on the Minoans film's card.
+# The MP4 stays in the private repo (see the built.json). Captions are in the picture. Also posted as an Instagram Reel at the same time.
+# TO CHANGE THE SLOT: only publish_at below, and the Reel's time in vidIQ.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Why were beds left outside for 3,600 years? #shorts"
+description: |
+  Akrotiri was a Bronze Age town on the island of Santorini. About 3,600 years ago an earthquake damaged it. People cleared the rubble, began repairs and carried beds out of the damaged houses, piled ready to take away. Then the volcano erupted and buried the town under metres of ash and pumice.
+
+  How we know about the beds: the wood rotted away, but it left hollows in the packed ash. Archaeologists poured plaster into the hollows, and the shapes of the beds came back.
+
+  What we don't know: in the part uncovered so far, nobody caught by the eruption has been found. Only a part of the town has been dug, and whether everyone got off the island is still argued about.
+
+  What you see is a computer-made reconstruction, not real footage. The two and three storey houses with timber, dark and red stone and big windows upstairs are based on what was found at Akrotiri. The loom is our own rebuilding; only the clay weights were found. The exact look of the beds, the way they are stacked here and the layout of the square are our own estimate.
+
+  Sources: Museum of Prehistoric Thera (Latsis Foundation), on the beds and the plaster casts. Akrotiri site page, Ephorate of Antiquities of Cyclades, Greek Ministry of Culture. Aegean Prehistoric Archaeology, Lesson 17, Dartmouth College. "Akrotiri", C. Doumas interviewed, Current World Archaeology 93 (2019).
+
+  Narration: a synthetic voice (Google Gemini, voice "Iapetus") reading our own script. Music: our own. Wind: U.S. National Park Service (J. Job). The sea is an AI-made sound.
+
+  #Akrotiri #BronzeAge #History
+tags: [akrotiri, santorini, bronze age, archaeology, ancient town, volcano, thera, history, lost worlds, shorts]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-26T20:00:00+05:30"
+made_for_kids: false
+contains_synthetic_media: true
+thumbnail: uploads/lw-town-beds-short.jpg
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+captions: []
+video:
+  build_once: uploads/lw-town-beds-short.built.json
+expect:
+  duration_s: 29.2
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: a22e695b7460c29e9dc2b22a204d000a2105d362ceceec3f2525ea09af80779e

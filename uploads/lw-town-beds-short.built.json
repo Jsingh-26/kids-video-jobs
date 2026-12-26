@@ -1,0 +1,15 @@
+{
+ "video": "lw-town-beds-short",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "230e6ae062ecc9fc571f9bbc82ca1c51ad4950b8",
+  "path": "film-review/town-beds/town-beds.mp4"
+ },
+ "built_at": "2026-12-26 10:35:55 UTC",
+ "source": "One place built and filmed in our own 3D code; own music; okayed by Jaspreet, Dec 26",
+ "film": "town-beds.mp4",
+ "files": {
+  "town-beds.mp4": "a22e695b7460c29e9dc2b22a204d000a2105d362ceceec3f2525ea09af80779e"
+ }
+}
