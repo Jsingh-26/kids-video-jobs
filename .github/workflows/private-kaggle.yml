@@ -12,7 +12,7 @@ on:
         description: "Job folder (leave as it is)"
         type: string
         required: true
-        default: town-test
+        default: film-1
       dry_run:
         description: "Only check that everything is there; starts nothing"
         type: boolean
@@ -68,6 +68,10 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: |
           cd "$RUNNER_TEMP/job"; DS="$KAGGLE_USERNAME/gf-$JOB-data"; KN="$KAGGLE_USERNAME/gf-$JOB"
+          # still drawing, or finished but not brought back yet (a press can run out of time while Kaggle has a queue): only fetch it
+          if kaggle kernels status "$KN" 2>/dev/null | grep -qiE "queued|running|complete" && ! curl -sf "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/refs/heads/private-out/$JOB/parts.txt" > /dev/null; then
+            echo "Already at Kaggle from an earlier press: bringing it back instead of starting again" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           # a few large parts: Kaggle answers with an error when a new dataset has hundreds of files
           mkdir up; tar -C data -cf - . | split -b 200m -d -a 3 --additional-suffix=.bin - up/pack-; ls -s --block-size=M up
           printf '{"id":"%s","title":"gf-%s-data","licenses":[{"name":"other"}]}' "$DS" "$JOB" > up/dataset-metadata.json
@@ -92,12 +96,12 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: |
           KN="$KAGGLE_USERNAME/gf-$JOB"; sleep 90
-          for i in $(seq 1 200); do
+          for i in $(seq 1 212); do
             s=$(kaggle kernels status "$KN" 2>/dev/null | tr 'A-Z' 'a-z')
             case "$s" in (*complete*) echo done; exit 0;; (*error*|*cancel*) echo "stopped: it still brings back what is there"; exit 0;; esac
             sleep 90
           done
-          echo "::error::Still running after 5 hours"; exit 1
+          echo "::error::Not finished yet. Kaggle goes on with it; press Run workflow again later, it then only brings the result back"; exit 1
       - name: Bring the result back, locked
         if: ${{ !inputs.dry_run }}
         run: |
@@ -105,8 +109,14 @@ jobs:
           [ "$(ls "$RUNNER_TEMP/out" | wc -l)" -gt 0 ] || { echo "::error::No result came back"; exit 1; }
           mkdir -p "$RUNNER_TEMP/back"; cd "$RUNNER_TEMP/back"
           tar -C "$RUNNER_TEMP/out" -czf - . | openssl cms -encrypt -binary -stream -aes256 -outform DER -out all.cms "$RUNNER_TEMP/job/lock.pem"
+          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/job/up" "$RUNNER_TEMP/job/data"
           split -b 90m -d -a 3 all.cms part. && rm all.cms
           git init -q -b "private-out/$JOB"; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add . && git commit -qm "Result of $JOB, locked"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "private-out/$JOB"
+          # in pieces: one push may hold 2 GB at most
+          to="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"; n=0
+          for f in part.*; do
+            git add "$f"; n=$((n+1))
+            if [ $((n % 12)) = 0 ]; then git commit -qm "Result of $JOB, locked"; git push -qf "$to" "private-out/$JOB"; fi
+          done
+          ls part.* | wc -l > parts.txt; git add . && git commit -qm "Result of $JOB, locked, all $(cat parts.txt) parts"; git push -qf "$to" "private-out/$JOB"
           echo "Result: $(du -sm . | cut -f1) MB, back and locked." >> "$GITHUB_STEP_SUMMARY"
