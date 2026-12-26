@@ -1,0 +1,107 @@
+name: Private Kaggle job
+run-name: "Private Kaggle job: ${{ inputs.job }}"
+
+# Runs one job folder of the PRIVATE repo as a private Kaggle notebook. Nothing of the job is in this
+# public repo: its code and data are read with the read-only key, go to Kaggle as a private dataset and a
+# private notebook, and the result comes back locked (only the holder of the job's own key can open it)
+# on branch private-out/<job>. Started only by a person pressing Run workflow; nothing needs typing.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job folder (leave as it is)"
+        type: string
+        required: true
+        default: town-test
+      dry_run:
+        description: "Only check that everything is there; starts nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: private-kaggle-${{ inputs.job }}
+  cancel-in-progress: false
+
+env:
+  PRIVATE: Jsingh-26/glow-films-muse-render
+  PRIVATE_REF: claude/project-thread-r98jmv
+  KAGGLE_USERNAME: jsingh2602
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      JOB: ${{ inputs.job }}
+    steps:
+      - name: Check the name
+        run: case "$JOB" in (*[!a-z0-9-]*|""|-*) echo "::error::lowercase letters, digits and dashes only"; exit 1;; esac
+      - name: Fetch the job from the private repo
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_READ_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::The secret PRIVATE_READ_TOKEN is missing"; exit 1; }
+          cd "$RUNNER_TEMP"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' clone -q --depth 1 --filter=blob:none --sparse -b "$PRIVATE_REF" "https://github.com/$PRIVATE" p > clone.log 2>&1 || { echo "::error::The private repo could not be read"; exit 1; }
+          cd p
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' sparse-checkout set --no-cone "/kaggle-jobs/$JOB/" > /dev/null 2>&1
+          [ -f "kaggle-jobs/$JOB/kernel.py" ] || { echo "::error::No such job"; exit 1; }
+          mv "kaggle-jobs/$JOB" ../job; cd ../job
+          for f in kernel.py lock.pem gpu.txt; do [ -s "$f" ] || { echo "::error::$f is missing"; exit 1; }; done
+          echo "Files: $(ls data | wc -l), $(du -sm data | cut -f1) MB"
+          [ "$(ls data | wc -l)" -gt 0 ]
+          openssl x509 -in lock.pem -noout
+      - name: Kaggle credentials
+        env:
+          KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::The secret KAGGLE_KEY is missing"; exit 1; }
+          case "$KEY" in
+            KGAT_*) echo "KAGGLE_API_TOKEN=$KEY" >> "$GITHUB_ENV" ;;
+            *) echo "KAGGLE_KEY=$KEY" >> "$GITHUB_ENV" ;;
+          esac
+          pip install -q kaggle
+      - name: Send it to Kaggle, private
+        if: ${{ !inputs.dry_run }}
+        run: |
+          cd "$RUNNER_TEMP/job"; DS="$KAGGLE_USERNAME/gf-$JOB-data"; KN="$KAGGLE_USERNAME/gf-$JOB"
+          printf '{"id":"%s","title":"gf-%s-data","licenses":[{"name":"other"}]}' "$DS" "$JOB" > data/dataset-metadata.json
+          if kaggle datasets status "$DS" 2>/dev/null | grep -qi ready; then
+            kaggle datasets version -p data -m "again" > ds.log 2>&1 || { tail -c 400 ds.log; exit 1; }
+          else
+            kaggle datasets create -p data > ds.log 2>&1 || { tail -c 400 ds.log; exit 1; }   # private unless --public is given
+          fi
+          sleep 60
+          for i in $(seq 1 60); do kaggle datasets status "$DS" 2>/dev/null | grep -qi ready && break; sleep 20; done
+          kaggle datasets status "$DS" | grep -qi ready || { echo "::error::Kaggle did not finish taking the files in"; exit 1; }
+          GPU=$(tr -d ' \n' < gpu.txt); mkdir -p kn; cp kernel.py kn/kernel.py
+          printf '{"id":"%s","title":"gf-%s","code_file":"kernel.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_internet":true,"dataset_sources":["%s"],"competition_sources":[],"kernel_sources":[],"model_sources":[],"machine_shape":"%s"}' "$KN" "$JOB" "$GPU" "$DS" "$([ "$GPU" = true ] && echo NvidiaTeslaT4)" > kn/kernel-metadata.json
+          ACC=""; if [ "$GPU" = true ] && kaggle kernels push --help 2>&1 | grep -q accelerator; then ACC="--accelerator NvidiaTeslaT4"; fi
+          kaggle kernels push -p kn $ACC > kn.log 2>&1 || true
+          grep -qi "successfully" kn.log || { tail -c 400 kn.log; exit 1; }
+          echo "Started." >> "$GITHUB_STEP_SUMMARY"
+      - name: Wait for it
+        if: ${{ !inputs.dry_run }}
+        run: |
+          KN="$KAGGLE_USERNAME/gf-$JOB"; sleep 90
+          for i in $(seq 1 200); do
+            s=$(kaggle kernels status "$KN" 2>/dev/null | tr 'A-Z' 'a-z')
+            case "$s" in (*complete*) echo done; exit 0;; (*error*|*cancel*) echo "stopped: it still brings back what is there"; exit 0;; esac
+            sleep 90
+          done
+          echo "::error::Still running after 5 hours"; exit 1
+      - name: Bring the result back, locked
+        if: ${{ !inputs.dry_run }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; kaggle kernels output "$KAGGLE_USERNAME/gf-$JOB" -p "$RUNNER_TEMP/out" > /dev/null 2>&1 || true
+          [ "$(ls "$RUNNER_TEMP/out" | wc -l)" -gt 0 ] || { echo "::error::No result came back"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/back"; cd "$RUNNER_TEMP/back"
+          tar -C "$RUNNER_TEMP/out" -czf - . | openssl cms -encrypt -binary -stream -aes256 -outform DER -out all.cms "$RUNNER_TEMP/job/lock.pem"
+          split -b 90m -d -a 3 all.cms part. && rm all.cms
+          git init -q -b "private-out/$JOB"; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Result of $JOB, locked"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "private-out/$JOB"
+          echo "Result: $(du -sm . | cut -f1) MB, back and locked." >> "$GITHUB_STEP_SUMMARY"
