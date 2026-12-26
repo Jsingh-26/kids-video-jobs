@@ -29,6 +29,7 @@ c.yt.ROOT = tmp
 c.WAITS = (0, 0)
 os.environ.pop('GITHUB_STEP_SUMMARY', None)
 VIDEO = {'id': A, 'snippet': {'channelId': c.yt.GLOW_FILMS, 'title': 'The Fist', 'description': 'text', 'tags': ['t']},
+         'contentDetails': {'duration': 'PT52S'},
          'status': {'privacyStatus': 'public', 'license': 'youtube', 'madeForKids': False}}
 
 
@@ -91,6 +92,11 @@ assert not code and len(writes) == 1 and writes[0] == open(tmp + '/uploads/cover
 stops(vid='BBBBBBBBBBB'), stops(vid='short'), stops(part='other film'), stops(part='fis')
 stops(cover='uploads/covers/wide.jpg'), stops(cover='uploads/covers/big.jpg'), stops(cover='uploads/covers/none.jpg')
 stops(cover='uploads/covers/../a.yml'), stops(cover='/etc/passwd'), stops(channel='UCother')
+VIDEO['contentDetails']['duration'] = 'PT9M41S'      # a long film: the wide one goes, the upright one doesn't
+stops()
+code, text, writes = run(cover='uploads/covers/wide.jpg')
+assert not code and len(writes) == 1, text
+VIDEO['contentDetails']['duration'] = 'PT52S'
 code, text, writes = run(spoil=lambda v: v['snippet'].update(title='Changed'))
 assert code and 'title changed' in str(code) + text, (code, text)
 code, text, writes = run(spoil=lambda v: v['status'].update(privacyStatus='private'))

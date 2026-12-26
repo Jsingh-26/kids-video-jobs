@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put our own cover (thumbnail) on one Glow Films Short that is already on YouTube. Runs in GitHub Actions
+"""Put our own cover (thumbnail) on one Glow Films Short, or a wide one on a long film, already on YouTube. Runs in GitHub Actions
 (youtube-dates.yml, its cover field).
 
   python3 tools/youtube_cover.py
@@ -10,7 +10,8 @@ the run turns red if any of them differs. It can't delete, upload or publish a v
 
 Env: COVER          VIDEO_ID | title part | uploads/covers/NAME.jpg
                     The id must stand in exactly one uploads/*.result.json (so: a video this repo uploaded),
-                    the title part (5 characters or more) is a second check, the cover is upright 9:16, 2 MB at most.
+                    the title part (5 characters or more) is a second check, the cover is upright 9:16 for a Short and wide 16:9 for
+                    a long film (over 3 minutes), 2 MB at most.
      REALLY_CHANGE  "true" sets the cover; anything else is a dry run that prints the plan.
      YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN  the Upload button's Glow Films key.
 """
@@ -58,8 +59,10 @@ def check_cover(rel):
     with open(path, 'rb') as f:
         data = f.read()
     size = jpeg_size(data)
-    if not size or abs(size[0] / size[1] - 9 / 16) > .01 or size[0] < 720:
-        return None, f'the cover must be an upright 9:16 JPEG at least 720 wide, this one is {size}'
+    upright = size and abs(size[0] / size[1] - 9 / 16) < .01 and size[0] >= 720
+    wide = size and abs(size[0] / size[1] - 16 / 9) < .01 and size[0] >= 1280
+    if not upright and not wide:
+        return None, f'the cover must be a JPEG, upright 9:16 (720 wide or more) or wide 16:9 (1280 or more), this one is {size}'
     if len(data) > 2_000_000:
         return None, 'the cover is over 2 MB'
     return {'size': size, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}, None
@@ -78,13 +81,19 @@ def our_entry(vid):
         return os.path.basename(hits[0]), str((yaml.safe_load(f) or {}).get('playlist_name') or ''), None
 
 
+def seconds(iso):
+    m = re.fullmatch(r'P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', iso)
+    d, h, mi, s = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + s
+
+
 def read(token, vid, playlist):
-    r = yt.call('GET', f'{yt.API}/videos', token, params={'part': 'snippet,status', 'id': vid})
+    r = yt.call('GET', f'{yt.API}/videos', token, params={'part': 'snippet,status,contentDetails', 'id': vid})
     items = r.json().get('items') or []
     if not items:
         return None
     v = items[0]
-    return {'channel': v['snippet'].get('channelId'), 'snippet': {k: v['snippet'].get(k) for k in SNIPPET},
+    return {'channel': v['snippet'].get('channelId'), 'seconds': seconds(v['contentDetails']['duration']), 'snippet': {k: v['snippet'].get(k) for k in SNIPPET},
             'status': v['status'], 'in playlist': yt.in_playlist(token, vid, playlist) if playlist else None,
             'thumbnails': v['snippet'].get('thumbnails') or {}}
 
@@ -139,6 +148,9 @@ def main():
         yt.die('Nothing changed. That video is not on the Glow Films channel.')
     if part.casefold() not in before['snippet']['title'].casefold():
         yt.die(f'Nothing changed. The title is "{before["snippet"]["title"]}", not "{part}".')
+    if (before['seconds'] > 180) != (cover['size'][0] > cover['size'][1]):
+        yt.die(f'Nothing changed. The video runs {before["seconds"]} s, and the cover is '
+               f'{cover["size"][0]}x{cover["size"][1]}: a Short takes an upright one, a long film a wide one.')
     plan = f'{vid} "{before["snippet"]["title"]}" ({name}): cover {rel}, {cover["size"][0]}x{cover["size"][1]}, ' \
            f'{cover["bytes"]} bytes, sha256 {cover["sha256"]}'
     print(plan)
