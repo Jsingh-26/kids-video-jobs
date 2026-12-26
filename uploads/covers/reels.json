@@ -1,0 +1,69 @@
+{
+ "pompeii": {
+  "slot": "2026-12-29 21:30",
+  "youtube": "H3y4Yls3UCg",
+  "cover_entry": "H3y4Yls3UCg | watched Vesuvius | uploads/covers/pompeii.jpg",
+  "video": {
+   "repo": "glow-films-muse-render",
+   "ref": "738f3f55d283d0c0b561236d9e81e6c0aa6df665",
+   "path": "pompeii-short/fix-dec23-ending/short1.mp4"
+  },
+  "caption": "At 17, he watched Vesuvius erupt.\n\nHis mother saw a strange cloud climbing out of a mountain across the bay. His uncle, the admiral, offered him a place on the ship. He said he would rather stay and study.\n\nYears later, Pliny the Younger's letters became the only eyewitness account of the eruption that survives.\n\nSource: Pliny the Younger, Letters 6.16 and 6.20, retold in our own words.\n\nFull film on YouTube: Glow Films\n\nMusic: \"Heart of Nowhere\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#pompeii #vesuvius #ancientrome #history #lostworlds",
+  "sha256": "9948a7b358cbb9befe72e94b4a3de21eede5e0823206393a57acb3dc5f6909c5",
+  "cover_url": "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/a5649cd22148fac4e14eb240b0081ead1e6772c9/uploads/covers/pompeii.jpg",
+  "caption_ok": true
+ },
+ "isis": {
+  "slot": "2026-12-31 21:30",
+  "youtube": "SkvOlWXLNMU",
+  "cover_entry": "SkvOlWXLNMU | Egyptian Baby God | uploads/covers/isis.jpg",
+  "video": {
+   "artifact": 17669520773,
+   "member": "short1.mp4"
+  },
+  "caption": "Why is this Egyptian baby god saying shh?\n\nIsis hid her baby son Horus in the papyrus marshes of the Nile Delta. In Egypt, a finger to the mouth marked a child. To some Greeks and Romans it meant hush, and Horus the Child became a god of silence.\n\nSources: Herodotus, Histories 2.156; Plutarch, On Isis and Osiris 68; the Great Hymn to Osiris (tr. Budge, 1912).\n\nFull film on YouTube: Glow Films\n\nMusic: \"Night Vigil\", \"Ibn Al-Noor\", \"Lost Time\", \"Heart of Nowhere\", \"Desert City\", \"Angevin\", \"Suonatore di Liuto\", \"Teller of the Tales\" and \"Long Note Four\", Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#isis #horus #egyptianmythology #mythology #mythsinink",
+  "sha256": "868e2650c340e55667bb15cfa71e6407cd309af6f865e0cf209dc1d680c7d7ba",
+  "cover_url": "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/a5649cd22148fac4e14eb240b0081ead1e6772c9/uploads/covers/isis.jpg",
+  "caption_ok": true
+ },
+ "ragnarok": {
+  "slot": "2027-01-05 21:30",
+  "youtube": "i7LmxgeeuRo",
+  "cover_entry": "i7LmxgeeuRo | survive Ragnarok | uploads/covers/ragnarok.jpg",
+  "video": {
+   "artifact": 17463059903,
+   "member": "short3.mp4"
+  },
+  "caption": "Two people survive Ragnarok.\n\nTheir names are Lif and Lifthrasir. They hide in a wood and live on morning dew.\n\nSources: Vafthrudnismal 44-45; Snorri, Gylfaginning 53.\n\nFull film on YouTube: Glow Films\n\nMusic: \"Lightless Dawn\", \"Long Note Four\", \"Ossuary 6 - Air\", \"Echoes of Time v2\", \"Dark Times\", \"Winter Reflections\" and \"Healing\", Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#ragnarok #norsemythology #mythology #mythsinink #storytelling",
+  "sha256": "225e95f259ceeab7cff5dae420418eade2cfeed4157c5ddb551d40b35bbb00d1",
+  "cover_url": "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/a5649cd22148fac4e14eb240b0081ead1e6772c9/uploads/covers/ragnarok.jpg",
+  "caption_ok": true
+ },
+ "bronze-age": {
+  "slot": "2027-01-12 21:30",
+  "youtube": "Z7PgiWeC7TQ",
+  "cover_entry": "Z7PgiWeC7TQ | brought their children | uploads/covers/bronze-age.jpg",
+  "video": {
+   "repo": "glow-films-muse-render",
+   "ref": "e232fb9f36ce722f8ac24a01a09650cec1921095",
+   "path": "bronze-short/gentle-ending/bronze_short_painted_v5.mp4"
+  },
+  "caption": "The \"invaders\" brought their children.\n\nAn Egyptian temple wall of about 1177 BCE shows the \"Sea Peoples\" as invaders. But in a corner of the battle, ox carts carry women and children.\n\nWere they villains, or refugees?\n\nSources: the Medinet Habu reliefs; M. Feldman et al., Science Advances (2019).\n\nFull film on YouTube: Glow Films\n\nNarration: Kokoro-82M text-to-speech by hexgrad (Apache 2.0)\n\n#bronzeage #seapeoples #ancienthistory #ancientegypt #lostworlds",
+  "sha256": "9fb465a60b4a4dcd4f40cd611bbbedafad9a0348e6f021294f9b4a0ece61e6fa",
+  "cover_url": "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/a5649cd22148fac4e14eb240b0081ead1e6772c9/uploads/covers/bronze-age.jpg",
+  "caption_ok": true
+ },
+ "persephone": {
+  "slot": "2027-01-02 21:30",
+  "youtube": "CgCzasd5uPw",
+  "cover_entry": null,
+  "video": {
+   "artifact": 16891719197,
+   "member": "short1.mp4"
+  },
+  "caption_ok": false,
+  "caption": "Persephone didn't eat six pomegranate seeds.\n\nThe oldest Greek poem about her says one. Ovid says seven in one book and three in another. The earliest six we could find is in a children's book from 1853.\n\nHow many did you grow up with?\n\nSources: Homeric Hymn to Demeter 371-372; Ovid, Metamorphoses 5.534-538 and Fasti 4.607-608; Hawthorne, Tanglewood Tales (1853).\n\nFull film on YouTube: Glow Films\n\nMusic: \"Night Vigil\", \"Teller of the Tales\", \"Angevin\", \"Ascending the Vale\", \"Heart of Nowhere\", \"Lost Time\", \"Decline\", \"Suonatore di Liuto\" and \"Healing\", Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#persephone #greekmythology #mythology #ovid #mythsinink",
+  "sha256": "a328259fe72adc3bc75b0ed5660fc83cfa7de9c3855841e6177e2cddb0d710ed",
+  "cover_url": "https://raw.githubusercontent.com/Jsingh-26/kids-video-jobs/a5649cd22148fac4e14eb240b0081ead1e6772c9/uploads/covers/persephone.jpg"
+ }
+}
