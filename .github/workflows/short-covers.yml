@@ -1,0 +1,68 @@
+name: Short covers, on their evenings
+run-name: "Short cover of the evening${{ inputs.day && ' (try)' || '' }}"
+
+# Sets four okayed covers (Jaspreet, Dec 26 2026) on four Shorts, each 15 minutes after it goes public.
+# Changes nothing else: tools/youtube_cover.py can only send the picture and reads everything back.
+# A second go 35 minutes later covers a late or skipped start; setting the same cover twice does no harm.
+on:
+  schedule:            # UTC; 16:15 = 9:45 PM in India
+    - cron: "15 16 29 12 *"
+    - cron: "15 16 31 12 *"
+    - cron: "15 16 5 1 *"
+    - cron: "15 16 12 1 *"
+    - cron: "50 16 29,31 12 *"
+    - cron: "50 16 5,12 1 *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Dry run of one evening, such as 2026-12-29; changes nothing"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-dates
+  cancel-in-progress: false
+
+jobs:
+  cover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4cf80776e68167674d7fd5ea7a79c2ed138dae3f   # the checked tool and the okayed covers, fixed
+      - run: pip install -q requests pyyaml
+      - name: Which Short tonight
+        id: pick
+        env:
+          TRY: ${{ inputs.day }}
+        run: |
+          day="${TRY:-$(TZ=Asia/Kolkata date +%F)}"
+          case "$day" in
+            2026-12-29) c="H3y4Yls3UCg | watched Vesuvius | uploads/covers/pompeii.jpg" ;;
+            2026-12-31) c="SkvOlWXLNMU | Egyptian Baby God | uploads/covers/isis.jpg" ;;
+            2027-01-05) c="i7LmxgeeuRo | survive Ragnarok | uploads/covers/ragnarok.jpg" ;;
+            2027-01-12) c="Z7PgiWeC7TQ | brought their children | uploads/covers/bronze-age.jpg" ;;
+            *) echo "No Short on $day, nothing to do."; exit 0 ;;
+          esac
+          echo "cover=$c" >> "$GITHUB_OUTPUT"
+          id="${c%% *}"
+          for v in "$id" CgCzasd5uPw; do echo "public check $v: $(curl -s -o /dev/null -w '%{http_code}' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$v")"; done
+          [ -n "$TRY" ] && exit 0
+          for i in 1 2 3 4 5 6; do   # the cover keeps its upright shape only once the Short is public
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id")" = 200 ] && exit 0
+            sleep 60
+          done
+          echo "The Short is not public yet, no cover sent."; exit 1
+      - name: Cover
+        if: steps.pick.outputs.cover != ''
+        env:
+          COVER: ${{ steps.pick.outputs.cover }}
+          REALLY_CHANGE: ${{ github.event_name == 'schedule' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 tools/youtube_cover.py
