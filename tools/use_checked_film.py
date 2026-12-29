@@ -23,13 +23,17 @@ def main():
     b = json.load(open(os.path.join(ROOT, 'uploads', f'{video}.built.json')))
     d = os.path.join(ROOT, 'work', 'checked')
     shutil.rmtree(d, ignore_errors=True)
-    src = b.get('private')   # {"repo", "ref", "path"}: the checked file stays in his private repo, never an artifact here
+    src = b.get('private')   # {"repo", "ref", "path" or "parts"}: the checked file stays in his private repo, never an artifact here
     if src:
         os.makedirs(d, exist_ok=True)
         env = dict(os.environ, GH_TOKEN=os.environ.get('PRIVATE_READ_TOKEN', ''))
         with open(os.path.join(d, b.get('film', 'short.mp4')), 'wb') as f:
-            r = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
-                                f"repos/{src['repo']}/contents/{src['path']}?ref={src['ref']}"], stdout=f, env=env)
+            # "parts": a film over GitHub's 100 MB a file, stored in pieces and joined here in order
+            for path in src.get('parts') or [src['path']]:
+                r = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
+                                    f"repos/{src['repo']}/contents/{path}?ref={src['ref']}"], stdout=f, env=env)
+                if r.returncode:
+                    break
         if r.returncode:
             sys.exit(f"::error::The checked film could not be read from {src['repo']} ({src['ref']}). Nothing uploaded.")
     else:

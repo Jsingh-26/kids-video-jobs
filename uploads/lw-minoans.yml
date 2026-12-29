@@ -1,0 +1,70 @@
+# Lost Worlds film: Santorini Exploded. Where Did Everyone Go? One 3D place built and filmed in our own code. Reviewed by Astra (all questions yes), Dec 29.
+# Slot 2026-12-30T21:30:00+05:30 (Wed, 9:30 PM IST). Playlist: Lost Worlds: Ancient Civilizations. Channel: Glow Films.
+channel_id: UCgCAOt1sETMx0ygwXScsYKw
+title: "Santorini Exploded. Where Did Everyone Go?"
+description: |
+  When archaeologists reached the houses of Akrotiri, they found beds piled up outside. In every street dug so far, they have not found a single person caught by the eruption. So where did everybody go?
+
+  Akrotiri is a Bronze Age town on the Greek island of Santorini, also called Thera. About 3,500 years ago the island's volcano buried it. This film walks through the town and follows the clues its people left: a strong earthquake, a pile of beds, closed doors, a thin fall of ash, and a clay chest that once held a little wooden box. Then it looks at the eruption, at what came after it on Crete, and at the island in 2025, when the ground shook again and more than 11,000 people left.
+
+  Chapters
+  0:00 The beds outside
+  0:29 A town called Akrotiri
+  1:05 The big window and the painted ships
+  2:05 Where could a boat take you?
+  2:25 The earthquake
+  3:00 The beds and the closed doors
+  3:52 A little ash
+  4:18 Which way did they go?
+  4:53 The clay chest
+  5:43 The day the island exploded
+  6:25 What came after
+  7:01 The town today
+  7:32 2025: the ground shakes again
+  8:04 Which warning is the real one?
+
+  What is known, and what is argued
+  Beds were piled outside, and some doors were shut. Nobody caught by the eruption has been found in the part of Akrotiri dug so far, and most of the town may still be under the ground.
+  Where the people went is not settled. Some experts think they sailed away. Some think they never got off the island. Some think they went west, and may still be buried there.
+  The eruption did not end the Minoans on Crete. They rebuilt, and some of their finest art came later.
+
+  What you see
+  The town, its people, the rooms, the wall paintings and the objects are computer-made reconstructions, not real footage. How the beds were stacked, the colours and many details are our own estimate.
+  The view of Santorini from space is a real photo: NASA Johnson Space Center (ISS048-E-72284), taken in 2016.
+
+  Sources
+  Akrotiri site page, Ephorate of Antiquities of Cyclades, Greek Ministry of Culture
+  Museum of Prehistoric Thera, Latsis Foundation (book)
+  C. Palyvou, Akrotiri Thera: An Architecture of Affluence (2005)
+  T. Strasser on the ship painting, Journal of Mediterranean Archaeology 23 (2010)
+  A. Michailidou, Values and Measurements at Akrotiri (2021), on the valuables and the closed doors
+  "Akrotiri", C. Doumas interviewed, Current World Archaeology 93 (2019)
+  "Escape from Thera", Eos (AGU), and Smithsonian Magazine, on where the people went
+  The Çeşme tsunami study, PNAS (2022), on victims and refugees
+  Karstens and others, Nature Communications (2023), on the size of the eruption
+  Isken and others, Nature (2025), with GEOMAR and GFZ, on the 2025 earthquakes
+
+  How it was made
+  Written and fact-checked for this film. The narrator's voice (Google Gemini), the music (Google Lyria) and some of the sound effects (ChatGPT) were made with AI tools. Wind and distant voices: U.S. National Park Service. Movement data: mocap.cs.cmu.edu, funded by NSF EIA-0196217.
+
+  #Santorini #Akrotiri #BronzeAge
+tags: [Santorini, Akrotiri, Thera, Bronze Age, Minoans, Santorini volcano, Minoan eruption, Santorini earthquakes 2025, archaeology, ancient history, history documentary, lost city, Greece, Crete, Lost Worlds]
+category_id: "27"
+language: en
+privacy: private
+publish_at: "2026-12-30T21:30:00+05:30"
+made_for_kids: false
+contains_synthetic_media: true
+thumbnail: uploads/lw-minoans.jpg
+playlist_id: ""
+playlist_name: "Lost Worlds: Ancient Civilizations"
+captions:
+  - {file: uploads/lw-minoans.en.srt, language: en, name: English}
+video:
+  build_once: uploads/lw-minoans.built.json
+expect:
+  duration_s: 546.1
+  sha256: 91d474283f87861b972f6f5b8bd79245b02a3181c402188ae875afceb3d40bf4
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true

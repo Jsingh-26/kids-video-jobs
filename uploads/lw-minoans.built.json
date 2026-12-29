@@ -1,0 +1,21 @@
+{
+ "video": "lw-minoans",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "2dd95e71fdf817db12d5e7497d5bec3d10b48d23",
+  "parts": [
+   "final/lw-minoans-9m06-v3/film-part-0.bin",
+   "final/lw-minoans-9m06-v3/film-part-1.bin",
+   "final/lw-minoans-9m06-v3/film-part-2.bin",
+   "final/lw-minoans-9m06-v3/film-part-3.bin",
+   "final/lw-minoans-9m06-v3/film-part-4.bin"
+  ]
+ },
+ "built_at": "2026-12-28 23:50:00 UTC",
+ "source": "One place built and filmed in our own 3D code; reviewed by Astra, Dec 29",
+ "film": "lw-minoans.mp4",
+ "files": {
+  "lw-minoans.mp4": "91d474283f87861b972f6f5b8bd79245b02a3181c402188ae875afceb3d40bf4"
+ }
+}
