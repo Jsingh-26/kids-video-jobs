@@ -1,0 +1,63 @@
+# AI Workflows Academy film: What Is an AI Chip Waiting For? 3D, drawn in our own code. Reviewed by ChatGPT (Astra), Dec 29.
+channel_id: UCmX3JNyhsnruBFRfSEl28gA       # AI Workflows Academy (its own key, YT_AIWA_*)
+title: "What Is an AI Chip Waiting For?"
+description: |
+  While an AI chip writes you an answer, the part that does the sums spends most of its time waiting. We open an NVIDIA H100 piece by piece and follow one word through it to find out what it is waiting for.
+  
+  The sentence is simple: "I put the kettle on and made a cup of..." You know the next word at once. The chip has to bring nearly all of the AI's 1.7 billion numbers over from its memory, do roughly one multiply and one add per number, and then start again for the word after that. In this film you see each part, what it does, and where the time goes.
+  
+  CHAPTERS
+  0:00 One word, one question
+  0:41 Opening an AI chip
+  2:00 What the memory remembers
+  3:10 Inside the part that calculates
+  4:09 Why the numbers take so long
+  5:29 What the tests measured
+  6:22 Google's first AI chip waited too
+  7:20 Could the memory be faster?
+  7:42 The word arrives
+  8:41 So, what is it waiting for?
+  
+  WHAT IS MEASURED, WHAT IS OURS
+  The chip figures are the maker's claims or published measurements by others, and the film says which. "On paper" means our own sum from those figures. The "300 times longer" counts two bytes for each number: 1.7 billion numbers are about 3.4 gigabytes, which the memory can deliver in about a thousandth of a second at its top speed of 3.35 terabytes a second. The kettle sentence was run by us on a small open AI, SmolLM2 with 1.7 billion numbers, on an ordinary computer, not on an H100. The 3D chips are our own simplified models. NVIDIA doesn't publish the inside of its calculating units, so that part is our drawing.
+  
+  SOURCES
+  KTH Stockholm, 2026, measurements on an H100 NVL: https://arxiv.org/pdf/2609.12923
+  IBM Research and Barcelona Supercomputing Center, 2025: https://arxiv.org/html/2503.08311v2
+  NVIDIA on the H100: https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/
+  H100 clock and figures: https://glennklockwood.com/garden/processors/H100
+  Photos of the open H100: https://www.servethehome.com/checking-out-the-nvidia-h100-in-our-first-look-at-hopper/
+  The memory stacks: https://www.tomshardware.com/news/sk-hynix-kicks-off-hbm-3-mass-production-ships-to-nvidia
+  Google on its first AI chip: https://cloud.google.com/blog/products/ai-machine-learning/an-in-depth-look-at-googles-first-tensor-processing-unit-tpu
+  Google on how an AI writes word by word: https://arxiv.org/pdf/2211.05102
+  SmolLM2, the small AI we ran: https://arxiv.org/html/2502.02737v1
+  Looking inside an AI after each step: https://arxiv.org/html/2303.08112v5
+  Cerebras and Groq: https://spectrum.ieee.org/inference-hardware-revolution
+  
+  NVIDIA, H100 and Google are names of their owners. This film is independent and not made with or for them.
+  
+  The voice and the music at the end are AI-made. Captions in English are included.
+  
+  #AIchip #NVIDIA #HowItWorks
+tags: [ai chip, how ai chips work, nvidia h100, gpu explained, ai inference, high bandwidth memory, hbm, memory bottleneck, tensor cores, tpu, how ai works, llm explained, inside a gpu, semiconductors, ai explained]
+category_id: "28"                           # Science & Technology
+language: en
+privacy: private
+publish_at: "2027-01-05T21:30:00+05:30"    # Tue 5 Jan 2027, 9:30 PM IST
+made_for_kids: false
+contains_synthetic_media: true
+thumbnail: uploads/aiwa-ai-chip-waiting.jpg   # round 2, version 1 (WHY AI WAITS); for YouTube's test: version 3, then version 2
+playlist_id: ""
+playlist_name: "How AI and Chips Work"
+playlist_create: true
+playlist_description: "Short films that open the machines behind AI, piece by piece."
+captions:
+  - {file: uploads/aiwa-ai-chip-waiting.en.srt, language: en, name: English}
+video:
+  build_once: uploads/aiwa-ai-chip-waiting.built.json
+expect:
+  duration_s: 550.0
+  sha256: 9f03972cd3146f00ef9d4ffc882199a7e1204ba2223c17f1d790807844a0f795
+  tolerance_s: 1
+  min_height: 1080
+  has_audio: true

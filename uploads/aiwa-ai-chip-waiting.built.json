@@ -1,0 +1,21 @@
+{
+ "video": "aiwa-ai-chip-waiting",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "5f0c99c3498279f3aced86b4b5729b63c86cacd6",
+  "parts": [
+   "final/ai-chip-9m10-v4/film-part-0.bin",
+   "final/ai-chip-9m10-v4/film-part-1.bin",
+   "final/ai-chip-9m10-v4/film-part-2.bin",
+   "final/ai-chip-9m10-v4/film-part-3.bin",
+   "final/ai-chip-9m10-v4/film-part-4.bin"
+  ]
+ },
+ "built_at": "2026-12-29 10:33:37 UTC",
+ "source": "One chip built and filmed in our own 3D code; reviewed by Astra, Dec 29",
+ "film": "aiwa-ai-chip-waiting.mp4",
+ "files": {
+  "aiwa-ai-chip-waiting.mp4": "9f03972cd3146f00ef9d4ffc882199a7e1204ba2223c17f1d790807844a0f795"
+ }
+}

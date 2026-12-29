@@ -1,0 +1,690 @@
+1
+00:00:00,550 --> 00:00:02,526
+While this chip writes you an answer,
+
+2
+00:00:02,566 --> 00:00:05,425
+its calculating part spends
+most of its time waiting.
+
+3
+00:00:06,177 --> 00:00:07,886
+What is it waiting for?
+
+4
+00:00:07,926 --> 00:00:10,651
+We'll follow one word
+through it to find out.
+
+5
+00:00:11,672 --> 00:00:16,277
+I put the kettle on and made a cup of...
+
+6
+00:00:16,317 --> 00:00:19,991
+You already know the word.
+The chip doesn't, yet.
+
+7
+00:00:20,753 --> 00:00:23,867
+A chip like this has to
+work out the missing word.
+
+8
+00:00:23,907 --> 00:00:26,896
+By the time it arrives, you'll
+know what the chip waits for.
+
+9
+00:00:26,936 --> 00:00:30,189
+The chip waits like this
+above all in one job:
+
+10
+00:00:30,229 --> 00:00:32,547
+writing an answer, word by word.
+
+11
+00:00:33,465 --> 00:00:35,527
+When the same chip reads your question,
+
+12
+00:00:35,567 --> 00:00:39,950
+or trains an AI, its sums
+run much closer to flat out.
+
+13
+00:00:41,000 --> 00:00:43,949
+The chip is an NVIDIA H100.
+
+14
+00:00:44,993 --> 00:00:49,705
+Researchers at KTH in Stockholm
+measured a sister version in 2026.
+
+15
+00:00:50,426 --> 00:00:52,872
+While it wrote answers
+for a few people at once,
+
+16
+00:00:52,912 --> 00:00:56,407
+its calculating part ran
+at about 8% of its limit.
+
+17
+00:00:56,447 --> 00:01:00,867
+Here it is in one piece.
+Now we open it, slowly.
+
+18
+00:01:01,807 --> 00:01:06,147
+On top sits the cooler: metal
+fins, held by four screws.
+
+19
+00:01:06,187 --> 00:01:07,727
+It lifts off first.
+
+20
+00:01:07,767 --> 00:01:10,587
+Nearly all the electricity
+this chip takes ends as heat,
+
+21
+00:01:10,627 --> 00:01:12,327
+and the cooler carries it away.
+
+22
+00:01:13,127 --> 00:01:14,787
+Under it, a metal frame.
+
+23
+00:01:14,827 --> 00:01:18,687
+And inside the frame, a dark
+slab, shiny as a mirror.
+
+24
+00:01:19,387 --> 00:01:24,807
+NVIDIA says it holds 80 billion
+transistors, on 814 square millimetres.
+
+25
+00:01:24,847 --> 00:01:27,347
+That slab does the sums.
+
+26
+00:01:27,387 --> 00:01:30,346
+Beside it stand six small blocks.
+
+27
+00:01:30,386 --> 00:01:32,121
+Five of them are memory.
+
+28
+00:01:32,161 --> 00:01:35,889
+Together they hold 80
+gigabytes, NVIDIA says.
+
+29
+00:01:35,929 --> 00:01:39,787
+The sixth is reported to be a
+blank, there only for support.
+
+30
+00:01:41,068 --> 00:01:44,772
+Slab and stacks sit side by side
+on a thin plate of silicon.
+
+31
+00:01:45,632 --> 00:01:50,549
+Below that, a green-blue base, and the
+board with its coils and copper rings.
+
+32
+00:01:51,417 --> 00:01:54,503
+So the chip has two kinds of parts.
+
+33
+00:01:54,543 --> 00:01:57,623
+One calculates. The others remember.
+
+34
+00:01:58,367 --> 00:02:00,275
+Keep an eye on the gap between them.
+
+35
+00:02:00,315 --> 00:02:04,015
+What do the stacks
+remember? The AI itself.
+
+36
+00:02:04,909 --> 00:02:08,659
+When an AI is stored, it
+is a long list of numbers.
+
+37
+00:02:09,427 --> 00:02:13,313
+For this film we ran a
+small open AI ourselves.
+
+38
+00:02:13,353 --> 00:02:16,124
+It is 1.7 billion numbers.
+
+39
+00:02:16,790 --> 00:02:22,380
+Its makers trained it on 256
+H100s, the same model of chip.
+
+40
+00:02:22,420 --> 00:02:24,710
+We ran it on an ordinary computer.
+
+41
+00:02:24,750 --> 00:02:28,710
+The chip figures come from published
+tests and the makers' own data.
+
+42
+00:02:28,750 --> 00:02:30,731
+We gave it the kettle sentence.
+
+43
+00:02:30,771 --> 00:02:33,690
+First, the sentence is
+cut into word pieces.
+
+44
+00:02:33,730 --> 00:02:35,372
+Here, ten of them.
+
+45
+00:02:35,412 --> 00:02:38,669
+A word piece is a word, or a part of one.
+
+46
+00:02:38,709 --> 00:02:43,049
+The AI knows 49,152 word pieces.
+
+47
+00:02:43,668 --> 00:02:48,284
+Each piece of our sentence
+becomes a row of 2,048 numbers.
+
+48
+00:02:49,001 --> 00:02:51,883
+From here on there are
+no words. Only numbers.
+
+49
+00:02:52,505 --> 00:02:56,969
+To pick the next word, the AI scores
+every one of those word pieces.
+
+50
+00:02:57,009 --> 00:03:01,067
+That takes sums. Multiply
+and add, again and again.
+
+51
+00:03:01,698 --> 00:03:06,998
+Roughly one multiply and one add for
+each of the 1.7 billion numbers.
+
+52
+00:03:07,687 --> 00:03:09,515
+Sums are what the slab is for.
+
+53
+00:03:09,555 --> 00:03:10,508
+So let's open it.
+
+54
+00:03:10,548 --> 00:03:14,417
+NVIDIA doesn't publish the
+inside of its calculating units.
+
+55
+00:03:14,457 --> 00:03:16,143
+What you see now is our drawing.
+
+56
+00:03:16,851 --> 00:03:20,355
+NVIDIA gives the counts: 132 blocks,
+
+57
+00:03:20,395 --> 00:03:24,435
+each with four calculating
+units it calls tensor cores.
+
+58
+00:03:24,475 --> 00:03:26,472
+528 in all.
+
+59
+00:03:27,147 --> 00:03:30,847
+How fast are they? A chip
+works to the beat of a clock.
+
+60
+00:03:30,887 --> 00:03:36,066
+This one ticks about 1.8 billion times
+a second, going by published figures.
+
+61
+00:03:36,743 --> 00:03:42,061
+On paper, by NVIDIA's own top
+figures, a lot happens at every tick.
+
+62
+00:03:42,101 --> 00:03:46,158
+About 270,000 multiply-and-adds.
+
+63
+00:03:46,198 --> 00:03:52,134
+One core of an ordinary processor does
+a few, up to some tens, at a tick.
+
+64
+00:03:52,174 --> 00:03:54,393
+That comparison is Google's.
+
+65
+00:03:54,433 --> 00:03:55,889
+Now take our word.
+
+66
+00:03:55,929 --> 00:04:00,391
+How long do all its sums take,
+on paper, one answer at a time?
+
+67
+00:04:00,431 --> 00:04:02,183
+A few millionths of a second.
+
+68
+00:04:02,837 --> 00:04:06,999
+Nobody waits for that. And
+yet the word isn't here.
+
+69
+00:04:07,039 --> 00:04:08,582
+So where does the time go?
+
+70
+00:04:09,560 --> 00:04:11,103
+The sums need the numbers.
+
+71
+00:04:11,143 --> 00:04:14,173
+And the numbers are over
+there, in the stacks.
+
+72
+00:04:14,213 --> 00:04:19,185
+Each new word needs nearly all
+of the 1.7 billion numbers.
+
+73
+00:04:19,225 --> 00:04:21,956
+They are carried from the
+memory to the calculating part.
+
+74
+00:04:22,619 --> 00:04:24,905
+For the next word, they are carried again.
+
+75
+00:04:25,829 --> 00:04:29,440
+For an answer of 100 words,
+that's at least 100 trips.
+
+76
+00:04:30,501 --> 00:04:32,068
+Let's open one stack.
+
+77
+00:04:32,762 --> 00:04:35,911
+It is eight memory chips,
+one on top of the other,
+
+78
+00:04:36,740 --> 00:04:38,670
+going by the memory maker's figures.
+
+79
+00:04:38,710 --> 00:04:40,953
+Together they hold 16 gigabytes.
+
+80
+00:04:40,993 --> 00:04:44,484
+From here the numbers have
+to travel to the slab.
+
+81
+00:04:44,524 --> 00:04:49,880
+NVIDIA says the memory can deliver
+up to 3.35 terabytes a second.
+
+82
+00:04:49,920 --> 00:04:53,335
+That sounds enormous. Now
+set it against the sums.
+
+83
+00:04:54,112 --> 00:04:56,510
+On paper, carrying the numbers for one
+
+84
+00:04:56,550 --> 00:04:59,249
+word takes about a thousandth of a second.
+
+85
+00:04:59,289 --> 00:05:01,607
+The sums take a few millionths.
+
+86
+00:05:01,647 --> 00:05:05,717
+So the carrying takes
+roughly 300 times longer.
+
+87
+00:05:05,757 --> 00:05:08,699
+It's like a cook who needs
+one second at the stove,
+
+88
+00:05:08,739 --> 00:05:10,758
+and then waits five minutes while the next
+
+89
+00:05:10,798 --> 00:05:13,087
+ingredients come through a narrow hatch.
+
+90
+00:05:13,127 --> 00:05:15,258
+And that happens again for every dish.
+
+91
+00:05:15,298 --> 00:05:18,232
+A faster cook would change almost nothing.
+
+92
+00:05:18,272 --> 00:05:19,888
+A wider hatch would help.
+
+93
+00:05:21,860 --> 00:05:26,366
+Those are paper figures, and no
+real chip reaches either of them.
+
+94
+00:05:26,406 --> 00:05:28,741
+But the measurements point the same way.
+
+95
+00:05:29,555 --> 00:05:31,047
+Back to the test in Stockholm.
+
+96
+00:05:31,746 --> 00:05:37,193
+While it wrote, the calculating
+part ran at about 8% of its limit.
+
+97
+00:05:37,233 --> 00:05:42,053
+Its memory, at that same moment, ran
+at about two thirds of its own limit.
+
+98
+00:05:42,698 --> 00:05:47,236
+So the chip isn't asleep. One
+part is waiting for the other.
+
+99
+00:05:47,276 --> 00:05:49,446
+The researchers timed its stalls.
+
+100
+00:05:50,075 --> 00:05:51,691
+They found more than one cause.
+
+101
+00:05:52,443 --> 00:05:57,227
+But 70 to 84% of the stalled
+time went on waiting for memory.
+
+102
+00:05:58,005 --> 00:06:00,246
+A second team, from IBM and Barcelona,
+
+103
+00:06:00,286 --> 00:06:04,168
+packed an H100 with as
+many answers as would fit.
+
+104
+00:06:04,874 --> 00:06:07,215
+In one central step of the work,
+
+105
+00:06:07,255 --> 00:06:11,058
+more than half its cycles still
+went on waiting for data.
+
+106
+00:06:11,098 --> 00:06:13,459
+So is the chip badly designed?
+
+107
+00:06:13,499 --> 00:06:14,544
+It isn't a mistake.
+
+108
+00:06:15,374 --> 00:06:19,057
+Memory can't hand over numbers
+as fast as the sums use them.
+
+109
+00:06:19,097 --> 00:06:21,886
+And that problem is older
+than today's chatbots.
+
+110
+00:06:22,517 --> 00:06:25,422
+This is our model of
+Google's first AI chip.
+
+111
+00:06:25,462 --> 00:06:29,122
+It had one grid, 256 by 256.
+
+112
+00:06:29,909 --> 00:06:34,017
+That is 65,536 multipliers.
+
+113
+00:06:34,808 --> 00:06:36,550
+Numbers move through them in waves.
+
+114
+00:06:37,438 --> 00:06:40,683
+Google timed it on six programs
+it was running in 2016.
+
+115
+00:06:41,425 --> 00:06:43,844
+In three of them, it spent more than half
+
+116
+00:06:43,884 --> 00:06:46,820
+its cycles waiting for
+numbers from memory.
+
+117
+00:06:46,860 --> 00:06:50,308
+In one picture program, it
+didn't wait for memory at all.
+
+118
+00:06:50,348 --> 00:06:52,740
+So the waiting depends on the job.
+
+119
+00:06:53,490 --> 00:06:55,077
+The same holds for the H100.
+
+120
+00:06:55,826 --> 00:07:01,517
+While it read a fresh question, its
+calculating part ran at about 92%.
+
+121
+00:07:01,557 --> 00:07:06,159
+Then the researchers had it
+write 32 answers at once,
+
+122
+00:07:06,199 --> 00:07:09,949
+and it reached about a third to
+three quarters of its limit.
+
+123
+00:07:10,757 --> 00:07:15,036
+One trip to memory can serve many
+answers, so the chip gets busier.
+
+124
+00:07:16,047 --> 00:07:18,298
+In these tests, the waiting shrank.
+
+125
+00:07:18,338 --> 00:07:20,202
+It didn't go away.
+
+126
+00:07:20,242 --> 00:07:23,252
+Could the memory hand
+over its numbers faster?
+
+127
+00:07:24,115 --> 00:07:28,048
+Some makers build the memory into
+the chip itself to cut the wait.
+
+128
+00:07:28,877 --> 00:07:30,440
+Cerebras and Groq are two.
+
+129
+00:07:31,055 --> 00:07:33,748
+It's faster, but it holds far less.
+
+130
+00:07:34,463 --> 00:07:38,349
+Cerebras fits 44 gigabytes
+on a whole wafer.
+
+131
+00:07:38,389 --> 00:07:41,156
+This chip carries 80 beside one slab.
+
+132
+00:07:42,259 --> 00:07:47,102
+Now, back to our word. It has been
+on its way since the first minute.
+
+133
+00:07:47,142 --> 00:07:50,941
+Its sums come in 24 steps, called layers.
+
+134
+00:07:50,981 --> 00:07:53,120
+They are steps of the calculation.
+
+135
+00:07:53,160 --> 00:07:55,073
+The stacks you see are memory.
+
+136
+00:07:55,925 --> 00:07:58,234
+After each step we took a rough peek.
+
+137
+00:07:58,274 --> 00:08:01,657
+We read the half-finished
+numbers as if they were final.
+
+138
+00:08:01,697 --> 00:08:06,649
+From step two to step nineteen, the top
+guess is always the same word: hold.
+
+139
+00:08:06,689 --> 00:08:10,483
+Nonsense. At least, that's how
+it looks through our rough peek.
+
+140
+00:08:11,218 --> 00:08:15,043
+After step twenty, tea
+stands third, with 14%.
+
+141
+00:08:15,083 --> 00:08:18,645
+After twenty-one, tea leads, with 90%.
+
+142
+00:08:18,685 --> 00:08:21,145
+Then something odd happens.
+
+143
+00:08:21,185 --> 00:08:27,440
+After step twenty-three, tea drops
+to 36%, and the word steaming leads.
+
+144
+00:08:27,480 --> 00:08:30,808
+After the last step: tea. 95%.
+
+145
+00:08:30,848 --> 00:08:33,558
+The word you knew before the machine did.
+
+146
+00:08:33,598 --> 00:08:35,329
+Coffee got 3%.
+
+147
+00:08:35,369 --> 00:08:41,424
+And for the next word, nearly all 1.7
+billion numbers are carried again.
+
+148
+00:08:41,464 --> 00:08:44,521
+So, what is the chip waiting
+for while it writes?
+
+149
+00:08:45,628 --> 00:08:49,034
+Mostly, for numbers to
+arrive from its own memory.
+
+150
+00:08:49,074 --> 00:08:52,166
+The sums are quick. Most of
+the wait is the carrying.
+
+151
+00:08:53,230 --> 00:08:55,970
+The next time an answer
+appears word by word,
+
+152
+00:08:56,010 --> 00:08:58,149
+remember the trip behind each one.
+
+153
+00:08:58,989 --> 00:09:01,031
+Subscribe, and we'll open the next one.
