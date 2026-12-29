@@ -109,8 +109,12 @@ def differences(a, b):
     return out
 
 
+DESC = ''
+
+
 def facts(v):
-    text = v['snippet']['description'] or ''
+    global DESC   # a dry run prints it, to read a scheduled video's text back
+    DESC = text = v['snippet']['description'] or ''
     return json.dumps({'title': v['snippet']['title'], 'description': f'{len(text)} characters, sha256 '
                        + hashlib.sha256(text.encode()).hexdigest()[:12], 'status': v['status'],
                        'in playlist': v['in playlist'],
@@ -157,6 +161,7 @@ def main():
     print('before: ' + facts(before))
     yt.summary(('### Setting a cover\n' if really else '### Dry run: nothing is changed\n') + plan)
     if not really:
+        print('Description as YouTube shows it: ' + json.dumps(DESC, ensure_ascii=False))
         print('Dry run: everything checks out. Nothing was changed.')
         return
     try:
