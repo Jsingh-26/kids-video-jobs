@@ -1,5 +1,5 @@
 name: Change YouTube dates
-run-name: "${{ inputs.really_change && 'Change: ' || 'Dry run: ' }}${{ inputs.job == 'unlist' && 'make old AI Workflows Academy videos unlisted' || 'change dates' }}"
+run-name: "${{ inputs.really_change && 'Change: ' || 'Dry run: ' }}${{ inputs.job == 'read back' && 'read a film back' || inputs.job == 'unlist' && 'make old AI Workflows Academy videos unlisted' || 'change dates' }}"
 
 # Moves or holds scheduled Glow Films videos, with the Upload button's own key. Run only after Jaspreet's yes in
 # chat to those videos and dates; a dry run first. It can't delete, upload or publish now (tools/youtube_dates.py).
@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "dates: move or hold Glow Films videos. unlist: the old AI Workflows Academy videos"
+        description: "dates: move or hold Glow Films videos. unlist: the old AI Workflows Academy videos. read back: compare one uploaded film (name in changes), reads only"
         type: choice
-        options: [dates, unlist]
+        options: [dates, unlist, read back]
         default: dates
       changes:
         description: "VIDEO_ID | title part | present date or held | new date or hold (IST, 2027-01-08 18:30); ;; between videos"
@@ -41,7 +41,7 @@ jobs:
       - name: Offline test
         run: python3 tests/youtube-dates/test_dates.py && python3 tests/youtube-unlist/test_unlist.py
       - name: Dates
-        if: inputs.job != 'unlist'
+        if: inputs.job == 'dates'
         env:
           CHANGES: ${{ inputs.changes }}
           REALLY_CHANGE: ${{ inputs.really_change }}
@@ -57,3 +57,11 @@ jobs:
           YT_AIWA_CLIENT_SECRET: ${{ secrets.YT_AIWA_CLIENT_SECRET }}
           YT_AIWA_REFRESH_TOKEN: ${{ secrets.YT_AIWA_REFRESH_TOKEN }}
         run: python3 tools/youtube_unlist.py
+      - name: Read back
+        if: inputs.job == 'read back'
+        env:
+          VIDEO: ${{ inputs.changes }}
+          YT_AIWA_CLIENT_ID: ${{ secrets.YT_AIWA_CLIENT_ID }}
+          YT_AIWA_CLIENT_SECRET: ${{ secrets.YT_AIWA_CLIENT_SECRET }}
+          YT_AIWA_REFRESH_TOKEN: ${{ secrets.YT_AIWA_REFRESH_TOKEN }}
+        run: python3 tools/youtube_read_back.py
