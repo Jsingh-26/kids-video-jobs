@@ -20,7 +20,7 @@ vid = json.load(open(os.path.join(yt.ROOT, 'uploads', name + '.result.json')))['
 yt.CHANNEL_ID = meta['channel_id']
 token, _ = yt.access_token()
 get = lambda what, **p: yt.call('GET', f'{yt.API}/{what}', token, params=p).json().get('items') or []
-v = get('videos', part='snippet,status,contentDetails,processingDetails', id=vid)[0]
+v = get('videos', part='snippet,status,statistics,contentDetails,processingDetails', id=vid)[0]
 s, st = v['snippet'], v['status']
 want, have = meta['description'].strip(), s['description'].strip()
 when = lambda t: datetime.datetime.fromisoformat(t.replace('Z', '+00:00')) if t else None
@@ -29,13 +29,14 @@ sources = [u for u in re.findall(r'https://\S+', want)]
 checks = {
     'title as written': s['title'] == meta['title'],
     'description whole, same to the letter': have == want,
-    f'chapters: {len(stamps)}, first {stamps[0] if stamps else "none"}': bool(stamps) and stamps[0] == '0:00',
+    f'chapters: {len(stamps)}, first {stamps[0] if stamps else "none"}': '#shorts' in s['title'].lower() or bool(stamps) and stamps[0] == '0:00',
     f'sources: {sum(u in have for u in sources)} of {len(sources)}': all(u in have for u in sources),
     f'now {st["privacyStatus"]}, right for its date': st['privacyStatus'] == ('public' if when(meta['publish_at']) <= datetime.datetime.now(datetime.timezone.utc) else 'private'),
     f'date {st.get("publishAt") or s["publishedAt"]}': st['privacyStatus'] == 'public' or when(st.get('publishAt')) == when(meta['publish_at']),
     'not made for kids': st.get('madeForKids') is False,
     'tags': sorted(s.get('tags') or []) == sorted(meta['tags']),
 }
+print('AI label', st.get('containsSyntheticMedia', 'not returned'), '| comments', 'none yet or on' if 'commentCount' in v.get('statistics', {}) else 'not returned')
 print('upload', st.get('uploadStatus'), '| processing', (v.get('processingDetails') or {}).get('processingStatus'),
       '| length', v['contentDetails'].get('duration'), '| definition', v['contentDetails'].get('definition'),
       '| own cover', v['contentDetails'].get('hasCustomThumbnail', 'not returned'), '| cover sizes', ', '.join(s.get('thumbnails') or {}))

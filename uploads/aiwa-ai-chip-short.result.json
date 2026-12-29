@@ -1,0 +1,24 @@
+{
+ "video_id": "Km9imn1P8zc",
+ "url": "https://youtu.be/Km9imn1P8zc",
+ "title": "You know this word before the AI chip does #shorts",
+ "privacy": "private",
+ "publish_at": "2027-01-01T21:30:00+05:30",
+ "altered_or_synthetic": true,
+ "uploaded_at": "2026-12-29T14:10:36+00:00",
+ "sha256": "d0e0a2000945d21161e8adc3a7ac102684630bc551b9018070140619a85ed493",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2027-01-01T16:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2027-01-01T16:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
