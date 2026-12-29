@@ -1,0 +1,25 @@
+{
+ "video_id": "hP3VWZw1VJ4",
+ "url": "https://youtu.be/hP3VWZw1VJ4",
+ "title": "What Is an AI Chip Waiting For?",
+ "privacy": "private",
+ "publish_at": "2026-12-29T21:30:00+05:30",
+ "altered_or_synthetic": true,
+ "uploaded_at": "2026-12-29T10:55:08+00:00",
+ "sha256": "9f03972cd3146f00ef9d4ffc882199a7e1204ba2223c17f1d790807844a0f795",
+ "steps": {
+  "thumbnail": "done",
+  "playlist": "done",
+  "captions uploads/aiwa-ai-chip-waiting.en.srt": "done",
+  "made for kids check": "not made for kids, as sent",
+  "comments": "off",
+  "read back": "privacy private, publish time 2026-12-29T16:00:00Z, made for kids no, comments off"
+ },
+ "comments_flag": "comments OFF, fix in Studio before slot",
+ "read_back": {
+  "privacy": "private",
+  "publish_at": "2026-12-29T16:00:00Z",
+  "made_for_kids": false,
+  "comments": "off"
+ }
+}
