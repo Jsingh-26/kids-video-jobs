@@ -1,21 +1,27 @@
 name: Short covers, on their evenings
 run-name: "Short cover of the evening${{ inputs.day && ' (try)' || '' }}"
 
-# Sets four okayed covers (Jaspreet, Dec 26 2026) on four Shorts, each 15 minutes after it goes public.
+# Sets okayed covers (Jaspreet, Dec 26 2026) on Shorts, soon after each goes public (new dates: Dec 30 2026).
 # Changes nothing else: tools/youtube_cover.py can only send the picture and reads everything back.
-# A second go 35 minutes later covers a late or skipped start; setting the same cover twice does no harm.
+# Three more goes cover a late or skipped start; setting the same cover twice does no harm.
 on:
-  schedule:            # UTC; 16:15 = 9:45 PM in India
-    - cron: "15 16 29 12 *"
-    - cron: "15 16 31 12 *"
-    - cron: "15 16 5 1 *"
-    - cron: "15 16 12 1 *"
-    - cron: "50 16 29,31 12 *"
-    - cron: "50 16 5,12 1 *"
+  schedule:            # UTC. GitHub can start hours late, so each start names its own Short below.
+    - cron: "8 16 30 12 *"     # Ragnarok Short, public Dec 30, 9:30 PM IST
+    - cron: "38 16 30 12 *"
+    - cron: "23 18 30 12 *"
+    - cron: "23 3 31 12 *"
+    - cron: "8 13 31 12 *"     # Bronze Age Short, public Dec 31, 6:30 PM IST
+    - cron: "38 13 31 12 *"
+    - cron: "23 15 31 12 *"
+    - cron: "23 3 1 1 *"
+    - cron: "9 16 31 12 *"     # Isis Short, public Dec 31, 9:30 PM IST
+    - cron: "39 16 31 12 *"
+    - cron: "23 18 31 12 *"
+    - cron: "43 3 1 1 *"
   workflow_dispatch:
     inputs:
       day:
-        description: "Dry run of one evening, such as 2026-12-29; changes nothing"
+        description: "Dry run of one Short: ragnarok, bronze-age or isis; changes nothing"
         type: string
         required: true
 
@@ -39,14 +45,13 @@ jobs:
         id: pick
         env:
           TRY: ${{ inputs.day }}
+          CRON: ${{ github.event.schedule }}
         run: |
-          day="${TRY:-$(TZ=Asia/Kolkata date +%F)}"
-          case "$day" in
-            2026-12-29) c="H3y4Yls3UCg | watched Vesuvius | uploads/covers/pompeii.jpg" ;;
-            2026-12-31) c="SkvOlWXLNMU | Egyptian Baby God | uploads/covers/isis.jpg" ;;
-            2027-01-05) c="i7LmxgeeuRo | survive Ragnarok | uploads/covers/ragnarok.jpg" ;;
-            2027-01-12) c="Z7PgiWeC7TQ | brought their children | uploads/covers/bronze-age.jpg" ;;
-            *) echo "No Short on $day, nothing to do."; exit 0 ;;
+          case "${TRY:-$CRON}" in
+            ragnarok|"8 16 30 12 *"|"38 16 30 12 *"|"23 18 30 12 *"|"23 3 31 12 *") c="i7LmxgeeuRo | survive Ragnarok | uploads/covers/ragnarok.jpg" ;;
+            bronze-age|"8 13 31 12 *"|"38 13 31 12 *"|"23 15 31 12 *"|"23 3 1 1 *") c="Z7PgiWeC7TQ | brought their children | uploads/covers/bronze-age.jpg" ;;
+            isis|"9 16 31 12 *"|"39 16 31 12 *"|"23 18 31 12 *"|"43 3 1 1 *") c="SkvOlWXLNMU | Egyptian Baby God | uploads/covers/isis.jpg" ;;
+            *) echo "No Short for '${TRY:-$CRON}'."; exit 1 ;;
           esac
           echo "cover=$c" >> "$GITHUB_OUTPUT"
           [ -n "$TRY" ] && exit 0
