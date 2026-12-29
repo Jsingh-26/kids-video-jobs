@@ -31,14 +31,19 @@ checks = {
     'description whole, same to the letter': have == want,
     f'chapters: {len(stamps)}, first {stamps[0] if stamps else "none"}': bool(stamps) and stamps[0] == '0:00',
     f'sources: {sum(u in have for u in sources)} of {len(sources)}': all(u in have for u in sources),
-    'private until its date': st['privacyStatus'] == 'private',
-    f'goes public {st.get("publishAt")}': when(st.get('publishAt')) == when(meta['publish_at']),
+    f'now {st["privacyStatus"]}, right for its date': st['privacyStatus'] == ('public' if when(meta['publish_at']) <= datetime.datetime.now(datetime.timezone.utc) else 'private'),
+    f'date {st.get("publishAt") or s["publishedAt"]}': st['privacyStatus'] == 'public' or when(st.get('publishAt')) == when(meta['publish_at']),
     'not made for kids': st.get('madeForKids') is False,
     'tags': sorted(s.get('tags') or []) == sorted(meta['tags']),
 }
 print('upload', st.get('uploadStatus'), '| processing', (v.get('processingDetails') or {}).get('processingStatus'),
       '| length', v['contentDetails'].get('duration'), '| definition', v['contentDetails'].get('definition'),
       '| own cover', v['contentDetails'].get('hasCustomThumbnail', 'not returned'), '| cover sizes', ', '.join(s.get('thumbnails') or {}))
+ch = get('channels', part='snippet,statistics,contentDetails', mine='true')[0]
+print('channel', ch['snippet']['title'], ch['snippet'].get('customUrl'), {k: ch['statistics'].get(k) for k in ('videoCount', 'viewCount', 'subscriberCount')})
+ups = [i['contentDetails']['videoId'] for i in get('playlistItems', part='contentDetails', playlistId=ch['contentDetails']['relatedPlaylists']['uploads'], maxResults=50)]
+for u in get('videos', part='status,statistics', id=','.join(ups)):
+    print('video', u['id'], u['status']['privacyStatus'], u['statistics'].get('viewCount'), u['statistics'].get('likeCount'), u['statistics'].get('commentCount', 'comments off'))
 for c in get('captions', part='snippet', videoId=vid):
     c = c['snippet']
     print('captions', c['language'], c.get('trackKind'), c.get('status'), 'draft' if c.get('isDraft') else 'on')
