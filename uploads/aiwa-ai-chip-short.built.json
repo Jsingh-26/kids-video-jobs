@@ -1,0 +1,15 @@
+{
+ "video": "aiwa-ai-chip-short",
+ "run_id": 0,
+ "private": {
+  "repo": "Jsingh-26/glow-films-muse-render",
+  "ref": "d26485847c60911cb1cab0653f4a27885acb0dfc",
+  "path": "final/ai-chip-short-v3/ai-chip-short.mp4"
+ },
+ "built_at": "2026-12-29 14:06:20 UTC",
+ "source": "One chip built and filmed in our own 3D code; reviewed by Astra, Dec 29",
+ "film": "ai-chip-short.mp4",
+ "files": {
+  "ai-chip-short.mp4": "d0e0a2000945d21161e8adc3a7ac102684630bc551b9018070140619a85ed493"
+ }
+}

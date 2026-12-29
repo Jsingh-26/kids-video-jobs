@@ -1,0 +1,37 @@
+# Machine Voyage Short from the film "What Is an AI Chip Waiting For?". 3D, drawn in our own code; captions are in the picture. Reviewed by ChatGPT (Astra), Dec 29.
+# TO CHANGE THE SLOT: only publish_at below.
+channel_id: UCmX3JNyhsnruBFRfSEl28gA       # Machine Voyage (its own key, YT_AIWA_*)
+title: "You know this word before the AI chip does #shorts"
+description: |
+  "I put the kettle on and made a cup of..." You finished that at once. An AI chip has something to do first. The small open AI we tested holds 1.7 billion numbers. When the chip writes one answer at a time, it has to fetch nearly all of them from memory for each new piece of a word or whole word. So the part that does the sums mostly waits.
+
+  The full film, with all 15 sources and chapters: What Is an AI Chip Waiting For? https://youtu.be/hP3VWZw1VJ4
+
+  SOURCES, AND WHAT EACH ONE BACKS
+  The waiting, a few answers at a time (KTH Stockholm, 2026, on an H100 NVL): https://arxiv.org/pdf/2609.12923
+  Memory speed, up to 3.35 terabytes a second (NVIDIA): https://www.nvidia.com/en-us/data-center/h100/
+  Clock speed and other H100 figures: https://glennklockwood.com/garden/processors/H100
+  SmolLM2, the small AI we ran: https://arxiv.org/html/2502.02737v1
+
+  "1 to 300" is our own sum on paper, one answer at a time, from the makers' top figures. "Tea, 95%" comes from our own test on an ordinary computer, not on this chip. The 3D chip is our simplified model. Independent, not made with or for NVIDIA. The voice is AI-made.
+
+  #AIchip #NVIDIA #shorts
+tags: [ai chip, how ai chips work, nvidia h100, ai explained, gpu explained, memory bottleneck, machine voyage, shorts]
+category_id: "28"
+language: en
+privacy: private
+publish_at: "2027-01-01T21:30:00+05:30"    # Fri 1 Jan 2027, 9:30 PM IST, three days after the film
+made_for_kids: false
+contains_synthetic_media: true
+thumbnail: uploads/aiwa-ai-chip-short.jpg
+playlist_id: ""
+playlist_name: "How AI and Chips Work"
+captions: []
+video:
+  build_once: uploads/aiwa-ai-chip-short.built.json
+expect:
+  duration_s: 47.9
+  tolerance_s: 1
+  min_height: 1920
+  has_audio: true
+  sha256: d0e0a2000945d21161e8adc3a7ac102684630bc551b9018070140619a85ed493
