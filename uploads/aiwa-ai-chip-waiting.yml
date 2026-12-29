@@ -21,18 +21,22 @@ description: |
   WHAT IS MEASURED, WHAT IS OURS
   The chip figures are the maker's claims or published measurements by others, and the film says which. "On paper" means our own sum from those figures. The "300 times longer" counts two bytes for each number: 1.7 billion numbers are about 3.4 gigabytes, which the memory can deliver in about a thousandth of a second at its top speed of 3.35 terabytes a second. The kettle sentence was run by us on a small open AI, SmolLM2 with 1.7 billion numbers, on an ordinary computer, not on an H100. The 3D chips are our own simplified models. NVIDIA doesn't publish the inside of its calculating units, so that part is our drawing.
   
-  SOURCES
-  KTH Stockholm, 2026, measurements on an H100 NVL: https://arxiv.org/pdf/2609.12923
-  IBM Research and Barcelona Supercomputing Center, 2025: https://arxiv.org/html/2503.08311v2
-  NVIDIA on the H100: https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/
-  H100 clock and figures: https://glennklockwood.com/garden/processors/H100
-  Photos of the open H100: https://www.servethehome.com/checking-out-the-nvidia-h100-in-our-first-look-at-hopper/
+  SOURCES, AND WHAT EACH ONE BACKS
+  The waiting while it writes, the reading, the 32 answers at once (KTH Stockholm, 2026, on an H100 NVL): https://arxiv.org/pdf/2609.12923
+  More than half the cycles waiting in one step (IBM Research and Barcelona Supercomputing Center, 2025): https://arxiv.org/html/2503.08311v2
+  Training runs close to flat out (Brookhaven and Berkeley labs, 2024): https://arxiv.org/html/2412.08602v2
+  Transistors, size, blocks and tensor cores (NVIDIA on the H100): https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/
+  Memory speed, up to 3.35 terabytes a second (NVIDIA): https://www.nvidia.com/en-us/data-center/h100/
+  Clock speed and other H100 figures: https://glennklockwood.com/garden/processors/H100
+  What the open H100 looks like: https://www.servethehome.com/checking-out-the-nvidia-h100-in-our-first-look-at-hopper/
   The memory stacks: https://www.tomshardware.com/news/sk-hynix-kicks-off-hbm-3-mass-production-ships-to-nvidia
-  Google on its first AI chip: https://cloud.google.com/blog/products/ai-machine-learning/an-in-depth-look-at-googles-first-tensor-processing-unit-tpu
-  Google on how an AI writes word by word: https://arxiv.org/pdf/2211.05102
+  Electricity ends as heat: https://eta-publications.lbl.gov/publications/avoiding-waste-heat-through-ai
+  Google's first AI chip, its grid, and what an ordinary processor does at a tick (Google): https://cloud.google.com/blog/products/ai-machine-learning/an-in-depth-look-at-googles-first-tensor-processing-unit-tpu
+  Google's six programs and how long they waited for memory (Google's paper, Table 3): https://arxiv.org/pdf/1704.04760
+  How an AI writes word by word (Google): https://arxiv.org/pdf/2211.05102
   SmolLM2, the small AI we ran: https://arxiv.org/html/2502.02737v1
-  Looking inside an AI after each step: https://arxiv.org/html/2303.08112v5
-  Cerebras and Groq: https://spectrum.ieee.org/inference-hardware-revolution
+  Looking inside an AI after each step, and the limits of that: https://arxiv.org/html/2303.08112v5
+  Cerebras and Groq, memory inside the chip: https://spectrum.ieee.org/inference-hardware-revolution
   
   NVIDIA, H100 and Google are names of their owners. This film is independent and not made with or for them.
   
